@@ -1,5 +1,10 @@
 <?php
 
+$catalogBaseUrl = rtrim((string) env('APP_URL'), '/');
+if (! str_starts_with($catalogBaseUrl, 'https://') && ! str_starts_with($catalogBaseUrl, 'http://')) {
+    $catalogBaseUrl = '';
+}
+
 return [
 
     /*
@@ -29,6 +34,20 @@ return [
     */
 
     'disks' => [
+        'product_images' => [
+            'driver' => 'local',
+            'root' => public_path('images/product'),
+            'url' => $catalogBaseUrl.'/images/product',
+            'visibility' => 'public',
+            'throw' => true,
+        ],
+        'category_images' => [
+            'driver' => 'local',
+            'root' => public_path('images/category'),
+            'url' => $catalogBaseUrl.'/images/category',
+            'visibility' => 'public',
+            'throw' => true,
+        ],
 
         'local' => [
             'driver' => 'local',

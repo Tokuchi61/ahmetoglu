@@ -32,14 +32,18 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6 lg:gap-4">
                     @foreach($categories as $category)
-                        <a href="#urunler" class="group flex flex-col items-center rounded-lg border border-slate-200 bg-white px-3 pt-4 pb-5 text-center transition-colors hover:border-electric hover:bg-blue-50/40">
+                        <a href="{{ is_array($category) ? '#urunler' : route('catalog.index', $category->slug) }}" class="group min-w-0 wrap-anywhere flex flex-col items-center rounded-lg border border-slate-200 bg-white px-3 pt-4 pb-5 text-center transition-colors hover:border-electric hover:bg-blue-50/40">
+                            @if(!is_array($category) && $category->coverUrl())
+                                <img src="{{ $category->coverUrl() }}" alt="" width="220" height="176" loading="lazy" class="aspect-[5/4] w-full max-w-44 object-contain" />
+                            @elseif(is_array($category))
                             <x-site.product-art :type="$category['type']" :uid="'category-'.$loop->index" class="aspect-[5/4] w-full max-w-44" />
+                            @endif
                             <h3 class="mt-3 text-sm leading-5 font-semibold">{{ $category['name'] }}</h3>
                             <span class="mt-3 flex items-center gap-2 text-xs text-slate-500 group-hover:text-electric">Keşfedin<x-site.icon class="size-3.5" /></span>
                         </a>
                     @endforeach
                 </div>
-                <p class="mt-5 text-xs leading-5 text-slate-500">Ürün grupları ve görseller örnek sunumdur. Güncel ürün ve tedarik bilgisi için bizimle iletişime geçin.</p>
+                @if(is_array($categories))<p class="mt-5 text-xs leading-5 text-slate-500">Ürün grupları ve görseller örnek sunumdur. Güncel ürün ve tedarik bilgisi için bizimle iletişime geçin.</p>@endif
             </div>
         </section>
 
@@ -71,9 +75,18 @@
                     <a href="#iletisim" class="inline-flex min-h-11 items-center gap-3 text-sm font-semibold text-electric">Ürün danışın<x-site.icon class="size-4" /></a>
                 </div>
                 <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                    @foreach($products as $product)<x-site.product-card :product="$product" :index="$loop->index" :image="$branding->imageUrl('default_product_image')" />@endforeach
+                    @foreach($products as $product)
+                        @if(is_array($product))
+                        <x-site.product-card :product="$product" :index="$loop->index" :image="$branding->imageUrl('default_product_image')" />
+                        @else
+                            <x-site.catalog-item :product="$product" :branding="$branding" />
+                        @endif
+                    @endforeach
                 </div>
-                <p class="mt-5 text-xs leading-5 text-slate-500">Örnek ürün seçkisidir; satış kataloğu değildir. Model, teknik özellik ve bulunabilirlik bilgisi için bize ulaşın.</p>
+                @if(is_array($products))<p class="mt-5 text-xs leading-5 text-slate-500">Örnek ürün seçkisidir; satış kataloğu değildir. Model, teknik özellik ve bulunabilirlik bilgisi için bize ulaşın.</p>
+                @else
+                    <a class="mt-5 inline-flex min-h-11 items-center font-semibold text-electric" href="{{ route('catalog.index') }}">Tüm ürünleri inceleyin →</a>
+                @endif
             </div>
         </section>
 

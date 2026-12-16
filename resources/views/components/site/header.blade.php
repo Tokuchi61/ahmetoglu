@@ -16,7 +16,7 @@
                 <ul class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm font-medium">
                     <li><a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif class="py-4 hover:text-electric aria-[current=page]:text-electric">Ana Sayfa</a></li>
                     @foreach($navigationPages as $navigationPage)
-                        <li><a href="{{ route('pages.show', $navigationPage->slug) }}" @if(request()->route('slug') === $navigationPage->slug) aria-current="page" @endif class="inline-flex min-h-11 max-w-48 items-center py-2 wrap-anywhere hover:text-electric aria-[current=page]:text-electric">{{ $navigationPage->title }}</a></li>
+                        <li><a href="{{ route('pages.show', $navigationPage->slug) }}" @if(request()->routeIs('pages.show') && request()->route('slug') === $navigationPage->slug) aria-current="page" @endif class="inline-flex min-h-11 max-w-48 items-center py-2 wrap-anywhere hover:text-electric aria-[current=page]:text-electric">{{ $navigationPage->title }}</a></li>
                     @endforeach
                     <li><a href="{{ route('contact.show') }}" @if(request()->routeIs('contact.*')) aria-current="page" @endif class="py-4 hover:text-electric aria-[current=page]:text-electric">İletişim</a></li>
                 </ul>

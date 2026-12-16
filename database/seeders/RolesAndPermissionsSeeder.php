@@ -22,7 +22,7 @@ class RolesAndPermissionsSeeder extends Seeder
             }
         }
 
-        $this->call(PagePermissionsSeeder::class);
+        $this->call([PagePermissionsSeeder::class, CatalogPermissionsSeeder::class]);
 
         $this->ensureRole(User::SUPER_ADMIN);
 

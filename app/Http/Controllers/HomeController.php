@@ -2,12 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
 {
     public function __invoke(): View
     {
+        if (Category::withTrashed()->exists()) {
+            $categories = Category::publiclyVisible()->whereNull('parent_id')->with('media')->orderBy('sort_order')->limit(6)->get();
+            $products = Product::publiclyVisible()->with('media')->orderByDesc('is_featured')->orderBy('sort_order')->limit(4)->get();
+
+            return view('home', compact('categories', 'products'));
+        }
         $categories = [
             ['name' => 'Kablo ve İletkenler', 'description' => 'Enerjinin her noktaya güvenle ulaşması için.', 'type' => 'cable'],
             ['name' => 'Şalt Malzemeleri', 'description' => 'Kontrol, koruma ve kesintisiz çalışma.', 'type' => 'breaker'],

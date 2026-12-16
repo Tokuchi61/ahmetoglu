@@ -2,7 +2,7 @@
 
 ## Bağımlılık ilkesi
 
-Tasarım becerileri uygulama paketleri değildir. Bu görevde `composer.json`, `composer.lock`, `package.json` ve `package-lock.json` değiştirilmedi; üretim veya proje geliştirme bağımlılığı eklenmedi. Kurulum araçlarının geçici önbelleği ve uygulama dışındaki CLI derleme bağımlılıkları dağıtımın parçası değildir.
+Tasarım becerileri uygulama paketleri değildir. Tasarım becerileri kurulurken `composer.json`, `composer.lock`, `package.json` ve `package-lock.json` değiştirilmedi; üretim veya proje geliştirme bağımlılığı eklenmedi. Kurulum araçlarının geçici önbelleği ve uygulama dışındaki CLI derleme bağımlılıkları dağıtımın parçası değildir.
 
 Kurulu sürümler kurulum incelemesinde `composer show --direct` ve yerel paket dosyaları üzerinden doğrulandı:
 
@@ -10,6 +10,9 @@ Kurulu sürümler kurulum incelemesinde `composer show --direct` ve yerel paket 
 | --- | --- | --- |
 | Laravel | 13.47.0 | Uygulama çatısı |
 | Filament | 5.12.6 | Yönetim paneli |
+| Spatie Media Library | 11.25.0 | Katalog medyası |
+| Filament Spatie Media Library eklentisi | 5.12.6 | Görsel alanları |
+| Spatie Sluggable | 3.8.1 | Kalıcı bağlantılar |
 | Laravel Boost | 2.11.1 | Yönergeler, beceriler ve MCP |
 | Tailwind CSS | 4.3.5 | UI yardımcı sınıfları |
 | `@tailwindcss/vite` | 4.3.5 | Vite bütünleşmesi |

@@ -8,11 +8,14 @@
     "require": {
         "php": "^8.3",
         "filament/filament": "5.*",
+        "filament/spatie-laravel-media-library-plugin": "5.12.6",
         "filament/spatie-laravel-settings-plugin": "5.*",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
+        "spatie/laravel-medialibrary": "~11.25.0",
         "spatie/laravel-permission": "^8.6",
-        "spatie/laravel-settings": "^3.10"
+        "spatie/laravel-settings": "^3.10",
+        "spatie/laravel-sluggable": "~3.0"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

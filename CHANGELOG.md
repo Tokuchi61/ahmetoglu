@@ -10,6 +10,11 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Ürün Yönetimi altında hiyerarşik kategoriler, ürünler, özellik tanımları ve şablonlar için dört kaynak, 28 izin, filtreler, sütun tercihleri, işlem sahipleri ve çöp kutusu eklendi.
+- Ürün formunda isteğe bağlı ve sıralanabilir özellikler ayrı product_attributes tablosuna bağlandı. Hazır ad önerileri ve onaylı şablon kopyaları mevcut ürünlerden bağımsızdır.
+- Spatie Sluggable, Media Library ve Filament medya eklentisiyle benzersiz bağlantılar, kapaklar, sıralı galeri ve medya kimliği başına ayrı dizinler eklendi. Kurulum ve saklama adımları README içinde açıklandı.
+- Ana sayfa ve alt bölüm kategori verilerine bağlandı. Katalog, kategori ve ürün detay sayfaları pasif veya silinmiş dalları gizler. Katalog için Pest kapsamı genişletildi.
+
 - Dinamik sayfalara bağımsız “Menüde göster” ve “Footer’da göster” seçenekleri, tablo sütunları ve görünürlük filtreleri eklendi. Yalnızca yayında ve silinmemiş seçili sayfalar ilgili alanda görünür; iki seçenek de kapalı başlar. Mevcut içerik ve doğrudan sayfa adresleri korunur.
 - Menü/footer seçimi, yayın ve çöp kutusu koşulları ile panelde kayıt işlemleri için yedi senaryo eklendi. Tam paket 229 test / 1349 doğrulama ile geçti; Pint ve üretim derlemesi başarılı. Görünürlük migration'ı yerelde uygulandı.
 - Sayfalar grubuna ayrı oluşturma/düzenleme sayfaları, benzersiz slug, temizlenen yerel HTML editörü, pasif başlangıç, SEO alanları, filtre/sıralama/sütun tercihleri ve izin denetimli çöp kutusu içeren PageResource eklendi. Aktif ve silinmemiş içerikler `/sayfa/{slug}` adresinden yayımlanır ve ortak gezinmede görünür.
@@ -35,7 +40,7 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 - Masaüstü ve mobil üst menüden sabit kurumsal tanıtım, ürün grupları ve referans bağlantıları kaldırıldı. Ana Sayfa, İletişim ve menü için seçilen dinamik sayfalar bırakıldı; dinamik bağlantılar açılır kurumsal menü yerine doğrudan listelenir.
 - Footer hızlı bağlantıları da Ana Sayfa, İletişim ve footer için seçilmiş sayfalarla sınırlandı; sabit bölüm kısayolları kaldırıldı.
-- Üst/alt site alanları ve ayar hazırlığı ana sayfa, iletişim ve dinamik sayfalarda ortaklaştırıldı. Canonical/OG adresleri geçerli sayfaya göre üretilir. SMTP zaman aşımı 15 saniye olarak sınırlandı. Ürün ve kategori modüllerine başlanmadı.
+- Üst/alt site alanları ve ayar hazırlığı ana sayfa, iletişim ve dinamik sayfalarda ortaklaştırıldı. Canonical/OG adresleri geçerli sayfaya göre üretilir. SMTP zaman aşımı 15 saniye olarak sınırlandı.
 - Rol oluşturma ve düzenleme, açılır pencerelerden ayrı yerel Filament sayfalarına taşındı. İzinler kategorili, duyarlı onay kutusu bölümlerinde kategori bazlı tümünü seç/temizle eylemleriyle düzenlendi; mevcut izin atama yetkisi, guard kapsamı ve korunan rol kuralları korundu.
 - Gelecekteki Filament Resource'ları için tablo, filtre, tercih kalıcılığı ve izin denetimli SoftDeletes standartları mevcut Cursor proje kuralına eklendi. Rol/izin seeder'ı 32 izin tanımıyla, çöp kutusundaki yerleşik tanımları aynı kimlikle geri yükleyerek tekrar çalışabilir.
 - Kullanıcının kalıcı talimatıyla, doğrulanmış proje değişikliklerinin görev sonunda commit edilip GitHub'a otomatik gönderilmesi iş akışına eklendi. Gönderim hedefi açık kullanıcı onayıyla `Tokuchi61/ahmetoglu` deposunun `main` dalı olarak sabitlendi; bu hedef için tekrar onay istenmez; etiket ve sürüm yayımlama için ayrı onay şartı korunur.
@@ -46,6 +51,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 - Proje kuralları ve README, tasarım iş akışına yönlendirecek şekilde güncellendi. Laravel Boost becerileri, yönergeleri, MCP yapılandırması ve uygulama bağımlılıkları korundu.
 
 ### Güvenlik
+
+- PKSA-255c-td5d-vgjc için nette/php-generator 4.2.5 sürümüne yükseltildi. Katalog yüklemelerine dosya biçimi, boyut ve piksel sınırları eklendi.
 
 - Geri yükleme ve kalıcı silme işlemleri ayrı policy/izinlerle sınırlandırıldı; varsayılan Admin/Viewer yetkileri genişletilmedi. Son aktif Süper Yönetici ve sistem rolü korumaları kalıcı silmede de uygulanır. Silinen kullanıcıların panel erişimi engellenir; silinen rol ve izinler erişim vermez.
 - Ayar kayıtlarında sunucu tarafında izin denetimi, salt okunur erişim, Google Maps iframe izin listesi ve temizleme, sosyal URL/doğrulama kodu kontrolleri ve görsel dosya yolu manipülasyonuna karşı koruma eklendi. İndeksleme ve sosyal platformlar güvenli başlangıç için kapalıdır.

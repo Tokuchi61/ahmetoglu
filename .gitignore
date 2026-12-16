@@ -66,6 +66,8 @@ __pycache__/
 /public/hot
 /public/js/filament
 /public/storage
+/public/images/product/
+/public/images/category/
 /bootstrap/cache/*
 !/bootstrap/cache/.gitignore
 /storage/**

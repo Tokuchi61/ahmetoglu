@@ -3,8 +3,12 @@
 namespace App\Providers;
 
 use App\Http\Requests\StoreContactRequest;
+use App\Models\AttributeDefinition;
+use App\Models\AttributeTemplate;
+use App\Models\Category;
 use App\Models\Page;
 use App\Models\Permission;
+use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
 use App\Observers\RoleObserver;
@@ -36,7 +40,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Role::class, RolePolicy::class);
         Gate::policy(Permission::class, PermissionPolicy::class);
         Gate::policy(Page::class, PagePolicy::class);
-        View::composer(['home', 'contact', 'pages.show'], PublicSiteComposer::class);
+        View::composer(['home', 'contact', 'pages.show', 'catalog'], PublicSiteComposer::class);
+        View::composer('components.site.footer', function (\Illuminate\View\View $view): void {
+            $view->with('catalogGroups', Category::whereNull('parent_id')->where('is_active', true)->orderBy('sort_order')->orderBy('name')->limit(4)->get(['name', 'slug']));
+        });
         RateLimiter::for('contact', fn (Request $request): Limit => Limit::perMinute(3)
             ->by($request->ip())
             ->response(fn (Request $request, array $headers): Response => response()->view('contact', [
@@ -57,6 +64,14 @@ class AppServiceProvider extends ServiceProvider
                 return false;
             }
 
+            if ($record instanceof Product || $record instanceof Category || $record instanceof AttributeTemplate || $record instanceof AttributeDefinition) {
+                if ((in_array($ability, ['forceDelete', 'restore'], true) && ! $record->trashed()) || (in_array($ability, ['update', 'delete'], true) && $record->trashed())) {
+                    return false;
+                }
+                if ($ability === 'forceDelete' && $record instanceof Category && $record->children()->withTrashed()->exists()) {
+                    return false;
+                }
+            }
             if ($user->hasRole(User::SUPER_ADMIN, 'web')) {
                 return true;
             }

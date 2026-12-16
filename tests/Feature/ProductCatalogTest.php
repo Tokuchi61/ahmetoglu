@@ -1,0 +1,52 @@
+<?php
+
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
+
+uses(RefreshDatabase::class);
+test('üst kategori kapanınca alt dal ve ürün bağlantıları gizlenir', function () {
+    $root = Category::factory()->create(['is_active' => true]);
+    $child = Category::factory()->for($root, 'parent')->create(['is_active' => true]);
+    $leaf = Category::factory()->for($child, 'parent')->create(['is_active' => true]);
+    $product = Product::factory()->create(['is_active' => true, 'description' => '<script>bad()</script><p>Açıklama</p>', 'meta_title' => 'Özel başlık']);
+    $product->categories()->attach($leaf);
+    $product->specifications()->create(['name' => 'Boy', 'value' => '2 Metre']);
+    $url = route('catalog.show', $product->slug);
+    $this->get($url)->assertOk()->assertSee('2 Metre')->assertSee('Özel başlık')->assertDontSee('bad()');
+    $this->get(route('catalog.index', $root->slug))->assertOk()->assertSee($product->name);
+    $this->get('/')->assertOk()->assertSee($product->name);
+    expect(fn () => $root->update(['parent_id' => $leaf->id]))->toThrow(ValidationException::class);
+    $root->refresh()->update(['is_active' => false]);
+    $this->get($url)->assertNotFound();
+    $this->get(route('catalog.index', $leaf->slug))->assertNotFound();
+    $this->get('/')->assertDontSee($product->name)->assertDontSee($root->name);
+    $this->get(route('catalog.index'))->assertOk()->assertDontSee($root->name);
+    $root->update(['is_active' => true]);
+    $child->delete();
+    $this->get($url)->assertNotFound();
+    $product->categories()->attach($root);
+    $this->get($url)->assertOk()->assertDontSee($leaf->name);
+    $child->restore();
+    $this->get($url)->assertOk()->assertSee($leaf->name);
+});
+test('ürün işlem sahipleri ve bağımsız özellikleri silme ve geri alma boyunca korunur', function () {
+    $author = User::factory()->create();
+    $this->actingAs($author);
+    $product = Product::factory()->create(['name' => 'Bakır Kablo']);
+    $product->specifications()->create(['name' => 'Boy', 'value' => '3 Metre']);
+    $editor = User::factory()->create();
+    $this->actingAs($editor);
+    $product->update(['name' => 'Yeni ad']);
+    $product->delete();
+    expect($product->refresh()->created_by)->toBe($author->id)->and($product->updated_by)->toBe($editor->id)->and($product->deleted_by)->toBe($editor->id);
+    $copy = Product::factory()->create(['name' => 'Bakır Kablo']);
+    expect($copy->slug)->not->toBe($product->slug)->and($copy->specifications)->toBeEmpty();
+    $product->restore();
+    expect($product->refresh()->deleted_by)->toBeNull()->and($product->specifications->sole()->value)->toBe('3 Metre');
+    $product->delete();
+    $product->forceDelete();
+    $this->assertDatabaseCount('product_attributes', 0);
+});

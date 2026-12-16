@@ -10,7 +10,7 @@ Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır
 
 Beş mevcut Settings grubu kullanılır. Site adı/slogan/tanıtım/telif, logolar/favicon/paylaşım ve varsayılan ürün görselleri, iletişim/saatler, aktif sosyal medya ve SEO alanları panelden yönetilir. Boş iletişim alanlarına sahte bilgiler eklenmez. Harita yayımlanırken yeniden temizlenir; metinler kaçışlanır, telefon/e-posta ve dış bağlantılar denetlenir. İndeksleme ve bakım modu mevcut middleware ile çalışır.
 
-Kategoriler, ürünler ve referans alanındaki uygulama örnekleri yalnızca geçici sunum verisidir; veritabanına yazılmaz. Gerçek stok, fiyat, müşteri veya tamamlanmış proje iddiası içermez. Ürün/kategori arka ucu ve e-ticaret henüz uygulanmadı. Ana görsel yapay zekâyla üretilmiş temsili bir elektrik panosudur. Sistem yazı tipleri ve yerel WebP/SVG varlıkları kullanılır; yeni bağımlılık gerekmez. Değişikliklerden sonra `npm run build` çalıştırın.
+İlk kategori eklenene kadar ana sayfadaki kategori ve ürün örnekleri geçici sunum verisidir. Referans örnekleri de veritabanına yazılmaz. Gerçek stok, fiyat, müşteri veya tamamlanmış proje iddiası içermez. Katalog yalnızca ürün tanıtımı içindir. Ana görsel yapay zekâyla üretilmiş temsili bir elektrik panosudur. Sistem yazı tipleri ve yerel WebP/SVG varlıkları kullanılır; yeni bağımlılık gerekmez. Değişikliklerden sonra `npm run build` çalıştırın.
 
 ## Dinamik sayfalar
 
@@ -31,7 +31,7 @@ php artisan permission:cache-reset --no-interaction
 npm run build
 ```
 
-Bu dar kapsamlı seeder yalnızca yedi sayfa iznini hazırlar, rol atamalarını değiştirmez. Genel `RolesAndPermissionsSeeder` da aynı seeder'ı çağırır; toplam izin sayısı 39'dur. Yerel migration ve sayfa izinleri uygulandı; örnek sayfa veya kullanıcı oluşturulmadı.
+Bu dar kapsamlı seeder yalnızca yedi sayfa iznini hazırlar, rol atamalarını değiştirmez. Genel `RolesAndPermissionsSeeder` da aynı seeder'ı çağırır; katalog dahil toplam 67 izin tanımı vardır. Yerel migration ve sayfa izinleri uygulandı; örnek sayfa veya kullanıcı oluşturulmadı.
 
 ## İletişim sayfası ve e-posta
 
@@ -263,3 +263,23 @@ git log -1 --oneline "v$version"
 **Kullanıcının kalıcı talimatı gereği, projeyi değiştiren her görev sonunda tamamlanmış çalışma commit edilip GitHub'a gönderilir; dal gönderimi için yeniden onay sorulmaz.** Önce farklar ve hassas veri kapsamı incelenir, gerekli testler ve Pint başarıyla tamamlanır; uzak referanslar alınır ve yeni geçmiş varsa korunarak bütünleştirilir. Doğrulanmış tamamlanmış çalışma, `https://github.com/Tokuchi61/ahmetoglu.git` adresindeki `origin` deposunun `main` dalına normal push ile gönderilir ve uzak commit doğrulanır. Tamamlanmamış veya başarısız kontrolleri olan iş gönderilmez; engeller açıkça raporlanır. Salt okunur görevler boş commit oluşturmaz. Kullanıcı bu yetkiyi kaldırabilir veya daraltabilir. Etiket gönderimi ve GitHub sürüm yayını ayrıca açık onay gerektirir.
 
 GitHub sürümü oluşturmak ayrıca yayımlama adımıdır. Etiket ve sürüm numarası `VERSION` ile aynı olmalı; Türkçe başlık `Sürüm <sürüm> — <açıklama>` biçiminde, Türkçe sürüm notları ise aynı sürümün değişiklik günlüğü kaydıyla uyumlu olmalıdır. Gönderim veya yayımlama gerçekleşmediyse gerçekleşmiş gibi raporlanmaz.
+
+## Ürün yönetimi
+
+Kurulumda PHP GD ve WebP desteği gerekir. Uygulama adresini protokolüyle birlikte APP_URL içinde tanımlayın. Web sunucusunun belge kökü public olmalıdır. Dağıtımda şu komutları çalıştırın.
+
+```shell
+composer install --no-interaction
+php artisan migrate --no-interaction
+php artisan db:seed --class=CatalogPermissionsSeeder --no-interaction
+php artisan db:seed --class=ProductAttributeSeeder --no-interaction
+npm run build
+```
+
+**Ürün Yönetimi** grubunda Ürünler, Kategoriler, Özellik tanımları ve Özellik şablonları bulunur. Her kaynağın listeleme, görüntüleme, oluşturma, düzenleme, silme, geri yükleme ve kalıcı silme izinleri ayrıdır. Katalog izinlerini hazırlamak mevcut rollere yetki vermez.
+
+1. Kategoriyi oluşturun. Üst kategori seçimi isteğe bağlıdır. Alt kategorileri olan bir kategoriyi kalıcı silmeden önce alt kayıtları taşıyın veya kalıcı silin.
+2. Ürün adı, benzersiz kod ve kategorileri girin. Oluşturmada bağlantı boş bırakılırsa addan türetilir. Ürünün ve en az bir kategori yolunun tamamının aktif olması gerekir. Silinmiş veya pasif bir üst kategori o dalı gizler. Bir başka açık daldaki ürün görünür kalır.
+3. Özellikler sekmesini boş bırakabilirsiniz. **Özellik ekle** ile hazır ad seçin veya kendiniz yazın. Örneğin Boy için 2 Metre girin. Son seeder yalnızca Renk, Boy, Genişlik, Ağırlık ve Malzeme önerilerini hazırlar. Adlar, değerler ve sıra her ürüne ait product_attributes satırlarında saklanır. Şablon uygulama onaylıdır. Kaydetmeden önce değerleri değiştirebilir veya satırları kaldırabilirsiniz. Sonraki tanım ve şablon değişiklikleri kayıtlı ürünleri etkilemez.
+4. Kapak ve sıralanabilir galeride JPEG, PNG ve WebP kabul edilir. Dosya başına sınır 5 MB ve 5000 × 5000 pikseldir. Ürünler public/images/product/{product_id}/{media_id}/{filename}, kategoriler public/images/category/{category_id}/{media_id}/{filename} altında tutulur. Dönüşümler ve farklı ekran boyutları için üretilen dosyalar aynı medya klasöründedir. İki dizin de yazılabilir olmalı ve dağıtım sırasında korunmalıdır. Dosyalar herkese açık olduğundan gizli içerik yüklemeyin. Çöp kutusu dosyaları korur. İlerideki yedeklerde iki dizini ve medya kayıtlarını veritabanıyla birlikte koruyun.
+5. Ziyaretçiler /urunler, /urunler/{slug} ve /urun/{slug} üzerinden kataloğa ulaşır. Ana sayfada önce öne çıkarılan ürünler, ardından sıra değerine göre diğer ürünler listelenir.
