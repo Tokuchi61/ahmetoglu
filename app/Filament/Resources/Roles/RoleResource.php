@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Roles;
 
 use App\Filament\Resources\Permissions\PermissionResource;
+use App\Filament\Resources\Roles\Pages\CreateRole;
+use App\Filament\Resources\Roles\Pages\EditRole;
 use App\Filament\Resources\Roles\Pages\ManageRoles;
 use App\Models\Permission;
 use App\Models\Role;
@@ -14,9 +16,10 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
-use Filament\Forms\Components\Select;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -25,6 +28,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -52,21 +56,68 @@ class RoleResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([
-            TextInput::make('name')->label('Rol adı')->required()->maxLength(255)
-                ->disabled(fn (?Role $record): bool => $record?->name === User::SUPER_ADMIN)
-                ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('guard_name', 'web'))
-                ->rules([Rule::notIn([User::SUPER_ADMIN])]),
-            Select::make('permissions')->label('İzinler')->multiple()->searchable()
-                ->options(fn (): array => Permission::query()->where('guard_name', 'web')->get()->mapWithKeys(fn (Permission $permission): array => [$permission->id => PermissionResource::permissionLabel($permission->name)])->all())
-                ->visible(fn (): bool => Gate::allows('roles.assignPermissions')),
+        return $schema->columns(1)->components([
+            Section::make('Rol bilgileri')
+                ->description('Rolü tanımlayın, ardından bu role verilecek izinleri seçin.')
+                ->icon(Heroicon::OutlinedShieldCheck)
+                ->schema([
+                    TextInput::make('name')->label('Rol adı')->validationAttribute('rol adı')
+                        ->required()->maxLength(255)->autocomplete('off')
+                        ->disabled(fn (?Role $record): bool => $record?->name === User::SUPER_ADMIN)
+                        ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('guard_name', 'web'))
+                        ->rules([Rule::notIn([User::SUPER_ADMIN])]),
+                ]),
+            Section::make('Rol izinleri')
+                ->description('İzinler işlem alanına göre gruplandırılmıştır. Her kategoriyi ayrı ayrı seçebilir veya temizleyebilirsiniz.')
+                ->icon(Heroicon::OutlinedKey)
+                ->visible(fn (): bool => Gate::allows('roles.assignPermissions'))
+                ->columns(['default' => 1, 'xl' => 2])
+                ->schema(fn (): array => static::permissionSections()),
         ]);
+    }
+
+    /** @return array<Section> */
+    public static function permissionSections(): array
+    {
+        $labels = [
+            'panel' => 'Yönetim paneli', 'users' => 'Kullanıcı yönetimi',
+            'roles' => 'Rol yönetimi', 'permissions' => 'İzin yönetimi',
+            'settings_general' => 'Genel Ayarlar', 'settings_branding' => 'Kurumsal Kimlik',
+            'settings_contact' => 'İletişim Ayarları', 'settings_social_media' => 'Sosyal Medya',
+            'settings_seo' => 'SEO Ayarları',
+        ];
+
+        return Permission::query()->where('guard_name', 'web')->orderBy('name')->get()
+            ->groupBy(fn (Permission $permission): string => static::permissionCategory($permission->name))
+            ->map(fn (Collection $permissions, string $category): Section => Section::make($labels[$category] ?? 'Diğer izinler: '.$category)
+                ->description($permissions->count().' izin')
+                ->compact()
+                ->schema([
+                    CheckboxList::make('permission_groups.'.$category)->label('İzin seçimi')
+                        ->options($permissions->mapWithKeys(fn (Permission $permission): array => [$permission->id => PermissionResource::permissionLabel($permission->name)])->all())
+                        ->columns(['default' => 1, 'md' => 2])->bulkToggleable()
+                        ->selectAllAction(fn (Action $action): Action => $action->label('Tümünü seç'))
+                        ->deselectAllAction(fn (Action $action): Action => $action->label('Seçimi temizle'))
+                        ->nestedRecursiveRules([Rule::in($permissions->modelKeys())]),
+                ]))->values()->all();
+    }
+
+    public static function permissionCategory(string $name): string
+    {
+        $parts = explode('.', $name);
+
+        return $parts[0] === 'settings' ? 'settings_'.($parts[1] ?? 'other') : $parts[0];
     }
 
     /** @param array<string, mixed> $data */
     public static function saveRole(array $data, ?Role $record = null): Role
     {
         Gate::authorize($record ? 'update' : 'create', $record ?? Role::class);
+
+        if (array_key_exists('permission_groups', $data)) {
+            Gate::authorize('roles.assignPermissions');
+            $data['permissions'] = collect($data['permission_groups'])->flatten()->unique()->values()->all();
+        }
 
         return DB::transaction(function () use ($data, $record): Role {
             if (array_key_exists('permissions', $data)) {
@@ -112,18 +163,20 @@ class RoleResource extends Resource
                         false: fn (Builder $query): Builder => $query->whereDoesntHave('users'),
                     ),
             ])->recordActions([
-            ViewAction::make(),
-            EditAction::make()
-                ->mutateRecordDataUsing(fn (array $data, Role $record): array => [...$data, 'permissions' => $record->permissions()->pluck('permissions.id')->all()])
-                ->using(fn (Role $record, array $data): Role => static::saveRole($data, $record)),
-            DeleteAction::make(),
-            RestoreAction::make()->label('Geri yükle')->authorize(fn (Role $record): bool => Gate::allows('restore', $record)),
-            ForceDeleteAction::make()->label('Kalıcı sil')->authorize(fn (Role $record): bool => Gate::allows('forceDelete', $record)),
-        ]);
+                ViewAction::make(),
+                EditAction::make()->url(fn (Role $record): string => static::getUrl('edit', ['record' => $record])),
+                DeleteAction::make(),
+                RestoreAction::make()->label('Geri yükle')->authorize(fn (Role $record): bool => Gate::allows('restore', $record)),
+                ForceDeleteAction::make()->label('Kalıcı sil')->authorize(fn (Role $record): bool => Gate::allows('forceDelete', $record)),
+            ]);
     }
 
     public static function getPages(): array
     {
-        return ['index' => ManageRoles::route('/')];
+        return [
+            'index' => ManageRoles::route('/'),
+            'create' => CreateRole::route('/create'),
+            'edit' => EditRole::route('/{record}/edit'),
+        ];
     }
 }

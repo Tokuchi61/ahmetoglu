@@ -1,6 +1,8 @@
 <?php
 
 use App\Filament\Resources\Permissions\Pages\ManagePermissions;
+use App\Filament\Resources\Roles\Pages\CreateRole;
+use App\Filament\Resources\Roles\Pages\EditRole;
 use App\Filament\Resources\Roles\Pages\ManageRoles;
 use App\Filament\Resources\Roles\RoleResource;
 use App\Filament\Resources\Users\Pages\ManageUsers;
@@ -112,15 +114,15 @@ test('super admins can create roles and synchronize permissions through the pane
     $permission = Permission::findOrCreate('users.view');
     $replacement = Permission::findOrCreate('users.update');
 
-    Livewire::test(ManageRoles::class)->callAction('create', data: [
-        'name' => 'Editor', 'permissions' => [$permission->id],
-    ])->assertHasNoFormErrors()->assertNotified();
+    Livewire::test(CreateRole::class)->fillForm([
+        'name' => 'Editor', 'permission_groups.users' => [$permission->id],
+    ])->call('create')->assertHasNoFormErrors()->assertNotified();
     $role = Role::findByName('Editor');
     expect($role->hasPermissionTo('users.view'))->toBeTrue();
 
-    Livewire::test(ManageRoles::class)->callAction(TestAction::make('edit')->table($role), data: [
-        'name' => 'Updated Editor', 'permissions' => [$replacement->id],
-    ])->assertHasNoFormErrors()->assertNotified();
+    Livewire::test(EditRole::class, ['record' => $role->id])->fillForm([
+        'name' => 'Updated Editor', 'permission_groups.users' => [$replacement->id],
+    ])->call('save')->assertHasNoFormErrors()->assertNotified();
 
     expect($role->fresh()->hasPermissionTo('users.view'))->toBeFalse();
     expect($role->fresh()->hasPermissionTo('users.update'))->toBeTrue();

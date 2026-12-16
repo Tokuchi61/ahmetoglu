@@ -79,6 +79,8 @@ php artisan permission:assign-role "Super Admin" USER_ID web --no-interaction
 
 Kullanıcı, rol ve izin listelerinde **Sütunlar** düğmesiyle görünür sütunlar ve sıraları yönetilir. Filtre ve sütun tercihleri Filament'in yerel oturum mekanizmasıyla her tablo için ayrı saklanır; tarayıcı oturumu sona erdiğinde kalıcılık garantisi yoktur. **Filtreleri sıfırla** eylemi başlangıç görünümüne döner.
 
+Rol oluşturma ve düzenleme açılır pencere yerine ayrı Filament sayfalarında açılır: `/admin/roles/create` ve `/admin/roles/{record}/edit`. İzinler yönetim paneli, kullanıcı, rol ve izin yönetimi ile beş site ayarı kategorisinde gösterilir. Kategorilerdeki yerel onay kutuları çok sütunlu duyarlı düzende sunulur; **Tümünü seç** ve **Seçimi temizle** yalnızca ilgili kategoriyi etkiler. Yeni izin alanları otomatik olarak kendi kategorilerinde görünür. İzin atama alanı yalnızca mevcut `roles.assignPermissions` yetkisine sahip kullanıcılar içindir; diğer yetkili rol editörlerinin mevcut izin atamaları korunur. Başka guard ve çöp kutusundaki roller düzenleme sayfasından açılmaz.
+
 - Kullanıcılar rol ve e-posta doğrulamasına göre filtrelenir.
 - Roller izin ve kullanıcı ataması durumuna göre filtrelenir.
 - İzinler kaynak grubu ve rol ataması durumuna göre filtrelenir.
