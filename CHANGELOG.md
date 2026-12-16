@@ -10,6 +10,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- İsteğe bağlı ProductCatalogSeeder ile üç kategori, her birine 15 ürün, ürün başına iki özellik ve aynı sırada iki temsili görsel eklendi. Kategori kapakları ve öne çıkan ürünler de oluşturulur. Tekrar çalıştırmada kayıtların çoğalmaması için Pest testi eklendi.
+
 - Ürün Yönetimi altında hiyerarşik kategoriler ve ürünler için iki kaynak, 14 izin, filtreler, sütun tercihleri, işlem sahipleri ve çöp kutusu eklendi.
 - Ürün formunda isteğe bağlı ve sıralanabilir özellikler ayrı product_attributes tablosuna bağlandı. Aynı ürüne birden fazla ad–değer satırı ve galeri görseli eklenebilir.
 - Spatie Sluggable, Media Library ve Filament medya eklentisiyle benzersiz bağlantılar, kapaklar, sıralı galeri ve medya kimliği başına ayrı dizinler eklendi. Kurulum ve saklama adımları README içinde açıklandı.

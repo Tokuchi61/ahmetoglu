@@ -284,3 +284,15 @@ npm run build
 3. Özellikler sekmesi isteğe bağlıdır. Her satır için **Özellik ekle** düğmesine basıp adı ve değeri girin. Örneğin aynı ürüne Renk için Mavi, Boy için 2 Metre yazabilirsiniz. Satırları sıralayabilir veya tek tek kaldırabilirsiniz. Her satır product_attributes tablosunda ilgili ürüne bağlıdır.
 4. Görseller sekmesinde birden fazla görsel seçebilirsiniz. Sürükleyerek sıralayın ve kaydedin. İlk görsel kapak olarak kullanılır. Kapağı kaldırırsanız sıradaki görsel kapak olur. Galeride JPEG, PNG ve WebP kabul edilir. Dosya başına sınır 5 MB ve 5000 × 5000 pikseldir. Ürünler storage/app/public/images/product/{product_id}/{media_id}/{filename}, kategoriler storage/app/public/images/category/{category_id}/{media_id}/{filename} altında tutulur. Web erişimi için public/storage bağlantısı gerekir. Bağlantı yoksa `php artisan storage:link --no-interaction` çalıştırın. Bu değişiklik eski test görsellerini taşımaz. Dönüşümler ve farklı ekran boyutları için üretilen dosyalar aynı medya klasöründedir. İki dizin de yazılabilir olmalı ve dağıtım sırasında korunmalıdır. Dosyalar herkese açık olduğundan gizli içerik yüklemeyin. Çöp kutusu dosyaları korur. İlerideki yedeklerde iki dizini ve medya kayıtlarını veritabanıyla birlikte koruyun.
 5. Ziyaretçiler /urunler, /urunler/{slug} ve /urun/{slug} üzerinden kataloğa ulaşır. Ana sayfada önce öne çıkarılan ürünler, ardından sıra değerine göre diğer ürünler listelenir.
+
+### Örnek ürün kataloğu
+
+Yerel geliştirme ortamında ürünleri ve kategorileri birlikte oluşturmak için aşağıdaki komutu çalıştırın. Genel kurulum bu seeder'ı çağırmaz.
+
+```shell
+php artisan db:seed --class=ProductCatalogSeeder --no-interaction
+```
+
+Kablo ve İletkenler, Şalt Malzemeleri ve Aydınlatma kategorilerinin her birine 15 aktif örnek ürün eklenir. Her üründe iki özellik, ortak kapak ve ikinci bir pano görseli bulunur. Her kategorinin ilk ürünü öne çıkar. Görseller temsilidir ve her ürüne ayrı medya kaydı olarak kopyalanır.
+
+Komut kategori bağlantısını ve DEMO- ile başlayan ürün kodlarını eşleştirir. Bu değerler değişmediği sürece tekrar çalıştırmak kayıtları çoğaltmaz. Mevcut ürün adlarını ve özelliklerini değiştirmez, çöp kutusundaki kayıtları geri yüklemez. Eksik örnek görselleri yeniden ekleyebilir. İlk çalıştırmada küçük görseller ve farklı ekran boyutları için dosyalar üretildiğinden işlem birkaç dakika sürebilir.
