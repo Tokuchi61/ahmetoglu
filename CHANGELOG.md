@@ -20,6 +20,7 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Kullanıcının kalıcı talimatıyla, doğrulanmış proje değişikliklerinin görev sonunda commit edilip GitHub'a otomatik gönderilmesi iş akışına eklendi. Dal gönderiminde tekrar onay istenmez; etiket ve sürüm yayımlama için ayrı onay şartı korunur.
 - Beş ayrı ayar sayfası, yerel Filament 5 Tabs kullanan tek “Site Ayarları” sayfasında birleştirildi. Bölümler, duyarlı sütunlar, simgeler, açıklamalar, görsel önizlemeleri ve kompakt haftalık saat satırları eklendi; aktif gruba özel kaydetme eylemi ve sekmeler arası taslak koruması uygulandı.
 - Grup görüntüleme/güncelleme izinleri birleşik sayfada korundu; izinsiz sekmeler ve verileri yüklenmez. Grup bazında sunucu doğrulaması, kayıt izolasyonu, taslak görseller ve yetki kaldırma senaryoları yeni testlerle kapsandı. Settings sınıfları, migration'lar, kayıtlı değerler ve bağımlılıklar değiştirilmedi.
 - Rol/izin seeder'ı on yeni ayar iznini tekrar çalıştırılabilir biçimde oluşturacak şekilde genişletildi; varsayılan Admin ve Viewer rollerine ek yetki verilmedi. Kurulum, kullanım ve dağıtım adımları README içinde belgelendi.

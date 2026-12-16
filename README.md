@@ -192,6 +192,6 @@ git show "v${version}:CHANGELOG.md"
 git log -1 --oneline "v$version"
 ```
 
-**GitHub'a dal veya etiket göndermeden önce açık kullanıcı onayı alınır.** Onaydan sonra uzak referanslar yeniden incelenir; yeni bir geçmiş varsa korunarak bütünleştirilir. Gönderim yalnızca gözden geçirilmiş commit ve ilgili etiketle sınırlandırılır. İlk gönderimin ardından GitHub'da varsayılan dalın `main` olduğu doğrulanır.
+**Kullanıcının kalıcı talimatı gereği, projeyi değiştiren her görev sonunda tamamlanmış çalışma commit edilip GitHub'a gönderilir; dal gönderimi için yeniden onay sorulmaz.** Önce farklar ve hassas veri kapsamı incelenir, gerekli testler ve Pint başarıyla tamamlanır; uzak referanslar alınır ve yeni geçmiş varsa korunarak bütünleştirilir. Yalnızca doğrulanmış işin bulunduğu dal, `origin` üzerindeki aynı adlı dala normal push ile gönderilir ve uzak commit doğrulanır. Tamamlanmamış veya başarısız kontrolleri olan iş gönderilmez; engeller açıkça raporlanır. Salt okunur görevler boş commit oluşturmaz. Kullanıcı bu yetkiyi kaldırabilir veya daraltabilir. Etiket gönderimi ve GitHub sürüm yayını ayrıca açık onay gerektirir.
 
 GitHub sürümü oluşturmak ayrıca yayımlama adımıdır. Etiket ve sürüm numarası `VERSION` ile aynı olmalı; Türkçe başlık `Sürüm <sürüm> — <açıklama>` biçiminde, Türkçe sürüm notları ise aynı sürümün değişiklik günlüğü kaydıyla uyumlu olmalıdır. Gönderim veya yayımlama gerçekleşmediyse gerçekleşmiş gibi raporlanmaz.

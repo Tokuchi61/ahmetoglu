@@ -17,4 +17,4 @@ alwaysApply: true
 - Create an annotated tag vMAJOR.MINOR.PATCH on that release commit, using Turkish annotation text. Confirm that the tagged VERSION and latest released changelog heading match the tag.
 - Never retroactively modify a published version, its changelog entry, release commit, tag, or release notes. Record corrections in a subsequent release.
 - GitHub release tag, version, Turkish title, and Turkish notes must match the same release commit and changelog entry. Local tags are not proof of GitHub publication. Report publication status accurately.
-- Follow git.mdc: do not push or publish before explicit user approval, and never force-push or overwrite remote history.
+- Follow git.mdc: verified task-branch pushes have standing user approval at task completion. Publishing tags and GitHub releases still requires separate explicit approval. Never force-push or overwrite remote history.

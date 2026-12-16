@@ -120,7 +120,7 @@ Windows Git checkout'u CRLF üretebildiğinden ham dosya özeti farklı olabilir
 4. Diğer iki beceri için yukarıdaki `skills add` komutlarında kaynak commit'ini bilinçli olarak güncelleyin. Hedef, beceri adı ve `--copy --no-gitignore` seçenekleri korunur. Beklenmeyen dosyalar varsa kurulumu durdurun.
 5. Kaynak farklarını ve yerel değişiklikleri inceleyin; lisansları, referans özetlerini, `skills-lock.json` ve bu kaydı güncel tutun. Boost dosyalarının özetlerini önce/sonra karşılaştırın.
 6. Keşif, Python aramaları, ilgili testler ve Pint kontrollerini tekrarlayın. Değişiklikleri `Yayımlanmamış` altında kaydedin; tamamlanmamış UI doğrulamasını tamamlandı olarak yazmayın.
-7. Türkçe commit hazırlayın. Sürüm sonlandırılmadıkça `VERSION` değişmez; GitHub'a gönderim ve yeni sürüm yayını ayrıca onay gerektirir.
+7. Türkçe commit hazırlayın. Sürüm sonlandırılmadıkça `VERSION` değişmez. Kullanıcının kalıcı onayıyla, doğrulanmış görev dalı iş sonunda GitHub'a gönderilir; etiket gönderimi ve yeni sürüm yayını ayrıca onay gerektirir.
 
 ## Doğrulama ve elle yapılacak kontrol
 
