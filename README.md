@@ -100,8 +100,11 @@ Bağımsız Cursor kuralları:
 | `.cursor/rules/workflow.mdc` | Görev öncesi ve sonrası zorunlu iş akışı |
 | `.cursor/rules/git.mdc` | Güvenli Git kullanımı ve gönderim onayı |
 | `.cursor/rules/versioning.mdc` | Semantik sürümleme ve değişiklik günlüğü |
+| `.cursor/rules/design.mdc` | İlgili frontend dosyalarına otomatik bağlanan tasarım ilkeleri |
 
-Dört dosyanın da ön bilgisinde `alwaysApply: true` bulunur. Cursor'da projeyi açtıktan sonra proje kuralları ayarlarında dört dosyanın listelendiğini ve **Always Apply** olarak göründüğünü doğrulayın. Dosya biçiminin denetlenmesi, editör arayüzündeki tanınmanın gözlemlendiği anlamına gelmez. Bu kurallar Laravel Boost tarafından üretilen yönerge ve becerilerden ayrıdır; Boost dosyaları değiştirilerek yönetilmez. Diğer ajan ortamları için `AGENTS.md` bu kurallara yönlendirir.
+Dört zorunlu genel kuralın ön bilgisinde `alwaysApply: true` bulunur. Ek `design.mdc` kuralı `alwaysApply: false` ve frontend dosya desenleriyle yalnızca ilgili tasarım işlerine bağlanır. Cursor'da projeyi açtıktan sonra genel kuralların **Always Apply**, tasarım kuralının ise ilgili dosyalara otomatik uygulanacak biçimde listelendiğini doğrulayın. Dosya biçiminin denetlenmesi, editör arayüzündeki tanınmanın gözlemlendiği anlamına gelmez. Bu kurallar Laravel Boost tarafından üretilen yönerge ve becerilerden ayrıdır; Boost dosyaları değiştirilerek yönetilmez. Diğer ajan ortamları için `AGENTS.md` genel kurallara yönlendirir; proje kuralı ilgili frontend işlerinde tasarım kuralına başvurur.
+
+Tasarım altyapısı için [tasarım sistemi ilkelerini](docs/DESIGN_SYSTEM.md), [beceri kurulum ve kullanım kaydını](docs/SKILLS.md) ve [paket/lisans referanslarını](docs/PACKAGES.md) okuyun. UI/UX Pro Max `.cursor/skills` altında, Frontend Design ve Web Design Guidelines resmi aracın kullandığı `.agents/skills` altında proje düzeyinde kurulur. Marka renkleri ve tipografi kullanıcı onayı bekler; genel site sayfaları henüz geliştirilmedi.
 
 Kaynak kodu ve teknik tanımlayıcılar İngilizce; belgeler, arayüzler, commit mesajları, sürüm başlıkları ve notları Türkçedir. Özel Cursor kural talimatları İngilizcedir.
 

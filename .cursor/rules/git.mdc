@@ -14,7 +14,7 @@ alwaysApply: true
 - Keep commit subjects and bodies in Turkish and describe the concrete completed change.
 - Review staged file paths and the staged diff before each commit. Never stage environment files (including .env variants), credentials, API keys, private keys, local authentication configuration, database files or dumps, runtime logs, uploaded files, or sensitive data.
 - Commit composer.lock and package-lock.json. Do not commit vendor, node_modules, generated frontend assets, or runtime caches.
-- Track the four custom .cursor/rules/*.mdc files. Keep local Cursor settings, MCP configuration, and generated skills separate and unchanged.
+- Track the four always-applied custom rules, the scoped design.mdc rule, reviewed project design skills, and skills-lock.json. Keep local Cursor settings, MCP configuration, and generated skills separate and unchanged.
 - Run relevant tests and Laravel Pint before finalizing any commit, even for documentation or configuration work; report failures and do not claim unverified completion.
 - Request explicit user approval before pushing any branch or tag to GitHub. Prepare and review the complete local result first; do not treat permission to configure Git or create commits as permission to push.
 - Before creating or publishing a GitHub release, ensure the corresponding approved tag and commit are synchronized with VERSION and CHANGELOG.md. Use a Turkish release title and Turkish notes matching the relevant changelog entry. Obtain explicit publication approval.

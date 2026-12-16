@@ -6,6 +6,7 @@ alwaysApply: true
 # Project conventions
 
 - Apply this rule and workflow.mdc, git.mdc, and versioning.mdc to every development task.
+- For frontend design tasks, also read design.mdc and its referenced design documentation and skills.
 - Keep these four hand-maintained rules independent from Laravel Boost-generated guidelines and skills. Never overwrite generated guidelines or skills to maintain these rules.
 - Follow the applicable AGENTS.md and Laravel Boost guidelines. Activate relevant project skills and verify installed package versions before relying on package APIs.
 - Write source code, class names, methods, variables, database columns, and permission identifiers in English.

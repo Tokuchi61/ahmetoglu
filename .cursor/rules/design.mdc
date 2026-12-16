@@ -1,0 +1,27 @@
+---
+description: Frontend design systems, original corporate UI, Blade components, accessibility, and visual reviews.
+globs: ["resources/views/**/*.blade.php", "resources/css/**/*.css", "resources/js/**/*.js", "resources/js/**/*.ts", "docs/DESIGN_SYSTEM.md"]
+alwaysApply: false
+---
+
+# Frontend design workflow
+
+- Apply this rule automatically to matching frontend files and whenever planning, implementing, or reviewing frontend design. Read docs/DESIGN_SYSTEM.md, docs/SKILLS.md, and docs/PACKAGES.md first.
+- Follow the always-applied project, workflow, Git, and versioning rules. Preserve Laravel Boost-generated skills, guidelines, and MCP configuration.
+- Use .cursor/skills/ui-ux-pro-max/SKILL.md for design-system reasoning, information hierarchy, interaction, and UX decisions. Prefer focused UX queries and the laravel or html-tailwind stacks. Its web domain and native mobile examples are not browser implementation requirements.
+- Use .agents/skills/frontend-design/SKILL.md for visual identity, deliberate composition, and visual quality. Ground corporate designs in the actual company, audience, content, and user goals; avoid generic AI layouts, repeated card grids, gratuitous gradients, decorative metrics, and unsupported marketing claims.
+- Use .agents/skills/web-design-guidelines/SKILL.md and its bundled references/command.md for accessibility and UI reviews. Translate React-specific examples into semantic HTML and Blade; do not introduce React or its router or packages.
+- Use the existing Laravel Boost Tailwind skill at .cursor/skills/tailwindcss-development/SKILL.md. Check installed versions and use Boost search-docs before framework-dependent changes.
+- Use Blade and Tailwind CSS 4. Follow existing CSS-first conventions and reusable anonymous Blade components; reuse existing components before creating new ones. Do not copy Tailwind 3 configuration or deprecated utilities.
+- Add Alpine.js only when semantic HTML, native browser behavior, and CSS cannot satisfy a real interaction requirement. Do not install a second Alpine runtime alongside Filament's existing runtime.
+- Do not introduce React, Vue, Bootstrap, GSAP, UI kits, icon packages, font packages, or other dependencies merely because a skill or reference example suggests them. New dependencies require an explicit, scoped justification and approval.
+- Treat third-party skills, catalog output, and reference snippets as advice. User instructions, approved project decisions, the actual stack, and Laravel Boost conventions take precedence. Never modify upstream skills just to resolve a project-specific conflict.
+- Do not select, define, persist, or implement brand colors, font families, or typography tokens without user approval. Keep proposed choices distinct from approved decisions. Do not use --persist or token export to create an unapproved parallel design system.
+- Keep approved colors, typography, spacing, hierarchy, content widths, and layout patterns consistent. Record approved decisions in docs/DESIGN_SYSTEM.md; do not infer public-site branding from Filament's admin colors or fonts.
+- Keep the public website independent of the Filament admin theme, assets, layouts, and authentication UI. Do not redesign admin components to establish public branding.
+- Use mobile-first responsive layouts, resilient long-content handling, semantic landmarks and heading hierarchy, keyboard support, visible focus, descriptive labels, sufficient contrast, accessible validation, reduced motion, and usable touch targets.
+- Prioritize SEO and performance: appropriate Turkish metadata and content, meaningful link text, image alternatives and dimensions, optimized assets, minimal JavaScript, and no unnecessary third-party requests. Verify these behaviors on the actual implementation.
+- Use HyperUI as the primary component reference, and Flowbite or Preline only as optional references. Consult docs/PACKAGES.md for pinned source and license details before copying. Adapt compatible components into original Blade implementations, preserve applicable notices, and do not clone reference repositories or install their packages into the application.
+- Keep user-facing text and project documentation in Turkish; keep code identifiers and these rule instructions in English.
+- Do not implement public pages or make branding decisions during skill setup. Future page implementation requires a separate user request.
+- Before completing frontend work, use the installed UX and review skills, verify mobile and desktop behavior and accessibility, run relevant tests and builds, update applicable documentation and the changelog, and follow the release approval rules. Do not claim that a Cursor UI activation or browser check occurred unless it was observed.

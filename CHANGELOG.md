@@ -4,6 +4,17 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+### Eklenenler
+
+- UI/UX Pro Max, Anthropic Frontend Design ve Vercel Web Design Guidelines becerileri, incelenen resmi kaynaklardan proje düzeyinde kuruldu; sabit kaynak kayıtları ve gerekli lisans dosyaları korundu.
+- İlgili frontend dosyalarına otomatik bağlanan bağımsız `design.mdc` kuralı eklendi; Blade/Tailwind 4, erişilebilirlik, özgün kurumsal tasarım ve marka onayı sınırları tanımlandı.
+- Türkçe tasarım sistemi, beceri kurulum/güncelleme ve paket/lisans belgeleri oluşturuldu. HyperUI birincil; Flowbite ve koşullu Preline isteğe bağlı bileşen referansları olarak kaydedildi.
+
+### Değiştirilenler
+
+- Git dışlama kuralları yalnızca yeni tasarım kuralını ve istenen becerileri sürüm kontrolüne alacak şekilde güncellendi; beceri kilit dosyası eklendi.
+- Proje kuralları ve README, tasarım iş akışına yönlendirecek şekilde güncellendi. Laravel Boost becerileri, yönergeleri, MCP yapılandırması ve uygulama bağımlılıkları korundu.
+
 ## [0.1.0] - 2026-12-16
 
 ### Eklenenler
