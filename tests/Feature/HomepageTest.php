@@ -12,7 +12,7 @@ uses(RefreshDatabase::class);
 test('homepage renders all sections and clearly identifies temporary content', function () {
     $this->get(route('home'))->assertOk()
         ->assertSee('lang="tr"', false)->assertSee('Ana içeriğe geç')
-        ->assertSee('Hayata enerji veren doğru bağlantılar.')
+        ->assertSee('Hayata enerji veren doğru bağlantılar.')->assertDontSee('Elektrik malzemelerinde doğru bağlantı.')
         ->assertSee('Ürün grupları')->assertSee("Ahmetoğlu'nu tanıyın", false)
         ->assertSee('Projenizin temel parçaları.')->assertSee('Neden Ahmetoğlu?')
         ->assertSee('Referanslar')->assertSee('İletişim')

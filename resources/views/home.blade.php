@@ -1,5 +1,5 @@
 <x-site.layout :general="$general" :branding="$branding" :seo="$seo" :title="$title" :description="$description">
-    <x-site.header :general="$general" :branding="$branding" :contact="$contact" :phone="$phone" :email="$email" :navigation-pages="$navigationPages" />
+    <x-site.header :general="$general" :branding="$branding" :navigation-pages="$navigationPages" />
 
     <main id="ana-icerik">
         <section aria-labelledby="hero-title" class="relative isolate overflow-hidden bg-ink text-white">

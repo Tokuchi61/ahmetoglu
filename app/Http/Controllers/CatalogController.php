@@ -7,16 +7,47 @@ use App\Models\Page;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class CatalogController extends Controller
 {
-    public function index(?string $slug = null): View
+    public function index(Request $request, ?string $slug = null): View
     {
-        $category = $slug === null ? null : Category::publiclyVisible()->where('slug', $slug)->firstOrFail();
-        $categories = Category::publiclyVisible()->where('parent_id', $category?->id)->orderBy('sort_order')->orderBy('name')->get();
-        $products = Product::publiclyVisible()->with('media')->when($category, fn (Builder $query): Builder => $query->whereHas('categories', fn (Builder $query): Builder => $query->whereIn('categories.id', $category->visibleBranchIds())))->orderByDesc('is_featured')->orderBy('sort_order')->orderBy('id')->paginate(12);
+        $categories = Category::publiclyVisible()->orderBy('sort_order')->orderBy('name')->get();
+        $category = $slug === null ? null : $categories->firstWhere('slug', '===', $slug);
+        abort_if($slug !== null && ! $category, 404);
 
-        return view('catalog', ['category' => $category, 'categories' => $categories, 'products' => $products, 'title' => $category?->name ?? 'Ürünler', 'description' => $category?->description ?: 'Ürün gruplarımızı ve teknik özelliklerini inceleyin.']);
+        $sorts = ['catalog' => 'Katalog sırası', 'newest' => 'En yeni', 'oldest' => 'En eski', 'az' => 'Ad (A–Z)', 'za' => 'Ad (Z–A)'];
+        $sizes = [12, 24, 48];
+        $sort = in_array($request->query('sort'), array_keys($sorts), true) ? $request->query('sort') : 'catalog';
+        $size = $request->integer('per_page', 12);
+        $size = in_array($size, $sizes, true) ? $size : 12;
+        $search = $request->query('q');
+        $search = is_string($search) ? Str::substr(Str::squish($search), 0, 100) : '';
+        $filters = array_filter(['q' => $search, 'sort' => $sort === 'catalog' ? null : $sort, 'per_page' => $size === 12 ? null : $size], fn (int|string|null $value): bool => filled($value));
+
+        $query = Product::publiclyVisible()->with('media');
+        if ($category) {
+            $query->whereHas('categories', fn (Builder $query): Builder => $query->whereIn('categories.id', $category->visibleBranchIds()));
+        }
+        if ($search !== '') {
+            $pattern = '%'.addcslashes($search, '\\%_').'%';
+            $query->where(fn (Builder $query): Builder => $query->whereLike('name', $pattern)->orWhereLike('product_code', $pattern));
+        }
+        match ($sort) {
+            'newest' => $query->latest()->orderByDesc('id'),
+            'oldest' => $query->oldest()->orderBy('id'),
+            'az' => $query->orderBy('name')->orderBy('id'),
+            'za' => $query->orderByDesc('name')->orderBy('id'),
+            default => $query->orderByDesc('is_featured')->orderBy('sort_order')->orderBy('id'),
+        };
+        $products = $query->paginate($size)->appends($filters);
+        $tree = $categories->groupBy(fn (Category $item): int => (int) $item->parent_id);
+        $title = $category?->name ?? 'Ürünler';
+        $description = $category?->description ?: 'Ürün gruplarımızı ve teknik özelliklerini inceleyin.';
+
+        return view('catalog', compact('category', 'tree', 'products', 'title', 'description', 'search', 'sort', 'sorts', 'size', 'sizes', 'filters'));
     }
 
     public function show(string $slug): View

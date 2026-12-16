@@ -36,3 +36,100 @@ if (contactForm) {
         }
     });
 }
+
+const categories = document.querySelector('[data-categories]');
+if (categories) {
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    categories.open = desktop.matches;
+    desktop.addEventListener('change', event => {
+        categories.open = event.matches;
+    });
+}
+
+for (const gallery of document.querySelectorAll('[data-gallery]')) {
+    const viewer = gallery.querySelector('[data-viewer]');
+    const opener = gallery.querySelector('[data-gallery-open]');
+    const main = gallery.querySelector('[data-gallery-main]');
+    const large = viewer.querySelector('[data-large]');
+    const stage = viewer.querySelector('[data-stage]');
+    const zoom = viewer.querySelector('[data-zoom]');
+    const thumbs = [...gallery.querySelectorAll('[data-slide]')];
+    const total = thumbs.length || 1;
+    let current = 0;
+
+    for (const thumb of thumbs) {
+        viewer.querySelector('[data-viewer-thumbs]').append(thumb.cloneNode(true));
+    }
+
+    function setZoom(active) {
+        stage.classList.toggle('zoomed', active);
+        zoom.setAttribute('aria-pressed', String(active));
+        zoom.querySelector('span').textContent = active ? 'Uzaklaştır' : 'Yakınlaştır';
+        stage.scrollTo((stage.scrollWidth - stage.clientWidth) / 2, (stage.scrollHeight - stage.clientHeight) / 2);
+    }
+
+    function selectSlide(index) {
+        current = (index + total) % total;
+        const selected = thumbs[current];
+        if (selected) {
+            main.src = selected.href;
+            main.alt = selected.querySelector('img').alt;
+            opener.href = selected.dataset.full;
+        }
+        if (viewer.open) {
+            large.src = opener.href;
+            large.alt = main.alt;
+            setZoom(false);
+        }
+        for (const thumb of gallery.querySelectorAll('[data-slide]')) {
+            const active = Number(thumb.dataset.slide) === current;
+            thumb.setAttribute('aria-current', String(active));
+            if (active && viewer.contains(thumb) === viewer.open) {
+                const strip = thumb.parentElement;
+                strip.scrollLeft += thumb.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - thumb.clientWidth) / 2;
+            }
+        }
+        gallery.querySelectorAll('[data-counter]').forEach(counter => {
+            counter.textContent = (current + 1) + ' / ' + total;
+        });
+    }
+
+    opener.addEventListener('click', event => {
+        if (!viewer.showModal) return;
+        event.preventDefault();
+        viewer.showModal();
+        selectSlide(current);
+    });
+    gallery.addEventListener('click', event => {
+        const thumb = event.target.closest('[data-slide]');
+        const step = event.target.closest('[data-step]');
+        if (thumb) {
+            event.preventDefault();
+            selectSlide(Number(thumb.dataset.slide));
+        }
+        if (step) selectSlide(current + Number(step.dataset.step));
+    });
+    viewer.querySelector('[data-close]').addEventListener('click', () => viewer.close());
+    viewer.addEventListener('close', () => {
+        selectSlide(current);
+        opener.focus({ preventScroll: true });
+    });
+    gallery.addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight'].includes(event.key) || (stage.classList.contains('zoomed') && viewer.open)) return;
+        event.preventDefault();
+        selectSlide(current + (event.key === 'ArrowRight' ? 1 : -1));
+    });
+    for (const target of [zoom, large]) {
+        target.addEventListener('click', () => setZoom(!stage.classList.contains('zoomed')));
+    }
+    let touchStart;
+    stage.addEventListener('touchstart', event => {
+        touchStart = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    stage.addEventListener('touchend', event => {
+        if (!touchStart || stage.classList.contains('zoomed')) return;
+        const dx = event.changedTouches[0].clientX - touchStart.clientX;
+        const dy = event.changedTouches[0].clientY - touchStart.clientY;
+        if (Math.abs(dx) > Math.max(50, Math.abs(dy))) selectSlide(current + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+}

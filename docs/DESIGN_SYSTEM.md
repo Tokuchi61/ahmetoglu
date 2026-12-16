@@ -47,6 +47,12 @@ Sayfa geliştirildiğinde Türkçe başlık ve açıklamalar, anlamlı bağlant�
 
 ## Karar kaydı
 
+### Ürün kataloğu ve teklif akışı
+
+Üst bilgi şeridi kaldırıldı. Katalogda arama ve sıralama araçları ürün listesinin üzerindedir. Kategoriler geniş ekranlarda solda, küçük ekranlarda açılır bölümde görünür. Ürün detayında galeri ve ürün bilgileri geniş ekranda yan yana, küçük ekranda alt alta yer alır. Teknik özellikler iki bölümün altındadır. Büyük görsel için yerel dialog bileşeni, küçük resimler, yön tuşları ve kapatıldığında odağı geri verme davranışı kullanılır.
+
+Teklif formunda ürün seçimi görünür ve kaldırılabilir. İletişim sayfasında form önce gelir. İletişim kanalları, çalışma saatleri, sosyal bağlantılar ve harita site ayarlarına bağlıdır.
+
 ### Menü ve footer görünürlüğü — 2026-12-16
 
 Dinamik sayfalar üst menü ve footer için ayrı seçilir; yayın durumu her iki alanın ön şartıdır. Üst menüde Ana Sayfa, Ürünler ve seçilmiş dinamik sayfalar yer alır. İletişim, masaüstünde menünün yanında ve mobilde menü listesinin altında tek bir düğme olarak gösterilir. Alt bölümdeki hızlı bağlantılar Ürünler sayfasını içerir. Sabit ana sayfa bölüm bağlantıları ve Kurumsal açılır menüsü kaldırıldı. Mobil menü aynı seçimleri gösterir; masaüstünde uzun bağlantılar satıra sarılır. Footer hızlı bağlantıları da sabit bölüm kısayollarını içermez. Ana sayfa bölümleri ve mevcut marka kararları korundu. 390 px mobil ve 1440 px masaüstü incelemesinde üst menünün yeni içeriği, taşma ve Escape ile kapatma davranışı doğrulandı.

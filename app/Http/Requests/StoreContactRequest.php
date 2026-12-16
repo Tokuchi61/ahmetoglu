@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Product;
 use App\Settings\GeneralSettings;
 use Closure;
 use Illuminate\Contracts\Encryption\DecryptException;
@@ -15,6 +16,13 @@ use Illuminate\Support\ViewErrorBag;
 
 class StoreContactRequest extends FormRequest
 {
+    private ?Product $product = null;
+
+    public function quoteProduct(): ?Product
+    {
+        return $this->product;
+    }
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -31,6 +39,12 @@ class StoreContactRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'product_id' => ['bail', 'nullable', 'integer', 'min:1', function (string $attribute, mixed $value, Closure $fail): void {
+                $this->product = Product::publiclyVisible()->find($value);
+                if (! $this->product) {
+                    $fail('Seçtiğiniz ürün artık yayında değil. Lütfen ürünü yeniden seçin.');
+                }
+            }],
             'full_name' => ['required', 'string', 'min:2', 'max:100', 'not_regex:/[\r\n]/'],
             'email' => ['required', 'string', 'email:rfc', 'max:254', 'not_regex:/[\r\n]/'],
             'phone' => ['nullable', 'string', 'regex:/^\+?[0-9 ()\-.]{7,30}$/'],
@@ -66,7 +80,7 @@ class StoreContactRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['full_name' => 'ad soyad', 'email' => 'e-posta', 'phone' => 'telefon', 'subject' => 'konu', 'message' => 'mesaj', 'form_token' => 'form doğrulama', 'website' => 'spam kontrolü'];
+        return ['product_id' => 'ürün numarası', 'full_name' => 'ad soyad', 'email' => 'e-posta', 'phone' => 'telefon', 'subject' => 'konu', 'message' => 'mesaj', 'form_token' => 'form doğrulama', 'website' => 'spam kontrolü'];
     }
 
     /** @return array<string, string> */
@@ -79,6 +93,7 @@ class StoreContactRequest extends FormRequest
     {
         throw new HttpResponseException(response()->view('contact', [
             'title' => 'İletişim | '.app(GeneralSettings::class)->site_name,
+            'quoteProduct' => $this->quoteProduct(),
             'formInput' => self::displayInput($this),
             'errors' => (new ViewErrorBag)->put('default', $validator->errors()),
         ], 422));

@@ -11,6 +11,12 @@
         @case('check') <path d="m5 12 4 4L19 6"/> @break
         @case('menu') <path d="M4 6h16M4 12h16M4 18h16"/> @break
         @case('clock') <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/> @break
+        @case('search') <circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/> @break
+        @case('close') <path d="m6 6 12 12M18 6 6 18"/> @break
+        @case('expand') <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/> @break
+        @case('chevron') <path d="m9 5 7 7-7 7"/> @break
+        @case('reset') <path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/> @break
+        @case('layers') <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/> @break
         @default <path d="M4 12h16m-6-6 6 6-6 6"/>
     @endswitch
 </svg>

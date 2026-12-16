@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Models\Product;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
@@ -10,7 +11,7 @@ use Illuminate\Mail\Mailables\Envelope;
 class ContactMessage extends Mailable
 {
     /** @param array{full_name: string, email: string, phone?: ?string, subject: string, message: string} $details */
-    public function __construct(public array $details) {}
+    public function __construct(public array $details, public ?Product $quoteProduct = null) {}
 
     /**
      * Get the message envelope.
@@ -19,7 +20,7 @@ class ContactMessage extends Mailable
     {
         return new Envelope(
             replyTo: [new Address($this->details['email'], $this->details['full_name'])],
-            subject: 'İletişim formu: '.$this->details['subject'],
+            subject: ($this->quoteProduct ? 'Teklif talebi #'.$this->quoteProduct->id.' - ' : 'İletişim formu: ').$this->details['subject'],
         );
     }
 

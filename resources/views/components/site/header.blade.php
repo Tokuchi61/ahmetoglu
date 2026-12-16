@@ -1,14 +1,4 @@
-@props(['general', 'branding', 'contact', 'phone', 'email', 'socialLinks' => [], 'navigationPages' => []])
-    <div class="bg-ink text-white">
-        <div class="site-container flex min-h-10 flex-wrap items-center justify-between gap-x-5 gap-y-1 py-2 text-xs">
-            <p class="flex items-center gap-2"><x-site.icon name="bolt" class="size-3.5 text-signal" /> Elektrik malzemelerinde doğru bağlantı.</p>
-            <div class="flex items-center gap-5">
-                @if($email)<a href="mailto:{{ $email }}" class="hidden items-center gap-2 text-slate-200 hover:text-white sm:inline-flex"><x-site.icon name="mail" class="size-3.5" />{{ $email }}</a>@endif
-                @if($phone)<a href="{{ $phone }}" class="inline-flex items-center gap-2 font-medium"><x-site.icon name="phone" class="size-3.5 text-signal" />{{ $contact->phone }}</a>@endif
-            </div>
-        </div>
-    </div>
-
+@props(['general', 'branding', 'navigationPages' => []])
     <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
         <div class="site-container flex min-h-22 items-center justify-between gap-5 py-4">
             <x-site.brand :name="$general->site_name" :logo="$branding->imageUrl('site_logo')" class="min-w-0 max-w-[calc(100%-6.5rem)] lg:max-w-64" />

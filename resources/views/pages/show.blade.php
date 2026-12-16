@@ -1,5 +1,5 @@
 <x-site.layout :general="$general" :branding="$branding" :seo="$seo" :title="$title" :description="$description">
-    <x-site.header :general="$general" :branding="$branding" :contact="$contact" :phone="$phone" :email="$email" :navigation-pages="$navigationPages" />
+    <x-site.header :general="$general" :branding="$branding" :navigation-pages="$navigationPages" />
     <main id="ana-icerik">
         <x-site.page-heading :title="$page->title" />
         <div class="site-container grid gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_17rem] lg:py-16">

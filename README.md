@@ -6,7 +6,7 @@ Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır
 
 ## Kurumsal ana sayfa
 
-`/` adresi elektrik malzemeleri odaklı Türkçe ana sayfadır. Üst bar ve menü, hero, ürün kategorileri, kurumsal tanıtım, örnek ürün seçkisi, neden Ahmetoğlu, referans alanı, iletişim ve footer içerir. Blade bileşenleri `resources/views/components/site`, sayfa `resources/views/home.blade.php` içindedir. Kullanıcı onaylı palet ve tipografi [tasarım sisteminde](docs/DESIGN_SYSTEM.md) kayıtlıdır.
+`/` adresi elektrik malzemeleri odaklı Türkçe ana sayfadır. Ana menü, hero, ürün kategorileri, kurumsal tanıtım, örnek ürün seçkisi, neden Ahmetoğlu, referans alanı, iletişim ve footer içerir. Blade bileşenleri `resources/views/components/site`, sayfa `resources/views/home.blade.php` içindedir. Kullanıcı onaylı palet ve tipografi [tasarım sisteminde](docs/DESIGN_SYSTEM.md) kayıtlıdır.
 
 Beş mevcut Settings grubu kullanılır. Site adı/slogan/tanıtım/telif, logolar/favicon/paylaşım ve varsayılan ürün görselleri, iletişim/saatler, aktif sosyal medya ve SEO alanları panelden yönetilir. Boş iletişim alanlarına sahte bilgiler eklenmez. Harita yayımlanırken yeniden temizlenir; metinler kaçışlanır, telefon/e-posta ve dış bağlantılar denetlenir. İndeksleme ve bakım modu mevcut middleware ile çalışır.
 
@@ -34,6 +34,8 @@ npm run build
 Bu dar kapsamlı seeder yalnızca yedi sayfa iznini hazırlar, rol atamalarını değiştirmez. Genel `RolesAndPermissionsSeeder` da aynı seeder'ı çağırır; katalog dahil toplam 53 izin tanımı vardır. Yerel migration ve sayfa izinleri uygulandı; örnek sayfa veya kullanıcı oluşturulmadı.
 
 ## İletişim sayfası ve e-posta
+
+Ürün detayındaki **Teklif al** düğmesi `/iletisim?product_id={id}` adresine gider. Form seçili ürünü adı, varsa görseli ve koduyla gösterir. Ürün seçimi kaldırılarak genel iletişim formuna dönülebilir. Ürün hem sayfa açılırken hem gönderim sırasında yayın koşullarına göre doğrulanır. E-posta ürünün kimliğini, adını, bağlantısını ve varsa kodunu içerir. Formun yanında iletişim kanalları ve çalışma saatleri, altında yapılandırılmışsa harita yer alır.
 
 `GET /iletisim` mevcut ContactSettings içindeki telefonlar, WhatsApp, e-posta, faks, adres, yedi günlük saatler ve yeniden temizlenen Google Maps iframe'ini gösterir. Ana sayfa, iletişim ve dinamik sayfalar aynı üst/alt Blade bileşenlerini ve site ayarı composer'ını kullanır. Form `POST /iletisim` adresine gönderilir.
 
@@ -284,6 +286,8 @@ npm run build
 3. Özellikler sekmesi isteğe bağlıdır. Her satır için **Özellik ekle** düğmesine basıp adı ve değeri girin. Örneğin aynı ürüne Renk için Mavi, Boy için 2 Metre yazabilirsiniz. Satırları sıralayabilir veya tek tek kaldırabilirsiniz. Her satır product_attributes tablosunda ilgili ürüne bağlıdır.
 4. Görseller sekmesinde birden fazla görsel seçebilirsiniz. Sürükleyerek sıralayın ve kaydedin. İlk görsel kapak olarak kullanılır. Kapağı kaldırırsanız sıradaki görsel kapak olur. Galeride JPEG, PNG ve WebP kabul edilir. Dosya başına sınır 5 MB ve 5000 × 5000 pikseldir. Ürünler storage/app/public/images/product/{product_id}/{media_id}/{filename}, kategoriler storage/app/public/images/category/{category_id}/{media_id}/{filename} altında tutulur. Web erişimi için public/storage bağlantısı gerekir. Bağlantı yoksa `php artisan storage:link --no-interaction` çalıştırın. Bu değişiklik eski test görsellerini taşımaz. Dönüşümler ve farklı ekran boyutları için üretilen dosyalar aynı medya klasöründedir. İki dizin de yazılabilir olmalı ve dağıtım sırasında korunmalıdır. Dosyalar herkese açık olduğundan gizli içerik yüklemeyin. Çöp kutusu dosyaları korur. İlerideki yedeklerde iki dizini ve medya kayıtlarını veritabanıyla birlikte koruyun.
 5. Ziyaretçiler /urunler, /urunler/{slug} ve /urun/{slug} üzerinden kataloğa ulaşır. Ana sayfada önce öne çıkarılan ürünler, ardından sıra değerine göre diğer ürünler listelenir.
+
+Ürün listesi ad ve kod aramasını (`q`), sıralamayı (`sort`) ve 12, 24 veya 48 ürünlük sayfaları (`per_page`) destekler. Kategori bağlantıları arama ve sıralamayı korur. **Filtreleri temizle** tüm ürünlerin varsayılan görünümüne döner. Ürün detayında küçük görsel seçimi, tam ekran görüntüleme, ileri ve geri geçiş, yakınlaştırma ve dokunarak kaydırma kullanılabilir. Escape büyük görünümü kapatır.
 
 ### Örnek ürün kataloğu
 

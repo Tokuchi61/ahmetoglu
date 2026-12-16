@@ -4,6 +4,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\ValidationException;
 
 uses(RefreshDatabase::class);
@@ -49,4 +50,20 @@ test('ürün işlem sahipleri ve bağımsız özellikleri silme ve geri alma boy
     $product->delete();
     $product->forceDelete();
     $this->assertDatabaseCount('product_attributes', 0);
+});
+
+test('katalog filtreleri kategori dalını, kodu ve sayfalamayı birlikte uygular', function () {
+    $root = Category::factory()->create(['is_active' => true]);
+    $child = Category::factory()->for($root, 'parent')->create(['is_active' => true]);
+    $other = Category::factory()->create(['is_active' => true]);
+    Product::factory()->count(25)->hasAttached($child)->create(['name' => 'Bakır kablo']);
+    $target = Product::factory()->hasAttached($child)->create(['name' => 'Adaptör', 'product_code' => 'KABLO-99']);
+    Product::factory()->hasAttached($other)->create(['name' => 'Başka kablo']);
+    Product::factory()->hasAttached($child)->create(['name' => 'Gizli kablo', 'is_active' => false]);
+    $url = route('catalog.index', $root->slug);
+    $this->get($url.'?q=kablo&sort=az&per_page=24')->assertOk()->assertViewHas('products', fn (LengthAwarePaginator $list): bool => $list->total() === 26 && $list->count() === 24 && $list->first()->is($target) && str_contains($list->nextPageUrl(), 'per_page=24'))->assertSee('Filtreleri temizle')->assertSee('Sonraki sayfa')->assertSee('26 üründen 1–24 arası gösteriliyor');
+    $this->get($url.'?q=kablo&sort=za&per_page=24&page=2')->assertOk()->assertViewHas('products', fn (LengthAwarePaginator $list): bool => $list->count() === 2 && $list->last()->is($target));
+    $this->get($url.'?q=KABLO-99')->assertOk()->assertSee('Adaptör')->assertDontSee('Bakır kablo');
+    $this->get($url.'?q=%25')->assertOk()->assertSee('Ürün bulunamadı');
+    $this->get($url.'?sort=wrong&per_page=10000')->assertOk()->assertViewHas('sort', 'catalog')->assertViewHas('size', 12);
 });

@@ -10,6 +10,10 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Katalogda ürün adı veya koduyla arama, sıralama, sayfa boyutu, Türkçe sayfalama ve filtreleri temizleme eklendi. Kategori ağacı masaüstünde solda, mobilde açılır bölümde gösterilir.
+- Ürün detayına küçük resimler, büyütme, yakınlaştırma, ileri ve geri düğmeleri, dokunmatik kaydırma ve klavye desteği eklendi. Teknik özellikler galeri ve ürün bilgisinin altına taşındı.
+- Teklif al düğmesi seçili ürünü iletişim formuna taşır. E-postaya yalnızca sunucuda doğrulanan ürünün bilgileri eklenir.
+
 - İsteğe bağlı ProductCatalogSeeder ile üç kategori, her birine 15 ürün, ürün başına iki özellik ve aynı sırada iki temsili görsel eklendi. Kategori kapakları ve öne çıkan ürünler de oluşturulur. Tekrar çalıştırmada kayıtların çoğalmaması için Pest testi eklendi.
 
 - Ürün Yönetimi altında hiyerarşik kategoriler ve ürünler için iki kaynak, 14 izin, filtreler, sütun tercihleri, işlem sahipleri ve çöp kutusu eklendi.
@@ -39,6 +43,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 - Türkçe tasarım sistemi, beceri kurulum/güncelleme ve paket/lisans belgeleri oluşturuldu. HyperUI birincil; Flowbite ve koşullu Preline isteğe bağlı bileşen referansları olarak kaydedildi.
 
 ### Değiştirilenler
+
+- Üst bilgi şeridi kaldırıldı. İletişim formu, iletişim kanalları, çalışma saatleri, sosyal hesaplar ve harita yeniden düzenlendi.
 
 - Ürünler masaüstü ve mobil üst menüye ve alt bölümün hızlı bağlantılarına eklendi. Üst menüdeki ayrı iletişim bağlantısı kaldırıldı ve düğme “İletişim” olarak kısaltıldı.
 - Sayfalar İçerik Yönetimi grubuna taşındı. Yetki Yönetimi grubunun adı Kullanıcı Yönetimi oldu. Site Ayarları en alttaki Yönetim grubuna taşındı.
