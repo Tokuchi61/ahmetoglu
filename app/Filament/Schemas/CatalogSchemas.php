@@ -2,11 +2,8 @@
 
 namespace App\Filament\Schemas;
 
-use App\Models\AttributeDefinition;
-use App\Models\AttributeTemplate;
 use App\Models\Category;
 use App\Models\Product;
-use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -17,10 +14,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
-use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
@@ -30,14 +24,11 @@ class CatalogSchemas
     {
         $product = $model === Product::class;
         $category = $model === Category::class;
-        $name = TextInput::make('name')->label('Ad')->required()->maxLength($model === AttributeDefinition::class ? 100 : 255);
-        $fields = [$name];
-        if ($category || $product) {
-            $fields[] = TextInput::make('slug')->label('Kalıcı bağlantı')
-                ->helperText('Boş bırakırsanız addan oluşturulur.')->required(fn (string $operation): bool => $operation === 'edit')->maxLength(180)->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->unique(ignoreRecord: true);
-        } else {
-            $name->unique(ignoreRecord: true);
-        }
+        $fields = [
+            TextInput::make('name')->label('Ad')->required()->maxLength(255),
+            TextInput::make('slug')->label('Kalıcı bağlantı')
+                ->helperText('Boş bırakırsanız addan oluşturulur.')->required(fn (string $operation): bool => $operation === 'edit')->maxLength(180)->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->unique(ignoreRecord: true),
+        ];
         if ($category) {
             $fields[] = Select::make('parent_id')->label('Üst kategori')->searchable()
                 ->options(fn (?Category $record): array => Category::parentOptions($record?->id))->columnSpanFull();
@@ -49,16 +40,11 @@ class CatalogSchemas
             $fields[] = Select::make('relatedProducts')->label('İlgili ürünler')->multiple()->relationship('relatedProducts', 'name', ignoreRecord: true)->searchable()->preload()->columnSpanFull();
             $fields[] = Toggle::make('is_featured')->label('Öne çıkar')->default(false);
         }
-        $fields[] = Toggle::make('is_active')->label('Aktif')->default(! $product && ! $category);
+        $fields[] = Toggle::make('is_active')->label('Aktif')->default(false);
         $fields[] = TextInput::make('sort_order')->label('Sıra')->integer()->minValue(0)->maxValue(2147483647)->default(0)->required();
-        if ($category || $model === AttributeTemplate::class) {
-            $fields[] = Textarea::make('description')->label('Açıklama')->maxLength(5000)->columnSpanFull();
-        }
         if ($category) {
+            $fields[] = Textarea::make('description')->label('Açıklama')->maxLength(5000)->columnSpanFull();
             $fields[] = self::image('cover', 'Kategori görseli', 'category_images');
-        }
-        if ($model === AttributeTemplate::class) {
-            $fields[] = self::attributes(false)->minItems(1)->required();
         }
         $general = Section::make('Genel bilgiler')->columns(2)->schema($fields);
         if (! $product) {
@@ -75,31 +61,18 @@ class CatalogSchemas
                     ]),
                 Tab::make('Özellikler')
                     ->schema([
-                        Select::make('template_id')->label('Özellik şablonu')->dehydrated(false)->searchable()->live()
-                            ->visible(fn (string $operation): bool => $operation !== 'view' && Gate::allows('viewAny', AttributeTemplate::class) && Gate::allows('attribute_templates.view'))
-                            ->options(fn (): array => AttributeTemplate::where('is_active', true)->orderBy('sort_order')->pluck('name', 'id')->all())
-                            ->suffixAction(Action::make('applyTemplate')->label('Şablonu uygula')->button()->disabled(fn (Get $get): bool => blank($get('template_id')))
-                                ->requiresConfirmation()
-                                ->modalHeading('Şablon uygulansın mı?')
-                                ->modalDescription('Formdaki mevcut özelliklerin tamamı şablonla değiştirilecek. Ürünü kaydettiğinizde değişiklikler kalıcı olur.')
-                                ->modalSubmitActionLabel('Özellikleri değiştir')
-                                ->action(function (Get $get, Set $set): void {
-                                    Gate::authorize('viewAny', AttributeTemplate::class);
-                                    $template = AttributeTemplate::where('is_active', true)->findOrFail($get('template_id'));
-                                    Gate::authorize('view', $template);
-                                    $rows = Product::specificationsFromTemplate($template, $get('specifications') ?? [], true);
-                                    $items = [];
-                                    foreach ($rows as $row) {
-                                        $items[(string) Str::uuid()] = $row;
-                                    }
-                                    $set('specifications', $items);
-                                })),
-                        self::attributes(true),
+                        Repeater::make('specifications')->label('Ürün özellikleri')
+                            ->relationship()->orderColumn('sort_order')->defaultItems(0)
+                            ->addActionLabel('Özellik ekle')->reorderableWithButtons()->columns(2)
+                            ->schema([
+                                TextInput::make('name')->label('Özellik adı')->placeholder('Örn. Renk')->required()->maxLength(100)->distinct(),
+                                TextInput::make('value')->label('Değer')->placeholder('Örn. Mavi')->required()->maxLength(500),
+                            ]),
                     ]),
                 Tab::make('Görseller')
                     ->schema([
                         self::image('cover', 'Kapak görseli'),
-                        self::image('gallery', 'Galeri')->multiple()->reorderable()->panelLayout('grid'),
+                        self::image('gallery', 'Galeri görselleri (birden fazla seçebilirsiniz)')->multiple()->reorderable()->panelLayout('grid'),
                     ]),
                 Tab::make('Arama motorları')
                     ->schema([
@@ -108,19 +81,6 @@ class CatalogSchemas
                     ]),
             ]),
         ]);
-    }
-
-    private static function attributes(bool $product): Repeater
-    {
-        $suggestions = Gate::allows('viewAny', AttributeDefinition::class) ? AttributeDefinition::where('is_active', true)->orderBy('sort_order')->pluck('name')->all() : [];
-        $rows = Repeater::make('specifications')->label('Özellikler')->helperText($product ? 'İsteğe bağlıdır. Hazır bir ad seçebilir veya ürüne özel bir ad yazabilirsiniz.' : 'Üründe doldurulacak değerleri boş bırakabilirsiniz.')->addActionLabel('Özellik ekle')->columns(2)->columnSpanFull()->defaultItems(0)->reorderable()->reorderableWithButtons()
-            ->schema([
-                TextInput::make('name')->label('Özellik adı')->placeholder('Seçin veya yeni bir ad yazın')->required()->maxLength(100)->distinct()
-                    ->datalist($suggestions),
-                TextInput::make('value')->label($product ? 'Değer' : 'Varsayılan değer')->required($product)->maxLength(500),
-            ]);
-
-        return $product ? $rows->relationship()->orderColumn('sort_order') : $rows;
     }
 
     private static function image(string $name, string $label, string $disk = 'product_images'): SpatieMediaLibraryFileUpload

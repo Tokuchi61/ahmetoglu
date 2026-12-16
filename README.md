@@ -31,7 +31,7 @@ php artisan permission:cache-reset --no-interaction
 npm run build
 ```
 
-Bu dar kapsamlı seeder yalnızca yedi sayfa iznini hazırlar, rol atamalarını değiştirmez. Genel `RolesAndPermissionsSeeder` da aynı seeder'ı çağırır; katalog dahil toplam 67 izin tanımı vardır. Yerel migration ve sayfa izinleri uygulandı; örnek sayfa veya kullanıcı oluşturulmadı.
+Bu dar kapsamlı seeder yalnızca yedi sayfa iznini hazırlar, rol atamalarını değiştirmez. Genel `RolesAndPermissionsSeeder` da aynı seeder'ı çağırır; katalog dahil toplam 53 izin tanımı vardır. Yerel migration ve sayfa izinleri uygulandı; örnek sayfa veya kullanıcı oluşturulmadı.
 
 ## İletişim sayfası ve e-posta
 
@@ -272,14 +272,13 @@ Kurulumda PHP GD ve WebP desteği gerekir. Uygulama adresini protokolüyle birli
 composer install --no-interaction
 php artisan migrate --no-interaction
 php artisan db:seed --class=CatalogPermissionsSeeder --no-interaction
-php artisan db:seed --class=ProductAttributeSeeder --no-interaction
 npm run build
 ```
 
-**Ürün Yönetimi** grubunda Ürünler, Kategoriler, Özellik tanımları ve Özellik şablonları bulunur. Her kaynağın listeleme, görüntüleme, oluşturma, düzenleme, silme, geri yükleme ve kalıcı silme izinleri ayrıdır. Katalog izinlerini hazırlamak mevcut rollere yetki vermez.
+**Ürün Yönetimi** grubunda Ürünler ve Kategoriler bulunur. Her kaynağın listeleme, görüntüleme, oluşturma, düzenleme, silme, geri yükleme ve kalıcı silme izinleri ayrıdır. Katalog izinlerini hazırlamak mevcut rollere yetki vermez.
 
 1. Kategoriyi oluşturun. Üst kategori seçimi isteğe bağlıdır. Alt kategorileri olan bir kategoriyi kalıcı silmeden önce alt kayıtları taşıyın veya kalıcı silin.
 2. Ürün adı, benzersiz kod ve kategorileri girin. Oluşturmada bağlantı boş bırakılırsa addan türetilir. Ürünün ve en az bir kategori yolunun tamamının aktif olması gerekir. Silinmiş veya pasif bir üst kategori o dalı gizler. Bir başka açık daldaki ürün görünür kalır.
-3. Özellikler sekmesini boş bırakabilirsiniz. **Özellik ekle** ile hazır ad seçin veya kendiniz yazın. Örneğin Boy için 2 Metre girin. Son seeder yalnızca Renk, Boy, Genişlik, Ağırlık ve Malzeme önerilerini hazırlar. Adlar, değerler ve sıra her ürüne ait product_attributes satırlarında saklanır. Şablon uygulama onaylıdır. Kaydetmeden önce değerleri değiştirebilir veya satırları kaldırabilirsiniz. Sonraki tanım ve şablon değişiklikleri kayıtlı ürünleri etkilemez.
-4. Kapak ve sıralanabilir galeride JPEG, PNG ve WebP kabul edilir. Dosya başına sınır 5 MB ve 5000 × 5000 pikseldir. Ürünler public/images/product/{product_id}/{media_id}/{filename}, kategoriler public/images/category/{category_id}/{media_id}/{filename} altında tutulur. Dönüşümler ve farklı ekran boyutları için üretilen dosyalar aynı medya klasöründedir. İki dizin de yazılabilir olmalı ve dağıtım sırasında korunmalıdır. Dosyalar herkese açık olduğundan gizli içerik yüklemeyin. Çöp kutusu dosyaları korur. İlerideki yedeklerde iki dizini ve medya kayıtlarını veritabanıyla birlikte koruyun.
+3. Özellikler sekmesi isteğe bağlıdır. Her satır için **Özellik ekle** düğmesine basıp adı ve değeri girin. Örneğin aynı ürüne Renk için Mavi, Boy için 2 Metre yazabilirsiniz. Satırları sıralayabilir veya tek tek kaldırabilirsiniz. Her satır product_attributes tablosunda ilgili ürüne bağlıdır.
+4. Görseller sekmesinde bir kapak ve birden fazla galeri görseli ekleyebilirsiniz. Galeriyi sürükleyerek sıralayabilirsiniz. Kapak ve galeride JPEG, PNG ve WebP kabul edilir. Dosya başına sınır 5 MB ve 5000 × 5000 pikseldir. Ürünler public/images/product/{product_id}/{media_id}/{filename}, kategoriler public/images/category/{category_id}/{media_id}/{filename} altında tutulur. Dönüşümler ve farklı ekran boyutları için üretilen dosyalar aynı medya klasöründedir. İki dizin de yazılabilir olmalı ve dağıtım sırasında korunmalıdır. Dosyalar herkese açık olduğundan gizli içerik yüklemeyin. Çöp kutusu dosyaları korur. İlerideki yedeklerde iki dizini ve medya kayıtlarını veritabanıyla birlikte koruyun.
 5. Ziyaretçiler /urunler, /urunler/{slug} ve /urun/{slug} üzerinden kataloğa ulaşır. Ana sayfada önce öne çıkarılan ürünler, ardından sıra değerine göre diğer ürünler listelenir.

@@ -13,7 +13,7 @@ class CatalogPermissionsSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (['products', 'categories', 'attribute_templates', 'attribute_definitions'] as $resource) {
+        foreach (['products', 'categories'] as $resource) {
             foreach (['viewAny', 'view', 'create', 'update', 'delete', 'restore', 'forceDelete'] as $ability) {
                 $permission = Permission::withTrashed()->firstOrCreate(['name' => $resource.'.'.$ability, 'guard_name' => 'web']);
                 if ($permission->trashed()) {

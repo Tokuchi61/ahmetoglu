@@ -12,7 +12,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Validation\ValidationException;
 use Spatie\MediaLibrary\HasMedia;
 
 class Product extends Model implements HasMedia
@@ -84,15 +83,5 @@ class Product extends Model implements HasMedia
     public function scopePubliclyVisible(Builder $query): Builder
     {
         return $query->where('products.is_active', true)->whereHas('categories', fn (Builder $categories): Builder => $categories->whereIn('categories.id', Category::publiclyVisibleIds()));
-    }
-
-    /** @param array<array{name: string, value: string}> $existing @return array<array{name: string, value: string}> */
-    public static function specificationsFromTemplate(AttributeTemplate $template, array $existing = [], bool $confirmed = false): array
-    {
-        if ($template->trashed() || ! $template->is_active || ($existing !== [] && ! $confirmed)) {
-            throw ValidationException::withMessages(['specifications' => 'Mevcut özellikleri değiştirmek için onay verin ve yayındaki bir şablon seçin.']);
-        }
-
-        return AttributeTemplate::normalizeSpecifications($template->specifications ?? []);
     }
 }

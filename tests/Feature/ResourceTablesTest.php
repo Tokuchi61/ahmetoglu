@@ -1,7 +1,5 @@
 <?php
 
-use App\Filament\Resources\AttributeDefinitions\Pages\ListAttributeDefinitions;
-use App\Filament\Resources\AttributeTemplates\Pages\ListAttributeTemplates;
 use App\Filament\Resources\Categories\Pages\ListCategories;
 use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Filament\Resources\Permissions\Pages\ManagePermissions;
@@ -33,8 +31,6 @@ function resourceTableAdmin(): User
 dataset('resource table pages', [
     'products' => [ListProducts::class, 'name'],
     'categories' => [ListCategories::class, 'name'],
-    'templates' => [ListAttributeTemplates::class, 'name'],
-    'definitions' => [ListAttributeDefinitions::class, 'name'],
     'pages' => [ListPages::class, 'slug'],
     'users' => [ManageUsers::class, 'email'],
     'roles' => [ManageRoles::class, 'permissions_count'],

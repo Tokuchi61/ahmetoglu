@@ -3,8 +3,6 @@
 namespace App\Providers;
 
 use App\Http\Requests\StoreContactRequest;
-use App\Models\AttributeDefinition;
-use App\Models\AttributeTemplate;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Permission;
@@ -64,7 +62,7 @@ class AppServiceProvider extends ServiceProvider
                 return false;
             }
 
-            if ($record instanceof Product || $record instanceof Category || $record instanceof AttributeTemplate || $record instanceof AttributeDefinition) {
+            if ($record instanceof Product || $record instanceof Category) {
                 if ((in_array($ability, ['forceDelete', 'restore'], true) && ! $record->trashed()) || (in_array($ability, ['update', 'delete'], true) && $record->trashed())) {
                     return false;
                 }

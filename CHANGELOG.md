@@ -10,8 +10,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
-- Ürün Yönetimi altında hiyerarşik kategoriler, ürünler, özellik tanımları ve şablonlar için dört kaynak, 28 izin, filtreler, sütun tercihleri, işlem sahipleri ve çöp kutusu eklendi.
-- Ürün formunda isteğe bağlı ve sıralanabilir özellikler ayrı product_attributes tablosuna bağlandı. Hazır ad önerileri ve onaylı şablon kopyaları mevcut ürünlerden bağımsızdır.
+- Ürün Yönetimi altında hiyerarşik kategoriler ve ürünler için iki kaynak, 14 izin, filtreler, sütun tercihleri, işlem sahipleri ve çöp kutusu eklendi.
+- Ürün formunda isteğe bağlı ve sıralanabilir özellikler ayrı product_attributes tablosuna bağlandı. Aynı ürüne birden fazla ad–değer satırı ve galeri görseli eklenebilir.
 - Spatie Sluggable, Media Library ve Filament medya eklentisiyle benzersiz bağlantılar, kapaklar, sıralı galeri ve medya kimliği başına ayrı dizinler eklendi. Kurulum ve saklama adımları README içinde açıklandı.
 - Ana sayfa ve alt bölüm kategori verilerine bağlandı. Katalog, kategori ve ürün detay sayfaları pasif veya silinmiş dalları gizler. Katalog için Pest kapsamı genişletildi.
 
@@ -58,6 +58,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 - Ayar kayıtlarında sunucu tarafında izin denetimi, salt okunur erişim, Google Maps iframe izin listesi ve temizleme, sosyal URL/doğrulama kodu kontrolleri ve görsel dosya yolu manipülasyonuna karşı koruma eklendi. İndeksleme ve sosyal platformlar güvenli başlangıç için kapalıdır.
 
 ### Kaldırılanlar
+
+- Özellik şablonları ve hazır özellik tanımları panelden kaldırıldı. Yeni migration bu iki tablonun içeriğini ve ilgili 14 izni kaldırır. Ürünlere kaydedilmiş özellikler ve görseller korunur. Geri alma yalnızca boş tabloları yeniden oluşturur.
 
 - Eski beş Filament ayar sayfası, kullanılmayan ortak sayfa tabanı ve eski sayfa rotaları kaldırıldı. Yeni tek giriş `/admin/settings` yoludur.
 
