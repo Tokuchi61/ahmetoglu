@@ -77,17 +77,23 @@ php artisan permission:assign-role "Super Admin" USER_ID web --no-interaction
 
 ## Merkezi site ayarları
 
-Site ayarları `spatie/laravel-settings` **3.10.3** ve resmi `filament/spatie-laravel-settings-plugin` **5.12.6** ile yönetilir. Panelde **Site Ayarları** grubunda beş ayrı sayfa bulunur:
+Site ayarları `spatie/laravel-settings` **3.10.3** ve resmi `filament/spatie-laravel-settings-plugin` **5.12.6** ile yönetilir. Panelde tek bir **Site Ayarları** gezinme öğesi ve `ManageSiteSettings` sayfası bulunur. Yerel Filament 5 sekmeleri beş bağımsız ayar grubunu aynı arayüzde sunar:
 
-| Sayfa | Settings sınıfı | İzin öneki |
+| Sekme | Settings sınıfı | İzin öneki |
 | --- | --- | --- |
 | Genel Ayarlar | `GeneralSettings` | `settings.general` |
 | Kurumsal Kimlik | `BrandingSettings` | `settings.branding` |
 | İletişim Ayarları | `ContactSettings` | `settings.contact` |
-| Sosyal Medya Ayarları | `SocialMediaSettings` | `settings.social_media` |
+| Sosyal Medya | `SocialMediaSettings` | `settings.social_media` |
 | SEO Ayarları | `SeoSettings` | `settings.seo` |
 
 Her önekin `.view` ve `.update` izinleri ayrıdır; `panel.access` da gereklidir. `.update` tek başına sayfayı görüntüleme yetkisi vermez. Yalnızca `.view` sahibi kullanıcı salt okunur form görür; kaydetme isteği sunucuda da reddedilir. Yetkiler her Livewire kaydında yeniden denetlenir. Süper Yönetici mevcut Gate davranışıyla tüm ayarlara erişir; `Admin` ve `Viewer` rollerine ayar izni otomatik verilmez. İzinler mevcut rol yönetiminden Süper Yönetici tarafından atanır.
+
+Sayfa yolu `/admin/settings`, adlandırılmış rotası `filament.admin.pages.settings` değeridir. `group` sorgu parametresiyle `general`, `branding`, `contact`, `social_media` veya `seo` sekmesi seçilebilir. Varsayılan olarak ilk yetkili sekme açılır. Yetkisiz sekmeler oluşturulmaz; verileri istemciye yüklenmez. Doğrudan bağlantı ve Livewire üzerinden izinsiz/uydurma grup seçimi sunucuda 403 yanıtıyla reddedilir. Eski beş sayfa sınıfı ve `/admin/settings/...` rotaları kaldırılmıştır; eski yer imleri yeni sayfaya güncellenmelidir.
+
+Kaydetme düğmesinin adı aktif grubu belirtir ve yalnızca o grubu doğrulayıp kaydeder. Form durumu `data.general`, `data.branding` gibi ayrı ad alanlarında tutulur; başka sekmenin taslağı veya geçersiz verisi açık grubun kaydını etkilemez. Sekme değiştirildiğinde taslaklar ve henüz kaydedilmemiş görseller oturumdaki sayfa durumunda korunur; sayfa yeniden yüklenirse kaydedilmemiş taslaklar kaybolur. Pasif sekmenin görseli başka grup kaydedilirken kalıcı depolamaya taşınmaz. Görüntüleme yetkisi kaldırılan grupların yüklenmiş taslakları sonraki istekte temizlenir.
+
+Alan düzenleri `app/Filament/Schemas/Settings/` altında tutulur. Sections/Grid yerleşimleri dar ekranlarda tek sütuna iner; logolar ve varsayılan görseller önizlemeli alanlarda, çalışma saatleri yedi kart yerine tek bölümde gün satırlarıyla sunulur. Filament'in yerel klavye odaklı sekmeleri ve açık/koyu tema stilleri kullanılır; özel tema veya bağımlılık eklenmez. Bu arayüz değişikliği mevcut Settings sınıflarını, migration'ları, veritabanı değerlerini ve cache yapılandırmasını değiştirmez; yeni migration gerekmez.
 
 Yeni checkout veya dağıtımda:
 
@@ -122,7 +128,7 @@ php vendor/bin/pest --compact
 php vendor/bin/pint --dirty --format agent
 ```
 
-Yalnızca site ayarları kapsamını çalıştırmak için `php artisan test --compact tests/Feature/SiteSettingsTest.php tests/Feature/GoogleMapsEmbedTest.php` kullanılabilir. Modülün 78 senaryosu; grup izinlerini, sonradan yetki kaldırılmasını, doğrulamaları, güvenli görsel yüklemelerini, iframe temizlemeyi, önbellek yenilemeyi ve public middleware davranışını kapsar.
+Yalnızca site ayarları kapsamını çalıştırmak için `php artisan test --compact tests/Feature/SiteSettingsTest.php tests/Feature/GoogleMapsEmbedTest.php` kullanılabilir. Modül testleri; grup izinlerini, sekme izolasyonunu ve taslakları, sonradan yetki kaldırılmasını, doğrulamaları, güvenli görsel yüklemelerini, iframe temizlemeyi, önbellek yenilemeyi ve public middleware davranışını kapsar. Gerçek tarayıcıda farklı ekran boyutları ve açık/koyu mod ayrıca kontrol edilmelidir; otomatik onay denetimi bu çalışmada açık Yandex penceresine erişime izin vermediğinden görsel kontrol tamamlanamadı.
 
 `phpunit.xml`, test ortamını ve `DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:` değerlerini zorlar. `Tests\TestCase`, bu koşullar sağlanmadığında test başlangıcını durdurur ve diğer veritabanı bağlantılarını test yapılandırmasından çıkarır. Testler için geliştirme veya üretim veritabanı kullanılmaz. Gerçek bağlantı bilgileri içeren `.env.testing` dosyası oluşturmayın; yerel test anahtarı gerekiyorsa yalnızca gizli ve Git dışında tutulan test ortamında tanımlayın.
 

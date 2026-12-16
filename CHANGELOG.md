@@ -13,13 +13,15 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 - Spatie Laravel Settings ve resmi Filament 5 eklentisiyle Genel Ayarlar, Kurumsal Kimlik, İletişim Ayarları, Sosyal Medya Ayarları ve SEO Ayarları sayfaları; beş tipli Settings sınıfı, settings migration'ları ve önbellek yapılandırması.
 - Her ayar grubuna ayrı görüntüleme/güncelleme izinleri, Türkçe alanlar ve bildirimler, yedi günlük çalışma saatleri ve Media Library geçişine hazırlanmış güvenli görsel alanları.
 - Herkese açık site için yönetim panelinden bağımsız bakım modu ve arama motoru indeksleme yanıt başlığı.
-- Ayar izinleri, salt okunur erişim, önbellek yenileme, görsel yüklemeleri, iframe temizleme, çalışma saatleri ve bakım/indeksleme davranışları için 78 yeni Pest senaryosu. Tam test paketi 125 test / 610 doğrulama ile geçti.
+- Ayar izinleri, salt okunur erişim, sekme izolasyonu ve taslaklar, önbellek yenileme, görsel yüklemeleri, iframe temizleme, çalışma saatleri ve bakım/indeksleme davranışları için 97 Pest senaryosu. Tam test paketi 144 test / 690 doğrulama ile geçti.
 - UI/UX Pro Max, Anthropic Frontend Design ve Vercel Web Design Guidelines becerileri, incelenen resmi kaynaklardan proje düzeyinde kuruldu; sabit kaynak kayıtları ve gerekli lisans dosyaları korundu.
 - İlgili frontend dosyalarına otomatik bağlanan bağımsız `design.mdc` kuralı eklendi; Blade/Tailwind 4, erişilebilirlik, özgün kurumsal tasarım ve marka onayı sınırları tanımlandı.
 - Türkçe tasarım sistemi, beceri kurulum/güncelleme ve paket/lisans belgeleri oluşturuldu. HyperUI birincil; Flowbite ve koşullu Preline isteğe bağlı bileşen referansları olarak kaydedildi.
 
 ### Değiştirilenler
 
+- Beş ayrı ayar sayfası, yerel Filament 5 Tabs kullanan tek “Site Ayarları” sayfasında birleştirildi. Bölümler, duyarlı sütunlar, simgeler, açıklamalar, görsel önizlemeleri ve kompakt haftalık saat satırları eklendi; aktif gruba özel kaydetme eylemi ve sekmeler arası taslak koruması uygulandı.
+- Grup görüntüleme/güncelleme izinleri birleşik sayfada korundu; izinsiz sekmeler ve verileri yüklenmez. Grup bazında sunucu doğrulaması, kayıt izolasyonu, taslak görseller ve yetki kaldırma senaryoları yeni testlerle kapsandı. Settings sınıfları, migration'lar, kayıtlı değerler ve bağımlılıklar değiştirilmedi.
 - Rol/izin seeder'ı on yeni ayar iznini tekrar çalıştırılabilir biçimde oluşturacak şekilde genişletildi; varsayılan Admin ve Viewer rollerine ek yetki verilmedi. Kurulum, kullanım ve dağıtım adımları README içinde belgelendi.
 - Git dışlama kuralları yalnızca yeni tasarım kuralını ve istenen becerileri sürüm kontrolüne alacak şekilde güncellendi; beceri kilit dosyası eklendi.
 - Proje kuralları ve README, tasarım iş akışına yönlendirecek şekilde güncellendi. Laravel Boost becerileri, yönergeleri, MCP yapılandırması ve uygulama bağımlılıkları korundu.
@@ -27,6 +29,10 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 ### Güvenlik
 
 - Ayar kayıtlarında sunucu tarafında izin denetimi, salt okunur erişim, Google Maps iframe izin listesi ve temizleme, sosyal URL/doğrulama kodu kontrolleri ve görsel dosya yolu manipülasyonuna karşı koruma eklendi. İndeksleme ve sosyal platformlar güvenli başlangıç için kapalıdır.
+
+### Kaldırılanlar
+
+- Eski beş Filament ayar sayfası, kullanılmayan ortak sayfa tabanı ve eski sayfa rotaları kaldırıldı. Yeni tek giriş `/admin/settings` yoludur.
 
 ## [0.1.0] - 2026-12-16
 
