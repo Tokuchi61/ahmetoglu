@@ -10,7 +10,38 @@ Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır
 
 Beş mevcut Settings grubu kullanılır. Site adı/slogan/tanıtım/telif, logolar/favicon/paylaşım ve varsayılan ürün görselleri, iletişim/saatler, aktif sosyal medya ve SEO alanları panelden yönetilir. Boş iletişim alanlarına sahte bilgiler eklenmez. Harita yayımlanırken yeniden temizlenir; metinler kaçışlanır, telefon/e-posta ve dış bağlantılar denetlenir. İndeksleme ve bakım modu mevcut middleware ile çalışır.
 
-Kategoriler, ürünler ve referans alanındaki uygulama örnekleri yalnızca geçici sunum verisidir; veritabanına yazılmaz. Gerçek stok, fiyat, müşteri veya tamamlanmış proje iddiası içermez. Ürün arka ucu, form gönderimi, e-ticaret veya başka sayfa eklenmedi; bağlantılar ana sayfa bölümlerine ve ayarlanmış iletişim kanallarına gider. Ana görsel yapay zekâyla üretilmiş temsili bir elektrik panosudur. Sistem yazı tipleri ve yerel WebP/SVG varlıkları kullanılır; yeni bağımlılık gerekmez. Değişikliklerden sonra `npm run build` çalıştırın.
+Kategoriler, ürünler ve referans alanındaki uygulama örnekleri yalnızca geçici sunum verisidir; veritabanına yazılmaz. Gerçek stok, fiyat, müşteri veya tamamlanmış proje iddiası içermez. Ürün/kategori arka ucu ve e-ticaret henüz uygulanmadı. Ana görsel yapay zekâyla üretilmiş temsili bir elektrik panosudur. Sistem yazı tipleri ve yerel WebP/SVG varlıkları kullanılır; yeni bağımlılık gerekmez. Değişikliklerden sonra `npm run build` çalıştırın.
+
+## Dinamik sayfalar
+
+Panelde **Sayfalar → Sayfalar** bölümünden ayrı oluşturma/düzenleme sayfaları açılır. Başlık, benzersiz kalıcı bağlantı, yerel Filament zengin metin editörü, yayın durumu ve SEO alanları yönetilir. Yeni sayfalar pasif başlar. Yayındaki sayfalar `/sayfa/{slug}` adresinde, Kurumsal menüsünde ve footer'da görünür; pasif veya silinmiş sayfalar 404 döndürür. Silinen sayfanın slug'ı başka kayıtta kullanılamaz.
+
+HTML hem kayıtta hem gösterimde Symfony'nin kurulu HTML temizleyicisi ve Filament RichContentRenderer ile güvenli biçimde işlenir. Temel metin, başlık, liste, alıntı ve bağlantılar desteklenir; dosya ekleme, görsel, iframe, form, özel blok ve serbest CSS desteklenmez. Ziyaretçi şablonu panelin stil dosyalarını yüklemez.
+
+`pages.viewAny`, `pages.view`, `pages.create`, `pages.update`, `pages.delete`, `pages.restore` ve `pages.forceDelete` ayrı izinlerdir. Admin/Viewer rollerine otomatik eklenmez. Yerel sütun yöneticisi, sıralama, yayın/çöp kutusu filtreleri, sıfırlama ve oturumda tercih saklama uygulanır. Geri yükleme ve kalıcı silme policy denetimlidir; toplu yıkıcı eylem eklenmedi.
+
+Mevcut kurulumun güncellenmesi:
+
+```powershell
+php artisan migrate --no-interaction
+php artisan db:seed --class=PagePermissionsSeeder --no-interaction
+php artisan permission:cache-reset --no-interaction
+npm run build
+```
+
+Bu dar kapsamlı seeder yalnızca yedi sayfa iznini hazırlar, rol atamalarını değiştirmez. Genel `RolesAndPermissionsSeeder` da aynı seeder'ı çağırır; toplam izin sayısı 39'dur. Yerel migration ve sayfa izinleri uygulandı; örnek sayfa veya kullanıcı oluşturulmadı.
+
+## İletişim sayfası ve e-posta
+
+`GET /iletisim` mevcut ContactSettings içindeki telefonlar, WhatsApp, e-posta, faks, adres, yedi günlük saatler ve yeniden temizlenen Google Maps iframe'ini gösterir. Ana sayfa, iletişim ve dinamik sayfalar aynı üst/alt Blade bileşenlerini ve site ayarı composer'ını kullanır. Form `POST /iletisim` adresine gönderilir.
+
+Ad soyad, e-posta, konu ve mesaj zorunlu; telefon isteğe bağlıdır. Alan sınırları, başlık enjeksiyonuna karşı tek satır kontrolleri, CSRF, IP başına dakikada üç deneme, görünmez spam alanı ve oturuma bağlı şifreli form zamanı uygulanır. Form en erken 3 saniyede, en geç 2 saatte gönderilebilir. Hata özeti ve alan hataları Türkçedir; girilen değerler hatalı yanıtta korunur.
+
+Mesajlar senkron Laravel Mail ile doğrudan `ContactSettings.email` adresine gönderilir. Form, varsayılan mailer `log` olsa bile **smtp** mailer'ını kullanır; log üzerinden gönderilmiş gibi başarı göstermez. Gönderici `MAIL_FROM_ADDRESS` / `MAIL_FROM_NAME`, yanıt adresi ziyaretçinin e-postasıdır. Alıcı ve gönderici istemci girdisiyle değiştirilemez. SMTP zaman aşımı 15 saniyedir.
+
+Gerçek gönderim için panelde alıcı e-postasını girin ve sunucuda `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, gerekiyorsa `MAIL_SCHEME` / `MAIL_URL` ile `MAIL_FROM_ADDRESS` / `MAIL_FROM_NAME` değerlerini yapılandırın. SMTP bilgileri repoya yazılmaz. Alıcı yoksa form gönderimi kapalıdır; eksik/geçersiz alıcı veya SMTP hatası Türkçe yanıtla bildirilir. Testlerde dış sunucuya e-posta gönderilmedi; Mail fake ve bellek taşıyıcısıyla alıcı, gönderici ve Reply-To doğrulandı.
+
+Mesaj tablosu, yönetim modülü veya kuyruk işi oluşturulmaz. Hata durumunda mesaj gövdesi `_old_input` olarak oturuma yazılmaz; veritabanı oturum sürücüsü kullanılsa da form verisi yalnızca yanıt içinde korunur. Başarıdan sonra oturumda yalnızca sabit başarı bildirimi tutulur. SMTP hata kaydı yalnızca hata türünü içerir.
 
 ## Teknolojiler
 
@@ -85,14 +116,14 @@ php artisan permission:assign-role "Super Admin" USER_ID web --no-interaction
 
 ## Resource tabloları ve çöp kutusu
 
-Kullanıcı, rol ve izin listelerinde **Sütunlar** düğmesiyle görünür sütunlar ve sıraları yönetilir. Filtre ve sütun tercihleri Filament'in yerel oturum mekanizmasıyla her tablo için ayrı saklanır; tarayıcı oturumu sona erdiğinde kalıcılık garantisi yoktur. **Filtreleri sıfırla** eylemi başlangıç görünümüne döner.
+Kullanıcı, rol, izin ve sayfa listelerinde **Sütunlar** düğmesiyle görünür sütunlar ve sıraları yönetilir. Filtre ve sütun tercihleri Filament'in yerel oturum mekanizmasıyla her tablo için ayrı saklanır; tarayıcı oturumu sona erdiğinde kalıcılık garantisi yoktur. **Filtreleri sıfırla** eylemi başlangıç görünümüne döner.
 
 Rol oluşturma ve düzenleme açılır pencere yerine ayrı Filament sayfalarında açılır: `/admin/roles/create` ve `/admin/roles/{record}/edit`. İzinler yönetim paneli, kullanıcı, rol ve izin yönetimi ile beş site ayarı kategorisinde gösterilir. Kategorilerdeki yerel onay kutuları çok sütunlu duyarlı düzende sunulur; **Tümünü seç** ve **Seçimi temizle** yalnızca ilgili kategoriyi etkiler. Yeni izin alanları otomatik olarak kendi kategorilerinde görünür. İzin atama alanı yalnızca mevcut `roles.assignPermissions` yetkisine sahip kullanıcılar içindir; diğer yetkili rol editörlerinin mevcut izin atamaları korunur. Başka guard ve çöp kutusundaki roller düzenleme sayfasından açılmaz.
 
 - Kullanıcılar rol ve e-posta doğrulamasına göre filtrelenir.
 - Roller izin ve kullanıcı ataması durumuna göre filtrelenir.
 - İzinler kaynak grubu ve rol ataması durumuna göre filtrelenir.
-- Üç listede de **Çöp kutusu** filtresi silinmemiş, tüm veya yalnızca silinmiş kayıtları gösterir. Guard kapsamı korunur.
+- Sayfalar yayın durumuna göre filtrelenir. Dört listede de **Çöp kutusu** filtresi silinmemiş, tüm veya yalnızca silinmiş kayıtları gösterir. Yetki kaynaklarının guard kapsamı korunur.
 
 Silme artık kaydı `deleted_at` ile çöp kutusuna taşır; kimlikler ve rol/izin bağlantıları korunur. **Geri yükle** ve **Kalıcı sil** eylemleri yalnızca silinmiş kayıtlarda görünür; her kaynak için ayrı `users.restore` / `users.forceDelete`, `roles.restore` / `roles.forceDelete` ve `permissions.restore` / `permissions.forceDelete` izinleri kullanılır. Salt silme yetkisi bunları kapsamaz; varsayılan Admin ve Viewer rollerine yeni izinler verilmez. Süper Yönetici ve son aktif Süper Yönetici korumaları geçerlidir. Kalıcı silme geri alınamaz ve ilişki kayıtlarını temizler.
 

@@ -2,14 +2,24 @@
 
 namespace App\Providers;
 
+use App\Http\Requests\StoreContactRequest;
+use App\Models\Page;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use App\Observers\RoleObserver;
+use App\Policies\PagePolicy;
 use App\Policies\PermissionPolicy;
 use App\Policies\RolePolicy;
 use App\Policies\UserPolicy;
+use App\Settings\GeneralSettings;
+use App\View\Composers\PublicSiteComposer;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -25,6 +35,15 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Role::class, RolePolicy::class);
         Gate::policy(Permission::class, PermissionPolicy::class);
+        Gate::policy(Page::class, PagePolicy::class);
+        View::composer(['home', 'contact', 'pages.show'], PublicSiteComposer::class);
+        RateLimiter::for('contact', fn (Request $request): Limit => Limit::perMinute(3)
+            ->by($request->ip())
+            ->response(fn (Request $request, array $headers): Response => response()->view('contact', [
+                'title' => 'İletişim | '.app(GeneralSettings::class)->site_name,
+                'formError' => 'Çok fazla deneme yaptınız. Lütfen bir dakika sonra tekrar deneyin.',
+                'formInput' => StoreContactRequest::displayInput($request),
+            ], 429, $headers)));
         Role::observe(RoleObserver::class);
 
         Gate::before(function (User $user, string $ability, array $arguments): ?bool {

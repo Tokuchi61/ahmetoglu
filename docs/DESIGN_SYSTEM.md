@@ -47,6 +47,14 @@ Sayfa geliştirildiğinde Türkçe başlık ve açıklamalar, anlamlı bağlant�
 
 ## Karar kaydı
 
+### Dinamik sayfalar ve iletişim — 2026-12-16
+
+Ana sayfa için onaylanmış palet ve sistem tipografisi korundu; yeni marka kararı alınmadı. Üst/alt alanlar ortak Blade bileşenlerine çıkarıldı. İletişim sayfasında içerik yolu ve kısa başlık alanının altında solda iletişim/saatler, sağda form bulunur; mobilde tek sütuna iner. Dinamik içerik solda okunabilir metin alanında, kurumsal bağlantılar sağdaki yardımcı panelde sunulur. HTML metinleri yalnızca `.page-content` altında biçimlendirilir; Filament teması veya Typography paketi yüklenmez.
+
+UI/UX Pro Max'in `contact form error summary` sorgusundaki odaklanabilir hata özeti, alan bağlantıları ve hata sonrası girdi koruma önerileri uygulandı. Frontend Design ile mevcut teknik ve sade yön sürdürüldü. Web Design Guidelines üzerinden etiketler, otomatik tamamlama, zorunlu alan açıklamaları, odak, gönderim bildirimi ve dış bağlantılar incelendi. Ürün/kategori modülü veya sahte referans eklenmedi.
+
+İletişim sayfası 1440, 390 ve 320 px genişliklerde incelendi; yatay taşma ve etiketsiz alan gözlenmedi. Mobil formun görünür odağı ve boş alıcı durumundaki Türkçe bildirim doğrulandı; tarayıcı konsolunda hata yoktu. Gerçek içerikli dinamik sayfa ve SMTP gönderimi Pest üzerinden doğrulandı; yerel veritabanına deneme sayfası eklenmedi.
+
 ### Ana sayfa — 2026-12-16
 
 Kullanıcı elektrik malzemeleri sektörünü doğruladı; beyaz/açık gri zemin, lacivert `#142B45`, elektrik mavisi `#165DDE`, sınırlı sarı `#F4C542` ve yerel Segoe UI/Arial seçimini “Evet, bu tasarımı uygula” yanıtıyla onayladı. Karar ana sayfa kapsamındadır; ayrıca kurumsal logo üretilmedi. Logo ayarı boşsa geçici yıldırım işareti ve site adı gösterilir.

@@ -8,13 +8,13 @@
     <meta name="description" content="{{ $description }}" />
     <meta name="robots" content="{{ $seo->indexing_enabled ? 'index, follow' : 'noindex, nofollow' }}" />
     <meta name="theme-color" content="#142b45" />
-    <link rel="canonical" href="{{ route('home') }}" />
+    <link rel="canonical" href="{{ url()->current() }}" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:site_name" content="{{ $general->site_name }}" />
     <meta property="og:title" content="{{ $title }}" />
     <meta property="og:description" content="{{ $description }}" />
-    <meta property="og:url" content="{{ route('home') }}" />
+    <meta property="og:url" content="{{ url()->current() }}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="{{ $title }}" />
     <meta name="twitter:description" content="{{ $description }}" />
@@ -29,7 +29,7 @@
     @if($seo->bing_verification_code)
         <meta name="msvalidate.01" content="{{ $seo->bing_verification_code }}" />
     @endif
-    <link rel="preload" as="image" href="{{ asset('images/home/electrical-panel.webp') }}" fetchpriority="high" />
+    @if(request()->routeIs('home'))<link rel="preload" as="image" href="{{ asset('images/home/electrical-panel.webp') }}" fetchpriority="high" />@endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="font-sans antialiased">

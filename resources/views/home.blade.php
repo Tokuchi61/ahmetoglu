@@ -1,39 +1,5 @@
 <x-site.layout :general="$general" :branding="$branding" :seo="$seo" :title="$title" :description="$description">
-    <div class="bg-ink text-white">
-        <div class="site-container flex min-h-10 flex-wrap items-center justify-between gap-x-5 gap-y-1 py-2 text-xs">
-            <p class="flex items-center gap-2"><x-site.icon name="bolt" class="size-3.5 text-signal" /> Elektrik malzemelerinde doğru bağlantı.</p>
-            <div class="flex items-center gap-5">
-                @if($email)<a href="mailto:{{ $email }}" class="hidden items-center gap-2 text-slate-200 hover:text-white sm:inline-flex"><x-site.icon name="mail" class="size-3.5" />{{ $email }}</a>@endif
-                @if($phone)<a href="{{ $phone }}" class="inline-flex items-center gap-2 font-medium"><x-site.icon name="phone" class="size-3.5 text-signal" />{{ $contact->phone }}</a>@else<a href="#iletisim" class="font-medium hover:underline">Birlikte çözüm bulalım</a>@endif
-            </div>
-        </div>
-    </div>
-
-    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
-        <div class="site-container flex h-22 items-center justify-between gap-5">
-            <x-site.brand :name="$general->site_name" :logo="$branding->imageUrl('site_logo')" class="min-w-0 max-w-[calc(100%-6.5rem)] lg:max-w-64" />
-            <nav aria-label="Ana menü" class="hidden lg:block">
-                <ul class="flex items-center gap-7 text-sm font-medium">
-                    <li><a href="#ana-icerik" aria-current="page" class="py-4 text-electric">Ana Sayfa</a></li>
-                    <li><a href="#kurumsal" class="py-4 hover:text-electric">Kurumsal</a></li>
-                    <li><a href="#kategoriler" class="py-4 hover:text-electric">Ürün Grupları</a></li>
-                    <li><a href="#referanslar" class="py-4 hover:text-electric">Referanslar</a></li>
-                    <li><a href="#iletisim" class="py-4 hover:text-electric">İletişim</a></li>
-                </ul>
-            </nav>
-            <div class="hidden lg:block"><x-site.button href="#iletisim">Teklif için iletişime geçin</x-site.button></div>
-            <details class="group lg:hidden" data-mobile-menu>
-                <summary class="flex min-h-11 min-w-11 list-none items-center justify-center gap-2 rounded-md border border-slate-200 px-3 text-sm font-medium [&::-webkit-details-marker]:hidden"><x-site.icon name="menu" />Menü</summary>
-                <nav aria-label="Mobil menü" class="absolute inset-x-0 top-full border-b border-slate-200 bg-white p-5 shadow-lg">
-                    <ul class="site-container flex flex-col divide-y divide-slate-100 text-base font-medium">
-                        @foreach(['ana-icerik' => 'Ana Sayfa', 'kurumsal' => 'Kurumsal', 'kategoriler' => 'Ürün Grupları', 'referanslar' => 'Referanslar', 'iletisim' => 'İletişim'] as $anchor => $label)
-                            <li><a href="#{{ $anchor }}" class="flex min-h-12 items-center justify-between py-3">{{ $label }}<x-site.icon class="size-4 text-electric" /></a></li>
-                        @endforeach
-                    </ul>
-                </nav>
-            </details>
-        </div>
-    </header>
+    <x-site.header :general="$general" :branding="$branding" :contact="$contact" :phone="$phone" :email="$email" :navigation-pages="$navigationPages" />
 
     <main id="ana-icerik">
         <section aria-labelledby="hero-title" class="relative isolate overflow-hidden bg-ink text-white">
@@ -178,13 +144,5 @@
         </section>
     </main>
 
-    <footer class="border-t border-slate-700 bg-ink text-white">
-        <div class="site-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
-            <div><x-site.brand :name="$general->site_name" :logo="$branding->imageUrl('footer_logo') ?: $branding->imageUrl('site_logo')" :light="true" /><p class="mt-5 max-w-xs text-sm leading-7 text-slate-300">{{ $general->company_description ?: 'Doğru malzeme, sağlam bağlantılar. Elektrik ihtiyaçlarınız için birlikte çözüm bulalım.' }}</p></div>
-            <div><h2 class="mb-4 text-sm font-semibold">Hızlı bağlantılar</h2><ul class="grid gap-1 text-sm text-slate-300">@foreach(['kurumsal' => 'Kurumsal', 'kategoriler' => 'Ürün Grupları', 'referanslar' => 'Referanslar', 'iletisim' => 'İletişim'] as $anchor => $label)<li><a href="#{{ $anchor }}" class="inline-flex min-h-10 items-center hover:text-white">{{ $label }}</a></li>@endforeach</ul></div>
-            <div><h2 class="mb-4 text-sm font-semibold">Ürün grupları</h2><ul class="grid gap-1 text-sm text-slate-300">@foreach(array_slice($categories, 0, 4) as $category)<li><a href="#kategoriler" class="inline-flex min-h-10 items-center hover:text-white">{{ $category['name'] }}</a></li>@endforeach</ul></div>
-            <div><h2 class="mb-4 text-sm font-semibold">Bağlantıda kalalım</h2>@if($phone)<a href="{{ $phone }}" class="inline-flex min-h-10 items-center text-base font-semibold">{{ $contact->phone }}</a>@endif @if($email)<a href="mailto:{{ $email }}" class="inline-flex min-h-10 items-center text-sm break-all text-slate-300">{{ $email }}</a>@endif<div class="mt-3 flex flex-wrap gap-x-4 gap-y-1">@foreach($socialLinks as $link)<a href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-10 items-center text-sm text-slate-300 hover:text-white">{{ $link['label'] }}<span class="sr-only"> (yeni sekmede açılır)</span></a>@endforeach</div>@if(!$phone && !$email && !$socialLinks)<p class="text-sm leading-7 text-slate-300">Enerjiniz hep yerinde olsun.</p>@endif</div>
-        </div>
-        <div class="border-t border-white/15"><div class="site-container flex flex-wrap items-center justify-between gap-3 py-6 text-xs leading-6 text-slate-300"><p>{{ $general->copyright_text ?: '© '.date('Y').' '.$general->site_name.'. Tüm hakları saklıdır.' }}</p>@if($general->company_legal_name)<p>{{ $general->company_legal_name }}</p>@endif<a href="#ana-icerik" class="inline-flex min-h-10 items-center gap-2 hover:text-white">Başa dön<x-site.icon class="size-4 -rotate-90" /></a></div></div>
-    </footer>
+    <x-site.footer :general="$general" :branding="$branding" :contact="$contact" :phone="$phone" :email="$email" :social-links="$socialLinks" :navigation-pages="$navigationPages" />
 </x-site.layout>

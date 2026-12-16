@@ -42,7 +42,7 @@ test('default roles and permissions can be seeded repeatedly without creating us
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $this->assertDatabaseCount('roles', 3);
-    $this->assertDatabaseCount('permissions', 32);
+    $this->assertDatabaseCount('permissions', 39);
     $this->assertDatabaseCount('users', 0);
     expect(Role::findByName('Admin')->hasPermissionTo('users.update'))->toBeTrue();
 });

@@ -59,7 +59,7 @@ class PermissionResource extends Resource
         }
 
         [$resource, $action] = array_pad(explode('.', $name, 2), 2, '');
-        $resources = ['users' => 'Kullanıcılar', 'roles' => 'Roller', 'permissions' => 'İzinler'];
+        $resources = ['users' => 'Kullanıcılar', 'roles' => 'Roller', 'permissions' => 'İzinler', 'pages' => 'Sayfalar'];
         $actions = ['viewAny' => 'Listeleme', 'view' => 'Görüntüleme', 'create' => 'Oluşturma', 'update' => 'Güncelleme', 'delete' => 'Silme', 'restore' => 'Geri yükleme', 'forceDelete' => 'Kalıcı silme'];
 
         return isset($resources[$resource], $actions[$action]) ? "{$resources[$resource]}: {$actions[$action]}" : $name;
@@ -94,7 +94,7 @@ class PermissionResource extends Resource
             ->filters([
                 TrashedFilter::make()->label('Çöp kutusu')->placeholder('Silinmemiş kayıtlar')->trueLabel('Tüm kayıtlar')->falseLabel('Yalnızca silinen kayıtlar'),
                 SelectFilter::make('resource')->label('İzin grubu')->options([
-                    'users' => 'Kullanıcılar', 'roles' => 'Roller', 'permissions' => 'İzinler', 'settings' => 'Site ayarları', 'panel' => 'Yönetim paneli',
+                    'users' => 'Kullanıcılar', 'roles' => 'Roller', 'permissions' => 'İzinler', 'pages' => 'Sayfalar', 'settings' => 'Site ayarları', 'panel' => 'Yönetim paneli',
                 ])->query(fn (Builder $query, array $data): Builder => $query->when(
                     filled($data['value'] ?? null), fn (Builder $query): Builder => $query->where('name', 'like', $data['value'].'.%'),
                 )),
@@ -105,12 +105,12 @@ class PermissionResource extends Resource
                         false: fn (Builder $query): Builder => $query->whereDoesntHave('roles'),
                     ),
             ])->recordActions([
-            ViewAction::make(),
-            EditAction::make()->mutateDataUsing(fn (array $data): array => ['name' => $data['name'], 'guard_name' => 'web']),
-            DeleteAction::make(),
-            RestoreAction::make()->label('Geri yükle')->authorize(fn (Permission $record): bool => Gate::allows('restore', $record)),
-            ForceDeleteAction::make()->label('Kalıcı sil')->authorize(fn (Permission $record): bool => Gate::allows('forceDelete', $record)),
-        ]);
+                ViewAction::make(),
+                EditAction::make()->mutateDataUsing(fn (array $data): array => ['name' => $data['name'], 'guard_name' => 'web']),
+                DeleteAction::make(),
+                RestoreAction::make()->label('Geri yükle')->authorize(fn (Permission $record): bool => Gate::allows('restore', $record)),
+                ForceDeleteAction::make()->label('Kalıcı sil')->authorize(fn (Permission $record): bool => Gate::allows('forceDelete', $record)),
+            ]);
     }
 
     public static function getPages(): array

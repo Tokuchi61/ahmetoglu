@@ -62,6 +62,8 @@ Hiçbir bileşen deposu uygulamaya klonlanmadı; HyperUI, Preline ve Flowbite NP
 
 ## Her bileşen seçiminde kontrol
 
+Dinamik sayfalar ve iletişim uygulamasında (2026-12-16), HyperUI'nin [Contact Forms](https://www.hyperui.dev/components/marketing/contact-forms/) ve [Inputs](https://www.hyperui.dev/components/application/inputs/) örnekleri etiket ve form yerleşimi referansı olarak incelendi. Örneklerdeki Forms eklentisi kurulmadı; alanların sınır, odak ve boşlukları mevcut Tailwind 4 yardımcılarıyla özgün Blade bileşeninde yazıldı. Yeni bir kod/varlık paketi kopyalanmadı. Filament'in mevcut Symfony HTML temizleyicisi, yerel RichEditor ve Laravel Mail kullanıldı; yeni Composer/NPM bağımlılığı eklenmedi.
+
 Ana sayfa uygulamasında (2026-12-16) HyperUI'nin [Header](https://www.hyperui.dev/components/marketing/headers/) ve [Sections](https://www.hyperui.dev/components/marketing/sections/) sayfaları birincil düzen referansı olarak incelendi. Sabit kaynak inceleme kaydı yukarıdaki `01d8d6d95a86c2a854d1cec2818bdfd5890b2380` commit'idir. Semantik gezinme ve duyarlı görsel/metin yerleşimi esas alındı; önemli bir kod bloğu veya varlık kopyalanmadı. Blade bileşenleri ve SVG ürün temsilleri proje için yazıldı. Preline/Flowbite paketi veya kodu kullanılmadı.
 
 Ana görsel bu çalışma için üretildi ve yerel WebP olarak optimize edildi. Onaylı sistem yazı tipi için başlangıçtaki Bunny/Instrument Sans derleme tanımı kaldırıldı; haricî font isteği eklenmedi. Composer/NPM bağımlılıkları ve kilit dosyaları değişmedi.

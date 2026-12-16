@@ -10,6 +10,11 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Sayfalar grubuna ayrı oluşturma/düzenleme sayfaları, benzersiz slug, temizlenen yerel HTML editörü, pasif başlangıç, SEO alanları, filtre/sıralama/sütun tercihleri ve izin denetimli çöp kutusu içeren PageResource eklendi. Aktif ve silinmemiş içerikler `/sayfa/{slug}` adresinden yayımlanır ve ortak gezinmede görünür.
+- Yedi bağımsız sayfa izni ve rol atamalarına dokunmayan PagePermissionsSeeder eklendi; toplam tanım 39 oldu. Yerel pages migration'ı ve yalnızca bu izin seeder'ı uygulandı.
+- `/iletisim` sayfası mevcut ContactSettings verileri ve Türkçe formuyla eklendi. Mesajlar Laravel Mail'in SMTP taşıyıcısıyla ayarlardaki alıcıya doğrudan gönderilir; yapılandırılmış gönderici korunur, ziyaretçi Reply-To olur. Mesaj tablosu, yönetim modülü veya kuyruk eklenmedi.
+- İletişim formuna sunucu doğrulaması, CSRF, dakikada üç deneme, gizli spam alanı, oturuma bağlı süre denetimi, güvenli hata özeti ve Türkçe bildirimler eklendi. Hatalı form girdileri veritabanı oturumuna yazılmaz. HTML kayıt ve gösterimde temizlenir; yeni paket kurulmadı.
+- Yeni sayfa/iletişim davranışları ve tablo tercihleri için 32 senaryo eklendi. Tam paket 222 test / 1304 doğrulama ile geçti; Pint ve üretim derlemesi başarılı. Gerçek dış SMTP gönderimi yapılmadı; gönderici/alıcı/Reply-To test taşıyıcısıyla doğrulandı.
 - Elektrik malzemeleri sektörüne yönelik Türkçe kurumsal ana sayfa; onaylı lacivert/mavi/sarı palet, yerel tipografi, özgün WebP ana görsel, temsili SVG ürünler, dokuz içerik bölümü ve yeniden kullanılabilir Blade bileşenleri eklendi. Ürün ve referans örnekleri açıkça işaretlendi; tamamlanmamış arka uç modülü veya bağımlılık eklenmedi.
 - Ana sayfa mevcut beş Spatie Settings grubuna bağlandı: marka görselleri, kurumsal metinler, iletişim/saatler, güvenli harita, aktif sosyal bağlantılar ve SEO metaverileri. Mevcut bakım ve indeksleme davranışı korundu; mobil menü, klavye odağı ve azaltılmış hareket desteği eklendi.
 - Ana sayfa içerik/ayar entegrasyonu ve güvenli çıktı için Pest senaryoları eklendi. Tam paket 190 test / 1106 doğrulama ile geçti; Pint ve üretim derlemesi başarılı. 1440 px masaüstü ile 390/320 px mobil görünüm, yatay taşma, menü/Escape/bağlantı davranışı ve çalışma saatleri tarayıcıda doğrulandı.
@@ -26,6 +31,7 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Üst/alt site alanları ve ayar hazırlığı ana sayfa, iletişim ve dinamik sayfalarda ortaklaştırıldı. Canonical/OG adresleri geçerli sayfaya göre üretilir. SMTP zaman aşımı 15 saniye olarak sınırlandı. Ürün ve kategori modüllerine başlanmadı.
 - Rol oluşturma ve düzenleme, açılır pencerelerden ayrı yerel Filament sayfalarına taşındı. İzinler kategorili, duyarlı onay kutusu bölümlerinde kategori bazlı tümünü seç/temizle eylemleriyle düzenlendi; mevcut izin atama yetkisi, guard kapsamı ve korunan rol kuralları korundu.
 - Gelecekteki Filament Resource'ları için tablo, filtre, tercih kalıcılığı ve izin denetimli SoftDeletes standartları mevcut Cursor proje kuralına eklendi. Rol/izin seeder'ı 32 izin tanımıyla, çöp kutusundaki yerleşik tanımları aynı kimlikle geri yükleyerek tekrar çalışabilir.
 - Kullanıcının kalıcı talimatıyla, doğrulanmış proje değişikliklerinin görev sonunda commit edilip GitHub'a otomatik gönderilmesi iş akışına eklendi. Gönderim hedefi açık kullanıcı onayıyla `Tokuchi61/ahmetoglu` deposunun `main` dalı olarak sabitlendi; bu hedef için tekrar onay istenmez; etiket ve sürüm yayımlama için ayrı onay şartı korunur.

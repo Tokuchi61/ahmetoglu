@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Filament\Resources\Permissions\Pages\ManagePermissions;
 use App\Filament\Resources\Roles\Pages\ManageRoles;
 use App\Filament\Resources\Users\Pages\ManageUsers;
@@ -26,6 +27,7 @@ function resourceTableAdmin(): User
 }
 
 dataset('resource table pages', [
+    'pages' => [ListPages::class, 'slug'],
     'users' => [ManageUsers::class, 'email'],
     'roles' => [ManageRoles::class, 'permissions_count'],
     'permissions' => [ManagePermissions::class, 'roles_count'],

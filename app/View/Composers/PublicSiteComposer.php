@@ -1,0 +1,62 @@
+<?php
+
+namespace App\View\Composers;
+
+use App\Http\Requests\StoreContactRequest;
+use App\Models\Page;
+use App\Rules\GoogleMapsEmbed;
+use App\Settings\BrandingSettings;
+use App\Settings\ContactSettings;
+use App\Settings\GeneralSettings;
+use App\Settings\SeoSettings;
+use App\Settings\SocialMediaSettings;
+use Illuminate\View\View;
+
+class PublicSiteComposer
+{
+    public function compose(View $view): void
+    {
+        $general = app(GeneralSettings::class);
+        $branding = app(BrandingSettings::class);
+        $contact = app(ContactSettings::class);
+        $social = app(SocialMediaSettings::class);
+        $seo = app(SeoSettings::class);
+        $socialLinks = [];
+
+        foreach (['facebook' => 'Facebook', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'x' => 'X'] as $platform => $label) {
+            $url = $social->{$platform.'_url'};
+
+            if ($social->{$platform.'_active'} && $this->isWebUrl($url)) {
+                $socialLinks[] = ['label' => $label, 'url' => $url];
+            }
+        }
+
+        $phone = $this->phoneLink($contact->phone);
+        $alternativePhone = $this->phoneLink($contact->alternative_phone);
+        $whatsapp = preg_replace('/\D/', '', $contact->whatsapp ?? '');
+        $whatsappUrl = strlen($whatsapp) >= 10 && strlen($whatsapp) <= 15 ? 'https://wa.me/'.$whatsapp : null;
+        $email = filter_var($contact->email, FILTER_VALIDATE_EMAIL) ? $contact->email : null;
+        $mapEmbed = $contact->google_maps_embed ? GoogleMapsEmbed::sanitize($contact->google_maps_embed) : null;
+        $title = ($seo->meta_title ?: $general->site_name.' | Elektrik Malzemeleri').($seo->title_suffix ? ' '.$seo->title_suffix : '');
+        $description = $seo->meta_description ?: ($general->company_description ?: 'Ahmetoğlu ile kablo, şalt, aydınlatma ve elektrik tesisat malzemelerini keşfedin. Projeniz için ihtiyacınız olan çözümleri birlikte değerlendirelim.');
+
+        $navigationPages = Page::query()->where('is_active', true)->orderBy('title')->get(['title', 'slug']);
+        $formToken = $view->name() === 'contact' ? StoreContactRequest::issueToken() : null;
+        $view->with('formToken', $formToken);
+        $defaults = compact('general', 'branding', 'contact', 'seo', 'socialLinks', 'phone', 'alternativePhone', 'whatsappUrl', 'email', 'mapEmbed', 'title', 'description', 'navigationPages');
+        $view->with([...$defaults, ...$view->getData()]);
+    }
+
+    private function phoneLink(?string $number): ?string
+    {
+        $normalized = preg_replace('/[^\d+]/', '', $number ?? '');
+
+        return preg_match('/^\+?\d{7,15}$/', $normalized) ? 'tel:'.$normalized : null;
+    }
+
+    private function isWebUrl(?string $url): bool
+    {
+        return $url !== null && filter_var($url, FILTER_VALIDATE_URL)
+            && in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true);
+    }
+}

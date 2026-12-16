@@ -24,8 +24,20 @@
 @layer components {
     .site-container { @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12; }
     .section-space { @apply py-16 md:py-24; }
-    .section-title { @apply text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl lg:text-5xl; }
+    .section-title { @apply text-3xl leading-tight font-semibold tracking-tight text-balance wrap-anywhere sm:text-4xl lg:text-5xl; }
     .product-art { filter: drop-shadow(0 15px 12px rgb(20 43 69 / 0.12)); }
+    .page-content { @apply text-base leading-8 text-slate-700 wrap-break-word; }
+    .page-content > * + * { @apply mt-5; }
+    .page-content h2 { @apply mt-10 text-3xl leading-tight font-semibold text-ink; }
+    .page-content h3 { @apply mt-8 text-2xl leading-tight font-semibold text-ink; }
+    .page-content a { @apply text-electric underline underline-offset-4; }
+    .page-content ul { @apply list-disc pl-6; }
+    .page-content ol { @apply list-decimal pl-6; }
+    .page-content li + li { @apply mt-2; }
+    .page-content blockquote { @apply border-l-4 border-electric bg-mist px-6 py-4; }
+    .page-content pre { @apply overflow-x-auto rounded-md bg-mist p-5; }
+    .page-content table { @apply block max-w-full overflow-x-auto border-collapse text-sm; }
+    .page-content th, .page-content td { @apply border border-slate-200 px-4 py-3 text-left; }
     .hero-intro { animation: hero-intro 700ms ease-out both; }
     .circuit-pattern {
         background-image: linear-gradient(rgb(255 255 255 / 0.055) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.055) 1px, transparent 1px);

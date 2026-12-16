@@ -22,6 +22,8 @@ class RolesAndPermissionsSeeder extends Seeder
             }
         }
 
+        $this->call(PagePermissionsSeeder::class);
+
         $this->ensureRole(User::SUPER_ADMIN);
 
         foreach (['general', 'branding', 'contact', 'social_media', 'seo'] as $group) {
