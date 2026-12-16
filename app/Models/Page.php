@@ -16,11 +16,11 @@ class Page extends Model
 
     use SoftDeletes;
 
-    protected $fillable = ['title', 'slug', 'content', 'is_active', 'meta_title', 'meta_description'];
+    protected $fillable = ['title', 'slug', 'content', 'is_active', 'show_in_menu', 'show_in_footer', 'meta_title', 'meta_description'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'show_in_menu' => 'boolean', 'show_in_footer' => 'boolean'];
     }
 
     protected static function booted(): void

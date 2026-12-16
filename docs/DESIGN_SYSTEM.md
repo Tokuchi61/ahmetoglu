@@ -47,6 +47,10 @@ Sayfa geliştirildiğinde Türkçe başlık ve açıklamalar, anlamlı bağlant�
 
 ## Karar kaydı
 
+### Menü ve footer görünürlüğü — 2026-12-16
+
+Dinamik sayfalar üst menü ve footer için ayrı seçilir; yayın durumu her iki alanın ön şartıdır. Üst menü, Ana Sayfa ve İletişim ile seçilmiş dinamik sayfalardan oluşur. Sabit ana sayfa bölüm bağlantıları ve Kurumsal açılır menüsü kaldırıldı. Mobil menü aynı seçimleri gösterir; masaüstünde uzun bağlantılar satıra sarılır. Footer hızlı bağlantıları da sabit bölüm kısayollarını içermez. Ana sayfa bölümleri ve mevcut marka kararları korundu. 390 px mobil ve 1440 px masaüstü incelemesinde üst menünün yeni içeriği, taşma ve Escape ile kapatma davranışı doğrulandı.
+
 ### Dinamik sayfalar ve iletişim — 2026-12-16
 
 Ana sayfa için onaylanmış palet ve sistem tipografisi korundu; yeni marka kararı alınmadı. Üst/alt alanlar ortak Blade bileşenlerine çıkarıldı. İletişim sayfasında içerik yolu ve kısa başlık alanının altında solda iletişim/saatler, sağda form bulunur; mobilde tek sütuna iner. Dinamik içerik solda okunabilir metin alanında, kurumsal bağlantılar sağdaki yardımcı panelde sunulur. HTML metinleri yalnızca `.page-content` altında biçimlendirilir; Filament teması veya Typography paketi yüklenmez.

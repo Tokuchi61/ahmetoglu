@@ -14,7 +14,9 @@ Kategoriler, ürünler ve referans alanındaki uygulama örnekleri yalnızca ge�
 
 ## Dinamik sayfalar
 
-Panelde **Sayfalar → Sayfalar** bölümünden ayrı oluşturma/düzenleme sayfaları açılır. Başlık, benzersiz kalıcı bağlantı, yerel Filament zengin metin editörü, yayın durumu ve SEO alanları yönetilir. Yeni sayfalar pasif başlar. Yayındaki sayfalar `/sayfa/{slug}` adresinde, Kurumsal menüsünde ve footer'da görünür; pasif veya silinmiş sayfalar 404 döndürür. Silinen sayfanın slug'ı başka kayıtta kullanılamaz.
+Panelde **Sayfalar → Sayfalar** bölümünden ayrı oluşturma/düzenleme sayfaları açılır. Başlık, benzersiz kalıcı bağlantı, yerel Filament zengin metin editörü, yayın durumu ve SEO alanları yönetilir. Yeni sayfalar pasif başlar. Yayındaki sayfalar `/sayfa/{slug}` adresinden açılır; pasif veya silinmiş sayfalar 404 döndürür. Silinen sayfanın slug'ı başka kayıtta kullanılamaz.
+
+**Menüde göster** ve **Footer’da göster** seçenekleri bağımsızdır. Seçenek açık olsa da sayfanın yayında ve silinmemiş olması gerekir. Menü seçimi masaüstü/mobil üst menüyü ve sayfa şablonundaki kurumsal bağlantıları; footer seçimi alt bölümdeki dinamik hızlı bağlantıları belirler. İki seçenek de kapalı bir yayındaki sayfa doğrudan bağlantısıyla açılabilir. Yeni migration mevcut ve yeni sayfalarda iki seçeneği de kapalı başlatır; görünmesini istediğiniz alanları panelden açın. Sütunlar sıralanabilir ve görünürlük filtreleriyle aranabilir. Üst menüde sabit Ana Sayfa ve İletişim bağlantıları bulunur; eski kurumsal tanıtım, ürün grupları ve referans bölüm bağlantıları kaldırılmıştır. Ana sayfa bölümleri korunur.
 
 HTML hem kayıtta hem gösterimde Symfony'nin kurulu HTML temizleyicisi ve Filament RichContentRenderer ile güvenli biçimde işlenir. Temel metin, başlık, liste, alıntı ve bağlantılar desteklenir; dosya ekleme, görsel, iframe, form, özel blok ve serbest CSS desteklenmez. Ziyaretçi şablonu panelin stil dosyalarını yüklemez.
 

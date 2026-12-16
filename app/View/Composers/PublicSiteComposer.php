@@ -40,10 +40,12 @@ class PublicSiteComposer
         $title = ($seo->meta_title ?: $general->site_name.' | Elektrik Malzemeleri').($seo->title_suffix ? ' '.$seo->title_suffix : '');
         $description = $seo->meta_description ?: ($general->company_description ?: 'Ahmetoğlu ile kablo, şalt, aydınlatma ve elektrik tesisat malzemelerini keşfedin. Projeniz için ihtiyacınız olan çözümleri birlikte değerlendirelim.');
 
-        $navigationPages = Page::query()->where('is_active', true)->orderBy('title')->get(['title', 'slug']);
+        $publishedPages = Page::query()->where('is_active', true)->orderBy('title')->get(['title', 'slug', 'show_in_menu', 'show_in_footer']);
+        $navigationPages = $publishedPages->where('show_in_menu', true);
+        $footerPages = $publishedPages->where('show_in_footer', true);
         $formToken = $view->name() === 'contact' ? StoreContactRequest::issueToken() : null;
         $view->with('formToken', $formToken);
-        $defaults = compact('general', 'branding', 'contact', 'seo', 'socialLinks', 'phone', 'alternativePhone', 'whatsappUrl', 'email', 'mapEmbed', 'title', 'description', 'navigationPages');
+        $defaults = compact('general', 'branding', 'contact', 'seo', 'socialLinks', 'phone', 'alternativePhone', 'whatsappUrl', 'email', 'mapEmbed', 'title', 'description', 'navigationPages', 'footerPages');
         $view->with([...$defaults, ...$view->getData()]);
     }
 

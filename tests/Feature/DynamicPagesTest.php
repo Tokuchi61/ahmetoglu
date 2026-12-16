@@ -130,3 +130,50 @@ test('page filters and sorting use the requested publication state', function ()
         ->filterTable('is_active', true)->assertCanSeeTableRecords([$first])->assertCanNotSeeTableRecords([$second]);
     Livewire::test(ListPages::class)->assertCanNotSeeTableRecords([$second])->resetTableFilters()->assertCanSeeTableRecords([$first, $second]);
 });
+
+test('menu and footer visibility are independent and require publication', function (bool $menu, bool $footer) {
+    $page = Page::factory()->create(['is_active' => true, 'show_in_menu' => $menu, 'show_in_footer' => $footer]);
+    $response = $this->get(route('home'))->assertOk();
+    $document = new DOMDocument;
+    $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+    $url = route('pages.show', $page->slug);
+
+    expect($xpath->query('//header//a[@href="'.$url.'"]')->length)->toBe($menu ? 2 : 0);
+    expect($xpath->query('//footer//a[@href="'.$url.'"]')->length)->toBe($footer ? 1 : 0);
+    $this->get($url)->assertOk();
+
+    $page->update(['is_active' => false]);
+    $this->get(route('home'))->assertOk()->assertDontSee($url);
+    $this->get($url)->assertNotFound();
+})->with([[false, false], [true, false], [false, true], [true, true]]);
+
+test('deleted pages are hidden even when both visibility options are enabled', function () {
+    $page = Page::factory()->create(['is_active' => true, 'show_in_menu' => true, 'show_in_footer' => true]);
+    $page->delete();
+    $this->get(route('home'))->assertOk()->assertDontSee(route('pages.show', $page->slug));
+});
+
+test('page editors can change independent visibility options', function () {
+    $this->actingAs(User::factory()->create()->assignRole(Role::findOrCreate(User::SUPER_ADMIN)));
+    Livewire::test(CreatePage::class)->fillForm(['title' => 'Görünürlük', 'slug' => 'gorunurluk', 'content' => '<p>İçerik</p>',
+        'show_in_menu' => true, 'show_in_footer' => false])->call('create')->assertHasNoFormErrors();
+    $page = Page::where('slug', 'gorunurluk')->sole();
+    expect($page->show_in_menu)->toBeTrue();
+    expect($page->show_in_footer)->toBeFalse();
+    Livewire::test(EditPage::class, ['record' => $page->id])->fillForm(['show_in_menu' => false, 'show_in_footer' => true])
+        ->call('save')->assertHasNoFormErrors();
+    expect($page->fresh()->show_in_menu)->toBeFalse();
+    expect($page->fresh()->show_in_footer)->toBeTrue();
+});
+
+test('header navigation only contains home contact and selected dynamic pages', function () {
+    $document = new DOMDocument;
+    $document->loadHTML($this->get(route('home'))->assertOk()->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+    $xpath = new DOMXPath($document);
+
+    expect($xpath->query('//header//a[contains(@href, "#")]')->length)->toBe(0);
+    expect($xpath->query('(//footer//ul)[1]//a[contains(@href, "#")]')->length)->toBe(0);
+    expect($xpath->query('//header//a[@href="'.route('home').'"]')->length)->toBeGreaterThan(0);
+    expect($xpath->query('//header//a[@href="'.route('contact.show').'"]')->length)->toBeGreaterThan(0);
+});

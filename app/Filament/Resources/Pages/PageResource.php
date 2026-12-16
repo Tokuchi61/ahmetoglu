@@ -62,6 +62,8 @@ class PageResource extends Resource
                         ->helperText('/sayfa/ornek-sayfa biçiminde yayımlanır. Silinen sayfaların bağlantıları da benzersiz kalır.')
                         ->required()->maxLength(180)->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->unique(ignoreRecord: true),
                     Toggle::make('is_active')->label('Yayında')->helperText('Yalnızca yayındaki sayfalar ziyaretçilere açılır.')->default(false),
+                    Toggle::make('show_in_menu')->label('Menüde göster')->helperText('Sayfa yayındaysa üst menüde ve kurumsal sayfa bağlantılarında gösterilir.')->default(false),
+                    Toggle::make('show_in_footer')->label('Footer’da göster')->helperText('Sayfa yayındaysa alt bölümdeki hızlı bağlantılarda gösterilir.')->default(false),
                 ]),
             Section::make('Sayfa içeriği')->description('Metin ve bağlantılar ekleyin. Güvenli olmayan HTML otomatik temizlenir.')
                 ->schema([
@@ -86,6 +88,8 @@ class PageResource extends Resource
             TextColumn::make('title')->label('Başlık')->searchable()->sortable()->toggleable(),
             TextColumn::make('slug')->label('Kalıcı bağlantı')->searchable()->sortable()->toggleable(),
             IconColumn::make('is_active')->label('Yayında')->boolean()->sortable()->toggleable(),
+            IconColumn::make('show_in_menu')->label('Menüde')->boolean()->sortable()->toggleable(),
+            IconColumn::make('show_in_footer')->label('Footer’da')->boolean()->sortable()->toggleable(),
             TextColumn::make('created_at')->label('Oluşturulma tarihi')->dateTime('d.m.Y H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('updated_at')->label('Güncellenme tarihi')->dateTime('d.m.Y H:i')->sortable()->toggleable(),
             TextColumn::make('deleted_at')->label('Silinme tarihi')->dateTime('d.m.Y H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
@@ -95,6 +99,8 @@ class PageResource extends Resource
             ->filtersResetAction(fn (Action $action): Action => $action->label('Filtreleri sıfırla'))
             ->filters([
                 TernaryFilter::make('is_active')->label('Yayın durumu')->placeholder('Tümü')->trueLabel('Yayında')->falseLabel('Pasif'),
+                TernaryFilter::make('show_in_menu')->label('Menü görünürlüğü')->placeholder('Tümü')->trueLabel('Menüde gösterilenler')->falseLabel('Menüde gizlenenler'),
+                TernaryFilter::make('show_in_footer')->label('Footer görünürlüğü')->placeholder('Tümü')->trueLabel('Footer’da gösterilenler')->falseLabel('Footer’da gizlenenler'),
                 TrashedFilter::make()->label('Çöp kutusu')->placeholder('Silinmemiş kayıtlar')->trueLabel('Tüm kayıtlar')->falseLabel('Yalnızca silinen kayıtlar'),
             ])->recordActions([
                 Action::make('view')->label('Görüntüle')->icon(Heroicon::OutlinedArrowTopRightOnSquare)

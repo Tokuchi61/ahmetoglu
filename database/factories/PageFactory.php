@@ -22,6 +22,8 @@ class PageFactory extends Factory
             'slug' => fake()->unique()->slug(3),
             'content' => '<p>'.fake()->paragraph().'</p>',
             'is_active' => false,
+            'show_in_menu' => false,
+            'show_in_footer' => false,
             'meta_title' => null,
             'meta_description' => null,
         ];

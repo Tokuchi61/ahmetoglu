@@ -54,5 +54,5 @@
         </div>
         @if($mapEmbed)<section aria-label="Konumumuz" class="site-container pb-16"><h2 class="mb-5 text-2xl font-semibold">Bizi ziyaret edin</h2><div class="overflow-hidden rounded-lg border border-slate-200 [&_iframe]:h-96 [&_iframe]:w-full">{!! $mapEmbed !!}</div></section>@endif
     </main>
-    <x-site.footer :general="$general" :branding="$branding" :contact="$contact" :phone="$phone" :email="$email" :social-links="$socialLinks" :navigation-pages="$navigationPages" />
+    <x-site.footer :general="$general" :branding="$branding" :contact="$contact" :phone="$phone" :email="$email" :social-links="$socialLinks" :navigation-pages="$footerPages" />
 </x-site.layout>

@@ -10,6 +10,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Dinamik sayfalara bağımsız “Menüde göster” ve “Footer’da göster” seçenekleri, tablo sütunları ve görünürlük filtreleri eklendi. Yalnızca yayında ve silinmemiş seçili sayfalar ilgili alanda görünür; iki seçenek de kapalı başlar. Mevcut içerik ve doğrudan sayfa adresleri korunur.
+- Menü/footer seçimi, yayın ve çöp kutusu koşulları ile panelde kayıt işlemleri için yedi senaryo eklendi. Tam paket 229 test / 1349 doğrulama ile geçti; Pint ve üretim derlemesi başarılı. Görünürlük migration'ı yerelde uygulandı.
 - Sayfalar grubuna ayrı oluşturma/düzenleme sayfaları, benzersiz slug, temizlenen yerel HTML editörü, pasif başlangıç, SEO alanları, filtre/sıralama/sütun tercihleri ve izin denetimli çöp kutusu içeren PageResource eklendi. Aktif ve silinmemiş içerikler `/sayfa/{slug}` adresinden yayımlanır ve ortak gezinmede görünür.
 - Yedi bağımsız sayfa izni ve rol atamalarına dokunmayan PagePermissionsSeeder eklendi; toplam tanım 39 oldu. Yerel pages migration'ı ve yalnızca bu izin seeder'ı uygulandı.
 - `/iletisim` sayfası mevcut ContactSettings verileri ve Türkçe formuyla eklendi. Mesajlar Laravel Mail'in SMTP taşıyıcısıyla ayarlardaki alıcıya doğrudan gönderilir; yapılandırılmış gönderici korunur, ziyaretçi Reply-To olur. Mesaj tablosu, yönetim modülü veya kuyruk eklenmedi.
@@ -31,6 +33,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Masaüstü ve mobil üst menüden sabit kurumsal tanıtım, ürün grupları ve referans bağlantıları kaldırıldı. Ana Sayfa, İletişim ve menü için seçilen dinamik sayfalar bırakıldı; dinamik bağlantılar açılır kurumsal menü yerine doğrudan listelenir.
+- Footer hızlı bağlantıları da Ana Sayfa, İletişim ve footer için seçilmiş sayfalarla sınırlandı; sabit bölüm kısayolları kaldırıldı.
 - Üst/alt site alanları ve ayar hazırlığı ana sayfa, iletişim ve dinamik sayfalarda ortaklaştırıldı. Canonical/OG adresleri geçerli sayfaya göre üretilir. SMTP zaman aşımı 15 saniye olarak sınırlandı. Ürün ve kategori modüllerine başlanmadı.
 - Rol oluşturma ve düzenleme, açılır pencerelerden ayrı yerel Filament sayfalarına taşındı. İzinler kategorili, duyarlı onay kutusu bölümlerinde kategori bazlı tümünü seç/temizle eylemleriyle düzenlendi; mevcut izin atama yetkisi, guard kapsamı ve korunan rol kuralları korundu.
 - Gelecekteki Filament Resource'ları için tablo, filtre, tercih kalıcılığı ve izin denetimli SoftDeletes standartları mevcut Cursor proje kuralına eklendi. Rol/izin seeder'ı 32 izin tanımıyla, çöp kutusundaki yerleşik tanımları aynı kimlikle geri yükleyerek tekrar çalışabilir.
