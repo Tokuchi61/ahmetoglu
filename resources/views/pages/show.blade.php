@@ -1,9 +1,9 @@
 <x-site.layout :general="$general" :branding="$branding" :seo="$seo" :title="$title" :description="$description">
     <x-site.header :general="$general" :branding="$branding" :navigation-pages="$navigationPages" />
-    <main id="ana-icerik">
-        <x-site.page-heading :title="$page->title" />
-        <div class="site-container grid gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_17rem] lg:py-16">
-            <article class="page-content min-w-0 max-w-4xl" aria-label="{{ $page->title }} içeriği">{!! $content !!}</article>
+    <main id="ana-icerik" class="site-container pt-6 pb-16 sm:pt-10">
+        <x-site.page-heading eyebrow="Kurumsal" :title="$page->title" />
+        <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
+            <article class="page-content min-w-0 max-w-4xl rounded-2xl border border-slate-200 p-5 sm:p-8" aria-label="{{ $page->title }} içeriği">{!! $content !!}</article>
             <aside class="self-start rounded-lg border border-slate-200 bg-mist p-6">
                 <h2 class="text-lg font-semibold">Kurumsal sayfalar</h2>
                 <nav aria-label="Kurumsal sayfalar" class="mt-4 grid gap-1">

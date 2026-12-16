@@ -47,6 +47,12 @@ Sayfa geliştirildiğinde Türkçe başlık ve açıklamalar, anlamlı bağlant�
 
 ## Karar kaydı
 
+### İç sayfa başlıkları ve ürün galerisi
+
+Ana sayfa dışında ziyaretçi sayfaları ortak içerik yolu ve başlık panelini kullanır. Ürün listesinin arama, sıralama, sayfa boyutu ve temizleme araçları panelin ikinci satırındadır. Dar ekranlarda seçim alanları alt alta yerleşir. Ürün kartlarında görsel, varsa öne çıkan etiketi, kod, ürün adı, kısa açıklama ve alt kenara hizalanmış inceleme bağlantısı bulunur.
+
+Galeri okları ana görselin üzerinde ve büyütülmüş görünümde bulunur. Açık renkli pencere karartılmış sayfanın ortasında açılır. Küçük resimler altta ortalanır, seçili görsel kapanışta korunur. Yakınlaştırma ve kapatma düğmeleri pencere başlığındadır.
+
 ### Ürün kataloğu ve teklif akışı
 
 Üst bilgi şeridi kaldırıldı. Katalogda arama ve sıralama araçları ürün listesinin üzerindedir. Kategoriler geniş ekranlarda solda, küçük ekranlarda açılır bölümde görünür. Ürün detayında galeri ve ürün bilgileri geniş ekranda yan yana, küçük ekranda alt alta yer alır. Teknik özellikler iki bölümün altındadır. Büyük görsel için yerel dialog bileşeni, küçük resimler, yön tuşları ve kapatıldığında odağı geri verme davranışı kullanılır.

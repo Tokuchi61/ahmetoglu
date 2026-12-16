@@ -52,6 +52,7 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
     const main = gallery.querySelector('[data-gallery-main]');
     const large = viewer.querySelector('[data-large]');
     const stage = viewer.querySelector('[data-stage]');
+    const error = viewer.querySelector('[data-image-error]');
     const zoom = viewer.querySelector('[data-zoom]');
     const thumbs = [...gallery.querySelectorAll('[data-slide]')];
     const total = thumbs.length || 1;
@@ -67,6 +68,17 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
         zoom.querySelector('span').textContent = active ? 'Uzaklaştır' : 'Yakınlaştır';
         stage.scrollTo((stage.scrollWidth - stage.clientWidth) / 2, (stage.scrollHeight - stage.clientHeight) / 2);
     }
+
+    large.addEventListener('error', () => {
+        large.hidden = true;
+        error.hidden = false;
+        zoom.disabled = true;
+    });
+    large.addEventListener('load', () => {
+        large.hidden = false;
+        error.hidden = true;
+        zoom.disabled = false;
+    });
 
     function selectSlide(index) {
         current = (index + total) % total;
@@ -108,6 +120,13 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
             selectSlide(Number(thumb.dataset.slide));
         }
         if (step) selectSlide(current + Number(step.dataset.step));
+    });
+    viewer.addEventListener('click', event => {
+        if (event.target !== viewer) return;
+        const bounds = viewer.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+            viewer.close();
+        }
     });
     viewer.querySelector('[data-close]').addEventListener('click', () => viewer.close());
     viewer.addEventListener('close', () => {

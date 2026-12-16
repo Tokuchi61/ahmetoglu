@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -47,7 +48,9 @@ class CatalogController extends Controller
         $title = $category?->name ?? 'Ürünler';
         $description = $category?->description ?: 'Ürün gruplarımızı ve teknik özelliklerini inceleyin.';
 
-        return view('catalog', compact('category', 'tree', 'products', 'title', 'description', 'search', 'sort', 'sorts', 'size', 'sizes', 'filters'));
+        $breadcrumbs = $slug === null ? [] : $this->breadcrumbs($categories->find($category->parent_id), $categories);
+
+        return view('catalog', compact('breadcrumbs', 'category', 'tree', 'products', 'title', 'description', 'search', 'sort', 'sorts', 'size', 'sizes', 'filters'));
     }
 
     public function show(string $slug): View
@@ -56,6 +59,22 @@ class CatalogController extends Controller
         $categories = $product->categories()->publiclyVisible()->get();
         $products = $product->relatedProducts()->publiclyVisible()->with('media')->orderBy('sort_order')->get();
 
-        return view('catalog', ['product' => $product, 'categories' => $categories, 'products' => $products, 'title' => $product->meta_title ?: $product->name, 'description' => $product->meta_description ?: ($product->short_description ?: $product->name), 'content' => Page::sanitizeContent($product->description ?? '')]);
+        $breadcrumbs = $this->breadcrumbs($categories->first(), Category::publiclyVisible()->get(['id', 'name', 'slug', 'parent_id']));
+
+        return view('catalog', ['breadcrumbs' => $breadcrumbs, 'product' => $product, 'categories' => $categories, 'products' => $products, 'title' => $product->meta_title ?: $product->name, 'description' => $product->meta_description ?: ($product->short_description ?: $product->name), 'content' => Page::sanitizeContent($product->description ?? '')]);
+    }
+
+    /** @return list<array{label: string, url: string}> */
+    private function breadcrumbs(?Category $category, Collection $visible): array
+    {
+        $byId = $visible->keyBy('id');
+        $links = [];
+        while ($category !== null) {
+            $links[] = ['label' => $category->name, 'url' => route('catalog.index', $category->slug)];
+            $category = $byId->get($category->parent_id);
+        }
+        $links[] = ['label' => 'Ürünler', 'url' => route('catalog.index')];
+
+        return array_reverse($links);
     }
 }

@@ -3,12 +3,12 @@
     <div class="grid items-start gap-8 lg:grid-cols-[1.06fr_1fr] lg:gap-14">
         <x-site.product-gallery :product="$product" :fallback="$branding->imageUrl('default_product_image')" />
         <div class="min-w-0 lg:pt-4">
+            <h2 class="mb-4 text-2xl font-semibold tracking-tight">Ürün bilgileri</h2>
             <div class="flex flex-wrap gap-3 text-sm font-semibold text-electric">
                 @foreach($categories as $group)
                     <a class="hover:underline" href="{{ route('catalog.index', $group->slug) }}">{{ $group->name }}</a>
                 @endforeach
             </div>
-            <h1 class="mt-3 text-3xl text-balance leading-tight font-semibold tracking-tight sm:text-4xl">{{ $product->name }}</h1>
             @if(filled($product->product_code))
                 <p class="mt-4 text-sm text-slate-600">Ürün kodu · <span class="font-semibold text-ink">{{ $product->product_code }}</span></p>
             @endif

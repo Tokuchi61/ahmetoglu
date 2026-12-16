@@ -44,6 +44,9 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Ana sayfa dışındaki ziyaretçi sayfalarına ortak başlık ve içerik yolu paneli eklendi. Katalog filtreleri aynı panelde toplandı. Ürün kartları ve kategori bağlantıları yenilendi.
+- Ürün galerisinin ana görseline yön düğmeleri eklendi. Büyük görsel, kapatma ve yakınlaştırma düğmeleri ve ortalanmış küçük görsellerle açılır pencerede gösterilir.
+
 - Üst bilgi şeridi kaldırıldı. İletişim formu, iletişim kanalları, çalışma saatleri, sosyal hesaplar ve harita yeniden düzenlendi.
 
 - Ürünler masaüstü ve mobil üst menüye ve alt bölümün hızlı bağlantılarına eklendi. Üst menüdeki ayrı iletişim bağlantısı kaldırıldı ve düğme “İletişim” olarak kısaltıldı.

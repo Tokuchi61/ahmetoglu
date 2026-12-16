@@ -31,12 +31,15 @@
     .catalog-input { @apply block h-11 w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 text-base font-normal sm:text-sm; }
     .gallery-strip { @apply flex gap-3 overflow-x-auto px-1 py-3; }
     .gallery-thumb { @apply size-16 shrink-0 rounded-xl border-2 border-transparent bg-white p-1 ring-1 ring-slate-200 hover:border-slate-400 aria-[current=true]:border-electric sm:size-20; }
-    .gallery-control { @apply grid size-12 shrink-0 cursor-pointer place-items-center rounded-full border border-white/40 bg-ink/90 text-white hover:bg-electric; }
-    dialog .gallery-thumb[aria-current=true] { @apply border-signal ring-signal; }
-    dialog :focus-visible { @apply outline-signal; }
+    .gallery-control { @apply grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-slate-200 bg-white text-ink shadow-sm transition-colors hover:border-electric hover:text-electric; }
+    .gallery-action { @apply inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-medium hover:bg-mist; }
+    dialog .gallery-thumb { @apply size-12 rounded-lg sm:size-16; }
+    dialog .gallery-strip { @apply py-1; }
     .gallery-strip :focus-visible { outline-offset: 1px; }
     html:has([data-viewer][open]) { overflow: hidden; }
-    [data-stage].zoomed img { @apply h-[200%] w-[200%] max-w-none cursor-zoom-out; }
+    [data-stage] { max-height: max(8rem, calc(95dvh - 14rem)); }
+    [data-stage] img { max-height: inherit; }
+    [data-stage].zoomed img { @apply w-[200%] max-w-none cursor-zoom-out; max-height: none; }
     .page-content { @apply text-base leading-8 text-slate-700 wrap-break-word; }
     .page-content > * + * { @apply mt-5; }
     .page-content h2 { @apply mt-10 text-3xl leading-tight font-semibold text-ink; }

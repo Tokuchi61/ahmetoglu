@@ -1,22 +1,20 @@
 <x-site.layout :general="$general" :branding="$branding" :seo="$seo" :title="$title" :description="$description">
     <x-site.header :general="$general" :branding="$branding" :navigation-pages="$navigationPages" />
     <main id="ana-icerik">
-        <div class="site-container pt-7 pb-8 lg:pt-9">
-            <nav aria-label="İçerik yolu" class="mb-5 flex items-center gap-2 text-sm text-slate-600">
-                <a class="py-2 hover:text-electric" href="{{ route('home') }}">Ana Sayfa</a>
-                <x-site.icon name="chevron" class="size-3" />
-                <span aria-current="page">İletişim</span>
-            </nav>
-            <div class="flex flex-wrap items-end justify-between gap-5">
-                <h1 class="section-title">{{ isset($quoteProduct) ? 'Teklif alın' : 'İletişim' }}</h1>
-                @if($socialLinks)
-                    <nav class="flex flex-wrap gap-x-5 text-sm font-semibold text-electric" aria-label="Sosyal medya">
-                        @foreach($socialLinks as $link)
-                            <a href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-1 hover:underline">{{ $link['label'] }}<span class="sr-only"> (yeni sekmede açılır)</span><x-site.icon class="size-4 -rotate-45" /></a>
-                        @endforeach
-                    </nav>
-                @endif
-            </div>
+        <div class="site-container pt-6 sm:pt-10">
+            <x-site.page-heading :title="isset($quoteProduct) ? 'Teklif alın' : 'İletişim'"
+                :links="isset($quoteProduct) ? [['label' => 'İletişim', 'url' => route('contact.show')]] : []"
+                :description="isset($quoteProduct) ? 'Ürün için ihtiyaç duyduğunuz miktarı ve proje bilgilerini paylaşabilirsiniz.' : 'Ürünlerimiz ve projeleriniz için bize ulaşın.'">
+                <x-slot:actions>
+                    @if($socialLinks)
+                        <nav class="flex flex-wrap gap-x-5 text-sm font-semibold text-electric" aria-label="Sosyal medya">
+                            @foreach($socialLinks as $link)
+                                <a href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-1 hover:underline">{{ $link['label'] }}<span class="sr-only"> (yeni sekmede açılır)</span><x-site.icon class="size-4 -rotate-45" /></a>
+                            @endforeach
+                        </nav>
+                    @endif
+                </x-slot:actions>
+            </x-site.page-heading>
         </div>
         <div class="site-container grid items-start gap-8 pb-14 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
             <section aria-labelledby="form-title" class="min-w-0 rounded-xl border border-slate-200 p-5 shadow-sm sm:p-8">

@@ -67,3 +67,14 @@ test('katalog filtreleri kategori dalını, kodu ve sayfalamayı birlikte uygula
     $this->get($url.'?q=%25')->assertOk()->assertSee('Ürün bulunamadı');
     $this->get($url.'?sort=wrong&per_page=10000')->assertOk()->assertViewHas('sort', 'catalog')->assertViewHas('size', 12);
 });
+
+test('katalog başlığı filtreleri ve görünür kategori yolunu bir arada gösterir', function () {
+    $root = Category::factory()->create(['is_active' => true, 'name' => 'Tesisat']);
+    $child = Category::factory()->for($root, 'parent')->create(['is_active' => true, 'name' => 'İletkenler']);
+    $product = Product::factory()->hasAttached($child)->create(['name' => 'Bakır tel']);
+    $this->get(route('home'))->assertOk()->assertDontSee('data-page-heading', false);
+    $this->get(route('catalog.index', $child->slug))->assertOk()->assertSeeInOrder(['data-page-heading', route('catalog.index', $root->slug), 'İletkenler', 'role="search"', '</header>', 'Ürünü incele'], false);
+    $this->get(route('catalog.show', $product->slug))->assertOk()->assertSeeInOrder(['data-page-heading', route('catalog.index', $root->slug), route('catalog.index', $child->slug), 'Bakır tel', '</header>', 'Ürün bilgileri'], false);
+    $this->get(route('contact.show'))->assertOk()->assertSee('data-page-heading', false);
+    $this->get(route('contact.show', ['product_id' => $product->id]))->assertOk()->assertSeeInOrder(['data-page-heading', 'İletişim', 'Teklif alın'], false);
+});

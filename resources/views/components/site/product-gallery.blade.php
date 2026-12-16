@@ -18,6 +18,9 @@
                     <x-site.icon name="expand" class="size-4" /> Büyüt
                 </span>
             </a>
+            @if($slides->count() > 1)
+                <x-site.gallery-arrows />
+            @endif
             <span data-counter aria-live="polite" class="absolute bottom-4 left-4 rounded-full bg-ink/90 px-3 py-1.5 text-sm text-white">1 / {{ $slides->count() }}</span>
         </div>
         @if($slides->count() > 1)
@@ -29,29 +32,27 @@
                 @endforeach
             </div>
         @endif
-        <dialog data-viewer aria-label="{{ $product->name }} büyük görseller" class="fixed inset-0 m-auto h-dvh max-h-none w-full max-w-none bg-ink text-white backdrop:bg-ink">
-            <div class="flex h-full flex-col gap-3 p-3 sm:p-5">
-                <div class="flex items-center gap-3">
-                    <p class="min-w-0 flex-1 truncate font-semibold">{{ $product->name }}</p>
-                    <span data-counter aria-live="polite" class="text-sm tabular-nums"></span>
-                    <button type="button" data-close autofocus class="gallery-control" aria-label="Kapat"><x-site.icon name="close" class="size-6" /></button>
-                </div>
-                <div class="relative min-h-0 flex-1">
-                    <div data-stage class="h-full overflow-auto rounded-xl bg-white">
-                        <img data-large alt="{{ $product->name }}" class="size-full cursor-zoom-in object-contain">
-                    </div>
-                    @if($slides->count() > 1)
-                        <button type="button" class="gallery-control absolute top-1/2 left-2 -translate-y-1/2 sm:left-5" data-step="-1" aria-label="Önceki görsel"><x-site.icon name="chevron" class="size-6 rotate-180" /></button>
-                        <button type="button" class="gallery-control absolute top-1/2 right-2 -translate-y-1/2 sm:right-5" data-step="1" aria-label="Sonraki görsel"><x-site.icon name="chevron" class="size-6" /></button>
-                    @endif
-                </div>
-                <div class="flex items-center gap-3">
-                    <div data-viewer-thumbs class="gallery-strip min-w-0 flex-1"></div>
-                    <button type="button" data-zoom aria-pressed="false" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-white/40 px-3 text-sm font-semibold hover:bg-white/10">
-                        <x-site.icon name="search" class="size-4" /><span>Yakınlaştır</span>
-                    </button>
-                </div>
+        <dialog data-viewer aria-label="{{ $product->name }} — Büyütülmüş görsel" aria-describedby="gallery-help"
+            class="fixed inset-0 m-auto max-h-[95dvh] w-[calc(100%-2rem)] max-w-5xl overflow-auto rounded-xl border border-slate-200 bg-white p-4 text-ink shadow-xl backdrop:bg-slate-950/80 sm:p-6">
+            <p id="gallery-help" class="sr-only">Sol ve sağ ok tuşlarıyla gezinebilir, Escape ile kapatabilirsiniz.</p>
+            <div class="mb-4 flex flex-wrap items-center gap-2 sm:gap-4">
+                <p class="min-w-0 flex-1 text-sm font-semibold max-[350px]:sr-only">Ürün görseli</p>
+                <span data-counter aria-live="polite" class="mr-auto text-sm text-slate-600 tabular-nums"></span>
+                <button type="button" data-zoom aria-pressed="false" class="gallery-action">
+                    <x-site.icon name="search" class="size-4" /><span class="max-sm:sr-only">Yakınlaştır</span>
+                </button>
+                <button type="button" data-close autofocus class="gallery-action">Kapat <x-site.icon name="close" class="size-4" /></button>
             </div>
+            <div @class(['relative', 'sm:px-12' => $slides->count() > 1])>
+                <div data-stage class="overflow-auto">
+                    <img data-large alt="{{ $product->name }}" class="w-full cursor-zoom-in object-contain">
+                    <p data-image-error hidden class="py-12 text-center text-sm">Görsel yüklenemedi.</p>
+                </div>
+                @if($slides->count() > 1)
+                    <x-site.gallery-arrows :expanded="true" />
+                @endif
+            </div>
+            <div data-viewer-thumbs aria-label="Büyük görsel seçimi" class="gallery-strip mt-3 justify-center-safe empty:hidden"></div>
         </dialog>
     </section>
 @else
