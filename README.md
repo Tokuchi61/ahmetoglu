@@ -4,6 +4,14 @@ AhmetogluApp, kullanıcıları, rolleri ve izinleri Türkçe bir yönetim paneli
 
 Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır. Tamamlanan değişiklikler ve sürüm tarihleri [değişiklik günlüğünde](CHANGELOG.md) bulunur. Yerel sürüm etiketi oluşturulması, GitHub üzerinde yayımlama yapıldığı anlamına gelmez.
 
+## Kurumsal ana sayfa
+
+`/` adresi elektrik malzemeleri odaklı Türkçe ana sayfadır. Üst bar ve menü, hero, ürün kategorileri, kurumsal tanıtım, örnek ürün seçkisi, neden Ahmetoğlu, referans alanı, iletişim ve footer içerir. Blade bileşenleri `resources/views/components/site`, sayfa `resources/views/home.blade.php` içindedir. Kullanıcı onaylı palet ve tipografi [tasarım sisteminde](docs/DESIGN_SYSTEM.md) kayıtlıdır.
+
+Beş mevcut Settings grubu kullanılır. Site adı/slogan/tanıtım/telif, logolar/favicon/paylaşım ve varsayılan ürün görselleri, iletişim/saatler, aktif sosyal medya ve SEO alanları panelden yönetilir. Boş iletişim alanlarına sahte bilgiler eklenmez. Harita yayımlanırken yeniden temizlenir; metinler kaçışlanır, telefon/e-posta ve dış bağlantılar denetlenir. İndeksleme ve bakım modu mevcut middleware ile çalışır.
+
+Kategoriler, ürünler ve referans alanındaki uygulama örnekleri yalnızca geçici sunum verisidir; veritabanına yazılmaz. Gerçek stok, fiyat, müşteri veya tamamlanmış proje iddiası içermez. Ürün arka ucu, form gönderimi, e-ticaret veya başka sayfa eklenmedi; bağlantılar ana sayfa bölümlerine ve ayarlanmış iletişim kanallarına gider. Ana görsel yapay zekâyla üretilmiş temsili bir elektrik panosudur. Sistem yazı tipleri ve yerel WebP/SVG varlıkları kullanılır; yeni bağımlılık gerekmez. Değişikliklerden sonra `npm run build` çalıştırın.
+
 ## Teknolojiler
 
 - PHP 8.5 ve Laravel 13

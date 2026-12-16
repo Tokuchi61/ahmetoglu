@@ -62,6 +62,10 @@ Hiçbir bileşen deposu uygulamaya klonlanmadı; HyperUI, Preline ve Flowbite NP
 
 ## Her bileşen seçiminde kontrol
 
+Ana sayfa uygulamasında (2026-12-16) HyperUI'nin [Header](https://www.hyperui.dev/components/marketing/headers/) ve [Sections](https://www.hyperui.dev/components/marketing/sections/) sayfaları birincil düzen referansı olarak incelendi. Sabit kaynak inceleme kaydı yukarıdaki `01d8d6d95a86c2a854d1cec2818bdfd5890b2380` commit'idir. Semantik gezinme ve duyarlı görsel/metin yerleşimi esas alındı; önemli bir kod bloğu veya varlık kopyalanmadı. Blade bileşenleri ve SVG ürün temsilleri proje için yazıldı. Preline/Flowbite paketi veya kodu kullanılmadı.
+
+Ana görsel bu çalışma için üretildi ve yerel WebP olarak optimize edildi. Onaylı sistem yazı tipi için başlangıçtaki Bunny/Instrument Sans derleme tanımı kaldırıldı; haricî font isteği eklenmedi. Composer/NPM bağımlılıkları ve kilit dosyaları değişmedi.
+
 1. Bileşenin tam kaynak yolu, kaynak commit'i ve lisansını kaydedin. Depo lisansının ücretli şablon, logo, fotoğraf, font veya diğer varlıklara kendiliğinden uygulanacağını varsaymayın.
 2. HTML anlamını, klavye/odak davranışını, mobil yerleşimini ve Tailwind 4 uyumluluğunu inceleyin.
 3. Mevcut Blade bileşenini yeniden kullanın veya projeye özgü bir bileşene uyarlayın; kurumsal kimliği onaysız belirlemeyin.

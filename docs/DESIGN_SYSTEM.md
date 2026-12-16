@@ -2,16 +2,16 @@
 
 ## Durum ve kapsam
 
-Bu belge kurumsal genel site için tasarım kararlarının ve çalışma ilkelerinin kaydıdır. Henüz genel site sayfası, marka paleti veya tipografi uygulanmadı. Mevcut Filament yönetim paneli ayrı bir arayüzdür; panelin renk ve yazı tipi seçimleri genel sitenin marka kararı sayılmaz.
+Bu belge kurumsal genel site için tasarım kararlarının ve çalışma ilkelerinin kaydıdır. Elektrik malzemeleri sektörüne yönelik ana sayfa Blade ve Tailwind CSS 4 ile uygulanmıştır. Filament yönetim paneli ayrı bir arayüzdür; panelin renk ve yazı tipi seçimleri genel sitenin marka kararı sayılmaz.
 
-## Onay bekleyen marka kararları
+## Marka kararları
 
 | Karar | Durum |
 | --- | --- |
-| Kurumsal renk paleti ve anlamsal renk rolleri | Kullanıcı onayı bekleniyor |
-| Yazı tipi ailesi, ağırlıkları ve tipografik ölçek | Kullanıcı onayı bekleniyor |
+| Ana sayfa renk paleti ve anlamsal renk rolleri | 2026-12-16 tarihinde kullanıcı tarafından onaylandı |
+| Ana sayfa yazı tipi ailesi ve ölçek | Yerel Segoe UI / Arial, 2026-12-16 tarihinde onaylandı |
 | Logo, marka varlıkları ve kullanım izinleri | Kullanıcıdan doğrulanacak |
-| Hedef kitle, içerik öncelikleri ve kurumsal görsel yön | Sayfa tasarımından önce netleştirilecek |
+| Hedef kitle ve içerik yönü | Elektrik malzemesi arayan proje sahipleri ve uygulayıcılar; ürün grupları ve iletişim öncelikli |
 
 Onay verilmeden renk kodu, yazı tipi, marka token'ı veya bunları kalıcılaştıran ikinci bir tasarım sistemi oluşturulmaz. Beceri kataloglarındaki örnekler ve öneriler onaylanmış proje kararı değildir. Tasarım sistemi üretme, `--persist` ve token dışa aktarma adımları bu onay sürecinin yerine geçmez.
 
@@ -39,7 +39,7 @@ Kurulum ve kullanım ayrıntıları [SKILLS.md](SKILLS.md), referansların lisan
 
 Mobil öncelikli yerleşim, okunabilir uzun içerik, yatay taşmanın önlenmesi, klavye erişimi ve görünür odak temel gereksinimlerdir. Anlamsal HTML, başlık sırası, form etiketleri, yardımcı metinler, hata bildirimleri, görsel alternatifleri, renk dışı durum göstergeleri ve azaltılmış hareket tercihleri kontrol edilir. Etkileşimler yalnızca fare, hover veya sürükleme ile kullanılabilir bırakılmaz.
 
-Kontrast ve erişilebilirlik, gerçek arayüz ve onaylı renkler üzerinden ölçülür. Henüz sayfa geliştirilmediğinden bu belge herhangi bir sayfanın erişilebilirlik denetiminden geçtiğini iddia etmez.
+Kontrast ve erişilebilirlik gerçek arayüz ve onaylı renkler üzerinden değerlendirilir. Ana sayfada anlamsal başlıklar, içerik atlama bağlantısı, görünür odak, yerel details/summary mobil menü, azaltılmış hareket desteği ve görsel boyutları kullanılır. Bunlar tam bir WCAG uygunluk belgesi değildir.
 
 ## SEO ve performans
 
@@ -47,4 +47,14 @@ Sayfa geliştirildiğinde Türkçe başlık ve açıklamalar, anlamlı bağlant�
 
 ## Karar kaydı
 
-Henüz onaylanmış marka kararı bulunmuyor. Gelecekteki kararlar burada tarih, kapsam ve onay bilgisiyle kaydedilecektir. Beceri kurulumu kamuya açık site geliştirmesini başlatmaz.
+### Ana sayfa — 2026-12-16
+
+Kullanıcı elektrik malzemeleri sektörünü doğruladı; beyaz/açık gri zemin, lacivert `#142B45`, elektrik mavisi `#165DDE`, sınırlı sarı `#F4C542` ve yerel Segoe UI/Arial seçimini “Evet, bu tasarımı uygula” yanıtıyla onayladı. Karar ana sayfa kapsamındadır; ayrıca kurumsal logo üretilmedi. Logo ayarı boşsa geçici yıldırım işareti ve site adı gösterilir.
+
+Kompozisyon: geniş elektrik panosu görseli ve sol hizalı başlık; altı ürün kategorisi; görsel/metin kurumsal bölümü; dört örnek ürün; teknik çizgili lacivert değer önerisi alanı; örnek uygulama alanları; iletişim ve footer. Başlıklar 30–74 px aralığında duyarlı ölçeklenir, içerik genişliği 80 rem ile sınırlıdır. Sürekli hareket, süs amaçlı metrik ve sahte müşteri logosu kullanılmaz.
+
+UI/UX Pro Max'in `electrical supply corporate catalog` sorgusundan hiyerarşi, kontrast, belirgin CTA ve azaltılmış hareket önerileri alındı. Kataloğun farklı renk ve fontları yerine onaylı seçimler uygulandı; otomatik token çıktısı kalıcılaştırılmadı. Frontend Design ile görsel odak elektrik panosuna taşındı; Web Design Guidelines ile gezinme, odak, görsel yükleme ve hareket davranışı incelendi.
+
+Ana görsel bu çalışma için yapay zekâyla üretildi; gerçek Ahmetoğlu tesisi olduğu iddia edilmez. Yerel WebP olarak sunulur. Ürün çizimleri projeye özel SVG temsilleridir. Ürün, kategori ve referans içerikleri geçicidir; fiyat, stok, garanti, müşteri veya tamamlanmış proje iddiası içermez.
+
+Tarayıcı incelemesinde 1440 px masaüstü ve 390/320 px mobil genişlikler kontrol edildi. Mobil taşma gözlenmedi; menü açma, Escape ile kapatma ve odağı geri verme, bölüm bağlantısı sonrası menü kapatma ve çalışma saatlerini açma doğrulandı. Tarayıcı konsolunda hata yoktu. WebP 179.750 bayt; üretim CSS'i yaklaşık 77 kB, JavaScript 0,31 kB (sıkıştırma öncesi). Bu çalışma uyumlu bir özellik eklemesidir; sürüm sonlandırılmadığı için `VERSION` değişmedi.

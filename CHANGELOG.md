@@ -10,6 +10,9 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Elektrik malzemeleri sektörüne yönelik Türkçe kurumsal ana sayfa; onaylı lacivert/mavi/sarı palet, yerel tipografi, özgün WebP ana görsel, temsili SVG ürünler, dokuz içerik bölümü ve yeniden kullanılabilir Blade bileşenleri eklendi. Ürün ve referans örnekleri açıkça işaretlendi; tamamlanmamış arka uç modülü veya bağımlılık eklenmedi.
+- Ana sayfa mevcut beş Spatie Settings grubuna bağlandı: marka görselleri, kurumsal metinler, iletişim/saatler, güvenli harita, aktif sosyal bağlantılar ve SEO metaverileri. Mevcut bakım ve indeksleme davranışı korundu; mobil menü, klavye odağı ve azaltılmış hareket desteği eklendi.
+- Ana sayfa içerik/ayar entegrasyonu ve güvenli çıktı için Pest senaryoları eklendi. Tam paket 190 test / 1106 doğrulama ile geçti; Pint ve üretim derlemesi başarılı. 1440 px masaüstü ile 390/320 px mobil görünüm, yatay taşma, menü/Escape/bağlantı davranışı ve çalışma saatleri tarayıcıda doğrulandı.
 - Kullanıcı, rol ve izin listelerine yerel Filament sütun yöneticisi, göster/gizle ve sütun sıralama, oturumda kalıcı tercihler, ilgili filtreler ve filtre sıfırlama eklendi. Sayısal alanlar, ilişki sayıları ve tarihler sıralanabilir hale getirildi.
 - Kullanıcı, rol ve izin modellerine SoftDeletes; mevcut kayıtları koruyan migration; çöp kutusu filtresi, ayrı geri yükleme/kalıcı silme izinleri ve Türkçe yerel eylemler eklendi. Yerel Permission modeli Spatie yapılandırmasına bağlandı.
 - Sütun/filtre tercihlerinin kalıcılığı, sıralama, çöp kutusu, geri yükleme, kalıcı silme, guard kapsamı, bağlantıların korunması ve yetkilendirme önbelleği için 37 yeni Pest senaryosu eklendi. Tam paket 181 test / 1020 doğrulama ile geçti.

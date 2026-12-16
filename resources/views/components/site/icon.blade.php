@@ -1,0 +1,16 @@
+@props(['name' => 'arrow', 'class' => 'size-5'])
+<svg {{ $attributes->class($class) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    @switch($name)
+        @case('bolt') <path d="m13 2-9 12h7l-1 8 10-13h-8l1-7Z"/> @break
+        @case('phone') <path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-7-7l2-2-2-5Z"/> @break
+        @case('mail') <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/> @break
+        @case('pin') <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/> @break
+        @case('shield') <path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"/><path d="m8 12 3 3 5-6"/> @break
+        @case('chat') <path d="M21 11a8 8 0 0 1-8 8H7l-5 3 2-6a8 8 0 1 1 17-5Z"/><path d="M8 10h8M8 14h5"/> @break
+        @case('box') <path d="m12 3 9 5-9 5-9-5 9-5ZM3 8v9l9 5 9-5V8M12 13v9M7 5.8l9 5"/> @break
+        @case('check') <path d="m5 12 4 4L19 6"/> @break
+        @case('menu') <path d="M4 6h16M4 12h16M4 18h16"/> @break
+        @case('clock') <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/> @break
+        @default <path d="M4 12h16m-6-6 6 6-6 6"/>
+    @endswitch
+</svg>

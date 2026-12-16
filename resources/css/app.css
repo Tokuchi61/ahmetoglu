@@ -4,6 +4,41 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Segoe UI', Arial, sans-serif;
+    --color-ink: #142b45;
+    --color-electric: #165dde;
+    --color-signal: #f4c542;
+    --color-mist: #f3f6fa;
+}
+
+@layer base {
+    html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
+    body { color: var(--color-ink); background: white; }
+    ::selection { background: var(--color-signal); color: var(--color-ink); }
+    :focus-visible { outline: 3px solid var(--color-electric); outline-offset: 5px; }
+    .bg-ink :focus-visible { outline-color: var(--color-signal); }
+    summary { cursor: pointer; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+}
+
+@layer components {
+    .site-container { @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12; }
+    .section-space { @apply py-16 md:py-24; }
+    .section-title { @apply text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl lg:text-5xl; }
+    .product-art { filter: drop-shadow(0 15px 12px rgb(20 43 69 / 0.12)); }
+    .hero-intro { animation: hero-intro 700ms ease-out both; }
+    .circuit-pattern {
+        background-image: linear-gradient(rgb(255 255 255 / 0.055) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.055) 1px, transparent 1px);
+        background-size: 44px 44px;
+    }
+}
+
+@keyframes hero-intro {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
 }
