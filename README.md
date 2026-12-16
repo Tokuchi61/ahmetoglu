@@ -75,6 +75,31 @@ php artisan permission:assign-role "Super Admin" USER_ID web --no-interaction
 
 `USER_ID` yerine oluşturulan kullanıcının veritabanı kimliğini yazın. Yönetim paneli uygulamanın `/admin` yolundadır. Mevcut kullanıcılar için yalnızca rol atama adımı gerekir. Rol ve izin atama işlemleri Süper Yöneticiyle sınırlıdır; `Admin` kullanıcı yönetimi, `Viewer` ise kullanıcıları listeleme ve görüntüleme yetkileriyle başlar.
 
+## Resource tabloları ve çöp kutusu
+
+Kullanıcı, rol ve izin listelerinde **Sütunlar** düğmesiyle görünür sütunlar ve sıraları yönetilir. Filtre ve sütun tercihleri Filament'in yerel oturum mekanizmasıyla her tablo için ayrı saklanır; tarayıcı oturumu sona erdiğinde kalıcılık garantisi yoktur. **Filtreleri sıfırla** eylemi başlangıç görünümüne döner.
+
+- Kullanıcılar rol ve e-posta doğrulamasına göre filtrelenir.
+- Roller izin ve kullanıcı ataması durumuna göre filtrelenir.
+- İzinler kaynak grubu ve rol ataması durumuna göre filtrelenir.
+- Üç listede de **Çöp kutusu** filtresi silinmemiş, tüm veya yalnızca silinmiş kayıtları gösterir. Guard kapsamı korunur.
+
+Silme artık kaydı `deleted_at` ile çöp kutusuna taşır; kimlikler ve rol/izin bağlantıları korunur. **Geri yükle** ve **Kalıcı sil** eylemleri yalnızca silinmiş kayıtlarda görünür; her kaynak için ayrı `users.restore` / `users.forceDelete`, `roles.restore` / `roles.forceDelete` ve `permissions.restore` / `permissions.forceDelete` izinleri kullanılır. Salt silme yetkisi bunları kapsamaz; varsayılan Admin ve Viewer rollerine yeni izinler verilmez. Süper Yönetici ve son aktif Süper Yönetici korumaları geçerlidir. Kalıcı silme geri alınamaz ve ilişki kayıtlarını temizler.
+
+Silinen kullanıcı giriş yapamaz. Silinen roller ve izinler erişim sağlamaz; geri yüklendiklerinde korunan atamalar tekrar geçerli olur ve yetkilendirme önbelleği paket olaylarıyla yenilenir. Kullanıcı e-postaları ve rol/izin tanımlayıcıları çöp kutusundayken de benzersiz kalır; aynı tanımı yeniden oluşturmak yerine geri yükleyin. Seeder tekrar çalıştırıldığında yerleşik rol ve izin tanımları aynı kimliklerle geri yüklenir; kullanıcı hesapları oluşturulmaz veya geri yüklenmez.
+
+Mevcut kurulumlar yeni migration ve izin tanımlarını uygulamalıdır:
+
+```powershell
+php artisan migrate --no-interaction
+php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction
+php artisan permission:cache-reset --no-interaction
+```
+
+Gelecekteki Resource tablolarının standartları `.cursor/rules/project.mdc` içinde tanımlıdır. Ek bağımlılık veya özel arayüz bileşeni kullanılmaz.
+
+Migration mevcut kayıtları silmeden üç tabloya nullable `deleted_at` ekler. Geri alma bu işaretleri kaldıracağı için silinmiş kayıtları yeniden görünür yapabilir; paylaşılan ortamda ileri düzeltme tercih edilir. İlişki sayıları aktif rol, izin ve kullanıcıları sayar.
+
 ## Merkezi site ayarları
 
 Site ayarları `spatie/laravel-settings` **3.10.3** ve resmi `filament/spatie-laravel-settings-plugin` **5.12.6** ile yönetilir. Panelde tek bir **Site Ayarları** gezinme öğesi ve `ManageSiteSettings` sayfası bulunur. Yerel Filament 5 sekmeleri beş bağımsız ayar grubunu aynı arayüzde sunar:

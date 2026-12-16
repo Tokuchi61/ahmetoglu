@@ -30,4 +30,14 @@ class UserPolicy
     {
         return ! $record->hasRole(User::SUPER_ADMIN, 'web') && $user->can('users.delete');
     }
+
+    public function restore(User $user, User $record): bool
+    {
+        return $record->trashed() && ! $record->hasRole(User::SUPER_ADMIN, 'web') && $user->can('users.restore');
+    }
+
+    public function forceDelete(User $user, User $record): bool
+    {
+        return $record->trashed() && ! $record->hasRole(User::SUPER_ADMIN, 'web') && $user->can('users.forceDelete');
+    }
 }

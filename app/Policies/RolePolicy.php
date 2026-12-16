@@ -31,4 +31,14 @@ class RolePolicy
     {
         return ! ($record->name === User::SUPER_ADMIN && $record->guard_name === 'web') && $user->can('roles.delete');
     }
+
+    public function restore(User $user, Role $record): bool
+    {
+        return $record->trashed() && ! ($record->name === User::SUPER_ADMIN && $record->guard_name === 'web') && $user->can('roles.restore');
+    }
+
+    public function forceDelete(User $user, Role $record): bool
+    {
+        return $record->trashed() && ! ($record->name === User::SUPER_ADMIN && $record->guard_name === 'web') && $user->can('roles.forceDelete');
+    }
 }

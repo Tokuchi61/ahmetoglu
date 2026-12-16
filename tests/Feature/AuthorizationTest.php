@@ -5,6 +5,7 @@ use App\Filament\Resources\Roles\Pages\ManageRoles;
 use App\Filament\Resources\Roles\RoleResource;
 use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Filament\Resources\Users\UserResource;
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -16,7 +17,6 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
-use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 
 uses(RefreshDatabase::class);
@@ -40,7 +40,7 @@ test('default roles and permissions can be seeded repeatedly without creating us
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $this->assertDatabaseCount('roles', 3);
-    $this->assertDatabaseCount('permissions', 26);
+    $this->assertDatabaseCount('permissions', 32);
     $this->assertDatabaseCount('users', 0);
     expect(Role::findByName('Admin')->hasPermissionTo('users.update'))->toBeTrue();
 });
@@ -139,7 +139,7 @@ test('super admins can create update and delete permissions through the panel', 
 
     Livewire::test(ManagePermissions::class)->callAction(TestAction::make('delete')->table($permission))->assertNotified();
 
-    $this->assertModelMissing($permission);
+    $this->assertSoftDeleted($permission);
 });
 
 test('validation errors are Turkish and invalid users are not saved', function () {
@@ -264,7 +264,7 @@ test('a super admin can be demoted or deleted when another remains', function ()
     $third->delete();
 
     expect($first->fresh()->hasRole(User::SUPER_ADMIN))->toBeFalse();
-    $this->assertModelMissing($third);
+    $this->assertSoftDeleted($third);
     expect($second->fresh()->can('panel.access'))->toBeTrue();
 });
 
@@ -295,9 +295,9 @@ test('ordinary users and roles can be deleted through authorized panel actions',
     Livewire::test(ManageUsers::class)->callAction(TestAction::make('delete')->table($target))->assertNotified();
     Livewire::test(ManageRoles::class)->callAction(TestAction::make('delete')->table($role))->assertNotified();
 
-    $this->assertModelMissing($target);
-    $this->assertModelMissing($role);
-    $this->assertDatabaseMissing('model_has_roles', ['model_id' => $target->id, 'role_id' => $role->id]);
+    $this->assertSoftDeleted($target);
+    $this->assertSoftDeleted($role);
+    $this->assertDatabaseHas('model_has_roles', ['model_id' => $target->id, 'role_id' => $role->id]);
 });
 
 test('role permission changes immediately affect authorization', function () {

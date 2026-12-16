@@ -1,6 +1,7 @@
 <?php
 
 use App\Filament\Pages\ManageSiteSettings;
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use App\Settings\BrandingSettings;
@@ -17,7 +18,6 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Spatie\LaravelSettings\Support\SettingsCacheFactory;
-use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 
 uses(RefreshDatabase::class);
@@ -123,7 +123,7 @@ test('seeding registers ten settings permissions without granting them to defaul
     $this->seed(RolesAndPermissionsSeeder::class);
     $this->seed(RolesAndPermissionsSeeder::class);
 
-    $this->assertDatabaseCount('permissions', 26);
+    $this->assertDatabaseCount('permissions', 32);
     expect(Permission::where('name', 'like', 'settings.%')->count())->toBe(10);
     expect(Role::findByName('Admin')->permissions()->where('name', 'like', 'settings.%')->exists())->toBeFalse();
     expect(Role::findByName('Viewer')->permissions()->where('name', 'like', 'settings.%')->exists())->toBeFalse();

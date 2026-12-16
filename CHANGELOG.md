@@ -10,6 +10,9 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Kullanıcı, rol ve izin listelerine yerel Filament sütun yöneticisi, göster/gizle ve sütun sıralama, oturumda kalıcı tercihler, ilgili filtreler ve filtre sıfırlama eklendi. Sayısal alanlar, ilişki sayıları ve tarihler sıralanabilir hale getirildi.
+- Kullanıcı, rol ve izin modellerine SoftDeletes; mevcut kayıtları koruyan migration; çöp kutusu filtresi, ayrı geri yükleme/kalıcı silme izinleri ve Türkçe yerel eylemler eklendi. Yerel Permission modeli Spatie yapılandırmasına bağlandı.
+- Sütun/filtre tercihlerinin kalıcılığı, sıralama, çöp kutusu, geri yükleme, kalıcı silme, guard kapsamı, bağlantıların korunması ve yetkilendirme önbelleği için 37 yeni Pest senaryosu eklendi. Tam paket 181 test / 1020 doğrulama ile geçti.
 - Spatie Laravel Settings ve resmi Filament 5 eklentisiyle Genel Ayarlar, Kurumsal Kimlik, İletişim Ayarları, Sosyal Medya Ayarları ve SEO Ayarları sayfaları; beş tipli Settings sınıfı, settings migration'ları ve önbellek yapılandırması.
 - Her ayar grubuna ayrı görüntüleme/güncelleme izinleri, Türkçe alanlar ve bildirimler, yedi günlük çalışma saatleri ve Media Library geçişine hazırlanmış güvenli görsel alanları.
 - Herkese açık site için yönetim panelinden bağımsız bakım modu ve arama motoru indeksleme yanıt başlığı.
@@ -20,6 +23,7 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Gelecekteki Filament Resource'ları için tablo, filtre, tercih kalıcılığı ve izin denetimli SoftDeletes standartları mevcut Cursor proje kuralına eklendi. Rol/izin seeder'ı 32 izin tanımıyla, çöp kutusundaki yerleşik tanımları aynı kimlikle geri yükleyerek tekrar çalışabilir.
 - Kullanıcının kalıcı talimatıyla, doğrulanmış proje değişikliklerinin görev sonunda commit edilip GitHub'a otomatik gönderilmesi iş akışına eklendi. Dal gönderiminde tekrar onay istenmez; etiket ve sürüm yayımlama için ayrı onay şartı korunur.
 - Beş ayrı ayar sayfası, yerel Filament 5 Tabs kullanan tek “Site Ayarları” sayfasında birleştirildi. Bölümler, duyarlı sütunlar, simgeler, açıklamalar, görsel önizlemeleri ve kompakt haftalık saat satırları eklendi; aktif gruba özel kaydetme eylemi ve sekmeler arası taslak koruması uygulandı.
 - Grup görüntüleme/güncelleme izinleri birleşik sayfada korundu; izinsiz sekmeler ve verileri yüklenmez. Grup bazında sunucu doğrulaması, kayıt izolasyonu, taslak görseller ve yetki kaldırma senaryoları yeni testlerle kapsandı. Settings sınıfları, migration'lar, kayıtlı değerler ve bağımlılıklar değiştirilmedi.
@@ -29,6 +33,7 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Güvenlik
 
+- Geri yükleme ve kalıcı silme işlemleri ayrı policy/izinlerle sınırlandırıldı; varsayılan Admin/Viewer yetkileri genişletilmedi. Son aktif Süper Yönetici ve sistem rolü korumaları kalıcı silmede de uygulanır. Silinen kullanıcıların panel erişimi engellenir; silinen rol ve izinler erişim vermez.
 - Ayar kayıtlarında sunucu tarafında izin denetimi, salt okunur erişim, Google Maps iframe izin listesi ve temizleme, sosyal URL/doğrulama kodu kontrolleri ve görsel dosya yolu manipülasyonuna karşı koruma eklendi. İndeksleme ve sosyal platformlar güvenli başlangıç için kapalıdır.
 
 ### Kaldırılanlar

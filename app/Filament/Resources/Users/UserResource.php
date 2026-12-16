@@ -6,8 +6,11 @@ use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\Role;
 use App\Models\User;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -15,6 +18,9 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -78,9 +84,26 @@ class UserResource extends Resource
     {
         return $table->modifyQueryUsing(fn (Builder $query): Builder => $query->with('roles'))
             ->columns([
-                TextColumn::make('name')->label('Ad soyad')->searchable()->sortable(),
-                TextColumn::make('email')->label('E-posta')->searchable()->sortable(),
-                TextColumn::make('roles.name')->label('Roller')->badge(),
+                TextColumn::make('id')->label('Kayıt no')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('name')->label('Ad soyad')->searchable()->sortable()->toggleable(),
+                TextColumn::make('email')->label('E-posta')->searchable()->sortable()->toggleable(),
+                TextColumn::make('roles.name')->label('Roller')->badge()->toggleable(),
+                TextColumn::make('email_verified_at')->label('E-posta doğrulama tarihi')->dateTime('d.m.Y H:i')->placeholder('Doğrulanmadı')
+                    ->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->label('Oluşturulma tarihi')->dateTime('d.m.Y H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')->label('Güncellenme tarihi')->dateTime('d.m.Y H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('deleted_at')->label('Silinme tarihi')->dateTime('d.m.Y H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->columnManager()->reorderableColumns()->persistColumnsInSession()->persistFiltersInSession()
+            ->columnManagerTriggerAction(fn (Action $action): Action => $action->button()->label('Sütunlar'))
+            ->filtersTriggerAction(fn (Action $action): Action => $action->button()->label('Filtreler'))
+            ->filtersResetAction(fn (Action $action): Action => $action->label('Filtreleri sıfırla'))
+            ->filters([
+                TrashedFilter::make()->label('Çöp kutusu')->placeholder('Silinmemiş kayıtlar')->trueLabel('Tüm kayıtlar')->falseLabel('Yalnızca silinen kayıtlar'),
+                SelectFilter::make('roles')->label('Roller')->multiple()->searchable()->preload()
+                    ->relationship('roles', 'name', modifyQueryUsing: fn (Builder $query): Builder => $query->where('guard_name', 'web')),
+                TernaryFilter::make('email_verified_at')->label('E-posta doğrulaması')->nullable()
+                    ->placeholder('Tümü')->trueLabel('Doğrulanmış')->falseLabel('Doğrulanmamış'),
             ])
             ->recordActions([
                 ViewAction::make(),
@@ -98,6 +121,8 @@ class UserResource extends Resource
                         }
                     }),
                 DeleteAction::make(),
+                RestoreAction::make()->label('Geri yükle')->authorize(fn (User $record): bool => Gate::allows('restore', $record)),
+                ForceDeleteAction::make()->label('Kalıcı sil')->authorize(fn (User $record): bool => Gate::allows('forceDelete', $record)),
             ]);
     }
 

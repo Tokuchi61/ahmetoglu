@@ -2,8 +2,8 @@
 
 namespace App\Policies;
 
+use App\Models\Permission;
 use App\Models\User;
-use Spatie\Permission\Models\Permission;
 
 class PermissionPolicy
 {
@@ -30,5 +30,15 @@ class PermissionPolicy
     public function delete(User $user, Permission $record): bool
     {
         return $user->can('permissions.delete');
+    }
+
+    public function restore(User $user, Permission $record): bool
+    {
+        return $record->trashed() && $user->can('permissions.restore');
+    }
+
+    public function forceDelete(User $user, Permission $record): bool
+    {
+        return $record->trashed() && $user->can('permissions.forceDelete');
     }
 }

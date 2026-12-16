@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use App\Observers\RoleObserver;
@@ -10,7 +11,6 @@ use App\Policies\RolePolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
-use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 
 class AppServiceProvider extends ServiceProvider
@@ -30,11 +30,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::before(function (User $user, string $ability, array $arguments): ?bool {
             $record = $arguments[0] ?? null;
 
-            if ($record instanceof Role && $record->name === User::SUPER_ADMIN && $record->guard_name === 'web' && $ability === 'delete') {
+            if ($record instanceof Role && $record->name === User::SUPER_ADMIN && $record->guard_name === 'web' && in_array($ability, ['delete', 'forceDelete'], true)) {
                 return false;
             }
 
-            if ($record instanceof User && $ability === 'delete' && $record->isLastSuperAdmin()) {
+            if ($record instanceof User && in_array($ability, ['delete', 'forceDelete'], true) && $record->isLastSuperAdmin()) {
                 return false;
             }
 
