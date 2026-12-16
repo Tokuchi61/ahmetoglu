@@ -1,0 +1,28 @@
+---
+description: Mandatory preparation, implementation, verification, and completion workflow.
+alwaysApply: true
+---
+
+# Development workflow
+
+Before every development task:
+
+1. Read VERSION and CHANGELOG.md.
+2. Read docs/ROADMAP.md if it exists; do not invent a roadmap or mark planned work complete.
+3. Review all applicable project rules, AGENTS.md, Laravel Boost guidelines, and domain skills.
+4. Inspect git status, the current branch, and any existing local changes.
+5. Identify the requested scope and affected files before editing.
+
+After every task that modifies the project:
+
+1. Review every changed file and the complete diff, including staged changes and untracked files intended for the commit.
+2. Run the relevant tests against the dedicated test database only. Run Laravel Pint before committing; use --dirty --format agent for tracked PHP changes, and pass explicit new PHP paths when needed. Never modify unrelated PHP files through formatting.
+3. Record applicable features, improvements, fixes, removals, and security changes in CHANGELOG.md under the unreleased section until release finalization.
+4. Update docs/ROADMAP.md when it exists and the requested work affects its scope or status.
+5. Determine the appropriate semantic version increment. Update VERSION only when finalizing a release.
+6. Synchronize documentation with the code and prepare Turkish commit messages.
+7. Review staged paths and content for secrets, environment files, database files or dumps, and personal or sensitive data. Ensure composer.lock and package-lock.json are included when changed.
+8. Commit only completed, reviewed, verified work. Report test results and concrete blockers honestly.
+9. Follow git.mdc for all remote operations and versioning.mdc for releases.
+
+For read-only tasks and simple questions, do not change VERSION, CHANGELOG.md, or the roadmap merely to record the interaction.

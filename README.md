@@ -1,0 +1,146 @@
+# Ahmetoğlu Yönetim Uygulaması
+
+AhmetogluApp, kullanıcıları, rolleri ve izinleri Türkçe bir yönetim panelinden yönetmek için geliştirilen Laravel uygulamasıdır. Yetkilendirme, Laravel Gate ve Policy kontrolleri ile Spatie Laravel Permission üzerinden sunucu tarafında uygulanır.
+
+Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır. Tamamlanan değişiklikler ve sürüm tarihleri [değişiklik günlüğünde](CHANGELOG.md) bulunur. Yerel sürüm etiketi oluşturulması, GitHub üzerinde yayımlama yapıldığı anlamına gelmez.
+
+## Teknolojiler
+
+- PHP 8.5 ve Laravel 13
+- Filament 5 ve Livewire
+- Spatie Laravel Permission 8
+- Pest 5 ve Laravel Pint
+- Vite 8 ve Tailwind CSS 4
+- Composer ve NPM; bağımlılıklar için `composer.lock` ve `package-lock.json` dosyaları esas alınır.
+
+## Mevcut özellikler
+
+- Ayrı kullanıcı, rol ve izin yönetimi kaynakları.
+- Kaynak bazında listeleme, görüntüleme, oluşturma, güncelleme ve silme izinleri.
+- Süper Yönetici tarafından kullanıcılara rol, rollere izin atama.
+- Yönetim paneli erişimi ve işlemler için sunucu tarafında yetki denetimi.
+- `Super Admin` rolünün silinmesine ve adının veya guard değerinin değiştirilmesine karşı koruma.
+- Son Süper Yönetici hesabının silinmesinin ve rolünün kaldırılmasının engellenmesi.
+- Tekrar çalıştırılabilen varsayılan rol ve izin seeder'ı.
+- Türkçe panel etiketleri ve doğrulama mesajları.
+- Yalnızca ayrılmış SQLite bellek veritabanında çalışan otomatik testler.
+
+## Yerel kurulum
+
+PHP 8.5, Composer, Git ve Vite 8 ile uyumlu Node.js/NPM kurulu olmalıdır. PHP tarafında kullanılan veritabanına uygun PDO sürücüsü ve testler için SQLite desteği gerekir. Web sunucusunun belge kökünü `public` dizinine yönlendirin.
+
+```powershell
+git clone https://github.com/Tokuchi61/ahmetoglu.git
+cd ahmetoglu
+composer install
+npm ci
+```
+
+Proje kökünde yerel bir `.env` dosyası oluşturun. Ortam dosyaları, örnekleri dahil, Git'e alınmaz. Aşağıdaki asgari ayarları kendi ortamınıza göre düzenleyin; gerçek kimlik bilgilerini yalnızca yerel dosyada veya dağıtım ortamının gizli değişkenlerinde saklayın:
+
+```dotenv
+APP_NAME="Ahmetoğlu"
+APP_ENV=local
+APP_KEY=
+APP_DEBUG=true
+APP_URL=http://localhost:8000
+APP_LOCALE=tr
+APP_FALLBACK_LOCALE=tr
+APP_FAKER_LOCALE=tr_TR
+DB_CONNECTION=sqlite
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+```
+
+SQLite kullanılacaksa `database/database.sqlite` dosyasını yoksa oluşturun. MySQL kullanacaksanız veritabanını önceden oluşturup yerel `.env` içinde bağlantı ayarlarını tanımlayın. Ardından:
+
+```powershell
+php artisan key:generate --no-interaction
+php artisan migrate --no-interaction
+php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction
+npm run build
+```
+
+Geliştirme sunucusu için ayrı terminallerde `php artisan serve` ve `npm run dev` çalıştırılabilir. Kuyruk işlenecekse ayrıca `php artisan queue:work` çalıştırın. Üretimde `APP_DEBUG=false` kullanın ve ortamın erişim bilgilerini repoya koymayın.
+
+## İlk yönetici hesabı
+
+Seeder kullanıcı hesabı veya sabit şifre oluşturmaz. `Super Admin`, `Admin` ve `Viewer` rollerini ve kaynak izinlerini hazırlar.
+
+```powershell
+php artisan make:filament-user
+php artisan permission:assign-role "Super Admin" USER_ID web --no-interaction
+```
+
+`USER_ID` yerine oluşturulan kullanıcının veritabanı kimliğini yazın. Yönetim paneli uygulamanın `/admin` yolundadır. Mevcut kullanıcılar için yalnızca rol atama adımı gerekir. Rol ve izin atama işlemleri Süper Yöneticiyle sınırlıdır; `Admin` kullanıcı yönetimi, `Viewer` ise kullanıcıları listeleme ve görüntüleme yetkileriyle başlar.
+
+## Test ve kod biçimi
+
+```powershell
+php vendor/bin/pest --compact
+php vendor/bin/pint --dirty --format agent
+```
+
+`phpunit.xml`, test ortamını ve `DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:` değerlerini zorlar. `Tests\TestCase`, bu koşullar sağlanmadığında test başlangıcını durdurur ve diğer veritabanı bağlantılarını test yapılandırmasından çıkarır. Testler için geliştirme veya üretim veritabanı kullanılmaz. Gerçek bağlantı bilgileri içeren `.env.testing` dosyası oluşturmayın; yerel test anahtarı gerekiyorsa yalnızca gizli ve Git dışında tutulan test ortamında tanımlayın.
+
+Yeni ve henüz izlenmeyen PHP dosyaları `--dirty` kapsamına girmeyebilir. Bu dosyaları Pint'e açık dosya yollarıyla verin. Kontrol başarısızsa değişikliği tamamlanmış kabul etmeyin veya sürümlemeyin.
+
+## Geliştirme kuralları
+
+Her geliştirme görevinden önce `VERSION`, `CHANGELOG.md`, varsa `docs/ROADMAP.md`, ilgili proje kuralları ve Laravel Boost yönergeleri okunur; Git durumu ve değişiklik kapsamı incelenir.
+
+Her değişiklikten sonra dosyalar ve farklar gözden geçirilir, ilgili testler ve Pint çalıştırılır, gerekiyorsa değişiklik günlüğü, mevcut yol haritası ve belgeler güncellenir. Tamamlanmamış veya test edilmemiş işler bitmiş olarak işaretlenmez.
+
+Bağımsız Cursor kuralları:
+
+| Dosya | Kapsam |
+| --- | --- |
+| `.cursor/rules/project.mdc` | Proje kapsamı, dil ve genel ilkeler |
+| `.cursor/rules/workflow.mdc` | Görev öncesi ve sonrası zorunlu iş akışı |
+| `.cursor/rules/git.mdc` | Güvenli Git kullanımı ve gönderim onayı |
+| `.cursor/rules/versioning.mdc` | Semantik sürümleme ve değişiklik günlüğü |
+
+Dört dosyanın da ön bilgisinde `alwaysApply: true` bulunur. Cursor'da projeyi açtıktan sonra proje kuralları ayarlarında dört dosyanın listelendiğini ve **Always Apply** olarak göründüğünü doğrulayın. Dosya biçiminin denetlenmesi, editör arayüzündeki tanınmanın gözlemlendiği anlamına gelmez. Bu kurallar Laravel Boost tarafından üretilen yönerge ve becerilerden ayrıdır; Boost dosyaları değiştirilerek yönetilmez. Diğer ajan ortamları için `AGENTS.md` bu kurallara yönlendirir.
+
+Kaynak kodu ve teknik tanımlayıcılar İngilizce; belgeler, arayüzler, commit mesajları, sürüm başlıkları ve notları Türkçedir. Özel Cursor kural talimatları İngilizcedir.
+
+## Sürüm ve değişiklik günlüğü yönetimi
+
+[Semantik sürümleme](https://semver.org/lang/tr/) kullanılır. `VERSION` yalnızca `MAJOR.MINOR.PATCH` içerir; başında `v` bulunmaz. Başka bir dosyada uygulama sürümü tutulmaz. Etiketler `vMAJOR.MINOR.PATCH` biçimindedir.
+
+- **MAJOR:** Geriye uyumsuz genel sözleşme değişiklikleri.
+- **MINOR:** Geriye uyumlu yeni özellikler. `0.x` geliştirme döneminde uyumsuz değişiklikler de açıklanarak MINOR ile ilerler.
+- **PATCH:** Geriye uyumlu hata düzeltmeleri.
+
+Salt okunur işlemler ve basit sorular sürüm artışı gerektirmez. Değişiklikler sürüm kesinleşene kadar `Yayımlanmamış` altında tutulur; tamamlanmamış işler açıkça belirtilir. Kullanılabilen alt başlıklar `Eklenenler`, `Değiştirilenler`, `İyileştirilenler`, `Düzeltilenler`, `Kaldırılanlar` ve `Güvenlik`tir. Boş alt başlıklar kullanılmaz. Sürümler en yeniden eskiye ve `YYYY-MM-DD` biçimindeki gerçek sürüm tarihiyle yazılır.
+
+Sürüm kesinleştirilirken yalnızca tamamlanmış ve doğrulanmış değişiklikler tarihli bölüme taşınır; `VERSION` güncellenir ve aynı commit üzerinde açıklamalı etiket oluşturulur. Yayımlanmış sürümler, etiketler ve günlük kayıtları geriye dönük değiştirilmez; düzeltmeler yeni sürümde kaydedilir.
+
+## Git ve yayımlama iş akışı
+
+Ana dal `main`, `origin` adresi `https://github.com/Tokuchi61/ahmetoglu.git` olarak kullanılır. Var olan geçmiş korunur; force-push ve geçmişi yeniden yazma yapılmaz. Yazar kimliği yalnızca depo içinde yapılandırılır.
+
+Commit öncesinde:
+
+```powershell
+git status --short
+git diff
+git diff --cached --check
+git diff --cached
+```
+
+Ortam dosyaları, anahtarlar, erişim bilgileri, veritabanları ve dökümleri, yüklenen dosyalar, günlükler ve yerel araç ayarları commit edilmez. `composer.lock`, `package-lock.json` ve dört özel Cursor kuralı commit edilir. Türkçe commit mesajı, yapılan somut değişikliği anlatır.
+
+Sürüm tutarlılığı için:
+
+```powershell
+$version = (Get-Content VERSION -Raw).Trim()
+git show "v${version}:VERSION"
+git show "v${version}:CHANGELOG.md"
+git log -1 --oneline "v$version"
+```
+
+**GitHub'a dal veya etiket göndermeden önce açık kullanıcı onayı alınır.** Onaydan sonra uzak referanslar yeniden incelenir; yeni bir geçmiş varsa korunarak bütünleştirilir. Gönderim yalnızca gözden geçirilmiş commit ve ilgili etiketle sınırlandırılır. İlk gönderimin ardından GitHub'da varsayılan dalın `main` olduğu doğrulanır.
+
+GitHub sürümü oluşturmak ayrıca yayımlama adımıdır. Etiket ve sürüm numarası `VERSION` ile aynı olmalı; Türkçe başlık `Sürüm <sürüm> — <açıklama>` biçiminde, Türkçe sürüm notları ise aynı sürümün değişiklik günlüğü kaydıyla uyumlu olmalıdır. Gönderim veya yayımlama gerçekleşmediyse gerçekleşmiş gibi raporlanmaz.

@@ -1,0 +1,20 @@
+---
+description: Semantic versioning, immutable releases, and Turkish changelog management.
+alwaysApply: true
+---
+
+# Versions and releases
+
+- VERSION is the single source of truth for the application version. Store exactly one MAJOR.MINOR.PATCH value and a trailing newline, without a v prefix. The initial application version is 0.1.0.
+- Do not maintain a second application version in composer.json, package.json, environment files, or application code. Read VERSION whenever the version is needed.
+- Follow Semantic Versioning: increment MAJOR for incompatible public contract changes, MINOR for compatible functionality, and PATCH for compatible fixes. During 0.x development, use a MINOR increment for incompatible changes and explain them explicitly; do not imply a stable public contract before 1.0.0.
+- Determine the increment after each modifying task, but keep VERSION unchanged until a release is finalized. Never increment it for read-only tasks or simple questions.
+- Keep CHANGELOG.md in Turkish, newest releases first, with release headings formatted as ## [MAJOR.MINOR.PATCH] - YYYY-MM-DD. Use the actual release date in the project's Europe/Istanbul timezone.
+- Keep a ## [Yayımlanmamış] section at the top for unfinished or not-yet-released changes. Clearly identify incomplete or untested work; never list it as completed or move it into a release.
+- Use only the applicable subsections: Eklenenler, Değiştirilenler, İyileştirilenler, Düzeltilenler, Kaldırılanlar, Güvenlik. Omit empty subsections.
+- Record every completed feature, improvement, fix, and removal, including meaningful security, configuration, and documentation changes. Do not invent historical release dates or unsupported completion claims.
+- At release finalization, move only completed and verified entries into the dated release section, update VERSION, synchronize README references, and commit the exact reviewed release tree.
+- Create an annotated tag vMAJOR.MINOR.PATCH on that release commit, using Turkish annotation text. Confirm that the tagged VERSION and latest released changelog heading match the tag.
+- Never retroactively modify a published version, its changelog entry, release commit, tag, or release notes. Record corrections in a subsequent release.
+- GitHub release tag, version, Turkish title, and Turkish notes must match the same release commit and changelog entry. Local tags are not proof of GitHub publication. Report publication status accurately.
+- Follow git.mdc: do not push or publish before explicit user approval, and never force-push or overwrite remote history.

@@ -1,0 +1,17 @@
+---
+description: Project scope, language, and independent development conventions.
+alwaysApply: true
+---
+
+# Project conventions
+
+- Apply this rule and workflow.mdc, git.mdc, and versioning.mdc to every development task.
+- Keep these four hand-maintained rules independent from Laravel Boost-generated guidelines and skills. Never overwrite generated guidelines or skills to maintain these rules.
+- Follow the applicable AGENTS.md and Laravel Boost guidelines. Activate relevant project skills and verify installed package versions before relying on package APIs.
+- Write source code, class names, methods, variables, database columns, and permission identifiers in English.
+- Write project documentation, user interfaces, validation messages, notifications, implementation reports, commit messages, release titles, and release notes in Turkish.
+- Write all custom Cursor rule instructions in English. Preserve the required Turkish changelog headings as literal format identifiers.
+- Keep changes within the requested scope. Follow existing architecture and conventions; do not add unrelated application features or dependencies.
+- Keep README.md and other applicable documentation synchronized with actual, verified behavior.
+- Never describe unfinished or untested work as completed.
+- Preserve unrelated local changes and never include credentials or sensitive data in source control.

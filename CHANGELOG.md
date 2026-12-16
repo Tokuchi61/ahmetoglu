@@ -1,0 +1,42 @@
+# Değişiklik Günlüğü
+
+Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında kaydeder. Uygulama sürümünün tek kaynağı `VERSION` dosyasıdır. Sürümler en yeniden eskiye sıralanır; tarihler `YYYY-MM-DD` biçiminde ve Europe/Istanbul saat dilimine göre yazılır. Yerel sürüm hazırlığı ile GitHub üzerinde yayımlama ayrı işlemlerdir. Yayımlanmış kayıtlar geriye dönük değiştirilmez.
+
+## [Yayımlanmamış]
+
+## [0.1.0] - 2026-12-16
+
+### Eklenenler
+
+- Laravel 13, Filament 5 ve Spatie Laravel Permission 8 tabanlı yönetim paneli altyapısı.
+- Kullanıcı, rol ve izinler için ayrı Filament kaynakları; kullanıcıya rol ve role izin atama işlemleri.
+- Kaynak bazında listeleme, görüntüleme, oluşturma, güncelleme ve silme izinleri ile Laravel Gate ve Policy kontrolleri.
+- `Super Admin`, `Admin` ve `Viewer` varsayılan rolleri ve tekrar çalıştırılabilen rol/izin seeder'ı.
+- Kullanıcı modeline rol desteği ve yönetim paneli erişim denetimi.
+- Rol yönetimi, izinler, erişim kontrolü, yetki yükseltme engelleri ve Süper Yönetici korumaları için Pest testleri.
+- Tek sürüm kaynağı olan `VERSION`, semantik sürümleme düzeni ve açıklamalı Git etiketi iş akışı.
+- Git için `main` ana dalı ve `https://github.com/Tokuchi61/ahmetoglu.git` adresindeki `origin` yapılandırması.
+- Her görevde uygulanacak dört bağımsız Cursor kuralı: proje, geliştirme iş akışı, Git ve sürüm yönetimi.
+- Kurulum, ilk yönetici hesabı, testler, yetki modeli ve onaylı yayımlama adımlarını açıklayan Türkçe proje belgesi.
+
+### Değiştirilenler
+
+- Başlangıç README içeriği projeye özgü Türkçe kullanım ve geliştirme belgesiyle değiştirildi.
+- Laravel Boost yönergeleri korunarak `AGENTS.md` üzerinden bağımsız proje kurallarına yönlendirme eklendi.
+- Değişiklik günlüğünün Git arşivlerinde yer alması sağlandı.
+
+### İyileştirilenler
+
+- Yönetim panelinin gezinme, form ve tablo etiketleri, doğrulama mesajları ve bildirimleri Türkçeleştirildi.
+- Rol izinleri değiştirildiğinde yetkilendirme önbelleğinin yenilenmesi ve kaynakların `web` guard kapsamıyla sınırlandırılması sağlandı.
+
+- İlk sürüm öncesinde kod biçimi ve gereksiz satır sonu boşlukları denetlendi.
+
+### Güvenlik
+
+- Yetkisiz panel erişimleri ve kaynak işlemleri sunucu tarafında sınırlandırıldı; rol ve izin atamaları yalnızca Süper Yöneticiye açıldı.
+- `Super Admin` rolünün silinmesi, adının veya guard değerinin değiştirilmesi engellendi.
+- Son Süper Yönetici hesabının silinmesi ve rolünün kaldırılması işlem ve kilit kontrolleriyle engellendi.
+- Otomatik testler yalnızca ayrılmış SQLite bellek veritabanında çalışacak şekilde sınırlandırıldı; güvensiz bağlantılarda başlangıç engeli eklendi.
+- `.gitignore`; ortam dosyaları, anahtarlar, veritabanları, dökümler, günlükler, yüklenen dosyalar ve yerel araç ayarlarını dışlayacak şekilde güçlendirildi. Composer ve NPM kilit dosyaları ile dört özel Cursor kuralı sürüm kontrolüne dahil edildi.
+- GitHub'a gönderim ve sürüm yayımlama için açık kullanıcı onayı şartı belirlendi; force-push ve yayımlanmış geçmişin yeniden yazılması yasaklandı.
