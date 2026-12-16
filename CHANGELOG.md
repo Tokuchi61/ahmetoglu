@@ -38,6 +38,9 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Yeni ürünler aktif başlar. Ürün kodu isteğe bağlıdır ve boşsa gösterilmez. Addan düzenlenebilir kalıcı bağlantı önerilir. Kısa açıklama boşsa detay içeriğinden güncel düz metin özeti alınır.
+- Ürün kapağı ve galerisi tek sıralanabilir alanda birleşti. İlk görsel kapak olur. Mevcut kapaklar dosya yolu değişmeden ilk sıraya alınır. Kategori görselleri korunur.
+
 - Masaüstü ve mobil üst menüden sabit kurumsal tanıtım, ürün grupları ve referans bağlantıları kaldırıldı. Ana Sayfa, İletişim ve menü için seçilen dinamik sayfalar bırakıldı; dinamik bağlantılar açılır kurumsal menü yerine doğrudan listelenir.
 - Footer hızlı bağlantıları da Ana Sayfa, İletişim ve footer için seçilmiş sayfalarla sınırlandı; sabit bölüm kısayolları kaldırıldı.
 - Üst/alt site alanları ve ayar hazırlığı ana sayfa, iletişim ve dinamik sayfalarda ortaklaştırıldı. Canonical/OG adresleri geçerli sayfaya göre üretilir. SMTP zaman aşımı 15 saniye olarak sınırlandı.

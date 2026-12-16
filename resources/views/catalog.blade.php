@@ -23,16 +23,20 @@
                             <img src="{{ $image }}" alt="{{ $product->name }}" width="700" height="550" class="aspect-[14/11] w-full rounded-lg bg-mist object-contain p-5">
                         @endif
                         <div class="mt-4 grid grid-cols-3 gap-3">
-                            @foreach($product->getMedia('gallery') as $media)
+                            @foreach($product->getMedia('gallery')->skip(1) as $media)
                                 <a href="{{ $media->getAvailableUrl(['detail']) }}">
-                                    <img src="{{ $media->getAvailableUrl(['thumb']) }}" alt="{{ $product->name }} görseli {{ $loop->iteration }}" width="240" height="240" loading="lazy" class="aspect-square w-full rounded-lg bg-mist object-contain">
+                                    <img src="{{ $media->getAvailableUrl(['thumb']) }}" alt="{{ $product->name }} görseli {{ $loop->iteration + 1 }}" width="240" height="240" loading="lazy" class="aspect-square w-full rounded-lg bg-mist object-contain">
                                 </a>
                             @endforeach
                         </div>
                     </div>
                     <div class="min-w-0">
-                        <p class="font-semibold text-electric">Ürün kodu · {{ $product->product_code }}</p>
-                        <p class="my-5 text-lg leading-8">{{ $product->short_description }}</p>
+                        @if(filled($product->product_code))
+                            <p class="font-semibold text-electric">Ürün kodu · {{ $product->product_code }}</p>
+                        @endif
+                        @if(filled($product->getRawOriginal('short_description')))
+                            <p class="my-5 text-lg leading-8">{{ $product->short_description }}</p>
+                        @endif
                         <div class="page-content">{!! $content !!}</div>
                         @if($product->specifications->isNotEmpty())
                             <h2 class="mt-8 mb-3 text-xl font-semibold">Teknik özellikler</h2>

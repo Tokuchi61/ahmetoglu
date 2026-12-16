@@ -14,9 +14,12 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class CatalogSchemas
 {
@@ -24,8 +27,19 @@ class CatalogSchemas
     {
         $product = $model === Product::class;
         $category = $model === Category::class;
+        $name = TextInput::make('name')->label('Ad')->required()->maxLength(255);
+        if ($product) {
+            $name->live(onBlur: true)->afterStateUpdated(function (?string $state, ?string $old, Get $get, Set $set, string $operation): void {
+                if ($operation !== 'create' || (filled($get('slug')) && $get('slug') !== Product::suggestSlug($old))) {
+                    return;
+                }
+
+                $set('slug', Product::suggestSlug($state));
+            });
+        }
+
         $fields = [
-            TextInput::make('name')->label('Ad')->required()->maxLength(255),
+            $name,
             TextInput::make('slug')->label('Kalıcı bağlantı')
                 ->helperText('Boş bırakırsanız addan oluşturulur.')->required(fn (string $operation): bool => $operation === 'edit')->maxLength(180)->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->unique(ignoreRecord: true),
         ];
@@ -34,13 +48,13 @@ class CatalogSchemas
                 ->options(fn (?Category $record): array => Category::parentOptions($record?->id))->columnSpanFull();
         }
         if ($product) {
-            $fields[] = TextInput::make('product_code')->label('Ürün kodu')->required()->maxLength(100)->unique(ignoreRecord: true);
+            $fields[] = TextInput::make('product_code')->label('Ürün kodu')->nullable()->maxLength(100)->unique(ignoreRecord: true);
             $fields[] = Select::make('categories')->label('Kategoriler')->multiple()->relationship('categories', 'name')
                 ->options(fn (): array => Category::parentOptions())->searchable()->preload()->required();
             $fields[] = Select::make('relatedProducts')->label('İlgili ürünler')->multiple()->relationship('relatedProducts', 'name', ignoreRecord: true)->searchable()->preload()->columnSpanFull();
             $fields[] = Toggle::make('is_featured')->label('Öne çıkar')->default(false);
         }
-        $fields[] = Toggle::make('is_active')->label('Aktif')->default(false);
+        $fields[] = Toggle::make('is_active')->label('Aktif')->default($product);
         $fields[] = TextInput::make('sort_order')->label('Sıra')->integer()->minValue(0)->maxValue(2147483647)->default(0)->required();
         if ($category) {
             $fields[] = Textarea::make('description')->label('Açıklama')->maxLength(5000)->columnSpanFull();
@@ -56,7 +70,8 @@ class CatalogSchemas
                 Tab::make('Ürün bilgileri')
                     ->schema([
                         $general,
-                        Textarea::make('short_description')->label('Kısa açıklama')->maxLength(1000),
+                        Textarea::make('short_description')->label('Kısa açıklama')->maxLength(1000)
+                            ->helperText('Boş bırakırsanız detaylı açıklamadan otomatik bir özet gösterilir.'),
                         RichEditor::make('description')->label('Detaylı açıklama')->fileAttachments(false)->maxLength(100000)->toolbarButtons([['bold', 'italic', 'underline', 'link'], ['h2', 'h3', 'bulletList', 'orderedList'], ['undo', 'redo']]),
                     ]),
                 Tab::make('Özellikler')
@@ -71,8 +86,10 @@ class CatalogSchemas
                     ]),
                 Tab::make('Görseller')
                     ->schema([
-                        self::image('cover', 'Kapak görseli'),
-                        self::image('gallery', 'Galeri görselleri (birden fazla seçebilirsiniz)')->multiple()->reorderable()->panelLayout('grid'),
+                        self::image('gallery', 'Ürün görselleri')
+                            ->multiple()->appendFiles()->reorderable()->panelLayout('grid')
+                            ->hint('İlk görsel kapaktır. Sıralamak için sürükleyin.')
+                            ->reorderUploadedFilesUsing(self::orderGallery(...)),
                     ]),
                 Tab::make('Arama motorları')
                     ->schema([
@@ -81,6 +98,29 @@ class CatalogSchemas
                     ]),
             ]),
         ]);
+    }
+
+    /**
+     * Yeni yüklemelerde geçici anahtarlar yerine kaydedilen medya kimliklerini kullanır.
+     *
+     * @param  array<string, string>  $rawState
+     * @return array<string, string>
+     */
+    private static function orderGallery(Product $record, array $rawState): array
+    {
+        $ids = $record->media()->where('collection_name', 'gallery')->pluck('id', 'uuid');
+        $ordered = [];
+        foreach ($rawState as $uuid) {
+            if (is_string($uuid) && isset($ids[$uuid])) {
+                $ordered[$uuid] = $ids[$uuid];
+            }
+        }
+        if ($ordered !== []) {
+            Media::setNewOrder(array_values($ordered));
+        }
+        $record->unsetRelation('media');
+
+        return array_combine(array_keys($ordered), array_keys($ordered));
     }
 
     private static function image(string $name, string $label, string $disk = 'product_images'): SpatieMediaLibraryFileUpload

@@ -18,9 +18,10 @@ trait HasCatalogMedia
             && in_array(strtolower(pathinfo($file->name, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp'], true)
             && $file->size <= 5 * 1024 * 1024;
         $disk = $this instanceof Product ? 'product_images' : 'category_images';
-        $this->addMediaCollection('cover')->useDisk($disk)->storeConversionsOnDisk($disk)->acceptsFile($accepts)->singleFile();
-        if ($this instanceof Product) {
-            $this->addMediaCollection('gallery')->useDisk($disk)->storeConversionsOnDisk($disk)->acceptsFile($accepts);
+        $collection = $this->addMediaCollection($this instanceof Product ? 'gallery' : 'cover')
+            ->useDisk($disk)->storeConversionsOnDisk($disk)->acceptsFile($accepts);
+        if (! ($this instanceof Product)) {
+            $collection->singleFile();
         }
     }
 
@@ -30,8 +31,8 @@ trait HasCatalogMedia
         $this->addMediaConversion('detail')->fit(Fit::Max, 1400, 1100)->format('webp')->quality(85)->withResponsiveImages()->nonOptimized()->nonQueued();
     }
 
-    public function coverUrl(): ?string
+    public function coverUrl(string $conversion = 'detail'): ?string
     {
-        return $this->getFirstMedia('cover')?->getAvailableUrl(['detail']);
+        return $this->getFirstMedia($this instanceof Product ? 'gallery' : 'cover')?->getAvailableUrl([$conversion]);
     }
 }
