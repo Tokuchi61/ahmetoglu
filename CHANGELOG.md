@@ -38,6 +38,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Ürün ve kategori görselleri, dönüşümleri ve farklı ekran boyutları için üretilen dosyalar artık `storage/app/public/images` altında saklanır ve `/storage/images` üzerinden sunulur. Eski test dosyaları ve medya kayıtları değiştirilmedi.
+
 - Yeni ürünler aktif başlar. Ürün kodu isteğe bağlıdır ve boşsa gösterilmez. Addan düzenlenebilir kalıcı bağlantı önerilir. Kısa açıklama boşsa detay içeriğinden güncel düz metin özeti alınır.
 - Ürün kapağı ve galerisi tek sıralanabilir alanda birleşti. İlk görsel kapak olur. Mevcut kapaklar dosya yolu değişmeden ilk sıraya alınır. Kategori görselleri korunur.
 

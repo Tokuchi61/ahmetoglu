@@ -36,15 +36,15 @@ return [
     'disks' => [
         'product_images' => [
             'driver' => 'local',
-            'root' => public_path('images/product'),
-            'url' => $catalogBaseUrl.'/images/product',
+            'root' => storage_path('app/public/images/product'),
+            'url' => $catalogBaseUrl.'/storage/images/product',
             'visibility' => 'public',
             'throw' => true,
         ],
         'category_images' => [
             'driver' => 'local',
-            'root' => public_path('images/category'),
-            'url' => $catalogBaseUrl.'/images/category',
+            'root' => storage_path('app/public/images/category'),
+            'url' => $catalogBaseUrl.'/storage/images/category',
             'visibility' => 'public',
             'throw' => true,
         ],

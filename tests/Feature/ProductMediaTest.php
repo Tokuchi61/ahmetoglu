@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -7,6 +8,25 @@ use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\MediaCollections\Exceptions\FileUnacceptableForCollection;
 
 uses(RefreshDatabase::class);
+
+test('katalog diskleri herkese açık depolama dizinini ve adresini kullanır', function (string $disk, string $folder) {
+    $path = '10/20/urun.jpg';
+    expect(config("filesystems.disks.{$disk}.root"))->toBe(storage_path("app/public/images/{$folder}"))
+        ->and(parse_url(Storage::disk($disk)->url($path), PHP_URL_PATH))->toBe("/storage/images/{$folder}/{$path}");
+})->with([
+    ['product_images', 'product'],
+    ['category_images', 'category'],
+]);
+
+test('kategori görseli ve dönüşümleri kategori diskine kaydedilir', function () {
+    $disk = Storage::fake('category_images');
+    $category = Category::factory()->create();
+    $media = $category->addMedia(UploadedFile::fake()->image('kategori.jpg'))->toMediaCollection('cover');
+    $path = $category->id.'/'.$media->id.'/';
+    $disk->assertExists($path.'kategori.jpg');
+    expect($disk->files($path.'conversions'))->toHaveCount(2);
+});
+
 test('görseller ayrı klasörlerde tutulur ve yumuşak silmede korunur', function () {
     $disk = Storage::fake('product_images');
     $product = Product::factory()->create();
