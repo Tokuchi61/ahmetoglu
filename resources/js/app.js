@@ -152,3 +152,27 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
         if (Math.abs(dx) > Math.max(50, Math.abs(dy))) selectSlide(current + (dx < 0 ? 1 : -1));
     }, { passive: true });
 }
+
+for (const slider of document.querySelectorAll('[data-home-slider]')) {
+    const slides = [...slider.querySelectorAll('[data-home-slide]')];
+    if (slides.length < 2) continue;
+
+    let current = 0;
+    function showSlide(index) {
+        slides[current].hidden = true;
+        current = (index + slides.length) % slides.length;
+        slides[current].hidden = false;
+        slider.querySelector('[data-current]').textContent = current + 1;
+    }
+
+    const selected = slides.findIndex(slide => '#' + slide.id === location.hash);
+    if (selected > 0) showSlide(selected);
+    slider.querySelector('[data-slide-controls]').hidden = false;
+    for (const button of slider.querySelectorAll('[data-move]')) {
+        button.addEventListener('click', () => showSlide(current + Number(button.dataset.move)));
+    }
+    slider.addEventListener('keydown', event => {
+        if (event.key === 'ArrowRight') showSlide(current + 1);
+        if (event.key === 'ArrowLeft') showSlide(current - 1);
+    });
+}

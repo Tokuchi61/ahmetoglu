@@ -128,7 +128,7 @@ test('seeding registers ten settings permissions without granting them to defaul
     $this->seed(RolesAndPermissionsSeeder::class);
     $this->seed(RolesAndPermissionsSeeder::class);
 
-    $this->assertDatabaseCount('permissions', 53);
+    $this->assertDatabaseCount('permissions', 60);
     expect(Permission::where('name', 'like', 'settings.%')->count())->toBe(10);
     expect(Role::findByName('Admin')->permissions()->where('name', 'like', 'settings.%')->exists())->toBeFalse();
     expect(Role::findByName('Viewer')->permissions()->where('name', 'like', 'settings.%')->exists())->toBeFalse();

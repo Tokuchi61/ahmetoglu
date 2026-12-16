@@ -82,7 +82,7 @@ class RoleResource extends Resource
         $labels = [
             'panel' => 'Yönetim paneli', 'users' => 'Kullanıcı yönetimi',
             'roles' => 'Rol yönetimi', 'permissions' => 'İzin yönetimi',
-            'products' => 'Ürünler', 'categories' => 'Kategoriler', 'pages' => 'Sayfa yönetimi',
+            'products' => 'Ürünler', 'categories' => 'Kategoriler', 'pages' => 'Sayfa yönetimi', 'slides' => 'Ana sayfa slaytları',
             'settings_general' => 'Genel Ayarlar', 'settings_branding' => 'Kurumsal Kimlik',
             'settings_contact' => 'İletişim Ayarları', 'settings_social_media' => 'Sosyal Medya',
             'settings_seo' => 'SEO Ayarları',

@@ -5,6 +5,7 @@ use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Filament\Resources\Permissions\Pages\ManagePermissions;
 use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Filament\Resources\Roles\Pages\ManageRoles;
+use App\Filament\Resources\Slides\Pages\ListSlides;
 use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\Permission;
 use App\Models\Role;
@@ -29,6 +30,7 @@ function resourceTableAdmin(): User
 }
 
 dataset('resource table pages', [
+    'slides' => [ListSlides::class, 'sort_order'],
     'products' => [ListProducts::class, 'name'],
     'categories' => [ListCategories::class, 'name'],
     'pages' => [ListPages::class, 'slug'],

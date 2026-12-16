@@ -10,6 +10,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- İçerik Yönetimi altına ana sayfa slaytları eklendi. Görsel, metin, iki bağlantı, sıralama, yayın durumu, çöp kutusu ve yedi ayrı izin desteklenir. Mevcut tanıtım ilk slayt olarak korunur.
+
 - Katalogda ürün adı veya koduyla arama, sıralama, sayfa boyutu, Türkçe sayfalama ve filtreleri temizleme eklendi. Kategori ağacı masaüstünde solda, mobilde açılır bölümde gösterilir.
 - Ürün detayına küçük resimler, büyütme, yakınlaştırma, ileri ve geri düğmeleri, dokunmatik kaydırma ve klavye desteği eklendi. Teknik özellikler galeri ve ürün bilgisinin altına taşındı.
 - Teklif al düğmesi seçili ürünü iletişim formuna taşır. E-postaya yalnızca sunucuda doğrulanan ürünün bilgileri eklenir.

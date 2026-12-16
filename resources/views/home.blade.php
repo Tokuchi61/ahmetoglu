@@ -2,27 +2,7 @@
     <x-site.header :general="$general" :branding="$branding" :navigation-pages="$navigationPages" />
 
     <main id="ana-icerik">
-        <section aria-labelledby="hero-title" class="relative isolate overflow-hidden bg-ink text-white">
-            <img src="{{ asset('images/home/electrical-panel.webp') }}" alt="Düzenli kablo bağlantıları ve devre kesicilerden oluşan elektrik dağıtım panosu" width="1672" height="941" fetchpriority="high" class="absolute inset-0 -z-20 h-full w-full object-cover object-[65%_center]" />
-            <div class="absolute inset-0 -z-10 bg-ink/85 lg:bg-transparent lg:bg-linear-to-r lg:from-ink lg:via-ink/90 lg:to-ink/15" aria-hidden="true"></div>
-            <div class="site-container relative flex min-h-150 items-center py-20 sm:min-h-165 lg:py-28">
-                <div class="hero-intro max-w-2xl">
-                    <p class="mb-7 inline-flex items-center gap-3 text-sm font-medium text-slate-100"><span class="h-px w-8 bg-signal" aria-hidden="true"></span>{{ $general->site_name }} Elektrik Malzemeleri</p>
-                    <h1 id="hero-title" class="max-w-xl text-[clamp(2.8rem,5.3vw,4.65rem)] leading-[1.07] font-semibold tracking-[-0.045em] text-balance">{{ $general->site_slogan ?: 'Hayata enerji veren doğru bağlantılar.' }}</h1>
-                    <p class="mt-7 max-w-lg text-base leading-8 text-slate-200 sm:text-lg">Kablodan aydınlatmaya, şalt ürünlerinden tesisat çözümlerine. Projenizin her bağlantısında Ahmetoğlu yanınızda.</p>
-                    <div class="mt-9 flex flex-wrap gap-3">
-                        <x-site.button href="#kategoriler">Ürün gruplarını keşfedin</x-site.button>
-                        <x-site.button href="#iletisim" variant="outline">Projenizi konuşalım</x-site.button>
-                    </div>
-                    <div class="mt-12 flex max-w-lg flex-wrap gap-x-7 gap-y-3 border-t border-white/20 pt-6 text-xs text-slate-100 sm:text-sm">
-                        <span class="flex items-center gap-2"><x-site.icon name="check" class="size-4 text-signal" />İhtiyaca uygun ürün</span>
-                        <span class="flex items-center gap-2"><x-site.icon name="check" class="size-4 text-signal" />Birlikte doğru seçim</span>
-                        <span class="flex items-center gap-2"><x-site.icon name="check" class="size-4 text-signal" />Kolay iletişim</span>
-                    </div>
-                </div>
-                <div class="absolute right-12 bottom-8 hidden items-center gap-3 border-l-2 border-signal pl-4 text-xs leading-5 text-white lg:flex"><span>Doğru malzeme.<br />Sağlam bir başlangıç.</span><x-site.icon name="bolt" class="size-7 text-signal" /></div>
-            </div>
-        </section>
+        <x-site.home-slider :slides="$slides" :general="$general" />
 
         <section id="kategoriler" aria-labelledby="categories-title" class="section-space bg-mist">
             <div class="site-container">

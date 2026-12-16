@@ -4,17 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Slide;
 use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
 {
     public function __invoke(): View
     {
+        $slides = Slide::where('is_active', true)->with('media')->orderBy('sort_order')->orderBy('id')->get();
+
         if (Category::withTrashed()->exists()) {
             $categories = Category::publiclyVisible()->whereNull('parent_id')->with('media')->orderBy('sort_order')->limit(6)->get();
             $products = Product::publiclyVisible()->with('media')->orderByDesc('is_featured')->orderBy('sort_order')->limit(4)->get();
 
-            return view('home', compact('categories', 'products'));
+            return view('home', compact('slides', 'categories', 'products'));
         }
         $categories = [
             ['name' => 'Kablo ve İletkenler', 'description' => 'Enerjinin her noktaya güvenle ulaşması için.', 'type' => 'cable'],
@@ -31,6 +34,6 @@ class HomeController extends Controller
             ['name' => 'Topraklı Priz', 'category' => 'Anahtar ve priz', 'detail' => 'Günlük kullanıma uygun bağlantı çözümleri', 'type' => 'socket'],
         ];
 
-        return view('home', compact('categories', 'products'));
+        return view('home', compact('slides', 'categories', 'products'));
     }
 }

@@ -6,7 +6,13 @@ Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır
 
 ## Kurumsal ana sayfa
 
-`/` adresi elektrik malzemeleri odaklı Türkçe ana sayfadır. Ana menü, hero, ürün kategorileri, kurumsal tanıtım, örnek ürün seçkisi, neden Ahmetoğlu, referans alanı, iletişim ve footer içerir. Blade bileşenleri `resources/views/components/site`, sayfa `resources/views/home.blade.php` içindedir. Kullanıcı onaylı palet ve tipografi [tasarım sisteminde](docs/DESIGN_SYSTEM.md) kayıtlıdır.
+`/` adresi elektrik malzemeleri odaklı Türkçe ana sayfadır. Ana menü, yönetilebilir slaytlar, ürün kategorileri, kurumsal tanıtım, örnek ürün seçkisi, neden Ahmetoğlu, referans alanı, iletişim ve footer içerir. Blade bileşenleri `resources/views/components/site`, sayfa `resources/views/home.blade.php` içindedir. Kullanıcı onaylı palet ve tipografi [tasarım sisteminde](docs/DESIGN_SYSTEM.md) kayıtlıdır.
+
+### Ana sayfa slaytları
+
+**İçerik Yönetimi → Ana Sayfa Slaytları** bölümünde yayın durumunu, sıralamayı, görseli, metinleri ve iki isteğe bağlı düğmeyi düzenleyebilirsiniz. İlk kurulum mevcut tanıtımı tek kayıt olarak ekler. Başlık boşsa site sloganı, görsel boşsa elektrik panosu kullanılır. JPG, PNG ve WebP dosyaları en fazla 5 MB olabilir. Görseller public diskinde saklanır ve çöp kutusunda korunur.
+
+Yayındaki slaytlar önce sıra numarası, eşitlikte kayıt numarasına göre gösterilir. Birden çok slayt varsa geçiş düğmeleri ve sağ-sol ok tuşları kullanılabilir. Tümü pasifse alan gizlenir. Mevcut kurulumlarda `php artisan migrate` ve `php artisan db:seed --class=SlidePermissionsSeeder` komutlarını çalıştırın. `slides.*` izinlerini ilgili rollere ayrıca atayın.
 
 Beş mevcut Settings grubu kullanılır. Site adı/slogan/tanıtım/telif, logolar/favicon/paylaşım ve varsayılan ürün görselleri, iletişim/saatler, aktif sosyal medya ve SEO alanları panelden yönetilir. Boş iletişim alanlarına sahte bilgiler eklenmez. Harita yayımlanırken yeniden temizlenir; metinler kaçışlanır, telefon/e-posta ve dış bağlantılar denetlenir. İndeksleme ve bakım modu mevcut middleware ile çalışır.
 
@@ -31,7 +37,7 @@ php artisan permission:cache-reset --no-interaction
 npm run build
 ```
 
-Bu dar kapsamlı seeder yalnızca yedi sayfa iznini hazırlar, rol atamalarını değiştirmez. Genel `RolesAndPermissionsSeeder` da aynı seeder'ı çağırır; katalog dahil toplam 53 izin tanımı vardır. Yerel migration ve sayfa izinleri uygulandı; örnek sayfa veya kullanıcı oluşturulmadı.
+Bu dar kapsamlı seeder yalnızca yedi sayfa iznini hazırlar, rol atamalarını değiştirmez. Genel `RolesAndPermissionsSeeder` da aynı seeder'ı çağırır; katalog ve slaytlar dahil toplam 60 izin tanımı vardır. Yerel migration ve sayfa izinleri uygulandı; örnek sayfa veya kullanıcı oluşturulmadı.
 
 ## İletişim sayfası ve e-posta
 
