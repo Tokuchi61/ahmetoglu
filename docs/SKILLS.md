@@ -1,5 +1,34 @@
 # Tasarım Becerileri
 
+## Agent keşfi düzeltmesi — 2026-12-16
+
+Mevcut Codex Agent oturumu `.agents/skills` altındaki iki beceriyi tanırken `.cursor/skills` altındaki UI/UX Pro Max'i başlangıç listesine almadı. [Cursor belgeleri](https://cursor.com/docs/context/skills) iki proje konumunu da destekler; [Codex belgeleri](https://developers.openai.com/codex/skills/) depo kapsamında `.agents/skills` yolunu tanımlar. Üç tasarım becerisi bu ortak konumda birleştirildi; eski konumda kopya veya sembolik bağlantı bırakılmadı.
+
+UI/UX Pro Max'in `name: ui-ux-pro-max` değeri klasör adıyla eşleşir; `description` boş değildir ve 1024 karakter sınırının altındadır. `SKILL.md`, BOM içermeyen geçerli UTF-8 ve YAML frontmatter kullanır. İsteğe bağlı `agents/openai.yaml` keşif için gerekli değildir; eklenmedi. Taşınan 88 dosyanın SHA-256 özetleri karşılaştırıldı; yalnızca `SKILL.md` içindeki proje köküne göre komut yolları güncellendi. Betikler, kataloglar, test verileri, lisans ve metadata korundu. Betiklerin `__file__` tabanlı veri yolları değişiklik gerektirmedi.
+
+Doğrulanmış kaynak commit'i `4c3e245ba35b05be63768977a7e185acb95d77d4` korunur. `skills-lock.json` kaydı mevcut `skills@1.11.0` aracının kilit yazıcısı ve klasör özeti işleviyle eklendi; şema değiştirilmedi. `computedHash`, yerel yol uyarlamasını ve kaynak lisansını içeren kurulu klasörün özetidir. CLI çıktısı depodaki tek bir kaynak `SKILL.md` dosyasına karşılık gelmediği için yanıltıcı bir `skillPath` eklenmedi. Güncellemede sabit commit'ten aynı CLI üretimi ve ortak konuma yol uyarlaması tekrarlanmalıdır.
+
+`SKILL.md` içindeki `../design-system/scripts/generate-tokens.cjs` ifadesi başka bir becerinin token adlandırmasıyla karşılaştırmadır; çalıştırılacak komut veya zorunlu bağımlılık değildir. Ek beceri kurulmaz. Birlikte taşınan bazı upstream testleri kaynak deponun `src/`, `cli/` veya `.claude/` düzenini gerektirir; bu testler korunur, bağımsız kurulumda tümünün geçtiği iddia edilmez.
+
+### Yeni oturumda doğrulama
+
+1. Aynı proje kökünde yeni bir Agent konuşması başlatın. Liste yenilenmezse Cursor'da `Developer: Reload Window` çalıştırın veya Codex'i yeniden başlatın.
+2. Cursor'da `/` menüsünde `ui-ux-pro-max` arayın. Codex CLI/IDE'de `/skills` veya `$ui-ux-pro-max` ile seçin; masaüstünde mevcut beceri seçicisini kullanın.
+3. Agent'tan başlangıçta keşfedilen beceriler arasında `ui-ux-pro-max` adını ve `.agents/skills/ui-ux-pro-max/SKILL.md` yolunu bildirmesini isteyin. Dosyanın elle okunması otomatik keşif kanıtı değildir.
+4. Beceriyi açıkça çağırıp yalnızca `keyboard focus modal` UX aramasını yaptırın; yerel `scripts/search.py` ve `data/` üzerinden sonuç geldiğini doğrulayın. Sayfa veya marka üretimi gerekmez.
+5. Frontend dosyalarında `design.mdc` kuralının yeni yolu kullandığını ve üç tasarım becerisinin yinelenmeden listelendiğini kontrol edin.
+
+Bu oturumun başlangıç beceri listesi yeniden oluşturulamadığından yeni oturumda gerçek otomatik keşif ve menü kontrolü ayrıca yapılmalıdır.
+
+### Düzeltmenin doğrulama sonuçları
+
+- Resmi `skills@1.11.0 list --agent cursor` üç beceriyi ortak konumda doğru kaynaklarıyla listeledi. Aynı aracın frontmatter ayrıştırıcısı adı ve 495 karakterlik açıklamayı başarıyla okudu; UTF-8, BOM yokluğu, tüm çalıştırılabilir komut yolları ve kilit özeti doğrulandı.
+- 88 dosya Git'teki önceki kurulumla karşılaştırıldı; yalnızca giriş dosyasındaki beklenen yol uyarlaması farklıdır. Boost becerileri/yönergeleri ve bağımlılık dosyaları değiştirilmedi.
+- `validate_data.py`: 12 alan kataloğu, 23 yığın kataloğu ve `ui-reasoning.csv` başarılı. UX ve Laravel aramaları sonuç döndürdü; `test_core.py` 43, `test_search_cli_options.py` 12 test ile geçti.
+- Python testlerinin ilk sandbox denemesinde geçici dosyalara hard link oluşturulması engellendi; aynı testler izinli çalıştırmada geçti. `skill-creator` içindeki `quick_validate.py`, mevcut Python ortamında PyYAML bulunmadığı için çalışmadı; paket kurulmadı. Bunun yerine mevcut resmi beceri aracının YAML ayrıştırıcısı ve ek yerel kontroller kullanıldı.
+- Laravel testlerinin ilk sandbox denemesi autoload dosyasını açamadı; izinli tekrar çalıştırma ayrılmış SQLite bellek veritabanında **47 test / 199 doğrulama** ile geçti. Laravel Pint başarılı oldu.
+- Bu düzeltme bir sonraki sürüm için PATCH kapsamındadır; sürüm sonlandırılmadığından `VERSION` değiştirilmedi. GitHub'a gönderim veya sürüm yayını yapılmadı.
+
 ## Kapsam
 
 Üç tasarım becerisi proje düzeyinde kuruldu. Global beceri kurulumu veya üretim bağımlılığı eklenmedi. Laravel Boost'un mevcut beş becerisi, yönergeleri ve MCP yapılandırması korunur. Kaynak beceri talimatları ve lisans metinleri özgün dillerinde tutulur; proje kullanım belgeleri Türkçedir.
@@ -8,7 +37,7 @@
 
 | Beceri | Görevi | Proje yolu | Resmi kaynak ve sabit commit |
 | --- | --- | --- | --- |
-| UI/UX Pro Max | Tasarım sistemi araştırması, UX ve yığına uygun öneriler | `.cursor/skills/ui-ux-pro-max/` | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/4c3e245ba35b05be63768977a7e185acb95d77d4), `4c3e245ba35b05be63768977a7e185acb95d77d4` |
+| UI/UX Pro Max | Tasarım sistemi araştırması, UX ve yığına uygun öneriler | `.agents/skills/ui-ux-pro-max/` | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/4c3e245ba35b05be63768977a7e185acb95d77d4), `4c3e245ba35b05be63768977a7e185acb95d77d4` |
 | Anthropic Frontend Design | Görsel kimlik, özgün kompozisyon ve tasarım kalitesi | `.agents/skills/frontend-design/` | [anthropics/skills](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design), `c82f95bc9d46711013adb11f692bcd915f559ce0` |
 | Vercel Web Design Guidelines | Erişilebilirlik ve arayüz incelemesi | `.agents/skills/web-design-guidelines/` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/web-design-guidelines), `18e8440f8e9eebe072fe1617bf19af957e942a97` |
 
@@ -31,7 +60,7 @@ node <incelenen-cli>/dist/index.js init --ai cursor --offline --dry-run
 node <incelenen-cli>/dist/index.js init --ai cursor --offline
 ```
 
-Resmi CLI altı ek beceri de ürettiğinden uygulamaya yalnızca üretilen `.cursor/skills/ui-ux-pro-max` klasörü alındı. Resmi MIT `LICENSE` dosyası aynı klasöre eklendi. Banner, marka, slayt veya başka tasarım becerileri uygulamaya kurulmadı. Veri kataloglarındaki farklı yığınlara ait örnekler, bu yığınların uygulamaya kurulduğu anlamına gelmez.
+Resmi CLI altı ek beceri de ürettiğinden ilk kurulumda uygulamaya yalnızca üretilen `.cursor/skills/ui-ux-pro-max` klasörü alındı. Agent keşfi düzeltmesinde bu klasör bütünüyle `.agents/skills/ui-ux-pro-max` konumuna taşındı. Resmi MIT `LICENSE` dosyası aynı klasöre eklendi. Banner, marka, slayt veya başka tasarım becerileri uygulamaya kurulmadı. Veri kataloglarındaki farklı yığınlara ait örnekler, bu yığınların uygulamaya kurulduğu anlamına gelmez.
 
 Bu yöntem resmi Cursor çıktısını korurken istenmeyen becerileri ve üretim bağımlılıklarını uygulamadan uzak tutar. Yeni bir makinede repodaki beceri dosyaları kullanılabilir; CLI'nin veya geçici derleme bağımlılıklarının kurulması gerekmez.
 
@@ -60,8 +89,8 @@ Cursor Agent içinde `/ui-ux-pro-max`, `/frontend-design` veya `/web-design-guid
 UI/UX Pro Max için Python 3 standart kütüphanesi yeterlidir; `pip` paketi gerekmez. Bu makinede doğrulanan yorumlayıcı `C:\laragon\bin\python\python-3.13\python.exe` ve sürümü 3.13.0'dır. Genel `python` komutu Windows uygulama takma adına gidiyorsa doğrudan bu yorumlayıcıyı kullanın:
 
 ```powershell
-& C:/laragon/bin/python/python-3.13/python.exe .cursor/skills/ui-ux-pro-max/scripts/search.py "keyboard focus modal" --domain ux --json -n 1
-& C:/laragon/bin/python/python-3.13/python.exe .cursor/skills/ui-ux-pro-max/scripts/search.py "blade components" --stack laravel --json -n 1
+& C:/laragon/bin/python/python-3.13/python.exe .agents/skills/ui-ux-pro-max/scripts/search.py "keyboard focus modal" --domain ux --json -n 1
+& C:/laragon/bin/python/python-3.13/python.exe .agents/skills/ui-ux-pro-max/scripts/search.py "blade components" --stack laravel --json -n 1
 ```
 
 Başka bir makinede komutun yorumlayıcı kısmını o makinedeki gerçek Python 3 yoluyla değiştirin. Renk veya yazı tipi üretmeyen bu sorgular kurulum doğrulamasında kullanıldı. Marka onayı olmadan tasarım sistemi kalıcılaştırma veya token üretme komutları çalıştırılmaz.
@@ -95,7 +124,7 @@ Windows Git checkout'u CRLF üretebildiğinden ham dosya özeti farklı olabilir
 
 ## Doğrulama ve elle yapılacak kontrol
 
-Dosya yolları, beceri isimleri, açıklamalar, tekrar etmeyen yerleşim, kaynak eşleşmeleri, yerel referans özeti ve Python aramaları denetlenir. Resmi `skills list --agent cursor`, iki ortak beceriyi proje kapsamında kaynaklarıyla listeler. Kopya kurulumda bağlantı kurulmadığını belirten çıktı, sembolik bağlantı kullanılmamasıyla uyumludur.
+Dosya yolları, beceri isimleri, açıklamalar, tekrar etmeyen yerleşim, kaynak eşleşmeleri, yerel referans özeti ve Python aramaları denetlenir. Resmi `skills list --agent cursor`, üç ortak beceriyi proje kapsamında kaynaklarıyla listeler. Kopya kurulumda bağlantı kurulmadığını belirten çıktı, sembolik bağlantı kullanılmamasıyla uyumludur.
 
 Cursor arayüzü bu oturumda erişilebilir değilse gerçek otomatik etkinleşme veya `/` menüsünde görünme testi yapılmış sayılmaz. Kullanıcı projeyi Cursor'da açıp üç becerinin listelendiğini, açık çağrıyla yüklendiğini ve Blade/CSS dosyası üzerinde `design.mdc` kuralının bağlandığını doğrulamalıdır. Bu kontrol sırasında sayfa üretmek veya marka kararı almak gerekmez.
 

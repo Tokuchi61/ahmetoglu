@@ -4,6 +4,10 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+### Düzeltilenler
+
+- UI/UX Pro Max, tüm destek dosyaları ve doğrulanmış kaynak commit'i korunarak ortak Agent keşif konumu `.agents/skills/ui-ux-pro-max` altına taşındı; komut yolları, Git kapsamı, beceri kilidi ve tasarım belgeleri güncellendi. Yeni oturumda otomatik keşif doğrulama adımları belgelendi.
+
 ### Eklenenler
 
 - UI/UX Pro Max, Anthropic Frontend Design ve Vercel Web Design Guidelines becerileri, incelenen resmi kaynaklardan proje düzeyinde kuruldu; sabit kaynak kayıtları ve gerekli lisans dosyaları korundu.

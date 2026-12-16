@@ -16,10 +16,10 @@
 !/.cursor/rules/design.mdc
 !/.cursor/skills/
 /.cursor/skills/*
-!/.cursor/skills/ui-ux-pro-max/
 /.agents/*
 !/.agents/skills/
 /.agents/skills/*
+!/.agents/skills/ui-ux-pro-max/
 !/.agents/skills/frontend-design/
 !/.agents/skills/web-design-guidelines/
 __pycache__/

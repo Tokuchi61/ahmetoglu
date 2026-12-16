@@ -8,7 +8,7 @@ alwaysApply: false
 
 - Apply this rule automatically to matching frontend files and whenever planning, implementing, or reviewing frontend design. Read docs/DESIGN_SYSTEM.md, docs/SKILLS.md, and docs/PACKAGES.md first.
 - Follow the always-applied project, workflow, Git, and versioning rules. Preserve Laravel Boost-generated skills, guidelines, and MCP configuration.
-- Use .cursor/skills/ui-ux-pro-max/SKILL.md for design-system reasoning, information hierarchy, interaction, and UX decisions. Prefer focused UX queries and the laravel or html-tailwind stacks. Its web domain and native mobile examples are not browser implementation requirements.
+- Use .agents/skills/ui-ux-pro-max/SKILL.md for design-system reasoning, information hierarchy, interaction, and UX decisions. Prefer focused UX queries and the laravel or html-tailwind stacks. Its web domain and native mobile examples are not browser implementation requirements.
 - Use .agents/skills/frontend-design/SKILL.md for visual identity, deliberate composition, and visual quality. Ground corporate designs in the actual company, audience, content, and user goals; avoid generic AI layouts, repeated card grids, gratuitous gradients, decorative metrics, and unsupported marketing claims.
 - Use .agents/skills/web-design-guidelines/SKILL.md and its bundled references/command.md for accessibility and UI reviews. Translate React-specific examples into semantic HTML and Blade; do not introduce React or its router or packages.
 - Use the existing Laravel Boost Tailwind skill at .cursor/skills/tailwindcss-development/SKILL.md. Check installed versions and use Boost search-docs before framework-dependent changes.
