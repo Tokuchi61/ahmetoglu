@@ -4,86 +4,63 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
-### Düzeltilenler
+## [0.2.0] - 2026-12-16
 
-- UI/UX Pro Max, tüm destek dosyaları ve doğrulanmış kaynak commit'i korunarak ortak Agent keşif konumu `.agents/skills/ui-ux-pro-max` altına taşındı; komut yolları, Git kapsamı, beceri kilidi ve tasarım belgeleri güncellendi. Yeni oturumda otomatik keşif doğrulama adımları belgelendi.
+Bu sürümle kurumsal site, ürün kataloğu ve içerik yönetimi kullanıma açıldı. Yönetim panelindeki izin sayısı 60’a ulaştı.
+
+**Yükseltme notu** — Ayar sayfaları artık `/admin/settings` adresinde. Ara geliştirme sürümlerini kullananlar, veritabanını güncellemeden önce özellik şablonlarını ve hazır tanımları yedeklemelidir. Bu kayıtlar geri alınamaz. Ürünlere kaydedilmiş özellikler korunur. Eski test görselleri yeni depolama dizinine otomatik taşınmaz.
 
 ### Eklenenler
 
-- İçerik Yönetimi altına ana sayfa slaytları eklendi. Görsel, metin, iki bağlantı, sıralama, yayın durumu, çöp kutusu ve yedi ayrı izin desteklenir. Mevcut tanıtım ilk slayt olarak korunur.
-
-- Katalogda ürün adı veya koduyla arama, sıralama, sayfa boyutu, Türkçe sayfalama ve filtreleri temizleme eklendi. Kategori ağacı masaüstünde solda, mobilde açılır bölümde gösterilir.
-- Ürün detayına küçük resimler, büyütme, yakınlaştırma, ileri ve geri düğmeleri, dokunmatik kaydırma ve klavye desteği eklendi. Teknik özellikler galeri ve ürün bilgisinin altına taşındı.
-- Teklif al düğmesi seçili ürünü iletişim formuna taşır. E-postaya yalnızca sunucuda doğrulanan ürünün bilgileri eklenir.
-
-- İsteğe bağlı ProductCatalogSeeder ile üç kategori, her birine 15 ürün, ürün başına iki özellik ve aynı sırada iki temsili görsel eklendi. Kategori kapakları ve öne çıkan ürünler de oluşturulur. Tekrar çalıştırmada kayıtların çoğalmaması için Pest testi eklendi.
-
-- Ürün Yönetimi altında hiyerarşik kategoriler ve ürünler için iki kaynak, 14 izin, filtreler, sütun tercihleri, işlem sahipleri ve çöp kutusu eklendi.
-- Ürün formunda isteğe bağlı ve sıralanabilir özellikler ayrı product_attributes tablosuna bağlandı. Aynı ürüne birden fazla ad–değer satırı ve galeri görseli eklenebilir.
-- Spatie Sluggable, Media Library ve Filament medya eklentisiyle benzersiz bağlantılar, kapaklar, sıralı galeri ve medya kimliği başına ayrı dizinler eklendi. Kurulum ve saklama adımları README içinde açıklandı.
-- Ana sayfa ve alt bölüm kategori verilerine bağlandı. Katalog, kategori ve ürün detay sayfaları pasif veya silinmiş dalları gizler. Katalog için Pest kapsamı genişletildi.
-
-- Dinamik sayfalara bağımsız “Menüde göster” ve “Footer’da göster” seçenekleri, tablo sütunları ve görünürlük filtreleri eklendi. Yalnızca yayında ve silinmemiş seçili sayfalar ilgili alanda görünür; iki seçenek de kapalı başlar. Mevcut içerik ve doğrudan sayfa adresleri korunur.
-- Menü/footer seçimi, yayın ve çöp kutusu koşulları ile panelde kayıt işlemleri için yedi senaryo eklendi. Tam paket 229 test / 1349 doğrulama ile geçti; Pint ve üretim derlemesi başarılı. Görünürlük migration'ı yerelde uygulandı.
-- Sayfalar grubuna ayrı oluşturma/düzenleme sayfaları, benzersiz slug, temizlenen yerel HTML editörü, pasif başlangıç, SEO alanları, filtre/sıralama/sütun tercihleri ve izin denetimli çöp kutusu içeren PageResource eklendi. Aktif ve silinmemiş içerikler `/sayfa/{slug}` adresinden yayımlanır ve ortak gezinmede görünür.
-- Yedi bağımsız sayfa izni ve rol atamalarına dokunmayan PagePermissionsSeeder eklendi; toplam tanım 39 oldu. Yerel pages migration'ı ve yalnızca bu izin seeder'ı uygulandı.
-- `/iletisim` sayfası mevcut ContactSettings verileri ve Türkçe formuyla eklendi. Mesajlar Laravel Mail'in SMTP taşıyıcısıyla ayarlardaki alıcıya doğrudan gönderilir; yapılandırılmış gönderici korunur, ziyaretçi Reply-To olur. Mesaj tablosu, yönetim modülü veya kuyruk eklenmedi.
-- İletişim formuna sunucu doğrulaması, CSRF, dakikada üç deneme, gizli spam alanı, oturuma bağlı süre denetimi, güvenli hata özeti ve Türkçe bildirimler eklendi. Hatalı form girdileri veritabanı oturumuna yazılmaz. HTML kayıt ve gösterimde temizlenir; yeni paket kurulmadı.
-- Yeni sayfa/iletişim davranışları ve tablo tercihleri için 32 senaryo eklendi. Tam paket 222 test / 1304 doğrulama ile geçti; Pint ve üretim derlemesi başarılı. Gerçek dış SMTP gönderimi yapılmadı; gönderici/alıcı/Reply-To test taşıyıcısıyla doğrulandı.
-- Elektrik malzemeleri sektörüne yönelik Türkçe kurumsal ana sayfa; onaylı lacivert/mavi/sarı palet, yerel tipografi, özgün WebP ana görsel, temsili SVG ürünler, dokuz içerik bölümü ve yeniden kullanılabilir Blade bileşenleri eklendi. Ürün ve referans örnekleri açıkça işaretlendi; tamamlanmamış arka uç modülü veya bağımlılık eklenmedi.
-- Ana sayfa mevcut beş Spatie Settings grubuna bağlandı: marka görselleri, kurumsal metinler, iletişim/saatler, güvenli harita, aktif sosyal bağlantılar ve SEO metaverileri. Mevcut bakım ve indeksleme davranışı korundu; mobil menü, klavye odağı ve azaltılmış hareket desteği eklendi.
-- Ana sayfa içerik/ayar entegrasyonu ve güvenli çıktı için Pest senaryoları eklendi. Tam paket 190 test / 1106 doğrulama ile geçti; Pint ve üretim derlemesi başarılı. 1440 px masaüstü ile 390/320 px mobil görünüm, yatay taşma, menü/Escape/bağlantı davranışı ve çalışma saatleri tarayıcıda doğrulandı.
-- Kullanıcı, rol ve izin listelerine yerel Filament sütun yöneticisi, göster/gizle ve sütun sıralama, oturumda kalıcı tercihler, ilgili filtreler ve filtre sıfırlama eklendi. Sayısal alanlar, ilişki sayıları ve tarihler sıralanabilir hale getirildi.
-- Kullanıcı, rol ve izin modellerine SoftDeletes; mevcut kayıtları koruyan migration; çöp kutusu filtresi, ayrı geri yükleme/kalıcı silme izinleri ve Türkçe yerel eylemler eklendi. Yerel Permission modeli Spatie yapılandırmasına bağlandı.
-- Sütun/filtre tercihlerinin kalıcılığı, sıralama, çöp kutusu, geri yükleme, kalıcı silme, guard kapsamı, bağlantıların korunması ve yetkilendirme önbelleği için 37 yeni Pest senaryosu eklendi. Tam paket 181 test / 1020 doğrulama ile geçti.
-- Spatie Laravel Settings ve resmi Filament 5 eklentisiyle Genel Ayarlar, Kurumsal Kimlik, İletişim Ayarları, Sosyal Medya Ayarları ve SEO Ayarları sayfaları; beş tipli Settings sınıfı, settings migration'ları ve önbellek yapılandırması.
-- Her ayar grubuna ayrı görüntüleme/güncelleme izinleri, Türkçe alanlar ve bildirimler, yedi günlük çalışma saatleri ve Media Library geçişine hazırlanmış güvenli görsel alanları.
-- Herkese açık site için yönetim panelinden bağımsız bakım modu ve arama motoru indeksleme yanıt başlığı.
-- Ayar izinleri, salt okunur erişim, sekme izolasyonu ve taslaklar, önbellek yenileme, görsel yüklemeleri, iframe temizleme, çalışma saatleri ve bakım/indeksleme davranışları için 97 Pest senaryosu. Tam test paketi 144 test / 690 doğrulama ile geçti.
-- UI/UX Pro Max, Anthropic Frontend Design ve Vercel Web Design Guidelines becerileri, incelenen resmi kaynaklardan proje düzeyinde kuruldu; sabit kaynak kayıtları ve gerekli lisans dosyaları korundu.
-- İlgili frontend dosyalarına otomatik bağlanan bağımsız `design.mdc` kuralı eklendi; Blade/Tailwind 4, erişilebilirlik, özgün kurumsal tasarım ve marka onayı sınırları tanımlandı.
-- Türkçe tasarım sistemi, beceri kurulum/güncelleme ve paket/lisans belgeleri oluşturuldu. HyperUI birincil; Flowbite ve koşullu Preline isteğe bağlı bileşen referansları olarak kaydedildi.
+- Türkçe kurumsal ana sayfa, mobil menü, ürün grupları, kurumsal tanıtım, ürün seçkisi, referanslar ve iletişim bölümleri eklendi. Örnek içerikler işaretlendi.
+- İçerik Yönetimi altında ana sayfa slaytları için görsel, metin, iki isteğe bağlı düğme, yayın durumu, sıralama, önizleme ve çöp kutusu eklendi. Mevcut tanıtım ilk slayt olarak korundu.
+- Dinamik sayfalar için HTML editörü, benzersiz bağlantı, SEO alanları ve üst menü ile alt bölümde birbirinden bağımsız gösterim seçenekleri eklendi. Yayımlanan sayfalara `/sayfa/{slug}` adresinden erişilebilir.
+- `/iletisim` sayfasına Türkçe iletişim formu, çalışma saatleri, iletişim kanalları, sosyal hesaplar ve harita eklendi. Mesajlar SMTP üzerinden ayarlardaki alıcıya gönderilir.
+- Site Ayarları altında genel bilgiler, kurumsal kimlik, iletişim, sosyal medya ve SEO için beş sekme eklendi. Her sekmenin görüntüleme ve güncelleme izinleri ayrıdır. Bakım modu ve arama motoru indeksleme ayarları ziyaretçi sitesine bağlandı.
+- Ürün Yönetimi altında çok seviyeli kategoriler, birden fazla kategoriye bağlanabilen ürünler, öne çıkarma, sıralama, SEO, işlem sahipleri ve çöp kutusu eklendi. Pasif veya silinmiş kategorilerin alt dalları gizlenir.
+- Ürün formuna sıralanabilir, isteğe bağlı özellikler eklendi. Her ürünün ad ve değer çiftleri `product_attributes` tablosunda bağımsız saklanır.
+- Spatie Sluggable, Media Library ve Filament medya eklentisiyle benzersiz bağlantılar, görsel yükleme, önizleme ve sıralama desteği eklendi. Her medya kaydı ayrı dizinde saklanır.
+- Kataloğa kategori ağacı, ürün adına veya koduna göre arama, sıralama, sayfa boyutu seçimi, Türkçe sayfalama ve filtreleri temizleme eklendi.
+- Ürün detayına küçük görseller, büyütme, yakınlaştırma, yön düğmeleri, dokunmatik kaydırma ve klavye desteği eklendi. “Teklif al” düğmesi seçili ürünü iletişim formuna taşır.
+- İsteğe bağlı `ProductCatalogSeeder` ile üç kategoride 45 görselli örnek ürün oluşturulabilir. Tekrar çalıştırıldığında kayıtlar çoğalmaz.
+- Kullanıcı, rol ve izin listelerine sütun yönetimi, oturumda saklanan tercihler, filtreler, sıralama, çöp kutusu, geri yükleme ve kalıcı silme eklendi.
+- Tasarım sistemi, paket ve lisans belgeleri, üç tasarım becerisi ve `design.mdc` kuralı projeye eklendi.
 
 ### Değiştirilenler
 
-- Ana sayfa dışındaki ziyaretçi sayfalarına ortak başlık ve içerik yolu paneli eklendi. Katalog filtreleri aynı panelde toplandı. Ürün kartları ve kategori bağlantıları yenilendi.
-- Ürün galerisinin ana görseline yön düğmeleri eklendi. Büyük görsel, kapatma ve yakınlaştırma düğmeleri ve ortalanmış küçük görsellerle açılır pencerede gösterilir.
+- Sayfalar İçerik Yönetimi grubuna, Site Ayarları en alttaki Yönetim grubuna taşındı. Yetki Yönetimi grubunun adı Kullanıcı Yönetimi oldu.
+- Rol oluşturma ve düzenleme ayrı sayfalara taşındı. İzinler kategorilere ayrıldı ve toplu seçim desteği kazandı.
+- Ürünler üst menüye ve alt bölümdeki hızlı bağlantılara eklendi. İletişim düğmesinin adı “İletişim” oldu. Ana sayfa dışındaki sayfalarda başlık ve gezinme yolu ortak bir panelde toplandı.
+- Yeni ürünler aktif başlar. Ürün kodu isteğe bağlıdır. Ürün adından düzenlenebilir bir bağlantı önerilir. Kısa açıklama boşsa detay metninden özet üretilir.
+- Kapak ve galeri tek alanda birleşti. İlk görsel ürün kapağı olur. Ürün ve kategori görselleri artık `storage/app/public/images` altında saklanır ve `/storage/images` üzerinden sunulur.
+- Otomatik testler ayrılmış MySQL veritabanı `ahmetoglu_app_02` üzerine taşındı. Testler başlamadan önce bağlantı ve veritabanı adı doğrulanır.
+- Filament liste standartları ve doğrulanmış çalışmaların GitHub’daki `main` dalına gönderilmesi proje kurallarına eklendi. Etiket gönderimi ve GitHub sürüm yayını ayrı onay gerektirir.
 
-- Üst bilgi şeridi kaldırıldı. İletişim formu, iletişim kanalları, çalışma saatleri, sosyal hesaplar ve harita yeniden düzenlendi.
+### İyileştirilenler
 
-- Ürünler masaüstü ve mobil üst menüye ve alt bölümün hızlı bağlantılarına eklendi. Üst menüdeki ayrı iletişim bağlantısı kaldırıldı ve düğme “İletişim” olarak kısaltıldı.
-- Sayfalar İçerik Yönetimi grubuna taşındı. Yetki Yönetimi grubunun adı Kullanıcı Yönetimi oldu. Site Ayarları en alttaki Yönetim grubuna taşındı.
-- Otomatik testler yerel MySQL üzerinde ahmetoglu_app_02 veritabanına geçirildi. Test başlangıcında bağlantı ve seçili veritabanı doğrulanır.
+- Ürün kartları, kategori bağlantıları ve filtre alanı yenilendi. Kategoriler masaüstünde solda, mobilde açılır bölümde yer alır. Teknik özellikler galeri ve ürün bilgilerinin altında gösterilir.
+- Ana sayfa ve alt bölüm kategori verilerine bağlandı. Ortak sayfa bileşenleri, sayfaya özel SEO adresleri, klavye odağı ve azaltılmış hareket desteği geliştirildi.
+- Site ayarlarında sekmeler arasında taslaklar korunur. Yalnızca etkin sekme kaydedilir. Görsel önizlemeleri ve haftalık çalışma saatleri düzenlendi.
+- Yerleşik rol ve izinler yeniden oluşturulurken silinmiş tanımlar aynı kimlikle geri yüklenir. Varsayılan rollere yeni yönetim izinleri verilmez.
+- Kurulum, depolama, yetkilendirme ve dağıtım belgeleri güncellendi. Panel, site ayarları, içerik, iletişim, katalog ve slayt yönetimi için Pest kapsamı genişletildi.
 
-- Ürün ve kategori görselleri, dönüşümleri ve farklı ekran boyutları için üretilen dosyalar artık `storage/app/public/images` altında saklanır ve `/storage/images` üzerinden sunulur. Eski test dosyaları ve medya kayıtları değiştirilmedi.
+### Düzeltilenler
 
-- Yeni ürünler aktif başlar. Ürün kodu isteğe bağlıdır ve boşsa gösterilmez. Addan düzenlenebilir kalıcı bağlantı önerilir. Kısa açıklama boşsa detay içeriğinden güncel düz metin özeti alınır.
-- Ürün kapağı ve galerisi tek sıralanabilir alanda birleşti. İlk görsel kapak olur. Mevcut kapaklar dosya yolu değişmeden ilk sıraya alınır. Kategori görselleri korunur.
-
-- Masaüstü ve mobil üst menüden sabit kurumsal tanıtım, ürün grupları ve referans bağlantıları kaldırıldı. Ana Sayfa, Ürünler ve menü için seçilen dinamik sayfalar doğrudan listelenir.
-- Footer hızlı bağlantıları Ana Sayfa, Ürünler, İletişim ve footer için seçilmiş sayfalarla sınırlandı; sabit bölüm kısayolları kaldırıldı.
-- Üst/alt site alanları ve ayar hazırlığı ana sayfa, iletişim ve dinamik sayfalarda ortaklaştırıldı. Canonical/OG adresleri geçerli sayfaya göre üretilir. SMTP zaman aşımı 15 saniye olarak sınırlandı.
-- Rol oluşturma ve düzenleme, açılır pencerelerden ayrı yerel Filament sayfalarına taşındı. İzinler kategorili, duyarlı onay kutusu bölümlerinde kategori bazlı tümünü seç/temizle eylemleriyle düzenlendi; mevcut izin atama yetkisi, guard kapsamı ve korunan rol kuralları korundu.
-- Gelecekteki Filament Resource'ları için tablo, filtre, tercih kalıcılığı ve izin denetimli SoftDeletes standartları mevcut Cursor proje kuralına eklendi. Rol/izin seeder'ı 32 izin tanımıyla, çöp kutusundaki yerleşik tanımları aynı kimlikle geri yükleyerek tekrar çalışabilir.
-- Kullanıcının kalıcı talimatıyla, doğrulanmış proje değişikliklerinin görev sonunda commit edilip GitHub'a otomatik gönderilmesi iş akışına eklendi. Gönderim hedefi açık kullanıcı onayıyla `Tokuchi61/ahmetoglu` deposunun `main` dalı olarak sabitlendi; bu hedef için tekrar onay istenmez; etiket ve sürüm yayımlama için ayrı onay şartı korunur.
-- Beş ayrı ayar sayfası, yerel Filament 5 Tabs kullanan tek “Site Ayarları” sayfasında birleştirildi. Bölümler, duyarlı sütunlar, simgeler, açıklamalar, görsel önizlemeleri ve kompakt haftalık saat satırları eklendi; aktif gruba özel kaydetme eylemi ve sekmeler arası taslak koruması uygulandı.
-- Grup görüntüleme/güncelleme izinleri birleşik sayfada korundu; izinsiz sekmeler ve verileri yüklenmez. Grup bazında sunucu doğrulaması, kayıt izolasyonu, taslak görseller ve yetki kaldırma senaryoları yeni testlerle kapsandı. Settings sınıfları, migration'lar, kayıtlı değerler ve bağımlılıklar değiştirilmedi.
-- Rol/izin seeder'ı on yeni ayar iznini tekrar çalıştırılabilir biçimde oluşturacak şekilde genişletildi; varsayılan Admin ve Viewer rollerine ek yetki verilmedi. Kurulum, kullanım ve dağıtım adımları README içinde belgelendi.
-- Git dışlama kuralları yalnızca yeni tasarım kuralını ve istenen becerileri sürüm kontrolüne alacak şekilde güncellendi; beceri kilit dosyası eklendi.
-- Proje kuralları ve README, tasarım iş akışına yönlendirecek şekilde güncellendi. Laravel Boost becerileri, yönergeleri, MCP yapılandırması ve uygulama bağımlılıkları korundu.
-
-### Güvenlik
-
-- PKSA-255c-td5d-vgjc için nette/php-generator 4.2.5 sürümüne yükseltildi. Katalog yüklemelerine dosya biçimi, boyut ve piksel sınırları eklendi.
-
-- Geri yükleme ve kalıcı silme işlemleri ayrı policy/izinlerle sınırlandırıldı; varsayılan Admin/Viewer yetkileri genişletilmedi. Son aktif Süper Yönetici ve sistem rolü korumaları kalıcı silmede de uygulanır. Silinen kullanıcıların panel erişimi engellenir; silinen rol ve izinler erişim vermez.
-- Ayar kayıtlarında sunucu tarafında izin denetimi, salt okunur erişim, Google Maps iframe izin listesi ve temizleme, sosyal URL/doğrulama kodu kontrolleri ve görsel dosya yolu manipülasyonuna karşı koruma eklendi. İndeksleme ve sosyal platformlar güvenli başlangıç için kapalıdır.
+- UI/UX Pro Max becerisi destek dosyalarıyla birlikte ortak keşif dizini `.agents/skills/ui-ux-pro-max` altına taşındı. Komut yolları, beceri kilidi ve belgeler güncellendi.
+- Dar ekranlarda katalog sıralama metninin kesilmesi giderildi.
 
 ### Kaldırılanlar
 
-- Özellik şablonları ve hazır özellik tanımları panelden kaldırıldı. Yeni migration bu iki tablonun içeriğini ve ilgili 14 izni kaldırır. Ürünlere kaydedilmiş özellikler ve görseller korunur. Geri alma yalnızca boş tabloları yeniden oluşturur.
+- Özellik şablonları, hazır özellik tanımları, bu iki tablo ve ilgili 14 izin kaldırıldı. Geri alma işlemi yalnızca boş tabloları oluşturur.
+- Beş ayrı ayar sayfası, eski sayfa rotaları ve kullanılmayan ortak sayfa tabanı kaldırıldı.
+- Üst bilgi şeridi, yinelenen iletişim bağlantısı ve menülerdeki sabit bölüm kısayolları kaldırıldı.
 
-- Eski beş Filament ayar sayfası, kullanılmayan ortak sayfa tabanı ve eski sayfa rotaları kaldırıldı. Yeni tek giriş `/admin/settings` yoludur.
+### Güvenlik
+
+- `PKSA-255c-td5d-vgjc` için `nette/php-generator` 4.2.5 sürümüne yükseltildi. Katalog görsellerine biçim, boyut ve piksel sınırları getirildi.
+- Geri yükleme ve kalıcı silme ayrı izinlere bağlandı. Son aktif Süper Yönetici ve sistem rolü korumaları kalıcı silmeye genişletildi. Silinen kullanıcıların panel erişimi ve silinen rol veya izinlerden gelen yetkiler engellendi.
+- Ayar kayıtlarında sunucu tarafı izin denetimi, harita adresi kısıtlamaları, sosyal bağlantı doğrulaması ve görsel yolları için koruma eklendi. Dinamik sayfaların HTML içeriği kayıtta ve gösterimde temizlenir.
+- İletişim formuna CSRF koruması, dakikada üç deneme sınırı, gizli spam alanı ve süre denetimi eklendi. Ürün bilgileri sunucuda doğrulanır. Hatalı girdiler veritabanı oturumuna yazılmaz. SMTP zaman aşımı 15 saniyeyle sınırlandı.
 
 ## [0.1.0] - 2026-12-16
 

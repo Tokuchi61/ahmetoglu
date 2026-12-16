@@ -27,7 +27,7 @@ Bu oturumun başlangıç beceri listesi yeniden oluşturulamadığından yeni ot
 - `validate_data.py`: 12 alan kataloğu, 23 yığın kataloğu ve `ui-reasoning.csv` başarılı. UX ve Laravel aramaları sonuç döndürdü; `test_core.py` 43, `test_search_cli_options.py` 12 test ile geçti.
 - Python testlerinin ilk sandbox denemesinde geçici dosyalara hard link oluşturulması engellendi; aynı testler izinli çalıştırmada geçti. `skill-creator` içindeki `quick_validate.py`, mevcut Python ortamında PyYAML bulunmadığı için çalışmadı; paket kurulmadı. Bunun yerine mevcut resmi beceri aracının YAML ayrıştırıcısı ve ek yerel kontroller kullanıldı.
 - Laravel testlerinin ilk sandbox denemesi autoload dosyasını açamadı; izinli tekrar çalıştırma ayrılmış SQLite bellek veritabanında **47 test / 199 doğrulama** ile geçti. Laravel Pint başarılı oldu.
-- Bu düzeltme bir sonraki sürüm için PATCH kapsamındadır; sürüm sonlandırılmadığından `VERSION` değiştirilmedi. GitHub'a gönderim veya sürüm yayını yapılmadı.
+- Bu düzeltme diğer tasarım çalışmalarıyla birlikte [değişiklik günlüğünde](../CHANGELOG.md) sürüm kaydına alındı.
 
 ## Kapsam
 
@@ -135,5 +135,5 @@ Cursor arayüzü bu oturumda erişilebilir değilse gerçek otomatik etkinleşme
 - Mevcut Boost becerileri, `AGENTS.md`, `CLAUDE.md`, `boost.json` ve `.cursor/mcp.json` dosyalarının kurulum öncesi/sonrası SHA-256 özetleri aynı kaldı.
 - `design.mdc` dosya desenlerinin Blade, CSS, JavaScript ve tasarım belgesini kapsadığı; backend model dosyasını kapsamadığı doğrulandı.
 - İki yerel Python araması başarılı oldu. Mevcut Pest paketi **47 test / 199 doğrulama** ile geçti; Laravel Pint başarılı oldu.
-- Uygulama kodu, Composer/NPM bağımlılık dosyaları, yayımlanmış sürüm kaydı ve `VERSION` değiştirilmedi. Yeni çalışma `Yayımlanmamış` altında kayıtlıdır.
+- Uygulama kodu, Composer/NPM bağımlılık dosyaları, yayımlanmış sürüm kaydı ve `VERSION` değiştirilmedi. Kurulum çalışması [değişiklik günlüğünde](../CHANGELOG.md) kayıtlıdır.
 - Erişilebilir uygulamalar içinde Cursor bulunmadı; bu nedenle editör menüsünden keşif ve gerçek etkinleştirme kontrolü elle yapılmayı bekliyor. Yeni bir Cursor Agent konuşmasında beceriler çağrılarak doğrulanmalıdır.

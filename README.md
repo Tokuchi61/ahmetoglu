@@ -2,7 +2,7 @@
 
 AhmetogluApp, kullanıcıları, rolleri ve izinleri Türkçe bir yönetim panelinden yönetmek için geliştirilen Laravel uygulamasıdır. Yetkilendirme, Laravel Gate ve Policy kontrolleri ile Spatie Laravel Permission üzerinden sunucu tarafında uygulanır.
 
-Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır. Tamamlanan değişiklikler ve sürüm tarihleri [değişiklik günlüğünde](CHANGELOG.md) bulunur. Yerel sürüm etiketi oluşturulması, GitHub üzerinde yayımlama yapıldığı anlamına gelmez.
+Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır. Tamamlanan değişiklikler ve sürüm tarihleri [değişiklik günlüğünde](CHANGELOG.md) bulunur. Yükseltmeden önce son sürümün **Yükseltme notu** bölümünü inceleyin. Yerel sürüm etiketi ve GitHub sürüm yayını ayrı işlemlerdir.
 
 ## Kurumsal ana sayfa
 
