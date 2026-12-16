@@ -41,7 +41,7 @@ class RoleResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Yetki Yönetimi';
+    protected static string|UnitEnum|null $navigationGroup = 'Kullanıcı Yönetimi';
 
     protected static ?string $modelLabel = 'Rol';
 

@@ -31,7 +31,7 @@ class PermissionResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedKey;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Yetki Yönetimi';
+    protected static string|UnitEnum|null $navigationGroup = 'Kullanıcı Yönetimi';
 
     protected static ?string $modelLabel = 'İzin';
 

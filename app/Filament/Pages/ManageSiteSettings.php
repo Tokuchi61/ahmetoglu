@@ -28,10 +28,13 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Spatie\LaravelSettings\Settings;
 use Throwable;
+use UnitEnum;
 
 class ManageSiteSettings extends SettingsPage
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Yönetim';
 
     protected static string $settings = GeneralSettings::class;
 

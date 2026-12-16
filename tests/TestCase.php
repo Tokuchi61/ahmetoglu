@@ -11,16 +11,23 @@ abstract class TestCase extends BaseTestCase
     {
         $app = parent::createApplication();
 
+        $mysql = $app['config']->get('database.connections.mysql');
         if (! $app->environment('testing')
-            || $app['config']->get('database.default') !== 'sqlite'
-            || $app['config']->get('database.connections.sqlite.database') !== ':memory:'
-            || $app['config']->get('database.connections.sqlite.url')) {
-            throw new \RuntimeException('Testler yalnızca ayrılmış SQLite bellek veritabanında çalıştırılabilir.');
+            || $app['config']->get('database.default') !== 'mysql'
+            || $mysql['driver'] !== 'mysql'
+            || $mysql['database'] !== 'ahmetoglu_app_02'
+            || $mysql['host'] !== '127.0.0.1'
+            || (int) $mysql['port'] !== 3306
+            || ! empty($mysql['url'])
+            || ! empty($mysql['unix_socket'])
+            || isset($mysql['read']) || isset($mysql['write'])) {
+            throw new \RuntimeException('Testler yalnızca yerel ahmetoglu_app_02 MySQL veritabanında çalıştırılabilir.');
         }
 
-        $app['config']->set('database.connections', [
-            'sqlite' => $app['config']->get('database.connections.sqlite'),
-        ]);
+        $app['config']->set('database.connections', ['mysql' => $mysql]);
+        if ($app['db']->connection()->scalar('SELECT DATABASE()') !== 'ahmetoglu_app_02') {
+            throw new \RuntimeException('MySQL test veritabanı doğrulanamadı.');
+        }
 
         return $app;
     }

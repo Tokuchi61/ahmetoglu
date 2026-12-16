@@ -13,6 +13,7 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
@@ -63,8 +64,12 @@ test('settings migrations supply secure defaults and a complete closed week', fu
     expect(app(SeoSettings::class)->indexing_enabled)->toBeFalse();
     expect(app(BrandingSettings::class)->imageUrl('site_logo'))->toBeNull();
     expect(app(SocialMediaSettings::class)->facebook_active)->toBeFalse();
-    expect(app(ContactSettings::class)->working_hours)->toHaveCount(7)
-        ->each->toBe(['opening_time' => null, 'closing_time' => null, 'is_closed' => true]);
+    $week = app(ContactSettings::class)->working_hours;
+    expect($week)->toHaveCount(7);
+    foreach ($week as $day) {
+        ksort($day);
+        expect($day)->toBe(['closing_time' => null, 'is_closed' => true, 'opening_time' => null]);
+    }
     $this->assertDatabaseCount('settings', 33);
 });
 
@@ -141,7 +146,8 @@ test('authorized editors save general settings and refresh the settings cache', 
         'copyright_text' => 'Tüm hakları saklıdır.', 'maintenance_mode' => false,
     ])->call('save')->assertHasNoFormErrors()->assertNotified('Ayarlar başarıyla kaydedildi.');
 
-    $this->assertDatabaseHas('settings', ['group' => 'general', 'name' => 'site_name', 'payload' => json_encode('Yeni Site')]);
+    $payload = DB::table('settings')->where('group', 'general')->where('name', 'site_name')->value('payload');
+    expect(json_decode($payload, flags: JSON_THROW_ON_ERROR))->toBe('Yeni Site');
     expect($cache->get(GeneralSettings::class)->site_name)->toBe('Yeni Site');
     app()->forgetInstance(GeneralSettings::class);
     expect(app(GeneralSettings::class)->site_name)->toBe('Yeni Site');
@@ -484,7 +490,14 @@ test('the panel exposes one site settings navigation item', function () {
     $this->actingAs(settingsUser(superAdmin: true));
 
     $this->get(ManageSiteSettings::getUrl())->assertOk()->assertSee('Site Ayarları');
-    $items = collect(Filament::getNavigation())->flatMap(fn ($group): iterable => $group->getItems());
+    $groups = collect(Filament::getNavigation())->filter(fn ($group): bool => filled($group->getLabel()))->values();
+    expect($groups->map(fn ($group): string => $group->getLabel())->all())
+        ->toBe(['Ürün Yönetimi', 'İçerik Yönetimi', 'Kullanıcı Yönetimi', 'Yönetim']);
+    $labels = $groups->map(fn ($group): array => collect($group->getItems())->map(fn ($item): string => $item->getLabel())->values()->all());
+    expect($labels[1])->toContain('Sayfalar');
+    expect($labels[2])->toContain('Kullanıcılar', 'Roller', 'İzinler');
+    expect($labels[3])->toBe(['Site Ayarları']);
+    $items = $groups->flatMap(fn ($group): iterable => $group->getItems());
 
     expect($items->filter(fn ($item): bool => $item->getLabel() === 'Site Ayarları'))->toHaveCount(1);
 });

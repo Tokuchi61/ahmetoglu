@@ -167,7 +167,7 @@ test('page editors can change independent visibility options', function () {
     expect($page->fresh()->show_in_footer)->toBeTrue();
 });
 
-test('header navigation only contains home contact and selected dynamic pages', function () {
+test('üst ve alt menüler ürünlere bağlanır ve iletişim yalnızca düğme olarak kalır', function () {
     $document = new DOMDocument;
     $document->loadHTML($this->get(route('home'))->assertOk()->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
     $xpath = new DOMXPath($document);
@@ -175,5 +175,10 @@ test('header navigation only contains home contact and selected dynamic pages', 
     expect($xpath->query('//header//a[contains(@href, "#")]')->length)->toBe(0);
     expect($xpath->query('(//footer//ul)[1]//a[contains(@href, "#")]')->length)->toBe(0);
     expect($xpath->query('//header//a[@href="'.route('home').'"]')->length)->toBeGreaterThan(0);
-    expect($xpath->query('//header//a[@href="'.route('contact.show').'"]')->length)->toBeGreaterThan(0);
+    $catalog = route('catalog.index');
+    $contact = route('contact.show');
+    expect($xpath->query('//header//nav//a[@href="'.$catalog.'" and normalize-space(.)="Ürünler"]')->length)->toBe(2);
+    expect($xpath->query('(//footer//ul)[1]//a[@href="'.$catalog.'" and normalize-space(.)="Ürünler"]')->length)->toBe(1);
+    expect($xpath->query('//header//li/a[@href="'.$contact.'"]')->length)->toBe(0);
+    expect($xpath->query('//header//a[@href="'.$contact.'" and normalize-space(.)="İletişim"]')->length)->toBe(2);
 });

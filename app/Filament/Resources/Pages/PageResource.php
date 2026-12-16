@@ -39,7 +39,7 @@ class PageResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sayfalar';
+    protected static string|UnitEnum|null $navigationGroup = 'İçerik Yönetimi';
 
     protected static ?string $modelLabel = 'Sayfa';
 

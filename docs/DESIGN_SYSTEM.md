@@ -49,7 +49,7 @@ Sayfa geliştirildiğinde Türkçe başlık ve açıklamalar, anlamlı bağlant�
 
 ### Menü ve footer görünürlüğü — 2026-12-16
 
-Dinamik sayfalar üst menü ve footer için ayrı seçilir; yayın durumu her iki alanın ön şartıdır. Üst menü, Ana Sayfa ve İletişim ile seçilmiş dinamik sayfalardan oluşur. Sabit ana sayfa bölüm bağlantıları ve Kurumsal açılır menüsü kaldırıldı. Mobil menü aynı seçimleri gösterir; masaüstünde uzun bağlantılar satıra sarılır. Footer hızlı bağlantıları da sabit bölüm kısayollarını içermez. Ana sayfa bölümleri ve mevcut marka kararları korundu. 390 px mobil ve 1440 px masaüstü incelemesinde üst menünün yeni içeriği, taşma ve Escape ile kapatma davranışı doğrulandı.
+Dinamik sayfalar üst menü ve footer için ayrı seçilir; yayın durumu her iki alanın ön şartıdır. Üst menüde Ana Sayfa, Ürünler ve seçilmiş dinamik sayfalar yer alır. İletişim, masaüstünde menünün yanında ve mobilde menü listesinin altında tek bir düğme olarak gösterilir. Alt bölümdeki hızlı bağlantılar Ürünler sayfasını içerir. Sabit ana sayfa bölüm bağlantıları ve Kurumsal açılır menüsü kaldırıldı. Mobil menü aynı seçimleri gösterir; masaüstünde uzun bağlantılar satıra sarılır. Footer hızlı bağlantıları da sabit bölüm kısayollarını içermez. Ana sayfa bölümleri ve mevcut marka kararları korundu. 390 px mobil ve 1440 px masaüstü incelemesinde üst menünün yeni içeriği, taşma ve Escape ile kapatma davranışı doğrulandı.
 
 ### Dinamik sayfalar ve iletişim — 2026-12-16
 

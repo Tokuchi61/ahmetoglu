@@ -38,13 +38,17 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Ürünler masaüstü ve mobil üst menüye ve alt bölümün hızlı bağlantılarına eklendi. Üst menüdeki ayrı iletişim bağlantısı kaldırıldı ve düğme “İletişim” olarak kısaltıldı.
+- Sayfalar İçerik Yönetimi grubuna taşındı. Yetki Yönetimi grubunun adı Kullanıcı Yönetimi oldu. Site Ayarları en alttaki Yönetim grubuna taşındı.
+- Otomatik testler yerel MySQL üzerinde ahmetoglu_app_02 veritabanına geçirildi. Test başlangıcında bağlantı ve seçili veritabanı doğrulanır.
+
 - Ürün ve kategori görselleri, dönüşümleri ve farklı ekran boyutları için üretilen dosyalar artık `storage/app/public/images` altında saklanır ve `/storage/images` üzerinden sunulur. Eski test dosyaları ve medya kayıtları değiştirilmedi.
 
 - Yeni ürünler aktif başlar. Ürün kodu isteğe bağlıdır ve boşsa gösterilmez. Addan düzenlenebilir kalıcı bağlantı önerilir. Kısa açıklama boşsa detay içeriğinden güncel düz metin özeti alınır.
 - Ürün kapağı ve galerisi tek sıralanabilir alanda birleşti. İlk görsel kapak olur. Mevcut kapaklar dosya yolu değişmeden ilk sıraya alınır. Kategori görselleri korunur.
 
-- Masaüstü ve mobil üst menüden sabit kurumsal tanıtım, ürün grupları ve referans bağlantıları kaldırıldı. Ana Sayfa, İletişim ve menü için seçilen dinamik sayfalar bırakıldı; dinamik bağlantılar açılır kurumsal menü yerine doğrudan listelenir.
-- Footer hızlı bağlantıları da Ana Sayfa, İletişim ve footer için seçilmiş sayfalarla sınırlandı; sabit bölüm kısayolları kaldırıldı.
+- Masaüstü ve mobil üst menüden sabit kurumsal tanıtım, ürün grupları ve referans bağlantıları kaldırıldı. Ana Sayfa, Ürünler ve menü için seçilen dinamik sayfalar doğrudan listelenir.
+- Footer hızlı bağlantıları Ana Sayfa, Ürünler, İletişim ve footer için seçilmiş sayfalarla sınırlandı; sabit bölüm kısayolları kaldırıldı.
 - Üst/alt site alanları ve ayar hazırlığı ana sayfa, iletişim ve dinamik sayfalarda ortaklaştırıldı. Canonical/OG adresleri geçerli sayfaya göre üretilir. SMTP zaman aşımı 15 saniye olarak sınırlandı.
 - Rol oluşturma ve düzenleme, açılır pencerelerden ayrı yerel Filament sayfalarına taşındı. İzinler kategorili, duyarlı onay kutusu bölümlerinde kategori bazlı tümünü seç/temizle eylemleriyle düzenlendi; mevcut izin atama yetkisi, guard kapsamı ve korunan rol kuralları korundu.
 - Gelecekteki Filament Resource'ları için tablo, filtre, tercih kalıcılığı ve izin denetimli SoftDeletes standartları mevcut Cursor proje kuralına eklendi. Rol/izin seeder'ı 32 izin tanımıyla, çöp kutusundaki yerleşik tanımları aynı kimlikle geri yükleyerek tekrar çalışabilir.

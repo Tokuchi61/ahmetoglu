@@ -14,9 +14,9 @@ Beş mevcut Settings grubu kullanılır. Site adı/slogan/tanıtım/telif, logol
 
 ## Dinamik sayfalar
 
-Panelde **Sayfalar → Sayfalar** bölümünden ayrı oluşturma/düzenleme sayfaları açılır. Başlık, benzersiz kalıcı bağlantı, yerel Filament zengin metin editörü, yayın durumu ve SEO alanları yönetilir. Yeni sayfalar pasif başlar. Yayındaki sayfalar `/sayfa/{slug}` adresinden açılır; pasif veya silinmiş sayfalar 404 döndürür. Silinen sayfanın slug'ı başka kayıtta kullanılamaz.
+Panelde **İçerik Yönetimi → Sayfalar** bölümünden ayrı oluşturma/düzenleme sayfaları açılır. Başlık, benzersiz kalıcı bağlantı, yerel Filament zengin metin editörü, yayın durumu ve SEO alanları yönetilir. Yeni sayfalar pasif başlar. Yayındaki sayfalar `/sayfa/{slug}` adresinden açılır; pasif veya silinmiş sayfalar 404 döndürür. Silinen sayfanın slug'ı başka kayıtta kullanılamaz.
 
-**Menüde göster** ve **Footer’da göster** seçenekleri bağımsızdır. Seçenek açık olsa da sayfanın yayında ve silinmemiş olması gerekir. Menü seçimi masaüstü/mobil üst menüyü ve sayfa şablonundaki kurumsal bağlantıları; footer seçimi alt bölümdeki dinamik hızlı bağlantıları belirler. İki seçenek de kapalı bir yayındaki sayfa doğrudan bağlantısıyla açılabilir. Yeni migration mevcut ve yeni sayfalarda iki seçeneği de kapalı başlatır; görünmesini istediğiniz alanları panelden açın. Sütunlar sıralanabilir ve görünürlük filtreleriyle aranabilir. Üst menüde sabit Ana Sayfa ve İletişim bağlantıları bulunur; eski kurumsal tanıtım, ürün grupları ve referans bölüm bağlantıları kaldırılmıştır. Ana sayfa bölümleri korunur.
+**Menüde göster** ve **Footer’da göster** seçenekleri bağımsızdır. Seçenek açık olsa da sayfanın yayında ve silinmemiş olması gerekir. Menü seçimi masaüstü/mobil üst menüyü ve sayfa şablonundaki kurumsal bağlantıları; footer seçimi alt bölümdeki dinamik hızlı bağlantıları belirler. İki seçenek de kapalı bir yayındaki sayfa doğrudan bağlantısıyla açılabilir. Yeni migration mevcut ve yeni sayfalarda iki seçeneği de kapalı başlatır; görünmesini istediğiniz alanları panelden açın. Sütunlar sıralanabilir ve görünürlük filtreleriyle aranabilir. Masaüstü ve mobil menülerde Ana Sayfa, Ürünler ve seçili dinamik sayfalar bulunur. İletişim düğmesi iletişim formuna gider. Alt bölümdeki hızlı bağlantılar Ana Sayfa, Ürünler, İletişim ve seçilmiş sayfaları içerir. Ana sayfa bölümleri korunur.
 
 HTML hem kayıtta hem gösterimde Symfony'nin kurulu HTML temizleyicisi ve Filament RichContentRenderer ile güvenli biçimde işlenir. Temel metin, başlık, liste, alıntı ve bağlantılar desteklenir; dosya ekleme, görsel, iframe, form, özel blok ve serbest CSS desteklenmez. Ziyaretçi şablonu panelin stil dosyalarını yüklemez.
 
@@ -64,11 +64,11 @@ Mesaj tablosu, yönetim modülü veya kuyruk işi oluşturulmaz. Hata durumunda 
 - Son Süper Yönetici hesabının silinmesinin ve rolünün kaldırılmasının engellenmesi.
 - Tekrar çalıştırılabilen varsayılan rol ve izin seeder'ı.
 - Türkçe panel etiketleri ve doğrulama mesajları.
-- Yalnızca ayrılmış SQLite bellek veritabanında çalışan otomatik testler.
+- Yalnızca ayrılmış yerel MySQL veritabanı `ahmetoglu_app_02` üzerinde çalışan otomatik testler.
 
 ## Yerel kurulum
 
-PHP 8.5, Composer, Git ve Vite 8 ile uyumlu Node.js/NPM kurulu olmalıdır. PHP tarafında kullanılan veritabanına uygun PDO sürücüsü ve testler için SQLite desteği gerekir. Web sunucusunun belge kökünü `public` dizinine yönlendirin.
+PHP 8.5, Composer, Git ve Vite 8 ile uyumlu Node.js/NPM kurulu olmalıdır. PHP tarafında kullanılan veritabanına uygun PDO sürücüsü ve testler için PDO MySQL desteği gerekir. Web sunucusunun belge kökünü `public` dizinine yönlendirin.
 
 ```powershell
 git clone https://github.com/Tokuchi61/ahmetoglu.git
@@ -118,6 +118,8 @@ php artisan permission:assign-role "Super Admin" USER_ID web --no-interaction
 
 ## Resource tabloları ve çöp kutusu
 
+Panel grupları sırasıyla Ürün Yönetimi, İçerik Yönetimi, Kullanıcı Yönetimi ve Yönetim olarak görüntülenir. Kullanıcılar, roller ve izinler Kullanıcı Yönetimi grubundadır.
+
 Kullanıcı, rol, izin ve sayfa listelerinde **Sütunlar** düğmesiyle görünür sütunlar ve sıraları yönetilir. Filtre ve sütun tercihleri Filament'in yerel oturum mekanizmasıyla her tablo için ayrı saklanır; tarayıcı oturumu sona erdiğinde kalıcılık garantisi yoktur. **Filtreleri sıfırla** eylemi başlangıç görünümüne döner.
 
 Rol oluşturma ve düzenleme açılır pencere yerine ayrı Filament sayfalarında açılır: `/admin/roles/create` ve `/admin/roles/{record}/edit`. İzinler yönetim paneli, kullanıcı, rol ve izin yönetimi ile beş site ayarı kategorisinde gösterilir. Kategorilerdeki yerel onay kutuları çok sütunlu duyarlı düzende sunulur; **Tümünü seç** ve **Seçimi temizle** yalnızca ilgili kategoriyi etkiler. Yeni izin alanları otomatik olarak kendi kategorilerinde görünür. İzin atama alanı yalnızca mevcut `roles.assignPermissions` yetkisine sahip kullanıcılar içindir; diğer yetkili rol editörlerinin mevcut izin atamaları korunur. Başka guard ve çöp kutusundaki roller düzenleme sayfasından açılmaz.
@@ -145,7 +147,7 @@ Migration mevcut kayıtları silmeden üç tabloya nullable `deleted_at` ekler. 
 
 ## Merkezi site ayarları
 
-Site ayarları `spatie/laravel-settings` **3.10.3** ve resmi `filament/spatie-laravel-settings-plugin` **5.12.6** ile yönetilir. Panelde tek bir **Site Ayarları** gezinme öğesi ve `ManageSiteSettings` sayfası bulunur. Yerel Filament 5 sekmeleri beş bağımsız ayar grubunu aynı arayüzde sunar:
+Site ayarları `spatie/laravel-settings` **3.10.3** ve resmi `filament/spatie-laravel-settings-plugin` **5.12.6** ile yönetilir. Panelin son grubu **Yönetim** altında tek bir **Site Ayarları** gezinme öğesi ve `ManageSiteSettings` sayfası bulunur. Yerel Filament 5 sekmeleri beş bağımsız ayar grubunu aynı arayüzde sunar:
 
 | Sekme | Settings sınıfı | İzin öneki |
 | --- | --- | --- |
@@ -198,7 +200,7 @@ php vendor/bin/pint --dirty --format agent
 
 Yalnızca site ayarları kapsamını çalıştırmak için `php artisan test --compact tests/Feature/SiteSettingsTest.php tests/Feature/GoogleMapsEmbedTest.php` kullanılabilir. Modül testleri; grup izinlerini, sekme izolasyonunu ve taslakları, sonradan yetki kaldırılmasını, doğrulamaları, güvenli görsel yüklemelerini, iframe temizlemeyi, önbellek yenilemeyi ve public middleware davranışını kapsar. Gerçek tarayıcıda farklı ekran boyutları ve açık/koyu mod ayrıca kontrol edilmelidir; otomatik onay denetimi bu çalışmada açık Yandex penceresine erişime izin vermediğinden görsel kontrol tamamlanamadı.
 
-`phpunit.xml`, test ortamını ve `DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:` değerlerini zorlar. `Tests\TestCase`, bu koşullar sağlanmadığında test başlangıcını durdurur ve diğer veritabanı bağlantılarını test yapılandırmasından çıkarır. Testler için geliştirme veya üretim veritabanı kullanılmaz. Gerçek bağlantı bilgileri içeren `.env.testing` dosyası oluşturmayın; yerel test anahtarı gerekiyorsa yalnızca gizli ve Git dışında tutulan test ortamında tanımlayın.
+`phpunit.xml` yerel MySQL bağlantısını ve `ahmetoglu_app_02` veritabanını zorlar. Bu veritabanını 127.0.0.1 üzerinde 3306 portunda yalnızca testler için oluşturun. **RefreshDatabase test başlangıcında tabloları silip yeniden oluşturabilir.** Uygulama verilerini burada saklamayın. `Tests\TestCase` ortamı, bağlantı ayarlarını ve MySQL tarafından bildirilen etkin veritabanını denetler. Yerel test kimlik bilgilerini Git dışında tutun.
 
 Yeni ve henüz izlenmeyen PHP dosyaları `--dirty` kapsamına girmeyebilir. Bu dosyaları Pint'e açık dosya yollarıyla verin. Kontrol başarısızsa değişikliği tamamlanmış kabul etmeyin veya sürümlemeyin.
 
