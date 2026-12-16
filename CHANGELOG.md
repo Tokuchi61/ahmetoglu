@@ -10,14 +10,23 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Spatie Laravel Settings ve resmi Filament 5 eklentisiyle Genel Ayarlar, Kurumsal Kimlik, İletişim Ayarları, Sosyal Medya Ayarları ve SEO Ayarları sayfaları; beş tipli Settings sınıfı, settings migration'ları ve önbellek yapılandırması.
+- Her ayar grubuna ayrı görüntüleme/güncelleme izinleri, Türkçe alanlar ve bildirimler, yedi günlük çalışma saatleri ve Media Library geçişine hazırlanmış güvenli görsel alanları.
+- Herkese açık site için yönetim panelinden bağımsız bakım modu ve arama motoru indeksleme yanıt başlığı.
+- Ayar izinleri, salt okunur erişim, önbellek yenileme, görsel yüklemeleri, iframe temizleme, çalışma saatleri ve bakım/indeksleme davranışları için 78 yeni Pest senaryosu. Tam test paketi 125 test / 610 doğrulama ile geçti.
 - UI/UX Pro Max, Anthropic Frontend Design ve Vercel Web Design Guidelines becerileri, incelenen resmi kaynaklardan proje düzeyinde kuruldu; sabit kaynak kayıtları ve gerekli lisans dosyaları korundu.
 - İlgili frontend dosyalarına otomatik bağlanan bağımsız `design.mdc` kuralı eklendi; Blade/Tailwind 4, erişilebilirlik, özgün kurumsal tasarım ve marka onayı sınırları tanımlandı.
 - Türkçe tasarım sistemi, beceri kurulum/güncelleme ve paket/lisans belgeleri oluşturuldu. HyperUI birincil; Flowbite ve koşullu Preline isteğe bağlı bileşen referansları olarak kaydedildi.
 
 ### Değiştirilenler
 
+- Rol/izin seeder'ı on yeni ayar iznini tekrar çalıştırılabilir biçimde oluşturacak şekilde genişletildi; varsayılan Admin ve Viewer rollerine ek yetki verilmedi. Kurulum, kullanım ve dağıtım adımları README içinde belgelendi.
 - Git dışlama kuralları yalnızca yeni tasarım kuralını ve istenen becerileri sürüm kontrolüne alacak şekilde güncellendi; beceri kilit dosyası eklendi.
 - Proje kuralları ve README, tasarım iş akışına yönlendirecek şekilde güncellendi. Laravel Boost becerileri, yönergeleri, MCP yapılandırması ve uygulama bağımlılıkları korundu.
+
+### Güvenlik
+
+- Ayar kayıtlarında sunucu tarafında izin denetimi, salt okunur erişim, Google Maps iframe izin listesi ve temizleme, sosyal URL/doğrulama kodu kontrolleri ve görsel dosya yolu manipülasyonuna karşı koruma eklendi. İndeksleme ve sosyal platformlar güvenli başlangıç için kapalıdır.
 
 ## [0.1.0] - 2026-12-16
 

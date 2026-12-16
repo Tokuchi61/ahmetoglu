@@ -23,6 +23,12 @@ class RolesAndPermissionsSeeder extends Seeder
         }
 
         Role::findOrCreate(User::SUPER_ADMIN, 'web');
+
+        foreach (['general', 'branding', 'contact', 'social_media', 'seo'] as $group) {
+            foreach (['view', 'update'] as $action) {
+                Permission::findOrCreate("settings.{$group}.{$action}", 'web');
+            }
+        }
         Role::findOrCreate('Admin', 'web')->givePermissionTo([
             'panel.access', 'users.viewAny', 'users.view', 'users.create', 'users.update', 'users.delete',
         ]);

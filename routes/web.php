@@ -1,7 +1,8 @@
 <?php
 
+use App\Http\Middleware\HandlePublicSiteSettings;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::middleware(HandlePublicSiteSettings::class)->group(function (): void {
+    Route::get('/', fn () => view('welcome'))->name('home');
 });

@@ -75,12 +75,54 @@ php artisan permission:assign-role "Super Admin" USER_ID web --no-interaction
 
 `USER_ID` yerine oluşturulan kullanıcının veritabanı kimliğini yazın. Yönetim paneli uygulamanın `/admin` yolundadır. Mevcut kullanıcılar için yalnızca rol atama adımı gerekir. Rol ve izin atama işlemleri Süper Yöneticiyle sınırlıdır; `Admin` kullanıcı yönetimi, `Viewer` ise kullanıcıları listeleme ve görüntüleme yetkileriyle başlar.
 
+## Merkezi site ayarları
+
+Site ayarları `spatie/laravel-settings` **3.10.3** ve resmi `filament/spatie-laravel-settings-plugin` **5.12.6** ile yönetilir. Panelde **Site Ayarları** grubunda beş ayrı sayfa bulunur:
+
+| Sayfa | Settings sınıfı | İzin öneki |
+| --- | --- | --- |
+| Genel Ayarlar | `GeneralSettings` | `settings.general` |
+| Kurumsal Kimlik | `BrandingSettings` | `settings.branding` |
+| İletişim Ayarları | `ContactSettings` | `settings.contact` |
+| Sosyal Medya Ayarları | `SocialMediaSettings` | `settings.social_media` |
+| SEO Ayarları | `SeoSettings` | `settings.seo` |
+
+Her önekin `.view` ve `.update` izinleri ayrıdır; `panel.access` da gereklidir. `.update` tek başına sayfayı görüntüleme yetkisi vermez. Yalnızca `.view` sahibi kullanıcı salt okunur form görür; kaydetme isteği sunucuda da reddedilir. Yetkiler her Livewire kaydında yeniden denetlenir. Süper Yönetici mevcut Gate davranışıyla tüm ayarlara erişir; `Admin` ve `Viewer` rollerine ayar izni otomatik verilmez. İzinler mevcut rol yönetiminden Süper Yönetici tarafından atanır.
+
+Yeni checkout veya dağıtımda:
+
+```powershell
+composer install --no-interaction --prefer-dist
+php artisan migrate --no-interaction
+php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction
+php artisan settings:clear-cache --no-interaction
+php artisan storage:link --no-interaction
+```
+
+Şema migration'ı `settings` tablosunu, `database/settings/` içindeki beş settings migration'ı ise tipli özelliklerin başlangıç değerlerini oluşturur. Migration'lar `php artisan migrate` ile birlikte çalışır. İleriye dönük alan değişiklikleri yeni settings migration'ıyla yapılır. Geri alma ayar verilerini silebilir; mevcut kurulumda ileri düzeltme tercih edilir.
+
+Başlangıçta site adı `Ahmetoğlu`, bakım modu kapalı, indeksleme izni kapalı, sosyal platformlar pasif ve haftanın tüm günleri kapalıdır. Gerçek şirket bilgileri ve çalışma saatleri uydurulmaz; isteğe bağlı metinler ve görseller boş bırakılır. Pazartesiden pazara yedi sabit gün vardır; açık günlerin açılış/kapanış saatleri zorunludur. Saatler 24 saat biçimindedir; kapanış aynı gün açılıştan sonra olmalıdır. Kapalı günlerin saatleri `null` kaydedilir. Gece yarısını aşan vardiya modeli bu modülün kapsamında değildir.
+
+Harita alanı yalnızca `https://www.google.com`, `https://google.com` veya `https://maps.google.com` üzerindeki `/maps/embed` ve desteklenen `/maps/embed/v1/...` yollarını kabul eder. Ek etiketler, harici alan adları, kimlik bilgileri ve özel portlar reddedilir. Girilen iframe yeniden oluşturulur; olay işleyicileri, `srcdoc`, kullanıcı stili ve diğer onaysız nitelikler saklanmaz. Sunucu bu adreslere istek göndermez. Diğer metinler Blade'de `{{ }}` ile gösterilmelidir; yalnızca bu kuralla temizlenmiş iframe gerektiğinde HTML olarak kullanılabilir.
+
+Sosyal bağlantılar ilgili platformun HTTPS alan adıyla sınırlıdır; aktif platform için URL zorunludur. Google/Bing alanlarına HTML etiketi yerine yalnızca doğrulama değeri girilir. Meta başlığı, açıklaması, son eki ve doğrulama değerleri Settings sınıfları üzerinden gelecekteki public Blade şablonlarına aktarılmaya hazırdır; başlangıç `welcome` tasarımı bu görevde değiştirilmez.
+
+Bakım ve indeksleme davranışı `HandlePublicSiteSettings` middleware'iyle herkese açık `/` rotasına uygulanır. Bakımda Türkçe mesaj, **503**, `Retry-After: 3600` ve `noindex` başlığı döner. İndeksleme kapalıyken normal public yanıtlara `X-Robots-Tag: noindex, nofollow` eklenir; bu bir erişim güvenliği önlemi değildir. Yeni public rotalar aynı middleware grubuna eklenmelidir. Panel, Livewire ve sağlık kontrolü bu bakım ayarından etkilenmez. Laravel'in `artisan down` bakım modu bağımsızdır.
+
+Kurumsal görseller `public` diskinde `site-branding/` dizininde rastgele dosya adlarıyla saklanır. PNG/JPEG/WebP, en fazla 2 MB ve 4096 × 4096 piksel kabul edilir; favicon yalnızca PNG ve en fazla 512 KB'dir. SVG ve kullanıcı tarafından gönderilen keyfî mevcut dosya yolları reddedilir. Dosyaların sunulması için `storage:link` ve sunucu üzerinde yükleme dizininde betik çalıştırılmaması gerekir. Alanı temizlemek referansı kaldırır; eski dosyalar başka yerlerde kullanılıyor olabileceğinden otomatik silinmez.
+
+Media Library henüz kurulmaz. Beş görsel alanı nullable dosya yolu tutar; disk/dizin `config/settings.php` altında merkezidir. Görsel adreslerine `app(BrandingSettings::class)->imageUrl('site_logo')` üzerinden erişilebilir. Gelecekte Media Library'ye geçilirken mevcut dosyalar kontrollü bir migration ile medya kayıtlarına taşınmalı ve bu erişim noktası uyarlanmalıdır.
+
+Ayarlar tipli sınıflar enjekte edilerek veya `app(GeneralSettings::class)` gibi container üzerinden okunur; tabloya doğrudan yazılmaz. Paket önbelleği varsayılan olarak açık, ömrü 3600 saniye ve ön eki `site` değerindedir; uygulamanın mevcut cache store'unu kullanır. Ortamda `SETTINGS_CACHE_ENABLED` ve isteğe bağlı `SETTINGS_CACHE_STORE` tanımlanabilir. Paket, başarılı `save()` sonrasında ilgili cache kaydını yeniler. Migration ve dağıtım sonrasında `settings:clear-cache` çalıştırılır; uzun ömürlü uygulama süreçleri de yeni kodla yeniden başlatılmalıdır. Composer güncelleme betikleri Boost dosyalarını yenileyebildiğinden bu modülün kurulumu `--no-scripts` ile yapılmış, yalnızca `package:discover` ayrıca çalıştırılmıştır.
+
 ## Test ve kod biçimi
 
 ```powershell
 php vendor/bin/pest --compact
 php vendor/bin/pint --dirty --format agent
 ```
+
+Yalnızca site ayarları kapsamını çalıştırmak için `php artisan test --compact tests/Feature/SiteSettingsTest.php tests/Feature/GoogleMapsEmbedTest.php` kullanılabilir. Modülün 78 senaryosu; grup izinlerini, sonradan yetki kaldırılmasını, doğrulamaları, güvenli görsel yüklemelerini, iframe temizlemeyi, önbellek yenilemeyi ve public middleware davranışını kapsar.
 
 `phpunit.xml`, test ortamını ve `DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:` değerlerini zorlar. `Tests\TestCase`, bu koşullar sağlanmadığında test başlangıcını durdurur ve diğer veritabanı bağlantılarını test yapılandırmasından çıkarır. Testler için geliştirme veya üretim veritabanı kullanılmaz. Gerçek bağlantı bilgileri içeren `.env.testing` dosyası oluşturmayın; yerel test anahtarı gerekiyorsa yalnızca gizli ve Git dışında tutulan test ortamında tanımlayın.
 

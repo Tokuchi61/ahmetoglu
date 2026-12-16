@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Settings;
+
+use Illuminate\Support\Facades\Storage;
+use Spatie\LaravelSettings\Settings;
+
+class BrandingSettings extends Settings
+{
+    public ?string $site_logo;
+
+    public ?string $footer_logo;
+
+    public ?string $favicon;
+
+    public ?string $default_social_image;
+
+    public ?string $default_product_image;
+
+    public function imageUrl(string $field): ?string
+    {
+        if (! in_array($field, ['site_logo', 'footer_logo', 'favicon', 'default_social_image', 'default_product_image'], true)) {
+            throw new \InvalidArgumentException('Geçersiz kurumsal görsel alanı.');
+        }
+
+        return $this->{$field} ? Storage::disk(config('settings.branding.disk'))->url($this->{$field}) : null;
+    }
+
+    public static function group(): string
+    {
+        return 'branding';
+    }
+}
