@@ -23,6 +23,6 @@ After every task that modifies the project:
 6. Synchronize documentation with the code and prepare Turkish commit messages.
 7. Review staged paths and content for secrets, environment files, database files or dumps, and personal or sensitive data. Ensure composer.lock and package-lock.json are included when changed.
 8. Commit only completed, reviewed, verified work. Report test results and concrete blockers honestly.
-9. Follow git.mdc for all remote operations: the user has given standing authorization to push the reviewed, verified task branch to origin at task completion without asking again. Confirm the remote branch matches the local commit. Follow versioning.mdc for releases, which still require separate approval.
+9. Follow git.mdc for all remote operations: the user has given standing authorization to publish reviewed, verified completed work to main on the verified origin https://github.com/Tokuchi61/ahmetoglu.git at task completion without asking again. Confirm the remote branch matches the local commit. Follow versioning.mdc for releases, which still require separate approval.
 
 For read-only tasks and simple questions, do not change VERSION, CHANGELOG.md, or the roadmap merely to record the interaction.
