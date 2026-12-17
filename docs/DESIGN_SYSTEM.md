@@ -82,3 +82,7 @@ UI/UX Pro Max'in `electrical supply corporate catalog` sorgusundan hiyerarşi, k
 Ana görsel bu çalışma için yapay zekâyla üretildi; gerçek Ahmetoğlu tesisi olduğu iddia edilmez. Yerel WebP olarak sunulur. Ürün çizimleri projeye özel SVG temsilleridir. Ürün, kategori ve referans içerikleri geçicidir; fiyat, stok, garanti, müşteri veya tamamlanmış proje iddiası içermez.
 
 Tarayıcı incelemesinde 1440 px masaüstü ve 390/320 px mobil genişlikler kontrol edildi. Mobil taşma gözlenmedi; menü açma, Escape ile kapatma ve odağı geri verme, bölüm bağlantısı sonrası menü kapatma ve çalışma saatlerini açma doğrulandı. Tarayıcı konsolunda hata yoktu. WebP 179.750 bayt; üretim CSS'i yaklaşık 77 kB, JavaScript 0,31 kB (sıkıştırma öncesi). Bu çalışma uyumlu bir özellik eklemesidir; sürüm sonlandırılmadığı için `VERSION` değişmedi.
+
+### Katalogda kategori gezinmesi
+
+Masaüstünde sol menü açık, mobilde açılır bölüm olarak başlar. Ana kategoriler 20’şer gösterilir. Seçili dal ve doğrudan çocukları görünür kalır. Kategori sayfaları arasında geçiş yapıldığında mobil menü açık tutulur. Bağlantılar JavaScript olmadan da kullanılabilir.

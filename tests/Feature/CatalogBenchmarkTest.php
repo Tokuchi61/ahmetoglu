@@ -1,0 +1,101 @@
+<?php
+
+use App\Models\Product;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+
+uses(RefreshDatabase::class);
+
+test('katalog performans senaryoları', function () {
+    config(['app.debug' => false]);
+    $samples = max(1, min(500, (int) getenv('CATALOG_SAMPLES')));
+    $categories = [];
+    for ($i = 1; $i <= 300; $i++) {
+        $categories[] = DB::table('categories')->insertGetId(['name' => "Grup $i", 'slug' => "grup-$i", 'is_active' => true]);
+    }
+    foreach (array_chunk(range(1, 5000), 250) as $positions) {
+        $products = $links = $images = [];
+        foreach ($positions as $i) {
+            $products[] = ['name' => "Kablo $i", 'slug' => "item-$i", 'product_code' => "PK-$i", 'is_active' => true, 'sort_order' => $i, 'short_description' => str_repeat('test ', 18)];
+        }
+        DB::table('products')->insert($products);
+        $ids = DB::table('products')->whereIn('sort_order', $positions)->pluck('id', 'sort_order');
+        foreach ($ids as $position => $id) {
+            $links[] = ['product_id' => $id, 'category_id' => $categories[($position - 1) % 300]];
+            if ($position <= 60 || $position > 4800) {
+                foreach ([1, 2] as $order) {
+                    $images[] = [
+                        'model_type' => Product::class, 'model_id' => $id, 'collection_name' => 'gallery',
+                        'name' => 'test', 'file_name' => 'test.webp', 'disk' => 'product_images',
+                        'conversions_disk' => 'product_images', 'size' => 72000, 'manipulations' => '[]',
+                        'custom_properties' => '[]', 'responsive_images' => '[]',
+                        'generated_conversions' => '{"thumb":true,"detail":true}', 'order_column' => $order,
+                    ];
+                }
+            }
+        }
+        DB::table('category_product')->insert($links);
+        if ($images !== []) {
+            DB::table('media')->insert($images);
+        }
+    }
+
+    foreach (['Düz', 'Ağaç', 'Galeri'] as $scenario) {
+        if ($scenario === 'Ağaç') {
+            foreach ($categories as $index => $id) {
+                if ($index >= 10) {
+                    DB::table('categories')->where('id', $id)->update(['parent_id' => $categories[intdiv($index - 10, 5)]]);
+                }
+            }
+        }
+        if ($scenario === 'Galeri') {
+            $rows = [];
+            foreach (DB::table('media')->where('order_column', 1)->orderBy('model_id')->limit(48)->get() as $image) {
+                $data = (array) $image;
+                unset($data['id']);
+                foreach (range(3, 12) as $order) {
+                    $data['order_column'] = $order;
+                    $rows[] = $data;
+                }
+            }
+            DB::table('media')->insert($rows);
+        }
+        $paths = ['/urunler', '/urunler?per_page=48'];
+        if ($scenario === 'Ağaç') {
+            array_push($paths, '/urunler?page=410', '/urunler/grup-1', '/urunler?q=missing', '/urun/item-1');
+        }
+        foreach ($paths as $path) {
+            $times = $sql = $memory = [];
+            for ($i = ($samples > 1 ? -2 : 0); $i < $samples; $i++) {
+                DB::flushQueryLog();
+                DB::enableQueryLog();
+                memory_reset_peak_usage();
+                $start = memory_get_usage();
+                $time = hrtime(true);
+                $response = $this->get($path);
+                $duration = (hrtime(true) - $time) / 1e6;
+                $peak = memory_get_peak_usage() - $start;
+                DB::disableQueryLog();
+                $queries = DB::getQueryLog();
+                $response->assertOk();
+                if ($i >= 0) {
+                    $times[] = $duration;
+                    $sql[] = array_sum(array_column($queries, 'time'));
+                    $memory[] = $peak / 1048576;
+                }
+            }
+            $bytes = strlen($response->getContent());
+            if ($path === '/urunler') {
+                expect($bytes)->toBeLessThan(65000);
+                $response->assertViewHas('products', fn ($list): bool => $list->total() === 5000);
+            }
+            if ($samples > 1) {
+                sort($times);
+                sort($sql);
+                sort($memory);
+                $median = (int) ceil($samples * .5) - 1;
+                fprintf(STDERR, "%s %s p50=%.1f p95=%.1f SQL=%.1f ms sorgu=%d HTML=%d B bellek=%.2f MiB\n", $scenario, $path, $times[$median], $times[(int) ceil($samples * .95) - 1], $sql[$median], count($queries), $bytes, $memory[$median]);
+            }
+        }
+    }
+});

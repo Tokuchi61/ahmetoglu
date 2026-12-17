@@ -212,6 +212,51 @@ Yalnızca site ayarları kapsamını çalıştırmak için `php artisan test --c
 
 Yeni ve henüz izlenmeyen PHP dosyaları `--dirty` kapsamına girmeyebilir. Bu dosyaları Pint'e açık dosya yollarıyla verin. Kontrol başarısızsa değişikliği tamamlanmış kabul etmeyin veya sürümlemeyin.
 
+### Katalog performansını ölçme
+
+Katalog ölçümü yalnızca ayrılmış MySQL test veritabanıyla çalışır. Test paketi veritabanını yeniden kurabilir. Uygulama verisi koymayın. PowerShell ile üç tur çalıştırmak için aşağıdaki komutları kullanın.
+
+```powershell
+$env:CATALOG_SAMPLES = '100'
+try {
+    foreach ($round in 1..3) {
+        php vendor/bin/pest tests/Feature/CatalogBenchmarkTest.php --compact
+        if ($LASTEXITCODE -ne 0) { throw 'Katalog testi başarısız oldu.' }
+    }
+} finally {
+    Remove-Item Env:CATALOG_SAMPLES
+}
+```
+
+Örnek sayısı belirtilmediğinde her senaryo bir kez çalışır. Çoklu ölçümlerde iki ısınma isteği hariç tutulur. Normal testler süre yerine yanıt, kayıt sayısı, HTML boyutu ve görünürlük sorgusu sayısını denetler. Süre sınırlarını yalnızca aynı koşullardaki karşılaştırmalarda kullanın.
+
+#### 17 Aralık 2026 · Katalog karşılaştırması
+
+5.000 ürün 300 kategoriye dönüşümlü dağıtıldı. Hiyerarşide 10 ana kategori, 50 çocuk ve 240 torun var. İlk 60 ve son 200 üründe ikişer medya kaydı, galeri senaryosunda ilk 48 üründe on ikişer kayıt kullanıldı. Gerçek görsel indirme, ağ ve eş zamanlı ziyaretçiler dahil değildir. Yerel PHP 8.5 ve MySQL üzerinde debug kapalı, oturum ve önbellek bellektedir.
+
+Aşağıda aynı HTTP çekirdeği yöntemiyle, iki ısınma sonrası 20 isteğin medyanı ve p95 değeri milisaniye olarak gösterilir. Önceki sürüm 4bdd990 kaydıdır.
+
+| Senaryo | Önce p50 | Sonra p50 | Önce p95 | Sonra p95 |
+|---|---:|---:|---:|---:|
+| Düz liste, 12 kart | 132,1 | 51,1 | 156,9 | 60,0 |
+| Düz liste, 48 kart | 156,8 | 66,7 | 162,7 | 70,7 |
+| Ağaç, 12 kart | 151,6 | 41,1 | 207,9 | 51,4 |
+| Ağaç, 48 kart | 200,1 | 63,9 | 211,2 | 65,3 |
+| 410. sayfa | 169,2 | 41,7 | 182,8 | 42,7 |
+| İlk ana kategori | 160,7 | 25,1 | 166,2 | 26,5 |
+| Sonuçsuz arama | 132,8 | 20,9 | 144,3 | 21,6 |
+| Ürün detayı | 49,4 | 16,1 | 54,8 | 17,0 |
+| Galeri, 12 kart | 168,4 | 42,7 | 175,5 | 44,4 |
+| Galeri, 48 kart | 203,3 | 71,9 | 222,0 | 74,0 |
+
+Hiyerarşik genel listede HTML 157.236 bayttan 41.877 bayta, SQL sorgu sayısı 8’den 6’ya, görünüm çizim medyanı 99,4 ms’den 14,9 ms’ye indi. 48 kartlı yoğun galeri senaryosunda istek sırasında ek tepe bellek yaklaşık 3,37 MiB’dan 2,43 MiB’a düştü. Galeri ilişkisi hâlâ tüm görselleri yüklüyor. Sadece kapak yükleme ayrı çalışma konusudur.
+
+Ayrıca Pest üzerinden 10 senaryoda üç turda 100’er ölçüm yapıldı. Hiyerarşik listenin tur medyanları 41,9 / 42,9 / 41,6 ms, p95 değerleri 44,1 / 46,9 / 43,6 ms oldu. Kategori sayfasında en yüksek tur p95 değeri 31,1 ms oldu. Bu testler yerel uygulama sürelerini gösterir.
+
+**İndeks kararı** — Geçici MySQL kopyalarında katalog sırası, tarih, ad, kök kategori ve ters ilişki indeksi denendi. İlk üçü bazı sorgu planlarında fayda sağladı. 100 satır güncellemesinin p95 süreleri sırasıyla 2,96 → 3,58 ms, 2,68 → 3,54 ms ve 2,83 → 4,20 ms oldu. %10 yazma maliyeti sınırı aşıldı. Diğer iki adayda anlamlı okuma kazancı görülmedi. Şema korunuyor. Gerçek veri dağılımı değişirse yeniden ölçün.
+
+**Kilit kontrolü** — İki bağlantıda ad değişikliği sırasında başka bir kategori güncellenebildi. Taşıma sırasında ikinci bağlantı kilit bekledi. İlk işlem tamamlanınca ters yöndeki taşıma döngü doğrulamasına takıldı. Test kayıtları temizlendi.
+
 ## Geliştirme kuralları
 
 Her geliştirme görevinden önce `VERSION`, `CHANGELOG.md`, varsa `docs/ROADMAP.md`, ilgili proje kuralları ve Laravel Boost yönergeleri okunur; Git durumu ve değişiklik kapsamı incelenir.
@@ -286,6 +331,8 @@ npm run build
 ```
 
 **Ürün Yönetimi** grubunda Ürünler ve Kategoriler bulunur. Her kaynağın listeleme, görüntüleme, oluşturma, düzenleme, silme, geri yükleme ve kalıcı silme izinleri ayrıdır. Katalog izinlerini hazırlamak mevcut rollere yetki vermez.
+
+Katalog, kategori ağacını her istek için bir kez bellekte oluşturur. Redis gerekmez. Genel listede 20 ana kategori gösterilir. Daha fazla ana kategoride kategori sayfaları arasında geçiş yapılabilir. Seçilen yol ve doğrudan alt kategoriler açık kalır. Kategori değişince ürün sayfası başa döner, arama ve sıralama korunur. Kullanıcı hesapları yalnızca yönetim paneli içindir.
 
 1. Kategoriyi oluşturun. Üst kategori seçimi isteğe bağlıdır. Alt kategorileri olan bir kategoriyi kalıcı silmeden önce alt kayıtları taşıyın veya kalıcı silin.
 2. Ürün adını ve kategorileri girin. Kod isteğe bağlıdır ve girilirse benzersiz olmalıdır. Yeni ürünler aktif başlar. Ad alanından çıkınca kalıcı bağlantı otomatik önerilir. Elle düzenleyebilirsiniz. Kayıtlı ürünün adını değiştirmek bağlantısını değiştirmez. Kısa açıklama boşsa kartlarda ve varsayılan SEO açıklamasında detay metninden 200 karakterlik bir özet kullanılır. Ürünün ve en az bir kategori yolunun tamamının aktif olması gerekir. Silinmiş veya pasif bir üst kategori o dalı gizler. Bir başka açık daldaki ürün görünür kalır.

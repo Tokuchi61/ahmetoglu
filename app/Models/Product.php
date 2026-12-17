@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasCatalogMedia;
 use App\Models\Concerns\HasCatalogSlug;
+use App\Services\CategoryTreeService;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
 
@@ -113,8 +115,12 @@ class Product extends Model implements HasMedia
         });
     }
 
-    public function scopePubliclyVisible(Builder $query): Builder
+    public function scopePubliclyVisible(Builder $query, ?CategoryTreeService $tree = null, ?int $branch = null): Builder
     {
-        return $query->where('products.is_active', true)->whereHas('categories', fn (Builder $categories): Builder => $categories->whereIn('categories.id', Category::publiclyVisibleIds()));
+        $ids = ($tree ?? app(CategoryTreeService::class))->ids($branch);
+
+        return $query->where('products.is_active', true)
+            ->whereIn('products.id', DB::table('category_product')
+                ->select('product_id')->whereIntegerInRaw('category_id', $ids));
     }
 }

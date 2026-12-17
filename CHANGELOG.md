@@ -4,6 +4,27 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+## [0.3.0] - 2026-12-17
+
+### Eklenenler
+
+- 5.000 ürün ve 300 kategorili on senaryoda süre, SQL, HTML ve bellek ölçen tekrarlanabilir Pest testi eklendi. Karşılaştırma ve çalıştırma adımları README içinde yer alıyor.
+- Kategori yolu, görünürlük sorgusu sayısı, filtreler, taşıma ve kilit davranışı için regresyon testleri eklendi.
+
+### Değiştirilenler
+
+- Katalogda 20 ana kategori ayrı sayfalanır. Seçili yol ve doğrudan alt kategoriler açık kalır. Kategori sayfaları arasında mobil menü açık tutulur.
+- Ürün listeleme sorguları ayrı bir sınıfa taşındı. Kategori görünürlüğü istek boyunca bellekte paylaşılan bir ağaçtan hesaplanır. Yeni bir altyapı hizmeti veya veritabanı güncellemesi gerekmez.
+
+### İyileştirilenler
+
+- Çok kategorili ürünlerin tekil listelenmesi korunarak tekrarlanan dal sorguları azaltıldı. Yerel hiyerarşik katalog ölçümünde 12 kartlı liste medyanı 151,6 ms’den 41,1 ms’ye düştü.
+- Üst kategori değişmeyen kayıtlarda tüm ağaç kilitlenmez. Başka bir kategoriye bağlama işlemlerinde kilit ve döngü denetimi korunur.
+
+### Güvenlik
+
+- PKSA-m2sm-vwsc-j9wy uyarısı için `guzzlehttp/guzzle` 8.8.0’dan 8.8.1’e güncellendi. Dağıtımda `composer install` ile kilit dosyasını uygulayın.
+
 ## [0.2.0] - 2026-12-16
 
 Bu sürümle kurumsal site, ürün kataloğu ve içerik yönetimi kullanıma açıldı. Yönetim panelindeki izin sayısı 60’a ulaştı.

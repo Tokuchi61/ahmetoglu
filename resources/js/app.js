@@ -40,7 +40,7 @@ if (contactForm) {
 const categories = document.querySelector('[data-categories]');
 if (categories) {
     const desktop = window.matchMedia('(min-width: 64rem)');
-    categories.open = desktop.matches;
+    categories.open = desktop.matches || location.hash === '#kategoriler';
     desktop.addEventListener('change', event => {
         categories.open = event.matches;
     });

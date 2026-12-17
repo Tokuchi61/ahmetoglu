@@ -14,7 +14,7 @@ class HomeController extends Controller
         $slides = Slide::where('is_active', true)->with('media')->orderBy('sort_order')->orderBy('id')->get();
 
         if (Category::withTrashed()->exists()) {
-            $categories = Category::publiclyVisible()->whereNull('parent_id')->with('media')->orderBy('sort_order')->limit(6)->get();
+            $categories = Category::where('is_active', true)->whereNull('parent_id')->with('media')->orderBy('sort_order')->limit(6)->get();
             $products = Product::publiclyVisible()->with('media')->orderByDesc('is_featured')->orderBy('sort_order')->limit(4)->get();
 
             return view('home', compact('slides', 'categories', 'products'));

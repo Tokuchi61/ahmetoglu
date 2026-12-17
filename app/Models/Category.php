@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasCatalogMedia;
 use App\Models\Concerns\HasCatalogSlug;
+use App\Services\CategoryTreeService;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -48,6 +49,10 @@ class Category extends Model implements HasMedia
     /** Serialize hierarchy writes so concurrent parent changes cannot create a cycle. */
     public function save(array $options = []): bool
     {
+        if (! $this->isDirty('parent_id') || $this->parent_id === null) {
+            return parent::save($options);
+        }
+
         return DB::transaction(function () use ($options): bool {
             $parents = static::withTrashed()->lockForUpdate()->pluck('parent_id', 'id')->all();
             $cursor = $this->parent_id;
@@ -76,19 +81,7 @@ class Category extends Model implements HasMedia
     /** @return array<int> */
     public static function publiclyVisibleIds(): array
     {
-        $groups = static::query()->where('is_active', true)->get(['id', 'parent_id'])->groupBy(fn (Category $category): int => (int) $category->parent_id);
-        $queue = [0];
-        $visible = [];
-        for ($index = 0; $index < count($queue); $index++) {
-            foreach ($groups->get($queue[$index], []) as $category) {
-                if (! isset($visible[$category->id])) {
-                    $visible[$category->id] = $category->id;
-                    $queue[] = $category->id;
-                }
-            }
-        }
-
-        return array_values($visible);
+        return app(CategoryTreeService::class)->ids();
     }
 
     public function scopePubliclyVisible(Builder $query): Builder
@@ -99,19 +92,7 @@ class Category extends Model implements HasMedia
     /** @return array<int> */
     public function visibleBranchIds(): array
     {
-        $visible = static::publiclyVisibleIds();
-        if (! in_array($this->id, $visible, true)) {
-            return [];
-        }
-        $groups = static::whereIn('id', $visible)->get(['id', 'parent_id'])->groupBy('parent_id');
-        $ids = [$this->id];
-        for ($index = 0; $index < count($ids); $index++) {
-            foreach ($groups->get($ids[$index], []) as $category) {
-                $ids[] = $category->id;
-            }
-        }
-
-        return $ids;
+        return $this->exists ? app(CategoryTreeService::class)->ids($this->getKey()) : [];
     }
 
     /** @return array<int, string> */
