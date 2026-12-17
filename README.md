@@ -4,9 +4,26 @@ AhmetogluApp, kullanıcıları, rolleri ve izinleri Türkçe bir yönetim paneli
 
 Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır. Tamamlanan değişiklikler ve sürüm tarihleri [değişiklik günlüğünde](CHANGELOG.md) bulunur. Yükseltmeden önce son sürümün **Yükseltme notu** bölümünü inceleyin. Yerel sürüm etiketi ve GitHub sürüm yayını ayrı işlemlerdir.
 
+## Ziyaretçi arayüzü ve uygulama mimarisi
+
+| Adres | Rota | Controller | Servis | Blade görünümü |
+|---|---|---|---|---|
+| `/` | `home` | HomeController | HomeService | `home.index` |
+| `/urunler` | `product.index` | ProductController | ProductService | `product.index` |
+| `/urun/{slug}` | `product.show` | ProductController | ProductService | `product.show` |
+| `/urunler/{slug}` | `category.show` | CategoryController | CategoryService | `category.show` |
+| `/sayfa/{slug}` | `page.show` | PageController | PageService | `page.show` |
+| `/iletisim` | `contact.show`, `contact.store` | ContactController | Mevcut form ve e-posta akışı | `contact.index` |
+
+HTTP katmanı isteği alır ve görünümü döndürür. Katalog filtrelerini `ProductFilterRequest` düzenler. Liste ve kategori sayfaları tek bir `ProductListingService` üzerinden sayfalama ve görünüm verisi hazırlar. `ProductListingQuery` veritabanı sorgusunu, `CategoryTreeService` görünür dalları ve gezinme yolunu yönetir. Ana sayfa, ürün ve kategori servislerini kullanır. Dinamik sayfalarda HTML temizliği ve SEO bilgileri `PageService` içinde hazırlanır.
+
+Filament'te ürün, kategori, sayfa ve slayt kaynaklarının form ve tablo sınıfları kendi `Schemas` ve `Tables` dizinlerindedir. Ortak katalog alanları `CatalogFields`, ortak tablo davranışları `CatalogTableDefaults` içindedir. Yönetim paneli, model ve ilişkileri Filament'in kendi kayıt akışında yazar. Ürün özelliği kaydedilemezse ürün ve kategori bağlantısı aynı veritabanı işlemi içinde geri alınır. Dosya sistemi işlemleri bu veritabanı garantisinin dışındadır.
+
+**Geçiş notu** — Ziyaretçi adresleri korunmuştur. Uygulama dışından Laravel rota adları çağrılıyorsa `catalog.index` yerine kategori seçimine göre `product.index` veya `category.show`, `catalog.show` yerine `product.show`, `pages.show` yerine `page.show` kullanın. Dağıtımda otomatik sınıf eşlemesini ve varsa rota ve görünüm önbelleklerini yenileyin. Veritabanı değişikliği gerekmez.
+
 ## Kurumsal ana sayfa
 
-`/` adresi elektrik malzemeleri odaklı Türkçe ana sayfadır. Ana menü, yönetilebilir slaytlar, ürün kategorileri, kurumsal tanıtım, örnek ürün seçkisi, neden Ahmetoğlu, referans alanı, iletişim ve footer içerir. Blade bileşenleri `resources/views/components/site`, sayfa `resources/views/home.blade.php` içindedir. Kullanıcı onaylı palet ve tipografi [tasarım sisteminde](docs/DESIGN_SYSTEM.md) kayıtlıdır.
+`/` adresi elektrik malzemeleri odaklı Türkçe ana sayfadır. Ana menü, yönetilebilir slaytlar, ürün kategorileri, kurumsal tanıtım, örnek ürün seçkisi, neden Ahmetoğlu, referans alanı, iletişim ve footer içerir. Ana sayfa `resources/views/home/index.blade.php` altında, iç bölümleri `home/partials` içinde yer alır. Kullanıcı onaylı palet ve tipografi [tasarım sisteminde](docs/DESIGN_SYSTEM.md) kayıtlıdır.
 
 ### Ana sayfa slaytları
 
@@ -256,6 +273,25 @@ Ayrıca Pest üzerinden 10 senaryoda üç turda 100’er ölçüm yapıldı. Hiy
 **İndeks kararı** — Geçici MySQL kopyalarında katalog sırası, tarih, ad, kök kategori ve ters ilişki indeksi denendi. İlk üçü bazı sorgu planlarında fayda sağladı. 100 satır güncellemesinin p95 süreleri sırasıyla 2,96 → 3,58 ms, 2,68 → 3,54 ms ve 2,83 → 4,20 ms oldu. %10 yazma maliyeti sınırı aşıldı. Diğer iki adayda anlamlı okuma kazancı görülmedi. Şema korunuyor. Gerçek veri dağılımı değişirse yeniden ölçün.
 
 **Kilit kontrolü** — İki bağlantıda ad değişikliği sırasında başka bir kategori güncellenebildi. Taşıma sırasında ikinci bağlantı kilit bekledi. İlk işlem tamamlanınca ters yöndeki taşıma döngü doğrulamasına takıldı. Test kayıtları temizlendi.
+
+#### Mimari revizyonun performans karşılaştırması
+
+Aynı yerel test paketinde 5.000 ürün ve 300 kategori kullanıldı. 0.3.0 ve 0.4.0 sütunları her senaryoda 100 ölçümlük üç turun p50 ve p95 değerlerinin ayrı ayrı medyanıdır. Süreler milisaniyedir. “Tekrar” sütunu, revizyon başlamadan hemen önce 0.3.0 üzerinde alınan ek 100 ölçümlük turun p50 değeridir. Her senaryoda SQL sorgu sayısı iki sürümde de aynıdır.
+
+| Senaryo | 0.3.0 p50 | Tekrar | 0.4.0 p50 | 0.3.0 p95 | 0.4.0 p95 | Sorgu |
+|---|---:|---:|---:|---:|---:|---:|
+| Düz, 12 kart | 43,5 | 44,2 | 44,6 | 45,7 | 48,2 | 6 |
+| Düz, 48 kart | 67,0 | 68,9 | 68,1 | 75,1 | 85,0 | 6 |
+| Ağaç, 12 kart | 41,9 | 42,5 | 41,9 | 44,1 | 44,8 | 6 |
+| Ağaç, 48 kart | 64,7 | 65,4 | 65,0 | 68,3 | 68,7 | 6 |
+| 410. sayfa | 42,8 | 42,4 | 42,5 | 47,4 | 55,1 | 6 |
+| İlk ana kategori | 25,8 | 25,6 | 26,0 | 29,2 | 29,0 | 6 |
+| Sonuçsuz arama | 21,3 | 22,3 | 22,0 | 23,5 | 24,6 | 4 |
+| Ürün detayı | 16,5 | 20,2 | 17,0 | 18,1 | 19,7 | 8 |
+| Galeri, 12 kart | 33,1 | 39,8 | 34,6 | 37,0 | 42,7 | 6 |
+| Galeri, 48 kart | 62,3 | 62,6 | 62,7 | 69,5 | 67,2 | 6 |
+
+12 kartlı hiyerarşik listede medyan aynı kaldı. HTML 41.995 bayttan 41.350 bayta indi. 48 kartlı yoğun galeride yaklaşık ek tepe bellek 2,44 MiB’dan 2,46 MiB’a çıktı. Düz 48 kartta ve 410. sayfada p95 yükseldi. 410. sayfanın yeni tur p95 değerleri 55,1 / 59,4 / 43,7 ms oldu. Tek başına bu sonuçlar değişimin nedenini belirlemeye yetmez. Testler ağ, gerçek görsel indirme, tarayıcı çizimi veya eş zamanlı ziyaretçi yükünü ölçmez.
 
 ## Geliştirme kuralları
 

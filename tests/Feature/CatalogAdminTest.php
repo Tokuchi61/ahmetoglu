@@ -7,6 +7,7 @@ use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductAttribute;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Actions\Testing\TestAction;
@@ -68,7 +69,7 @@ test('ürün özellik olmadan kaydedilebilir', function () {
     $category = Category::factory()->create(['is_active' => true]);
     Livewire::test(CreateProduct::class)->fillForm(['name' => 'Priz', 'product_code' => 'P01', 'is_active' => true, 'categories' => [$category->id]])->call('create')->assertHasNoFormErrors();
     $this->assertDatabaseCount('product_attributes', 0);
-    $this->get(route('catalog.show', 'priz'))->assertOk()->assertDontSee('Teknik özellikler');
+    $this->get(route('product.show', 'priz'))->assertOk()->assertDontSee('Teknik özellikler');
 });
 
 test('ürün formu görselleri doğrular ve güvenli dosya adıyla kaydeder', function () {
@@ -89,8 +90,8 @@ test('ürün formu görselleri doğrular ve güvenli dosya adıyla kaydeder', fu
     $edit->set('data.gallery', array_reverse($edit->get('data.gallery'), true))->call('save')->assertHasNoFormErrors();
     expect($product->fresh()->coverUrl())->toBe($second->getUrl('detail'));
     $category->update(['is_active' => true]);
-    $this->get(route('catalog.index'))->assertOk()->assertSee($second->getUrl('thumb'), false);
-    $this->get(route('catalog.show', $product->slug))->assertOk()->assertSee($second->getUrl('detail'), false)->assertSeeInOrder([$second->getUrl('thumb'), $cover->getUrl('thumb')], false)->assertSeeInOrder(['Önceki görsel', 'Sonraki görsel', 'data-viewer', 'Kapat', 'Önceki büyük görsel', 'Sonraki büyük görsel', 'data-viewer-thumbs'], false);
+    $this->get(route('product.index'))->assertOk()->assertSee($second->getUrl('thumb'), false);
+    $this->get(route('product.show', $product->slug))->assertOk()->assertSee($second->getUrl('detail'), false)->assertSeeInOrder([$second->getUrl('thumb'), $cover->getUrl('thumb')], false)->assertSeeInOrder(['Önceki görsel', 'Sonraki görsel', 'data-viewer', 'Kapat', 'Önceki büyük görsel', 'Sonraki büyük görsel', 'data-viewer-thumbs'], false);
     $edit = Livewire::test(EditProduct::class, ['record' => $product->id]);
     $edit->set('data.gallery.new', UploadedFile::fake()->image('yeni.jpg'));
     $key = $edit->instance()->form->getComponentByStatePath('gallery')->getKey();
@@ -117,8 +118,8 @@ test('yeni ürün kodsuz ve aktif oluşturulur, adı değişince otomatik bağla
     $product = Product::sole();
     expect($product->product_code)->toBeNull()->and($product->is_active)->toBeTrue()
         ->and($product->short_description)->toBe('İlk satır Bakır & çelik');
-    $this->get(route('catalog.show', $product->slug))->assertOk()->assertDontSee('Ürün kodu ·');
-    $this->get(route('catalog.index'))->assertOk()->assertSee('İlk satır Bakır & çelik');
+    $this->get(route('product.show', $product->slug))->assertOk()->assertDontSee('Ürün kodu ·');
+    $this->get(route('product.index'))->assertOk()->assertSee('İlk satır Bakır & çelik');
     Livewire::test(EditProduct::class, ['record' => $product->id])
         ->assertFormSet(['short_description' => null])
         ->fillForm(['name' => 'Yeni ad', 'description' => '<p>Yeni içerik</p>'])->call('save')->assertHasNoFormErrors();
@@ -144,4 +145,22 @@ test('girilmiş ürün kodu benzersiz kalır', function () {
     Product::factory()->create(['product_code' => 'ABC']);
     Livewire::test(CreateProduct::class)->fillForm(['name' => 'Yeni', 'categories' => [Category::factory()->create()->id], 'product_code' => 'ABC'])
         ->call('create')->assertHasFormErrors(['product_code' => 'unique']);
+});
+
+test('özellik kaydı başarısız olursa ürün ve kategori bağlantısı geri alınır', function () {
+    $this->actingAs(User::factory()->create()->assignRole(User::SUPER_ADMIN));
+    $category = Category::factory()->create();
+    ProductAttribute::creating(function (ProductAttribute $attribute): void {
+        throw new RuntimeException('Özellik kaydı kesildi.');
+    });
+
+    $form = Livewire::test(CreateProduct::class)->fillForm([
+        'name' => 'Geri alınan ürün',
+        'categories' => [$category->id],
+        'specifications' => [['name' => 'Boy', 'value' => '10 cm']],
+    ]);
+    expect(fn () => $form->call('create'))->toThrow(RuntimeException::class, 'Özellik kaydı kesildi.');
+    $this->assertDatabaseMissing('products', ['name' => 'Geri alınan ürün']);
+    $this->assertDatabaseMissing('category_product', ['category_id' => $category->id]);
+    $this->assertDatabaseCount('product_attributes', 0);
 });

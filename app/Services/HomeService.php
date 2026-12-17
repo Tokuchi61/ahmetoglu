@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Category;
+use App\Models\Slide;
+
+final class HomeService
+{
+    public function __construct(private readonly CategoryService $categories, private readonly ProductService $products) {}
+
+    /** @return array<string,mixed> */
+    public function getContent(): array
+    {
+        $slides = Slide::where('is_active', true)->with('media')->orderBy('sort_order')->orderBy('id')->get();
+
+        if (Category::withTrashed()->exists()) {
+            $categories = $this->categories->getRootCategories();
+            $products = $this->products->getFeaturedProducts();
+
+            return compact('slides', 'categories', 'products');
+        }
+        $categories = [
+            ['name' => 'Kablo ve İletkenler', 'description' => 'Enerjinin her noktaya güvenle ulaşması için.', 'type' => 'cable'],
+            ['name' => 'Şalt Malzemeleri', 'description' => 'Kontrol, koruma ve kesintisiz çalışma.', 'type' => 'breaker'],
+            ['name' => 'Aydınlatma', 'description' => 'Mekânınıza uygun aydınlatma çözümleri.', 'type' => 'lighting'],
+            ['name' => 'Anahtar ve Priz', 'description' => 'Yaşam alanları için işlevsel detaylar.', 'type' => 'socket'],
+            ['name' => 'Pano ve Dağıtım', 'description' => 'Düzenli ve erişilebilir enerji altyapısı.', 'type' => 'panel'],
+            ['name' => 'Tesisat Malzemeleri', 'description' => 'Uygulamanın her aşaması için tamamlayıcılar.', 'type' => 'accessory'],
+        ];
+        $products = [
+            ['name' => 'Otomatik Devre Kesici', 'category' => 'Şalt malzemeleri', 'detail' => 'Elektrik devreleri için koruma çözümleri', 'type' => 'breaker'],
+            ['name' => 'Bakır İletken Kablo', 'category' => 'Kablo ve iletkenler', 'detail' => 'Tesisat ihtiyaçlarına uygun kablo seçenekleri', 'type' => 'cable'],
+            ['name' => 'LED Aydınlatma', 'category' => 'Aydınlatma', 'detail' => 'İç mekânlar için verimli aydınlatma', 'type' => 'lighting'],
+            ['name' => 'Topraklı Priz', 'category' => 'Anahtar ve priz', 'detail' => 'Günlük kullanıma uygun bağlantı çözümleri', 'type' => 'socket'],
+        ];
+
+        return compact('slides', 'categories', 'products');
+    }
+}

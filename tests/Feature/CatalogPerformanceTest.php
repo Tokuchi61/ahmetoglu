@@ -37,7 +37,7 @@ test('ana kategori sayfalaması filtreleri ve seçili yolu korur', function () {
     $selected = $roots->last();
     $this->get('/urunler?q=kablo&sort=az')->assertSee('Sonraki kategoriler')->assertSee('category_page=2')->assertDontSee($selected->name);
     $this->get('/urunler?category_page=2&q=kablo&sort=az')->assertSee($selected->name)
-        ->assertSee(route('catalog.index', ['slug' => $selected->slug, 'q' => 'kablo', 'sort' => 'az']));
+        ->assertSee(route('category.show', ['slug' => $selected->slug, 'q' => 'kablo', 'sort' => 'az']));
     $this->get('/urunler/'.$selected->slug)->assertSee('Kategoriler 2 / 2');
 });
 

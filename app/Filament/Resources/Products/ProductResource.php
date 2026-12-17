@@ -5,8 +5,8 @@ namespace App\Filament\Resources\Products;
 use App\Filament\Resources\Products\Pages\CreateProduct;
 use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Filament\Resources\Products\Pages\ListProducts;
-use App\Filament\Schemas\CatalogSchemas;
-use App\Filament\Tables\CatalogTables;
+use App\Filament\Resources\Products\Schemas\ProductForm;
+use App\Filament\Resources\Products\Tables\ProductsTable;
 use App\Models\Product;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -32,12 +32,12 @@ class ProductResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return CatalogSchemas::form($schema, static::$model);
+        return ProductForm::configure($schema);
     }
 
     public static function table(Table $table): Table
     {
-        return CatalogTables::configure($table, static::$model);
+        return ProductsTable::configure($table);
     }
 
     public static function getPages(): array

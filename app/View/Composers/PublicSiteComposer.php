@@ -43,7 +43,7 @@ class PublicSiteComposer
         $publishedPages = Page::query()->where('is_active', true)->orderBy('title')->get(['title', 'slug', 'show_in_menu', 'show_in_footer']);
         $navigationPages = $publishedPages->where('show_in_menu', true);
         $footerPages = $publishedPages->where('show_in_footer', true);
-        $formToken = $view->name() === 'contact' ? StoreContactRequest::issueToken() : null;
+        $formToken = $view->name() === 'contact.index' ? StoreContactRequest::issueToken() : null;
         $view->with('formToken', $formToken);
         $defaults = compact('general', 'branding', 'contact', 'seo', 'socialLinks', 'phone', 'alternativePhone', 'whatsappUrl', 'email', 'mapEmbed', 'title', 'description', 'navigationPages', 'footerPages');
         $view->with([...$defaults, ...$view->getData()]);

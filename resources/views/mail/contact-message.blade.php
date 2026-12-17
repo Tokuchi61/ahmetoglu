@@ -7,7 +7,7 @@
     <p><strong>Telefon:</strong> {{ $details['phone'] ?? 'Belirtilmedi' }}</p>
     <p><strong>Konu:</strong> {{ $details['subject'] }}</p>
     @if($quoteProduct)
-        <p><strong>Teklif istenen ürün</strong> #{{ $quoteProduct->id }} · <a href="{{ route('catalog.show', $quoteProduct->slug) }}">{{ $quoteProduct->name }}</a></p>
+        <p><strong>Teklif istenen ürün</strong> #{{ $quoteProduct->id }} · <a href="{{ route('product.show', $quoteProduct->slug) }}">{{ $quoteProduct->name }}</a></p>
         @if(filled($quoteProduct->product_code))<p>Ürün kodu · {{ $quoteProduct->product_code }}</p>@endif
     @endif
     <h2>Mesaj</h2><div style="white-space:pre-wrap">{{ $details['message'] }}</div>

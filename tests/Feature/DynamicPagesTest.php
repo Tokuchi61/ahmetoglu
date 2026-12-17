@@ -26,11 +26,11 @@ test('published pages render sanitized content and page specific seo', function 
         'content' => '<h2>Biz kimiz?</h2><p>Kurumsal metin <strong>kalın</strong></p><script>alert(1)</script><a href="javascript:alert(1)">Bağlantı</a><iframe src="https://evil.example"></iframe><p style="position:fixed" onclick="alert(1)">Güvenli</p>',
         'meta_title' => 'Kurumsal SEO', 'meta_description' => 'Kurumsal SEO açıklaması']);
 
-    $this->get(route('pages.show', $page->slug))->assertOk()->assertSee('data-page-heading', false)->assertSee('<h2>Biz kimiz?</h2>', false)
+    $this->get(route('page.show', $page->slug))->assertOk()->assertSee('data-page-heading', false)->assertSee('<h2>Biz kimiz?</h2>', false)
         ->assertSee('<strong>kalın</strong>', false)->assertSee('<title>Kurumsal SEO</title>', false)
         ->assertSee('Kurumsal SEO açıklaması')->assertDontSee('javascript:', false)->assertDontSee('onclick=', false)
         ->assertDontSee('position:fixed', false)->assertDontSee('evil.example')->assertDontSee('alert(1)', false)
-        ->assertSee('href="'.route('pages.show', $page->slug).'"', false);
+        ->assertSee('href="'.route('page.show', $page->slug).'"', false);
     expect($page->content)->not->toContain('<script', '<iframe', 'onclick=', 'position:fixed');
 });
 
@@ -39,8 +39,8 @@ test('inactive and trashed pages are not public or linked', function () {
     $deleted = Page::factory()->create(['title' => 'Silinen sayfa', 'is_active' => true]);
     $deleted->delete();
 
-    $this->get(route('pages.show', $inactive->slug))->assertNotFound();
-    $this->get(route('pages.show', $deleted->slug))->assertNotFound();
+    $this->get(route('page.show', $inactive->slug))->assertNotFound();
+    $this->get(route('page.show', $deleted->slug))->assertNotFound();
     $this->get(route('home'))->assertOk()->assertDontSee('Gizli sayfa')->assertDontSee('Silinen sayfa');
 });
 
@@ -50,7 +50,7 @@ test('legacy unsafe html is sanitized again on public output with fallback metad
         'content' => '<p>Elektrik &amp; enerji</p><script>alert(1)</script><img src=x onerror="alert(1)">',
     ]);
 
-    $this->get(route('pages.show', $page->slug))->assertOk()->assertSee('<title>Güvenli başlık</title>', false)
+    $this->get(route('page.show', $page->slug))->assertOk()->assertSee('<title>Güvenli başlık</title>', false)
         ->assertSee('<p>Elektrik &amp; enerji</p>', false)->assertDontSee('onerror=', false)->assertDontSee('alert(1)', false);
 });
 
@@ -64,7 +64,7 @@ test('authorized editors create and update pages through separate Filament pages
     Livewire::test(EditPage::class, ['record' => $page->id])->fillForm(['title' => 'Yeni başlık', 'is_active' => true])
         ->call('save')->assertHasNoFormErrors()->assertNotified();
     expect($page->fresh()->title)->toBe('Yeni başlık');
-    $this->get(route('pages.show', $page->slug))->assertOk()->assertSee('Yeni başlık');
+    $this->get(route('page.show', $page->slug))->assertOk()->assertSee('Yeni başlık');
 });
 
 test('slug validation rejects duplicates including trash and invalid paths', function (string $slug, string $rule) {
@@ -137,7 +137,7 @@ test('menu and footer visibility are independent and require publication', funct
     $document = new DOMDocument;
     $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
     $xpath = new DOMXPath($document);
-    $url = route('pages.show', $page->slug);
+    $url = route('page.show', $page->slug);
 
     expect($xpath->query('//header//a[@href="'.$url.'"]')->length)->toBe($menu ? 2 : 0);
     expect($xpath->query('//footer//a[@href="'.$url.'"]')->length)->toBe($footer ? 1 : 0);
@@ -151,7 +151,7 @@ test('menu and footer visibility are independent and require publication', funct
 test('deleted pages are hidden even when both visibility options are enabled', function () {
     $page = Page::factory()->create(['is_active' => true, 'show_in_menu' => true, 'show_in_footer' => true]);
     $page->delete();
-    $this->get(route('home'))->assertOk()->assertDontSee(route('pages.show', $page->slug));
+    $this->get(route('home'))->assertOk()->assertDontSee(route('page.show', $page->slug));
 });
 
 test('page editors can change independent visibility options', function () {
@@ -175,7 +175,7 @@ test('üst ve alt menüler ürünlere bağlanır ve iletişim yalnızca düğme 
     expect($xpath->query('//header//a[contains(@href, "#")]')->length)->toBe(0);
     expect($xpath->query('(//footer//ul)[1]//a[contains(@href, "#")]')->length)->toBe(0);
     expect($xpath->query('//header//a[@href="'.route('home').'"]')->length)->toBeGreaterThan(0);
-    $catalog = route('catalog.index');
+    $catalog = route('product.index');
     $contact = route('contact.show');
     expect($xpath->query('//header//nav//a[@href="'.$catalog.'" and normalize-space(.)="Ürünler"]')->length)->toBe(2);
     expect($xpath->query('(//footer//ul)[1]//a[@href="'.$catalog.'" and normalize-space(.)="Ürünler"]')->length)->toBe(1);

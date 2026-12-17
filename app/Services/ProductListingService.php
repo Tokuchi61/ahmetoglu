@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Category;
+use App\Queries\ProductListingQuery;
+
+final class ProductListingService
+{
+    public const SORTS = ['catalog' => 'Katalog sırası', 'newest' => 'En yeni', 'oldest' => 'En eski', 'az' => 'Ad (A–Z)', 'za' => 'Ad (Z–A)'];
+
+    public const SIZES = [12, 24, 48];
+
+    public function __construct(private readonly ProductListingQuery $listing) {}
+
+    /**
+     * @param  array{q:string,sort:string,per_page:int,category_page:int}  $input
+     * @return array<string,mixed>
+     */
+    public function build(CategoryTreeService $categories, array $input, ?Category $category = null): array
+    {
+        $sorts = self::SORTS;
+        $sizes = self::SIZES;
+        $sort = $input['sort'];
+        $size = $input['per_page'];
+        $search = $input['q'];
+        $filters = array_filter(['q' => $search, 'sort' => $sort === 'catalog' ? null : $sort, 'per_page' => $size === 12 ? null : $size], fn (int|string|null $value): bool => filled($value));
+
+        $products = $this->listing->build($categories, $category?->id, $search, $sort)->paginate($size)->appends($filters);
+        $roots = $categories->roots($category, $input['category_page'])
+            ->appends($filters + ['page' => $products->currentPage()])->fragment('kategoriler');
+        $tree = $categories->navigation($category, $roots);
+        $title = $category?->name ?? 'Ürünler';
+        $description = $category?->description ?: 'Ürün gruplarımızı ve teknik özelliklerini inceleyin.';
+
+        $breadcrumbs = $category === null ? [] : $categories->breadcrumbs($categories->find($category->parent_id));
+
+        return compact('roots', 'breadcrumbs', 'category', 'tree', 'products', 'title', 'description', 'search', 'sort', 'sorts', 'size', 'sizes', 'filters');
+    }
+}

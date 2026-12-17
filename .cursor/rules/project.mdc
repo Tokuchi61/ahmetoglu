@@ -17,6 +17,16 @@ alwaysApply: true
 - Never describe unfinished or untested work as completed.
 - Preserve unrelated local changes and never include credentials or sensitive data in source control.
 
+## Application architecture
+
+- Keep this project a public product showcase. User accounts are for the admin panel only. Do not introduce Redis, customer registration, checkout, pricing, stock or order workflows.
+- Prioritize the public interface. Use singular English domain names for controllers, services, policies, models, and public view directories. Keep Turkish public URLs stable. Use named routes and singular route prefixes such as `product.index`, `product.show`, `category.show` and `page.show`. Keep the existing home and contact routes and plural Spatie permission identifiers.
+- Controllers handle HTTP input and responses. Put reusable filter normalization and validation in Form Requests. Preserve existing defaults for malformed GET filters. Delegate data preparation, business rules and coordination to the relevant service in `app/Services`. Use `app/Queries` for complex read queries. Keep service dependencies acyclic. Build one visible category tree per catalog request and preserve active ancestor and soft-delete constraints.
+- Models own relations, casts and integrity safeguards that must also apply outside Filament. Keep authorization in policies. Use a separate Action only for a real independent operation. Do not add pass-through repositories, unused CRUD methods or duplicate admin controllers.
+- Filament Resources delegate to resource-local `Schemas/<Model>Form.php` and `Tables/<Models>Table.php`. Share common fields and table defaults where useful. Prefer native Filament pages, policies, transactions and relationship saving. Add a write service only when a workflow requires shared logic. Define one owner for each relationship and media write. Test rollback on failure and preserve media on soft deletion.
+- Use `resources/views/<domain>/index.blade.php` and `show.blade.php` where applicable. Keep page fragments in the domain's `partials` directory. Use `components/layouts`, `components/site`, `components/ui` and `components/product` for reusable anonymous components. Keep shared product listing markup in one place. Update composers, mail, rate limits, validation responses and navigation when renaming views.
+- For structural changes, exercise public routes, service visibility, Filament persistence, error responses and responsive navigation. Compare the same catalog benchmark before and after relevant changes. Document results in Turkish, including limitations.
+
 ## Filament Resource listing tables
 
 - Apply these standards to every new or modified Filament Resource listing. Activate filament-development and testing-best-practices, confirm installed versions, and use Boost search-docs before relying on table APIs. Use native Filament components and Turkish labels; do not add dependencies or custom UI components for these features.

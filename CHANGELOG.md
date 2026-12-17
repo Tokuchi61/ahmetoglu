@@ -4,6 +4,24 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+## [0.4.0] - 2026-12-17
+
+### Eklenenler
+
+- Ürün, kategori, ana sayfa ve dinamik sayfalara ayrı servisler eklendi. Liste verisini ortak hazırlayan `ProductListingService` ve filtreleri doğrulayan `ProductFilterRequest` oluşturuldu.
+- Proje kurallarına controller, servis, sorgu, Filament ve Blade dosyalarının sorumlulukları ve isimlendirme standardı eklendi.
+- Ziyaretçi adresleri, geçersiz filtreler, görünürlük ve ürün özelliği hatasında işlem geri alma için testler eklendi.
+
+### Değiştirilenler
+
+- Ürün ve kategori isteklerini `ProductController` ve `CategoryController`, dinamik sayfaları `PageController` karşılar. Dış adresler aynı kaldı. Eski iç rota adlarının yerini `product.index`, `product.show`, `category.show` ve `page.show` aldı.
+- Blade görünümleri alanlarına ayrıldı. Ortak yerleşim, ürün kartları ve arayüz bileşenleri kendi klasörlerine taşındı. İletişim formunun hata ve hız sınırı yanıtları yeni görünümü kullanır.
+- Filament ürün, kategori, sayfa ve slayt formlarıyla tabloları kaynaklarına ayrıldı. Yerleşik kayıt, ilişki, yetki ve çöp kutusu davranışları korundu.
+
+### Kaldırılanlar
+
+- Eski katalog controller'ı ve birleşik katalog görünümü, modele göre dallanan form ve tablo sınıfları ve kullanılmayan Laravel karşılama görünümü kaldırıldı.
+
 ## [0.3.0] - 2026-12-17
 
 ### Eklenenler

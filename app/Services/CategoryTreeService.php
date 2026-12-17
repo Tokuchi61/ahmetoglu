@@ -104,4 +104,17 @@ final class CategoryTreeService
 
         return collect($levels);
     }
+
+    /** @return list<array{label: string, url: string}> */
+    public function breadcrumbs(?Category $category): array
+    {
+        $links = [];
+        while ($category !== null) {
+            $links[] = ['label' => $category->name, 'url' => route('category.show', $category->slug)];
+            $category = $this->find($category->parent_id);
+        }
+        $links[] = ['label' => 'Ürünler', 'url' => route('product.index')];
+
+        return array_reverse($links);
+    }
 }

@@ -38,13 +38,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Role::class, RolePolicy::class);
         Gate::policy(Permission::class, PermissionPolicy::class);
         Gate::policy(Page::class, PagePolicy::class);
-        View::composer(['home', 'contact', 'pages.show', 'catalog'], PublicSiteComposer::class);
+        View::composer(['home.index', 'contact.index', 'page.show', 'product.index', 'product.show', 'category.show'], PublicSiteComposer::class);
         View::composer('components.site.footer', function (\Illuminate\View\View $view): void {
             $view->with('catalogGroups', Category::whereNull('parent_id')->where('is_active', true)->orderBy('sort_order')->orderBy('name')->limit(4)->get(['name', 'slug']));
         });
         RateLimiter::for('contact', fn (Request $request): Limit => Limit::perMinute(3)
             ->by($request->ip())
-            ->response(fn (Request $request, array $headers): Response => response()->view('contact', [
+            ->response(fn (Request $request, array $headers): Response => response()->view('contact.index', [
                 'title' => 'İletişim | '.app(GeneralSettings::class)->site_name,
                 'formError' => 'Çok fazla deneme yaptınız. Lütfen bir dakika sonra tekrar deneyin.',
                 'formInput' => StoreContactRequest::displayInput($request),

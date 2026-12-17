@@ -167,7 +167,7 @@ test('teklif için seçilen ürün form hatasında korunur ve doğrulanmış bil
     $category = Category::factory()->create(['is_active' => true]);
     $product = Product::factory()->hasAttached($category)->create(['name' => 'Pano tipi lamba', 'product_code' => 'P-123']);
     $url = route('contact.show', ['product_id' => $product->id]);
-    $this->get(route('catalog.show', $product->slug))->assertOk()->assertSee($url)->assertSee('Teklif al');
+    $this->get(route('product.show', $product->slug))->assertOk()->assertSee($url)->assertSee('Teklif al');
     $data = [...contactFormInput(), 'product_id' => $product->id, 'product_name' => 'Sahte ürün'];
     $this->get($url)->assertOk()->assertSee($product->name)->assertSee('name="product_id"', false);
     $this->post(route('contact.store'), [...$data, 'message' => ''])->assertUnprocessable()->assertSee($product->name);

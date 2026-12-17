@@ -86,3 +86,9 @@ Tarayıcı incelemesinde 1440 px masaüstü ve 390/320 px mobil genişlikler kon
 ### Katalogda kategori gezinmesi
 
 Masaüstünde sol menü açık, mobilde açılır bölüm olarak başlar. Ana kategoriler 20’şer gösterilir. Seçili dal ve doğrudan çocukları görünür kalır. Kategori sayfaları arasında geçiş yapıldığında mobil menü açık tutulur. Bağlantılar JavaScript olmadan da kullanılabilir.
+
+### Görünüm dosyaları
+
+Ziyaretçi sayfaları `resources/views` altında `home`, `product`, `category`, `page` ve `contact` dizinlerinden açılır. Sayfaya özgü bölümler ilgili alanın `partials` dizinindedir. Ürün ve kategori listesi aynı `product.partials.listing` görünümünü kullanır. Ana sayfadaki örnek kart ve gerçek ürün kartı ayrı bileşenlerdir.
+
+Ortak iskelet `components/layouts/app.blade.php` içindedir. Üst ve alt menüler `components/site`, genel arayüz öğeleri `components/ui`, tekrar kullanılan ürün öğeleri `components/product` altında bulunur. Bir görünümün adı değiştiğinde `PublicSiteComposer` kaydını, e-posta bağlantılarını ve iletişim formunun hata yanıtlarını kontrol edin.

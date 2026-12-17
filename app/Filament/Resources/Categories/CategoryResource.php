@@ -5,8 +5,8 @@ namespace App\Filament\Resources\Categories;
 use App\Filament\Resources\Categories\Pages\CreateCategory;
 use App\Filament\Resources\Categories\Pages\EditCategory;
 use App\Filament\Resources\Categories\Pages\ListCategories;
-use App\Filament\Schemas\CatalogSchemas;
-use App\Filament\Tables\CatalogTables;
+use App\Filament\Resources\Categories\Schemas\CategoryForm;
+use App\Filament\Resources\Categories\Tables\CategoriesTable;
 use App\Models\Category;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -32,12 +32,12 @@ class CategoryResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return CatalogSchemas::form($schema, static::$model);
+        return CategoryForm::configure($schema);
     }
 
     public static function table(Table $table): Table
     {
-        return CatalogTables::configure($table, static::$model);
+        return CategoriesTable::configure($table);
     }
 
     public static function getPages(): array

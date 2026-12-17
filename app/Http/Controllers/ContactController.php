@@ -26,7 +26,7 @@ class ContactController extends Controller
             $product = Product::publiclyVisible()->with('media')->findOrFail($id);
         }
 
-        return view('contact', ['quoteProduct' => $product, 'title' => 'İletişim | '.$general->site_name, 'description' => $general->site_name.' iletişim bilgileri, çalışma saatleri ve iletişim formu.']);
+        return view('contact.index', ['quoteProduct' => $product, 'title' => 'İletişim | '.$general->site_name, 'description' => $general->site_name.' iletişim bilgileri, çalışma saatleri ve iletişim formu.']);
     }
 
     public function store(StoreContactRequest $request, ContactSettings $contact, GeneralSettings $general): RedirectResponse|Response
@@ -34,14 +34,14 @@ class ContactController extends Controller
         $data = $request->safe()->only(['full_name', 'email', 'phone', 'subject', 'message']);
         $viewData = ['quoteProduct' => $request->quoteProduct(), 'title' => 'İletişim | '.$general->site_name, 'formInput' => $data];
         if (! filter_var($contact->email, FILTER_VALIDATE_EMAIL)) {
-            return response()->view('contact', [...$viewData, 'formError' => 'İletişim formu şu anda kullanılamıyor. Lütfen diğer iletişim kanallarımızı kullanın.'], 503);
+            return response()->view('contact.index', [...$viewData, 'formError' => 'İletişim formu şu anda kullanılamıyor. Lütfen diğer iletişim kanallarımızı kullanın.'], 503);
         }
         try {
             Mail::mailer('smtp')->to($contact->email)->send(new ContactMessage($data, $request->quoteProduct()));
         } catch (TransportExceptionInterface|\InvalidArgumentException $exception) {
             Log::warning('İletişim e-postası gönderilemedi.', ['exception_type' => $exception::class]);
 
-            return response()->view('contact', [...$viewData, 'formError' => 'Mesajınız gönderilemedi. Lütfen daha sonra tekrar deneyin veya bizi arayın.'], 503);
+            return response()->view('contact.index', [...$viewData, 'formError' => 'Mesajınız gönderilemedi. Lütfen daha sonra tekrar deneyin veya bizi arayın.'], 503);
         }
 
         return to_route('contact.show')->with('contact_success', 'Mesajınız gönderildi. Bizimle iletişime geçtiğiniz için teşekkür ederiz.');

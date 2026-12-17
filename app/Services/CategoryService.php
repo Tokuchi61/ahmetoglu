@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Category;
+use Illuminate\Database\Eloquent\Collection;
+
+final class CategoryService
+{
+    public function __construct(private readonly ProductListingService $listing) {}
+
+    /** @return Collection<int,Category> */
+    public function getRootCategories(): Collection
+    {
+        return Category::where('is_active', true)->whereNull('parent_id')->with('media')->orderBy('sort_order')->limit(6)->get();
+    }
+
+    /**
+     * @param  array{q:string,sort:string,per_page:int,category_page:int}  $filters
+     * @return array<string,mixed>
+     */
+    public function getDetail(string $slug, array $filters): array
+    {
+        $tree = new CategoryTreeService;
+        $category = $tree->bySlug($slug);
+        abort_if($category === null, 404);
+
+        return $this->listing->build($tree, $filters, $category);
+    }
+}

@@ -91,7 +91,7 @@ class StoreContactRequest extends FormRequest
 
     protected function failedValidation(Validator $validator): void
     {
-        throw new HttpResponseException(response()->view('contact', [
+        throw new HttpResponseException(response()->view('contact.index', [
             'title' => 'İletişim | '.app(GeneralSettings::class)->site_name,
             'quoteProduct' => $this->quoteProduct(),
             'formInput' => self::displayInput($this),
