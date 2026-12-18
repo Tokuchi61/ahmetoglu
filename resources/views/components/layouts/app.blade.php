@@ -1,25 +1,10 @@
-@props(['general', 'branding', 'seo', 'title', 'description', 'navigationPages', 'footerPages', 'catalogGroups', 'contact', 'phone', 'email', 'socialLinks'])
+@props(['general', 'branding', 'seo', 'metadata', 'navigationPages', 'footerPages', 'catalogGroups', 'contact', 'phone', 'email', 'socialLinks'])
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{ $title }}</title>
-    <meta name="description" content="{{ $description }}" />
-    <meta name="robots" content="{{ $seo->indexing_enabled ? 'index, follow' : 'noindex, nofollow' }}" />
-    <meta name="theme-color" content="#142b45" />
-    <link rel="canonical" href="{{ url()->current() }}" />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="tr_TR" />
-    <meta property="og:site_name" content="{{ $general->site_name }}" />
-    <meta property="og:title" content="{{ $title }}" />
-    <meta property="og:description" content="{{ $description }}" />
-    <meta property="og:url" content="{{ url()->current() }}" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="{{ $title }}" />
-    <meta name="twitter:description" content="{{ $description }}" />
-    <meta property="og:image" content="{{ url($branding->imageUrl('default_social_image') ?: asset('images/home/electrical-panel.webp')) }}" />
-    <meta name="twitter:image" content="{{ url($branding->imageUrl('default_social_image') ?: asset('images/home/electrical-panel.webp')) }}" />
+    @include('components.seo.meta')
     @if($branding->favicon)
         <link rel="icon" href="{{ $branding->imageUrl('favicon') }}" />
     @endif

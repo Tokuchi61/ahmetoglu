@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\Pages\Schemas;
 
+use App\Filament\Schemas\Seo\SeoFields;
 use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -25,7 +25,7 @@ final class PageForm
                                 $set('slug', Str::slug($state ?? ''));
                             }
                         }),
-                    TextInput::make('slug')->label('Kalıcı bağlantı')->validationAttribute('kalıcı bağlantı')
+                    TextInput::make('slug')->live(onBlur: true)->label('Kalıcı bağlantı')->validationAttribute('kalıcı bağlantı')
                         ->helperText('/sayfa/ornek-sayfa biçiminde yayımlanır. Silinen sayfaların bağlantıları da benzersiz kalır.')
                         ->required()->maxLength(180)->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->unique(ignoreRecord: true),
                     Toggle::make('is_active')->label('Yayında')->helperText('Yalnızca yayındaki sayfalar ziyaretçilere açılır.')->default(false),
@@ -34,17 +34,14 @@ final class PageForm
                 ]),
             Section::make('Sayfa içeriği')->description('Metin ve bağlantılar ekleyin. Güvenli olmayan HTML otomatik temizlenir.')
                 ->schema([
-                    RichEditor::make('content')->label('İçerik')->validationAttribute('içerik')->required()->maxLength(100000)->fileAttachments(false)
+                    RichEditor::make('content')->live(onBlur: true)->label('İçerik')->validationAttribute('içerik')->required()->maxLength(100000)->fileAttachments(false)
                         ->toolbarButtons([
                             ['bold', 'italic', 'underline', 'strike', 'link'],
                             ['h2', 'h3', 'bulletList', 'orderedList', 'blockquote'],
                             ['undo', 'redo'],
                         ]),
                 ]),
-            Section::make('Arama motoru bilgileri')->columns(2)->schema([
-                TextInput::make('meta_title')->label('SEO başlığı')->maxLength(160),
-                Textarea::make('meta_description')->label('SEO açıklaması')->maxLength(320)->rows(3),
-            ]),
+            Section::make('SEO ve Paylaşım')->schema(SeoFields::components('page')),
         ]);
     }
 }

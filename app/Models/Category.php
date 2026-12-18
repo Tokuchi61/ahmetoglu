@@ -24,11 +24,11 @@ class Category extends Model implements HasMedia
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
 
-    protected $fillable = ['parent_id', 'name', 'slug', 'description', 'is_active', 'sort_order'];
+    protected $fillable = ['parent_id', 'name', 'slug', 'description', 'is_active', 'sort_order', 'meta_title', 'meta_description', 'focus_keyword', 'og_title', 'og_description', 'og_image_alt', 'canonical_url', 'is_indexable', 'is_followable', 'use_title_suffix', 'custom_social'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'sort_order' => 'integer'];
+        return ['is_indexable' => 'integer', 'is_followable' => 'integer', 'use_title_suffix' => 'boolean', 'custom_social' => 'boolean', 'is_active' => 'boolean', 'sort_order' => 'integer'];
     }
 
     public function parent(): BelongsTo

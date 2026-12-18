@@ -65,6 +65,9 @@ test('katalog performans senaryoları', function () {
             array_push($paths, '/urunler?page=410', '/urunler/grup-1', '/urunler?q=missing', '/urun/item-1');
         }
         foreach ($paths as $path) {
+            if (getenv('CATALOG_DETAIL_ONLY') === '1' && $path !== '/urun/item-1') {
+                continue;
+            }
             $times = $sql = $memory = [];
             for ($i = ($samples > 1 ? -2 : 0); $i < $samples; $i++) {
                 DB::flushQueryLog();
@@ -77,6 +80,11 @@ test('katalog performans senaryoları', function () {
                 $peak = memory_get_peak_usage() - $start;
                 DB::disableQueryLog();
                 $queries = DB::getQueryLog();
+                if ($i === 0 && $path === '/urun/item-1' && getenv('CATALOG_SQL_PROFILE') === '1') {
+                    foreach ($queries as $query) {
+                        fprintf(STDERR, "%.2f ms %s\n", $query['time'], substr($query['query'], 0, 160));
+                    }
+                }
                 $response->assertOk();
                 if ($i >= 0) {
                     $times[] = $duration;

@@ -27,8 +27,9 @@ class HandlePublicSiteSettings
 
         $response = $next($request);
 
-        if (! $this->seoSettings->indexing_enabled) {
-            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        $robots = $this->seoSettings->indexing_enabled ? $request->attributes->get('seo.robots', 'index, follow') : 'noindex, nofollow';
+        if ($robots !== 'index, follow') {
+            $response->headers->set('X-Robots-Tag', $robots);
         }
 
         return $response;

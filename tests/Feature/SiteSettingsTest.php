@@ -70,7 +70,8 @@ test('settings migrations supply secure defaults and a complete closed week', fu
         ksort($day);
         expect($day)->toBe(['closing_time' => null, 'is_closed' => true, 'opening_time' => null]);
     }
-    $this->assertDatabaseCount('settings', 33);
+    expect((new SeoSettings)->templates)->toBe([])->and((new SeoSettings)->profiles)->toBe([]);
+    $this->assertDatabaseCount('settings', 35);
 });
 
 test('guests cannot open settings pages', function (string $page, string $settings, string $group, string $title) {
@@ -471,7 +472,8 @@ test('saving a group cannot overwrite injected drafts from other groups', functi
     expect((new GeneralSettings)->site_name)->toBe('İzinli değişiklik');
     expect((new SeoSettings)->indexing_enabled)->toBeFalse();
     expect((new ContactSettings)->email)->toBeNull();
-    $this->assertDatabaseCount('settings', 33);
+    expect((new SeoSettings)->templates)->toBe([])->and((new SeoSettings)->profiles)->toBe([]);
+    $this->assertDatabaseCount('settings', 35);
 });
 
 test('revoked inactive groups disappear along with their loaded draft data', function () {

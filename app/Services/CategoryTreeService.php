@@ -18,12 +18,18 @@ final class CategoryTreeService
     /** @var array<int, Category> */
     private array $models = [];
 
-    public function __construct()
+    public function __construct(?string $detailSlug = null)
     {
         $groups = [];
         $categories = Category::where('is_active', true)
             ->orderBy('sort_order')->orderBy('name')->orderBy('id')
-            ->toBase()->get(['id', 'parent_id', 'name', 'slug', 'description']);
+            ->toBase()->select(['id', 'parent_id', 'name', 'slug', 'description']);
+        if ($detailSlug !== null) {
+            foreach (['meta_title', 'meta_description', 'og_title', 'og_description', 'og_image_alt', 'canonical_url', 'is_indexable', 'is_followable', 'use_title_suffix', 'custom_social'] as $field) {
+                $categories->selectRaw("CASE WHEN slug = ? THEN $field END AS $field", [$detailSlug]);
+            }
+        }
+        $categories = $categories->get();
         foreach ($categories as $item) {
             $groups[(int) $item->parent_id][] = $item;
         }

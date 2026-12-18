@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Categories\Schemas;
 
 use App\Filament\Schemas\CatalogFields;
+use App\Filament\Schemas\Seo\SeoFields;
 use App\Models\Category;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -17,15 +18,16 @@ final class CategoryForm
     {
         return $schema->columns(1)->components([
             Section::make('Genel bilgiler')->columns(2)->schema([
-                TextInput::make('name')->label('Ad')->required()->maxLength(255),
-                CatalogFields::slug(),
+                TextInput::make('name')->live(onBlur: true)->label('Ad')->required()->maxLength(255),
+                CatalogFields::slug()->live(onBlur: true),
                 Select::make('parent_id')->label('Üst kategori')->searchable()
                     ->options(fn (?Category $record): array => Category::parentOptions($record?->id))->columnSpanFull(),
                 Toggle::make('is_active')->label('Aktif')->default(false),
                 CatalogFields::sortOrder(),
-                Textarea::make('description')->label('Açıklama')->maxLength(5000)->columnSpanFull(),
-                CatalogFields::image('cover', 'Kategori görseli', 'category_images'),
+                Textarea::make('description')->live(onBlur: true)->label('Açıklama')->maxLength(5000)->columnSpanFull(),
+                CatalogFields::image('cover', 'Kategori görseli', 'category_images')->live(),
             ]),
+            Section::make('SEO ve Paylaşım')->schema(SeoFields::components('category')),
         ]);
     }
 }

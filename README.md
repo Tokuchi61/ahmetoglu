@@ -15,7 +15,7 @@ Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır
 | `/sayfa/{slug}` | `page.show` | PageController | PageService | `page.show` |
 | `/iletisim` | `contact.show`, `contact.store` | ContactController | Mevcut form ve e-posta akışı | `contact.index` |
 
-HTTP katmanı isteği alır ve görünümü döndürür. Katalog filtrelerini `ProductFilterRequest` düzenler. Liste ve kategori sayfaları tek bir `ProductListingService` üzerinden sayfalama ve görünüm verisi hazırlar. `ProductListingQuery` veritabanı sorgusunu, `CategoryTreeService` görünür dalları ve gezinme yolunu yönetir. Ana sayfa, ürün ve kategori servislerini kullanır. Dinamik sayfalarda HTML temizliği ve SEO bilgileri `PageService` içinde hazırlanır.
+HTTP katmanı isteği alır ve görünümü döndürür. Katalog filtrelerini `ProductFilterRequest` düzenler. Liste ve kategori sayfaları tek bir `ProductListingService` üzerinden sayfalama ve görünüm verisi hazırlar. `ProductListingQuery` veritabanı sorgusunu, `CategoryTreeService` görünür dalları ve gezinme yolunu yönetir. Ana sayfa, ürün ve kategori servislerini kullanır. Dinamik sayfalarda HTML temizliğini PageService üstlenir. SeoService, altı sayfa türünün etiketlerini ve yönetim panelindeki taslak verilerini aynı kurallarla hazırlar.
 
 Filament'te ürün, kategori, sayfa ve slayt kaynaklarının form ve tablo sınıfları kendi `Schemas` ve `Tables` dizinlerindedir. Ortak katalog alanları `CatalogFields`, ortak tablo davranışları `CatalogTableDefaults` içindedir. Yönetim paneli, model ve ilişkileri Filament'in kendi kayıt akışında yazar. Ürün özelliği kaydedilemezse ürün ve kategori bağlantısı aynı veritabanı işlemi içinde geri alınır. Dosya sistemi işlemleri bu veritabanı garantisinin dışındadır.
 
@@ -229,6 +229,16 @@ Yalnızca site ayarları kapsamını çalıştırmak için `php artisan test --c
 
 Yeni ve henüz izlenmeyen PHP dosyaları `--dirty` kapsamına girmeyebilir. Bu dosyaları Pint'e açık dosya yollarıyla verin. Kontrol başarısızsa değişikliği tamamlanmış kabul etmeyin veya sürümlemeyin.
 
+### SEO ve paylaşım
+
+Ürün, kategori ve sayfa düzenleme ekranlarında **SEO ve Paylaşım** bölümünü açın. Ana sayfa, ürün listesi ve iletişim için **Site Ayarları → SEO Ayarları** yolunu kullanın. Düzenleme yetkisi ilgili kaydın veya ayar grubunun mevcut yetkisine bağlıdır. Yeni kurulumda veya güncellemede uygulama migration işlemlerini tamamlayın. İki yeni ayar boş başlar ve mevcut başlıklar ile açıklamalar korunur.
+
+- **Arama motorları** sekmesinde özel başlık ve açıklama girebilirsiniz. Özel başlık yoksa önce şablon, sonra içerik adı veya sayfanın varsayılan başlığı kullanılır. Ürün açıklamasında kısa metin, ardından HTML etiketlerinden arındırılmış detay metni kullanılır.
+- **Başlık şablonları** altında değişkenlere tıklayarak örneğin “{product_name} {product_code} {separator} {category_name}” oluşturun. Birden çok kategoride görünür kategoriler arasından en küçük kimlikli olan seçilir. Şablonlar kod çalıştırmaz.
+- **Sosyal medya** sekmesinde ayrı metinler, görsel ve alternatif metin belirlenebilir. Özel görsel yoksa sırasıyla ürünün ilk galeri görseli veya kategori kapağı, ürünler için varsayılan ürün resmi, kurumsal paylaşım görseli ve sistem resmi denenir. JPEG, PNG ve WebP için üst sınır 5 MB ve 5000 × 5000 pikseldir. Sabit sayfa görselleri public diskinin seo dizininde saklanır.
+- **Gelişmiş** sekmesinde tercih edilen HTTP veya HTTPS adresi, dizine ekleme, bağlantı takibi ve başlık son eki ayarlanır. Genel indeksleme kapalıysa tüm sayfalara noindex, nofollow uygulanır.
+- Önizlemeler Google masaüstü ve mobil, Facebook, WhatsApp, LinkedIn ve X için yerelde hazırlanır. Gerçek sonuç platforma ve arama sorgusuna göre değişebilir. Odak kelimesi yalnızca paneldeki analizi etkiler. Başlık için 30–60, açıklama için 100–160 karakter önerilir. Puan öneri amaçlıdır ve kaydı engellemez.
+
 ### Katalog performansını ölçme
 
 Katalog ölçümü yalnızca ayrılmış MySQL test veritabanıyla çalışır. Test paketi veritabanını yeniden kurabilir. Uygulama verisi koymayın. PowerShell ile üç tur çalıştırmak için aşağıdaki komutları kullanın.
@@ -317,6 +327,29 @@ Mevcut medya dosyaları otomatik olarak silinmez veya yeniden oluşturulmaz. Esk
 | Galeri, 48 kart | 62,7 | 47,8 | 67,2 | 49,0 | 6 → 5 |
 
 48 kartlı yoğun galeride istek başına ek tepe bellek 2,46 MiB’dan 0,98 MiB’a düştü. Yeni sürümde üç tur medyanı 47,8 / 57,9 / 47,7 ms olarak ölçüldü. Sorgu süreleri turlar arasında değişti. Hiyerarşik listenin HTML boyutu 41.350 bayttan 41.442 bayta çıktı. Kategori ağacı, üst menü ve alt bölüm verileri istek içinde tekrar kullanılır. Kalıcı sayfa önbelleği yoktur.
+
+#### SEO modülü sonrası katalog karşılaştırması
+
+Yerel MySQL test veritabanında 5.000 ürün ve 300 kategoriyle her senaryoda iki ısınma ve ardından 100 istek çalıştırıldı. Süreler milisaniye cinsindendir. 0.5.0 için yukarıdaki üç tur, 0.6.0 için her senaryonun üç turundaki p50 ve p95 değerlerinin ayrı ayrı medyanı kullanıldı. Son ürün detayı iyileştirmesinin ardından bu senaryo aynı kategori ağacında üç ayrı detay turuyla yeniden ölçüldü. Diğer satırlar yalnızca detayı etkileyen bu son değişiklikten önceki üç tam turu gösterir.
+
+| Senaryo | 0.5.0 p50 | 0.6.0 p50 | 0.5.0 p95 | 0.6.0 p95 | SQL önce → sonra |
+|---|---:|---:|---:|---:|---:|
+| Düz, 12 kart | 38,1 | 42,6 | 39,7 | 51,5 | 5 → 5 |
+| Düz, 48 kart | 58,3 | 64,3 | 59,8 | 68,4 | 5 → 5 |
+| Ağaç, 12 kart | 36,3 | 40,9 | 37,3 | 53,7 | 5 → 5 |
+| Ağaç, 48 kart | 56,5 | 63,9 | 58,8 | 71,0 | 5 → 5 |
+| 410. sayfa | 36,8 | 41,3 | 38,2 | 43,1 | 5 → 5 |
+| İlk ana kategori | 20,3 | 23,4 | 21,4 | 25,5 | 5 → 6 |
+| Sonuçsuz arama | 17,2 | 19,6 | 17,6 | 21,8 | 3 → 3 |
+| Ürün detayı | 11,6 | 15,2 | 12,3 | 15,8 | 7 → 6 |
+| Galeri, 12 kart | 26,6 | 30,1 | 27,9 | 33,1 | 5 → 5 |
+| Galeri, 48 kart | 47,8 | 52,5 | 49,0 | 57,1 | 5 → 5 |
+
+Kayıtlı ölçümlere göre liste süreleri yükseldi. Aynı gün değişikliklerden önce 0.5.0 üzerinde alınan ikinci kontrol turunda hiyerarşik liste 46,6 ms, kategori 24,5 ms, ürün detayı 14,1 ms ve yoğun galeri 57,4 ms medyan verdi. İlk kontrolde hiyerarşik liste 74,7 ms idi. Bu değişkenlik nedeniyle farkın tamamını SEO modülüne bağlamak mümkün değil. Testler yerel Laravel yanıtını ölçer. Ağ, tarayıcı çizimi ve eş zamanlı trafik kapsam dışındadır.
+
+Hiyerarşik liste çıktısı 41.442 bayttan 41.557 bayta çıktı. 48 kartlı galerinin ek tepe belleği 0,98 MiB’dan 1,01 MiB’a yükseldi. Kategori sayfası paylaşım görseli için bir ek sorgu çalıştırır. İlgili ürünü bulunmayan test ürününde gereksiz liste sorgusunu kaldırmadan önce üç tur medyanı 25,5 ms idi. Son değişiklikten sonra detay turları 15,2 / 15,1 / 15,4 ms medyan verdi. İlişkili ürün varsa görünürlük denetimi ve kart sorgusu devam eder. Katalog testinde CATALOG_DETAIL_ONLY=1 yalnızca ürün detayını ölçer. CATALOG_SQL_PROFILE=1 detay örneğindeki sorgu sürelerini gösterir.
+
+Ayrı medya kontrolünde yine 13 dosya ve 733.396 bayt üretildi. Tek tekrar 2.131,8 ms sürdü. Önceki üç denemenin ortancası 2.010,9 ms idi. Tek tekrar kalıcı bir hız değişikliğini kanıtlamaz.
 
 #### Dosya üretimi
 
@@ -409,7 +442,7 @@ npm run build
 Katalog, kategori ağacını her istek için bir kez bellekte oluşturur. Redis gerekmez. Genel listede 20 ana kategori gösterilir. Daha fazla ana kategoride kategori sayfaları arasında geçiş yapılabilir. Seçilen yol ve doğrudan alt kategoriler açık kalır. Kategori değişince ürün sayfası başa döner, arama ve sıralama korunur. Kullanıcı hesapları yalnızca yönetim paneli içindir.
 
 1. Kategoriyi oluşturun. Üst kategori seçimi isteğe bağlıdır. Alt kategorileri olan bir kategoriyi kalıcı silmeden önce alt kayıtları taşıyın veya kalıcı silin.
-2. Ürün adını ve kategorileri girin. Kod isteğe bağlıdır ve girilirse benzersiz olmalıdır. Yeni ürünler aktif başlar. Ad alanından çıkınca kalıcı bağlantı otomatik önerilir. Elle düzenleyebilirsiniz. Kayıtlı ürünün adını değiştirmek bağlantısını değiştirmez. Kısa açıklama boşsa kartlarda ve varsayılan SEO açıklamasında detay metninden 200 karakterlik bir özet kullanılır. Ürünün ve en az bir kategori yolunun tamamının aktif olması gerekir. Silinmiş veya pasif bir üst kategori o dalı gizler. Bir başka açık daldaki ürün görünür kalır.
+2. Ürün adını ve kategorileri girin. Kod isteğe bağlıdır ve girilirse benzersiz olmalıdır. Yeni ürünler aktif başlar. Ad alanından çıkınca kalıcı bağlantı otomatik önerilir. Elle düzenleyebilirsiniz. Kayıtlı ürünün adını değiştirmek bağlantısını değiştirmez. Kısa açıklama boşsa kartlarda 200 karakterlik özet, SEO açıklamasında ise detay metninin ilk 160 karakterine kadar bir özet kullanılır. Ürünün ve en az bir kategori yolunun tamamının aktif olması gerekir. Silinmiş veya pasif bir üst kategori o dalı gizler. Bir başka açık daldaki ürün görünür kalır.
 3. Özellikler sekmesi isteğe bağlıdır. Her satır için **Özellik ekle** düğmesine basıp adı ve değeri girin. Örneğin aynı ürüne Renk için Mavi, Boy için 2 Metre yazabilirsiniz. Satırları sıralayabilir veya tek tek kaldırabilirsiniz. Her satır product_attributes tablosunda ilgili ürüne bağlıdır.
 4. Görseller sekmesinde birden fazla görsel seçebilirsiniz. Sürükleyerek sıralayın ve kaydedin. İlk görsel kapak olarak kullanılır. Kapağı kaldırırsanız sıradaki görsel kapak olur. Galeride JPEG, PNG ve WebP kabul edilir. Dosya başına sınır 5 MB ve 5000 × 5000 pikseldir. Ürünler storage/app/public/images/product/{product_id}/{media_id}/{filename}, kategoriler storage/app/public/images/category/{category_id}/{media_id}/{filename} altında tutulur. Web erişimi için public/storage bağlantısı gerekir. Bağlantı yoksa `php artisan storage:link --no-interaction` çalıştırın. Bu değişiklik eski test görsellerini taşımaz. Dönüşümler ve farklı ekran boyutları için üretilen dosyalar aynı medya klasöründedir. İki dizin de yazılabilir olmalı ve dağıtım sırasında korunmalıdır. Dosyalar herkese açık olduğundan gizli içerik yüklemeyin. Çöp kutusu dosyaları korur. İlerideki yedeklerde iki dizini ve medya kayıtlarını veritabanıyla birlikte koruyun.
 5. Ziyaretçiler /urunler, /urunler/{slug} ve /urun/{slug} üzerinden kataloğa ulaşır. Ana sayfada önce öne çıkarılan ürünler, ardından sıra değerine göre diğer ürünler listelenir.

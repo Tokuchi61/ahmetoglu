@@ -28,11 +28,11 @@ class Product extends Model implements HasMedia
 
     protected $attributes = ['is_active' => true, 'short_description' => null];
 
-    protected $fillable = ['name', 'slug', 'product_code', 'short_description', 'description', 'is_featured', 'is_active', 'sort_order', 'meta_title', 'meta_description'];
+    protected $fillable = ['name', 'slug', 'product_code', 'short_description', 'description', 'is_featured', 'is_active', 'sort_order', 'meta_title', 'meta_description', 'focus_keyword', 'og_title', 'og_description', 'og_image_alt', 'canonical_url', 'is_indexable', 'is_followable', 'use_title_suffix', 'custom_social'];
 
     protected function casts(): array
     {
-        return ['is_featured' => 'boolean', 'is_active' => 'boolean', 'sort_order' => 'integer'];
+        return ['is_indexable' => 'integer', 'is_followable' => 'integer', 'use_title_suffix' => 'boolean', 'custom_social' => 'boolean', 'is_featured' => 'boolean', 'is_active' => 'boolean', 'sort_order' => 'integer'];
     }
 
     public static function suggestSlug(?string $name): ?string

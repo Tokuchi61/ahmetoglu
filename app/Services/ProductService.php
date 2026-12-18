@@ -30,12 +30,15 @@ final class ProductService
     {
         $tree = new CategoryTreeService;
         $visible = $tree->ids();
-        $product = Product::publiclyVisible($tree)->with(['media', 'specifications'])->where('slug', $slug)->firstOrFail();
-        $categories = $product->categories()->whereIntegerInRaw('categories.id', $visible)->get();
-        $products = $product->relatedProducts()->publiclyVisible($tree)->with('coverMedia')->orderBy('sort_order')->get();
+        $product = Product::publiclyVisible($tree)->withExists('relatedProducts')->with(['media', 'specifications'])->where('slug', $slug)->firstOrFail();
+        $categories = $product->categories()->whereIntegerInRaw('categories.id', $visible)->get(['categories.id', 'categories.name', 'categories.slug']);
+        $products = $product->related_products_exists
+            ? $product->relatedProducts()->publiclyVisible($tree)->with('coverMedia')->orderBy('sort_order')
+                ->get(['products.id', 'products.slug', 'products.name', 'products.product_code', 'products.is_featured', 'products.short_description', 'products.description'])
+            : new Collection;
 
-        $breadcrumbs = $tree->breadcrumbs($categories->first());
+        $breadcrumbs = $tree->breadcrumbs($tree->find($categories->first()?->id));
 
-        return ['catalogGroups' => $tree->footerGroups(), 'breadcrumbs' => $breadcrumbs, 'product' => $product, 'categories' => $categories, 'products' => $products, 'title' => $product->meta_title ?: $product->name, 'description' => $product->meta_description ?: ($product->short_description ?: $product->name), 'content' => Page::sanitizeContent($product->description ?? '')];
+        return ['catalogGroups' => $tree->footerGroups(), 'breadcrumbs' => $breadcrumbs, 'product' => $product, 'categories' => $categories, 'products' => $products, 'content' => Page::sanitizeContent($product->description ?? '')];
     }
 }

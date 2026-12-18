@@ -21,7 +21,7 @@ final class CategoryService
      */
     public function getDetail(string $slug, array $filters): array
     {
-        $tree = new CategoryTreeService;
+        $tree = new CategoryTreeService($slug);
         $category = $tree->bySlug($slug);
         abort_if($category === null, 404);
 

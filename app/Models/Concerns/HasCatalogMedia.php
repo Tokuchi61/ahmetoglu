@@ -3,6 +3,7 @@
 namespace App\Models\Concerns;
 
 use App\Media\ProductImageWidths;
+use App\Models\Page;
 use App\Models\Product;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -19,6 +20,10 @@ trait HasCatalogMedia
             && in_array(strtolower(pathinfo($file->name, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp'], true)
             && $file->size <= 5 * 1024 * 1024;
         $disk = $this instanceof Product ? 'product_images' : 'category_images';
+        $this->addMediaCollection('social_image')->useDisk($this instanceof Page ? 'public' : $disk)->acceptsFile($accepts)->singleFile();
+        if ($this instanceof Page) {
+            return;
+        }
         $collection = $this->addMediaCollection($this instanceof Product ? 'gallery' : 'cover')
             ->useDisk($disk)->storeConversionsOnDisk($disk)->acceptsFile($accepts);
         if (! ($this instanceof Product)) {
@@ -28,6 +33,9 @@ trait HasCatalogMedia
 
     public function registerMediaConversions(?Media $media = null): void
     {
+        if ($this instanceof Page || $media?->collection_name === 'social_image') {
+            return;
+        }
         $product = $this instanceof Product;
         $size = $product ? 480 : 360;
         $this->addMediaConversion('thumb')->fit(Fit::Max, $size, $size)->format('webp')->quality(80)->nonOptimized()->nonQueued();

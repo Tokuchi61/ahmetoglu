@@ -6,6 +6,7 @@ use App\Http\Requests\StoreContactRequest;
 use App\Models\Category;
 use App\Models\Page;
 use App\Rules\GoogleMapsEmbed;
+use App\Services\Seo\SeoService;
 use App\Settings\BrandingSettings;
 use App\Settings\ContactSettings;
 use App\Settings\GeneralSettings;
@@ -39,8 +40,8 @@ class PublicSiteComposer
         $whatsappUrl = strlen($whatsapp) >= 10 && strlen($whatsapp) <= 15 ? 'https://wa.me/'.$whatsapp : null;
         $email = filter_var($contact->email, FILTER_VALIDATE_EMAIL) ? $contact->email : null;
         $mapEmbed = $contact->google_maps_embed ? GoogleMapsEmbed::sanitize($contact->google_maps_embed) : null;
-        $title = ($seo->meta_title ?: $general->site_name.' | Elektrik Malzemeleri').($seo->title_suffix ? ' '.$seo->title_suffix : '');
-        $description = $seo->meta_description ?: ($general->company_description ?: 'Ahmetoğlu ile kablo, şalt, aydınlatma ve elektrik tesisat malzemelerini keşfedin. Projeniz için ihtiyacınız olan çözümleri birlikte değerlendirelim.');
+        $metadata = app(SeoService::class)->forView($view->name(), $view->getData());
+        request()->attributes->set('seo.robots', $metadata->robots);
 
         $catalogGroups = $view->getData()['catalogGroups'] ?? Category::whereNull('parent_id')
             ->where('is_active', true)->orderBy('sort_order')->orderBy('name')->orderBy('id')->limit(4)->get(['name', 'slug']);
@@ -51,7 +52,7 @@ class PublicSiteComposer
         $footerPages = $publishedPages->where('show_in_footer', true);
         $formToken = $view->name() === 'contact.index' ? StoreContactRequest::issueToken() : null;
         $view->with('formToken', $formToken);
-        $defaults = compact('catalogGroups', 'general', 'branding', 'contact', 'seo', 'socialLinks', 'phone', 'alternativePhone', 'whatsappUrl', 'email', 'mapEmbed', 'title', 'description', 'navigationPages', 'footerPages');
+        $defaults = compact('catalogGroups', 'general', 'branding', 'contact', 'seo', 'socialLinks', 'phone', 'alternativePhone', 'whatsappUrl', 'email', 'mapEmbed', 'metadata', 'navigationPages', 'footerPages');
         $view->with([...$defaults, ...$view->getData()]);
     }
 

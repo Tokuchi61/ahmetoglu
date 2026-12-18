@@ -18,6 +18,10 @@ class SeoSettings extends Settings
 
     public ?string $bing_verification_code;
 
+    public array $templates;
+
+    public array $profiles;
+
     public static function group(): string
     {
         return 'seo';

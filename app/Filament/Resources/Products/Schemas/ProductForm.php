@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Filament\Schemas\CatalogFields;
+use App\Filament\Schemas\Seo\SeoFields;
 use App\Models\Category;
 use App\Models\Product;
 use Filament\Forms\Components\Repeater;
@@ -34,9 +35,9 @@ final class ProductForm
 
         $fields = [
             $name,
-            CatalogFields::slug(),
-            TextInput::make('product_code')->label('Ürün kodu')->nullable()->maxLength(100)->unique(ignoreRecord: true),
-            Select::make('categories')->label('Kategoriler')->multiple()->relationship('categories', 'name')
+            CatalogFields::slug()->live(onBlur: true),
+            TextInput::make('product_code')->live(onBlur: true)->label('Ürün kodu')->nullable()->maxLength(100)->unique(ignoreRecord: true),
+            Select::make('categories')->live(onBlur: true)->label('Kategoriler')->multiple()->relationship('categories', 'name')
                 ->options(fn (): array => Category::parentOptions())->searchable()->preload()->required(),
             Select::make('relatedProducts')->label('İlgili ürünler')->multiple()->relationship('relatedProducts', 'name', ignoreRecord: true)->searchable()->preload()->columnSpanFull(),
             Toggle::make('is_featured')->label('Öne çıkar')->default(false),
@@ -50,9 +51,9 @@ final class ProductForm
                 Tab::make('Ürün bilgileri')
                     ->schema([
                         $general,
-                        Textarea::make('short_description')->label('Kısa açıklama')->maxLength(1000)
+                        Textarea::make('short_description')->live(onBlur: true)->label('Kısa açıklama')->maxLength(1000)
                             ->helperText('Boş bırakırsanız detaylı açıklamadan otomatik bir özet gösterilir.'),
-                        RichEditor::make('description')->label('Detaylı açıklama')->fileAttachments(false)->maxLength(100000)->toolbarButtons([['bold', 'italic', 'underline', 'link'], ['h2', 'h3', 'bulletList', 'orderedList'], ['undo', 'redo']]),
+                        RichEditor::make('description')->live(onBlur: true)->label('Detaylı açıklama')->fileAttachments(false)->maxLength(100000)->toolbarButtons([['bold', 'italic', 'underline', 'link'], ['h2', 'h3', 'bulletList', 'orderedList'], ['undo', 'redo']]),
                     ]),
                 Tab::make('Özellikler')
                     ->schema([
@@ -66,16 +67,12 @@ final class ProductForm
                     ]),
                 Tab::make('Görseller')
                     ->schema([
-                        CatalogFields::image('gallery', 'Ürün görselleri')
+                        CatalogFields::image('gallery', 'Ürün görselleri')->live()
                             ->multiple()->appendFiles()->reorderable()->panelLayout('grid')
                             ->hint('İlk görsel kapaktır. Sıralamak için sürükleyin.')
                             ->reorderUploadedFilesUsing(self::orderGallery(...)),
                     ]),
-                Tab::make('Arama motorları')
-                    ->schema([
-                        TextInput::make('meta_title')->label('SEO başlığı')->maxLength(160),
-                        Textarea::make('meta_description')->label('SEO açıklaması')->maxLength(320),
-                    ]),
+                Tab::make('SEO ve Paylaşım')->schema(SeoFields::components('product')),
             ]),
         ]);
     }

@@ -1,5 +1,5 @@
 <x-layouts.app
-    :general="$general" :branding="$branding" :seo="$seo" :title="$title" :description="$description"
+    :general="$general" :branding="$branding" :seo="$seo" :metadata="$metadata"
     :navigation-pages="$navigationPages" :footer-pages="$footerPages" :catalog-groups="$catalogGroups"
     :contact="$contact" :phone="$phone" :email="$email" :social-links="$socialLinks"
 >

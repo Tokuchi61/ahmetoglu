@@ -4,6 +4,34 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+## [0.6.0] - 2026-12-18
+
+### Eklenenler
+
+- Ürün, kategori ve sayfalara SEO ve Paylaşım bölümü eklendi. Ana sayfa, ürün listesi ve iletişim için site ayarlarında bağımsız profiller oluşturuldu.
+- Google masaüstü ve mobil sonuçları ile Facebook, WhatsApp, LinkedIn ve X paylaşımları kaydetmeden önizlenebilir. Panel otomatik değerlerin kaynağını, karakter sayılarını, isteğe bağlı odak kelimesi analizini ve 100 üzerinden öneri puanını gösterir.
+- İçerik türlerine özel başlık şablonları, paylaşım metinleri, görsel ve alternatif metin alanları, tercih edilen adres ve kayıt bazında tarama tercihleri eklendi.
+- Yönetim paneli ve ziyaretçi çıktısı için Pest kontrolleri, kullanım kılavuzu ve performans karşılaştırması eklendi.
+
+### Değiştirilenler
+
+- Yönetim paneli ve ziyaretçi sayfaları aynı SEO servisini kullanır. Open Graph ve X kartları özel paylaşım görseli yoksa ürünün ilk galeri görselini veya kategori kapağını kullanır.
+- SEO başlığına genel son ek yalnızca bir kez eklenir. Her içerik için kapatılabilir.
+
+### İyileştirilenler
+
+- Ürün detayında ilgili ürün yoksa liste sorgusu atlanır. Kategori ve ilgili ürün kartları yalnızca ihtiyaç duydukları alanları okur.
+- Kategori ağacında SEO alanları yalnızca seçilen kategori için doldurulur. Performans testi artık ürün detayını tek başına ölçebilir ve sorgu sürelerini gösterebilir.
+
+### Düzeltilenler
+
+- Dinamik sayfalarda başlık son eki tanımlıyken oluşabilen tanımsız değişken hatası giderildi.
+
+### Güvenlik
+
+- Genel indeksleme kısıtı kayıt ayarlarına üstün gelir. Robots etiketi ve HTTP yanıt başlığı aynı kısıtları bildirir.
+- Şablonlar yalnızca izin verilen değişkenleri işler. Tercih edilen adreslerde HTTP ve HTTPS doğrulanır. Paylaşım görsellerinin türü, boyutu ve çözünürlüğü denetlenir. Taslaklar dış platformlara gönderilmez.
+
 ## [0.5.0] - 2026-12-18
 
 ### Eklenenler

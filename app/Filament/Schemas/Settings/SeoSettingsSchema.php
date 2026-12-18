@@ -2,12 +2,19 @@
 
 namespace App\Filament\Schemas\Settings;
 
+use App\Filament\Schemas\Seo\SeoFields;
+use App\Services\Seo\SeoTemplateService;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Icons\Heroicon;
 
 class SeoSettingsSchema
@@ -19,14 +26,23 @@ class SeoSettingsSchema
             Section::make('Arama sonucu bilgileri')->icon(Heroicon::OutlinedMagnifyingGlass)->compact()
                 ->description('Sayfalarda özel SEO bilgisi bulunmadığında kullanılacak varsayılan metinler.')
                 ->columns(['default' => 1, 'md' => 3])->schema([
-                    TextInput::make('meta_title')->rule('string')->label('Varsayılan meta başlığı')->maxLength(255)->columnSpan(['md' => 2]),
-                    TextInput::make('title_suffix')->rule('string')->label('Başlık son eki')->maxLength(100),
-                    Textarea::make('meta_description')->rule('string')->label('Varsayılan meta açıklaması')->maxLength(500)->rows(3)->columnSpanFull(),
+                    TextInput::make('meta_title')->live(debounce: 450)->rule('string')->label('Varsayılan meta başlığı')->maxLength(255)->columnSpan(['md' => 2]),
+                    TextInput::make('title_suffix')->live(debounce: 450)->rule('string')->label('Başlık son eki')->maxLength(100),
+                    Textarea::make('meta_description')->live(debounce: 450)->rule('string')->label('Varsayılan meta açıklaması')->maxLength(500)->rows(3)->columnSpanFull(),
                 ]),
+            Section::make('Başlık şablonları')->collapsible()->collapsed()->description('Bir değişkene tıklayarak sona ekleyin. Özel SEO başlığı önceliklidir.')->schema([
+                self::template('product', 'Ürün'), self::template('category', 'Kategori'), self::template('page', 'Sayfa'),
+                self::template('home', 'Ana sayfa'), self::template('catalog', 'Ürün listesi'), self::template('contact', 'İletişim'),
+            ]),
+            Tabs::make('Sabit sayfalar')->tabs([
+                Tab::make('Ana sayfa')->schema(SeoFields::components('home', true)),
+                Tab::make('Ürün listesi')->schema(SeoFields::components('catalog', true)),
+                Tab::make('İletişim')->schema(SeoFields::components('contact', true)),
+            ]),
             Grid::make(['default' => 1, 'lg' => 2])->schema([
                 Section::make('İndeksleme')->icon(Heroicon::OutlinedGlobeAlt)->compact()
                     ->description('Arama motorlarının herkese açık sayfaları indekslemesini yönetin.')->schema([
-                        Toggle::make('indexing_enabled')->label('İndekslemeye izin ver')->required()->inline(false)
+                        Toggle::make('indexing_enabled')->live()->label('İndekslemeye izin ver')->required()->inline(false)
                             ->helperText('Kapalıyken arama motorlarına herkese açık sayfaları indekslememeleri bildirilir.'),
                     ]),
                 Section::make('Site doğrulaması')->icon(Heroicon::OutlinedShieldCheck)->compact()
@@ -36,6 +52,23 @@ class SeoSettingsSchema
                     ]),
             ]),
         ];
+    }
+
+    private static function template(string $kind, string $label): TextInput
+    {
+        $path = 'templates.'.$kind;
+        $tokens = array_merge(SeoTemplateService::FIELDS[$kind], SeoTemplateService::TOKENS);
+
+        return TextInput::make($path)->label($label)->maxLength(255)->live(debounce: 450)
+            ->hintActions(array_map(fn (string $token): Action => Action::make($kind.'_'.trim($token, '{}'))->label($token)
+                ->action(function (Get $get, Set $set) use ($path, $token): void {
+                    $set($path, trim($get($path).' '.$token));
+                }), $tokens))
+            ->rules([fn () => function (string $attribute, mixed $value, \Closure $fail) use ($tokens): void {
+                if (! is_string($value) || strpbrk(str_replace($tokens, '', $value), '{}<>') !== false) {
+                    $fail('Yalnızca listelenen değişkenleri ve düz metin kullanın.');
+                }
+            }]);
     }
 
     protected static function verificationInput(string $field, string $label): TextInput
