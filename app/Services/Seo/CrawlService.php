@@ -1,0 +1,145 @@
+<?php
+
+namespace App\Services\Seo;
+
+use App\Models\Category;
+use App\Models\Page;
+use App\Models\Product;
+use App\Services\CategoryTreeService;
+use App\Settings\GeneralSettings;
+use App\Settings\SeoSettings;
+use Generator;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+use XMLWriter;
+
+final class CrawlService
+{
+    private const PART_SIZE = 10000;
+
+    /** @var list<string>|null */
+    private ?array $paths = null;
+
+    public const PATH_PATTERN = '~\A/(?!/)[A-Za-z0-9/_\-.]*\z~D';
+
+    public function __construct(private SeoSettings $seo, private GeneralSettings $general) {}
+
+    public function enabled(): bool
+    {
+        return $this->seo->indexing_enabled && $this->seo->sitemap_enabled && ! $this->general->maintenance_mode && ! in_array('/', $this->exclusions(), true);
+    }
+
+    /** @return list<string> */
+    private function exclusions(): array
+    {
+        if ($this->paths !== null) {
+            return $this->paths;
+        }
+
+        $paths = preg_split('/\R/', (string) $this->seo->robots_disallow);
+
+        return $this->paths = array_values(array_unique(['/admin', '/livewire', ...array_filter(array_map('trim', $paths), fn (string $path): bool => preg_match(self::PATH_PATTERN, $path) === 1)]));
+    }
+
+    public function robots(): string
+    {
+        $lines = ['User-agent: *'];
+        foreach ($this->exclusions() as $path) {
+            $lines[] = 'Disallow: '.$path;
+        }
+        if ($this->enabled()) {
+            $lines[] = 'Sitemap: '.route('seo.sitemap');
+        }
+
+        return implode("\n", $lines)."\n";
+    }
+
+    /** @return Generator<int,array{string,string,array<string,mixed>,?Model}> */
+    public function entries(bool $audit = false): Generator
+    {
+        foreach (['home' => 'home', 'catalog' => 'product.index', 'contact' => 'contact.show'] as $kind => $route) {
+            yield [$kind, route($route), $this->seo->profiles[$kind] ?? [], null];
+        }
+        $tree = new CategoryTreeService;
+        $queries = [
+            'page' => Page::where('is_active', true),
+            'category' => Category::whereIntegerInRaw('id', $tree->ids()),
+            'product' => Product::publiclyVisible($tree),
+        ];
+        foreach ($queries as $kind => $query) {
+            if ($audit) {
+                $query->with('media');
+                if ($kind === 'product' && str_contains($this->seo->templates['product'] ?? '', '{category_name}')) {
+                    $query->with(['categories' => fn ($relation) => $relation->whereIntegerInRaw('categories.id', $tree->ids())->orderBy('categories.id')->select('categories.id', 'categories.name')]);
+                }
+            } else {
+                $query->select(['id', 'slug', 'canonical_url', 'is_indexable']);
+            }
+            foreach ($query->lazyById(500) as $record) {
+                $data = $record->getAttributes();
+                if ($kind === 'product' && $record->relationLoaded('categories')) {
+                    $data['category_name'] = $record->categories->first()?->name;
+                }
+                yield [$kind, route($kind.'.show', $record->slug), $data, $record];
+            }
+        }
+    }
+
+    /** @param array<string,mixed> $data */
+    public function exclusion(string $url, array $data): ?string
+    {
+        if (! ($data['is_indexable'] ?? true)) {
+            return 'Dizine ekleme kapalı';
+        }
+        if (filled($data['canonical_url'] ?? null) && trim($data['canonical_url']) !== $url) {
+            return 'Farklı tercih edilen adres';
+        }
+        if (Str::startsWith(parse_url($url, PHP_URL_PATH) ?: '/', $this->exclusions())) {
+            return 'robots.txt engeli';
+        }
+
+        return null;
+    }
+
+    public function sitemap(?int $part = null): ?string
+    {
+        if (! $this->enabled()) {
+            return null;
+        }
+        $count = 0;
+        $urls = [];
+        $offset = (($part ?? 1) - 1) * self::PART_SIZE;
+        foreach ($this->entries() as [, $url, $data]) {
+            if ($this->exclusion($url, $data) !== null) {
+                continue;
+            }
+            if ($count++ >= $offset && count($urls) < self::PART_SIZE) {
+                $urls[] = $url;
+            }
+            if ($part !== null && $count >= $offset + self::PART_SIZE && $count > self::PART_SIZE) {
+                break;
+            }
+        }
+        if ($part !== null && (! $urls || $count <= self::PART_SIZE)) {
+            return null;
+        }
+        $index = $part === null && $count > self::PART_SIZE;
+        if ($index) {
+            $urls = array_map(fn (int $number): string => route('seo.part', $number), range(1, (int) ceil($count / self::PART_SIZE)));
+        }
+        $xml = new XMLWriter;
+        $xml->openMemory();
+        $xml->startDocument('1.0', 'UTF-8');
+        $xml->startElement($index ? 'sitemapindex' : 'urlset');
+        $xml->writeAttribute('xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+        foreach ($urls as $url) {
+            $xml->startElement($index ? 'sitemap' : 'url');
+            $xml->writeElement('loc', $url);
+            $xml->endElement();
+        }
+        $xml->endElement();
+        $xml->endDocument();
+
+        return $xml->outputMemory();
+    }
+}

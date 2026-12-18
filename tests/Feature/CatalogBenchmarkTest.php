@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Product;
+use App\Services\Seo\TechnicalAuditService;
+use App\Settings\SeoSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
@@ -104,6 +106,26 @@ test('katalog performans senaryoları', function () {
                 $median = (int) ceil($samples * .5) - 1;
                 fprintf(STDERR, "%s %s p50=%.1f p95=%.1f SQL=%.1f ms sorgu=%d HTML=%d B bellek=%.2f MiB\n", $scenario, $path, $times[$median], $times[(int) ceil($samples * .95) - 1], $sql[$median], count($queries), $bytes, $memory[$median]);
             }
+        }
+    }
+
+    if (getenv('TECHNICAL_SEO_BENCHMARK') === '1') {
+        app(SeoSettings::class)->fill(['indexing_enabled' => true])->save();
+        foreach (['Harita', 'Denetim'] as $operation) {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            memory_reset_peak_usage();
+            $start = memory_get_usage();
+            $time = hrtime(true);
+            if ($operation === 'Harita') {
+                $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
+                $count = substr_count($xml, '<url>');
+            } else {
+                $count = app(TechnicalAuditService::class)->report()['eligible'];
+            }
+            DB::disableQueryLog();
+            expect($count)->toBe(5303);
+            fprintf(STDERR, "%s %d adres %.1f ms sorgu=%d ek bellek=%.2f MiB\n", $operation, $count, (hrtime(true) - $time) / 1e6, count(DB::getQueryLog()), (memory_get_peak_usage() - $start) / 1048576);
         }
     }
 });

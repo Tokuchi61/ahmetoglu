@@ -61,7 +61,10 @@ dataset('settings groups', [
 test('settings migrations supply secure defaults and a complete closed week', function () {
     expect(app(GeneralSettings::class)->site_name)->toBe('Ahmetoğlu');
     expect(app(GeneralSettings::class)->maintenance_mode)->toBeFalse();
-    expect(app(SeoSettings::class)->indexing_enabled)->toBeFalse();
+    expect(app(SeoSettings::class)->indexing_enabled)->toBeFalse()
+        ->and(app(SeoSettings::class)->schema_enabled)->toBeTrue()
+        ->and(app(SeoSettings::class)->sitemap_enabled)->toBeTrue()
+        ->and(app(SeoSettings::class)->robots_disallow)->toBeNull();
     expect(app(BrandingSettings::class)->imageUrl('site_logo'))->toBeNull();
     expect(app(SocialMediaSettings::class)->facebook_active)->toBeFalse();
     $week = app(ContactSettings::class)->working_hours;
@@ -71,7 +74,7 @@ test('settings migrations supply secure defaults and a complete closed week', fu
         expect($day)->toBe(['closing_time' => null, 'is_closed' => true, 'opening_time' => null]);
     }
     expect((new SeoSettings)->templates)->toBe([])->and((new SeoSettings)->profiles)->toBe([]);
-    $this->assertDatabaseCount('settings', 35);
+    $this->assertDatabaseCount('settings', 38);
 });
 
 test('guests cannot open settings pages', function (string $page, string $settings, string $group, string $title) {
@@ -473,7 +476,7 @@ test('saving a group cannot overwrite injected drafts from other groups', functi
     expect((new SeoSettings)->indexing_enabled)->toBeFalse();
     expect((new ContactSettings)->email)->toBeNull();
     expect((new SeoSettings)->templates)->toBe([])->and((new SeoSettings)->profiles)->toBe([]);
-    $this->assertDatabaseCount('settings', 35);
+    $this->assertDatabaseCount('settings', 38);
 });
 
 test('revoked inactive groups disappear along with their loaded draft data', function () {
@@ -519,4 +522,20 @@ test('native tabs show the save action for the active group', function () {
         ->assertSee('Pazartesi açılış saati')->assertSee('Pazar kapanış saati')
         ->set('activeGroup', 'social_media')->assertSee('Sosyal medya ayarlarını kaydet')
         ->set('activeGroup', 'seo')->assertSee('SEO ayarlarını kaydet')->assertSee('Site doğrulaması');
+});
+
+test('teknik SEO ayarları robots komutu enjeksiyonunu reddeder ve haritayı kapatabilir', function () {
+    $this->actingAs(settingsUser(superAdmin: true));
+    $panel = settingsPage('seo')->assertSee('SEO denetimini çalıştır');
+    $panel->set('data.seo.robots_disallow', "/ornek\nUser-agent: *")->call('save')->assertHasErrors(['data.seo.robots_disallow']);
+    $panel->set('data.seo.robots_disallow', '/urunler/ozel')->set('data.seo.indexing_enabled', true)->set('data.seo.sitemap_enabled', false)->call('save')->assertHasNoFormErrors();
+    $this->get('/robots.txt')->assertSee('Disallow: /urunler/ozel')->assertDontSee('Sitemap:');
+    $this->get('/sitemap.xml')->assertNotFound();
+});
+
+test('teknik denetim SEO izniyle açılır ve izinsiz kullanıcıya sunulmaz', function () {
+    $this->actingAs(settingsUser(['panel.access', 'settings.seo.view']));
+    settingsPage('seo')->mountAction('technicalAudit')->assertActionMounted('technicalAudit')->assertMountedActionModalSee('yayımlanmış adres');
+    $this->actingAs(settingsUser(['panel.access', 'settings.general.view']));
+    settingsPage('general')->assertDontSee('SEO denetimini çalıştır')->set('activeGroup', 'seo')->assertForbidden();
 });

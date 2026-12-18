@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Page;
 use App\Rules\GoogleMapsEmbed;
 use App\Services\Seo\SeoService;
+use App\Services\Seo\StructuredDataService;
 use App\Settings\BrandingSettings;
 use App\Settings\ContactSettings;
 use App\Settings\GeneralSettings;
@@ -41,6 +42,7 @@ class PublicSiteComposer
         $email = filter_var($contact->email, FILTER_VALIDATE_EMAIL) ? $contact->email : null;
         $mapEmbed = $contact->google_maps_embed ? GoogleMapsEmbed::sanitize($contact->google_maps_embed) : null;
         $metadata = app(SeoService::class)->forView($view->name(), $view->getData());
+        $schema = $seo->schema_enabled ? app(StructuredDataService::class)->graph($view->name(), $view->getData(), $metadata) : null;
         request()->attributes->set('seo.robots', $metadata->robots);
 
         $catalogGroups = $view->getData()['catalogGroups'] ?? Category::whereNull('parent_id')
@@ -52,7 +54,7 @@ class PublicSiteComposer
         $footerPages = $publishedPages->where('show_in_footer', true);
         $formToken = $view->name() === 'contact.index' ? StoreContactRequest::issueToken() : null;
         $view->with('formToken', $formToken);
-        $defaults = compact('catalogGroups', 'general', 'branding', 'contact', 'seo', 'socialLinks', 'phone', 'alternativePhone', 'whatsappUrl', 'email', 'mapEmbed', 'metadata', 'navigationPages', 'footerPages');
+        $defaults = compact('catalogGroups', 'general', 'branding', 'contact', 'seo', 'socialLinks', 'phone', 'alternativePhone', 'whatsappUrl', 'email', 'mapEmbed', 'metadata', 'schema', 'navigationPages', 'footerPages');
         $view->with([...$defaults, ...$view->getData()]);
     }
 

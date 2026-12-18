@@ -43,6 +43,8 @@ Kontrast ve erişilebilirlik gerçek arayüz ve onaylı renkler üzerinden değe
 
 ## SEO ve performans
 
+Teknik SEO denetimi, SEO ayarlarının üst bölümündeki düğmeyle açılır. Raporda adres sayıları ve açılır örnek listeleri bulunur. Her bulgu için en fazla beş örnek gösterilir. Uzun adresler dar ekranlarda satıra bölünür.
+
 Yönetim panelinde SEO alanları arama motorları, sosyal medya ve gelişmiş seçenekler olarak gruplanır. Önizleme ve öneriler geniş alanda yan yana, dar alanda alt alta görünür. Platformlar klavyeyle seçilebilir. Etkin seçenek ve puan metinle belirtilir. Kartlar temsili örneklerdir. Ziyaretçi görünümüne analiz bileşenleri veya platform betikleri eklenmez.
 
 Sayfa geliştirildiğinde Türkçe başlık ve açıklamalar, anlamlı bağlantılar, doğru başlık hiyerarşisi, uygun canonical bilgisi ve erişilebilir görseller değerlendirilir. Görsellere boyut verilir; gerektiğinde duyarlı görsel kaynakları ve gecikmeli yükleme kullanılır. JavaScript ve üçüncü taraf istekleri en aza indirilir. Yazı tipi yüklemesi, lisansı ve performansı ancak onaylı tipografi seçildikten sonra ele alınır.

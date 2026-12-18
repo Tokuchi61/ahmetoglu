@@ -7,6 +7,7 @@ use App\Filament\Schemas\Settings\ContactSettingsSchema;
 use App\Filament\Schemas\Settings\GeneralSettingsSchema;
 use App\Filament\Schemas\Settings\SeoSettingsSchema;
 use App\Filament\Schemas\Settings\SocialMediaSettingsSchema;
+use App\Services\Seo\TechnicalAuditService;
 use App\Settings\BrandingSettings;
 use App\Settings\ContactSettings;
 use App\Settings\GeneralSettings;
@@ -24,6 +25,7 @@ use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Spatie\LaravelSettings\Settings;
@@ -118,6 +120,20 @@ class ManageSiteSettings extends SettingsPage
         if ($update) {
             Gate::authorize("settings.{$group}.update");
         }
+    }
+
+    /** @return list<Action> */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('technicalAudit')->label('SEO denetimini çalıştır')->visible(fn (): bool => $this->activeGroup === 'seo')->authorize('settings.seo.view')
+                ->modalHeading('Teknik SEO denetimi')->modalSubmitAction(false)->modalCancelActionLabel('Kapat')
+                ->modalContent(function (TechnicalAuditService $audit): View {
+                    $this->authorizeGroup('seo');
+
+                    return view('filament.seo.audit', $audit->report());
+                }),
+        ];
     }
 
     protected function activeSettings(): Settings

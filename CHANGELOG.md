@@ -4,6 +4,28 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+## [0.7.0] - 2026-12-18
+
+### Eklenenler
+
+- XML site haritası etkin, görünür ve dizine uygun içeriklerden oluşturulur. 10.000 adres aşılırsa parçalar ve bir harita dizini üretilir.
+- Altı sayfa türüne Schema.org JSON-LD eklendi. Ürün özellikleri, ürün listeleri, gezinme yolu ve firma bilgileri mevcut verilerden hazırlanır.
+- Site Ayarları → SEO Ayarları bölümüne tarama engelleri, site haritası ve yapılandırılmış veri seçenekleri eklendi.
+- İsteğe bağlı teknik denetim, tercih edilen adresleri, tarama engellerini, yinelenen metinleri ve eksik görselleri örnek adreslerle raporlar.
+- Teknik SEO özellikleri için yetki, çıktı, güvenlik ve performans testleri eklendi.
+
+### Değiştirilenler
+
+- robots.txt artık paneldeki yol kurallarını ve yayımlanan harita adresini kullanır. Genel indeksleme kapalıyken sayfalardaki noindex talimatı korunur.
+
+### Kaldırılanlar
+
+- Dinamik rotayı engelleyen sabit public/robots.txt dosyası kaldırıldı.
+
+### Güvenlik
+
+- Tarama ayarları yalnızca yerel yol kabul eder. Denetim mevcut SEO görüntüleme yetkisini gerektirir. JSON-LD içinde HTML etiketleri güvenli biçimde kodlanır.
+
 ## [0.6.0] - 2026-12-18
 
 ### Eklenenler

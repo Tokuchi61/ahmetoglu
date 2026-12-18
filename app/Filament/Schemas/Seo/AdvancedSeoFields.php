@@ -18,7 +18,7 @@ final class AdvancedSeoFields
             Select::make($prefix.'is_indexable')->label('Dizine ekleme')->placeholder('Genel ayarı kullan')->options([1 => 'İzin ver', 0 => 'Engelle'])->live(),
             Select::make($prefix.'is_followable')->label('Bağlantı takibi')->placeholder('Genel ayarı kullan')->options([1 => 'İzin ver', 0 => 'Engelle'])->live(),
             Toggle::make($prefix.'use_title_suffix')->label('Genel başlık son ekini kullan')->default(true)->live(),
-            Text::make('Genel indeksleme kapalıysa her iki işlem de engellenir. Site haritası ve yapılandırılmış veri ayarları 0.7.0 için planlanıyor.')->columnSpanFull(),
+            Text::make('Genel indeksleme kapalıysa her iki işlem de engellenir. Dizine kapalı veya farklı bir canonical adresi olan içerikler site haritasına eklenmez. Yapılandırılmış verileri Site Ayarları → SEO Ayarları bölümünden yönetebilirsiniz.')->columnSpanFull(),
         ];
     }
 }

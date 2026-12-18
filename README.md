@@ -239,6 +239,16 @@ Yeni ve henüz izlenmeyen PHP dosyaları `--dirty` kapsamına girmeyebilir. Bu d
 - **Gelişmiş** sekmesinde tercih edilen HTTP veya HTTPS adresi, dizine ekleme, bağlantı takibi ve başlık son eki ayarlanır. Genel indeksleme kapalıysa tüm sayfalara noindex, nofollow uygulanır.
 - Önizlemeler Google masaüstü ve mobil, Facebook, WhatsApp, LinkedIn ve X için yerelde hazırlanır. Gerçek sonuç platforma ve arama sorgusuna göre değişebilir. Odak kelimesi yalnızca paneldeki analizi etkiler. Başlık için 30–60, açıklama için 100–160 karakter önerilir. Puan öneri amaçlıdır ve kaydı engellemez.
 
+### Teknik SEO
+
+**Site Ayarları → SEO Ayarları → Teknik SEO** bölümünde site haritası ve Schema.org yayınını ayrı ayrı yönetebilirsiniz. İkisi de başlangıçta açıktır. Genel indeksleme ayarınız korunur. Güncellemede ayar migration dosyasını uygulayın ve sunucuda eski public/robots.txt dosyasının kalmadığını kontrol edin. PHP XMLWriter ve Laravel'e yönlendirilen /robots.txt ile /sitemap.xml istekleri gerekir.
+
+- **Site haritası** ana sayfayı, ürün listesini, iletişimi, yayındaki sayfaları, görünür kategorileri ve ürünleri içerir. Silinen içeriklere, pasif dallara, dizine kapalı veya başka bir adresi tercih eden kayıtlara, arama ve filtre sorgularına yer verilmez. Bir ürüne açık bir kategori yoluyla erişilebilmesi yeterlidir. Adresler 500 kayıtlık gruplarla okunur. 10.000 adres aşılırsa /sitemap.xml, /sitemap-1.xml ve devamındaki dosyaları listeler.
+- **Tarama kuralları** her satırda bir yerel yol öneki kabul eder. Örneğin /sayfa/arsiv ile başlayan yollar hem robots.txt içinde engellenir hem haritadan çıkarılır. /admin ve /livewire varsayılan olarak engellenir. / tek başına tüm siteyi engeller. Bu kurallar erişim yetkisi sağlamaz. Bir sayfada noindex talimatının okunması gerekiyorsa tarama yolunu açık bırakın.
+- **Yayın koşulları** bakım modu, genel indeksleme engeli, tüm yolların engellenmesi veya haritanın kapatılması halinde harita adresi 404 döndürür ve robots.txt içindeki harita satırı kaldırılır.
+- **Yapılandırılmış veriler** WebSite, Organization, WebPage, ContactPage, CollectionPage, BreadcrumbList, ItemList, Product ve PropertyValue türlerini kullanır. Ürün kodu ve özellikleri yalnızca varsa eklenir. Fiyat, stok, teklif veya yorum üretilmez. Arama sonuçlarındaki görünümü arama motorları belirler.
+- **SEO denetimini çalıştır** düğmesi kaydedilmiş verileri inceler. Her bulgu için sayı ve en fazla beş örnek sunulur. Başlık, açıklama, görsel, alternatif metin, canonical, HTTPS ve tarama ayarları denetlenir. Kasıtlı engeller de görünür. Rapor bağlantılara HTTP istekleri göndermez ve arama motorlarının gerçek indeks durumunu ölçmez. Görüntüleme ve düzenleme için mevcut SEO izinleri geçerlidir.
+
 ### Katalog performansını ölçme
 
 Katalog ölçümü yalnızca ayrılmış MySQL test veritabanıyla çalışır. Test paketi veritabanını yeniden kurabilir. Uygulama verisi koymayın. PowerShell ile üç tur çalıştırmak için aşağıdaki komutları kullanın.
@@ -350,6 +360,29 @@ Kayıtlı ölçümlere göre liste süreleri yükseldi. Aynı gün değişiklikl
 Hiyerarşik liste çıktısı 41.442 bayttan 41.557 bayta çıktı. 48 kartlı galerinin ek tepe belleği 0,98 MiB’dan 1,01 MiB’a yükseldi. Kategori sayfası paylaşım görseli için bir ek sorgu çalıştırır. İlgili ürünü bulunmayan test ürününde gereksiz liste sorgusunu kaldırmadan önce üç tur medyanı 25,5 ms idi. Son değişiklikten sonra detay turları 15,2 / 15,1 / 15,4 ms medyan verdi. İlişkili ürün varsa görünürlük denetimi ve kart sorgusu devam eder. Katalog testinde CATALOG_DETAIL_ONLY=1 yalnızca ürün detayını ölçer. CATALOG_SQL_PROFILE=1 detay örneğindeki sorgu sürelerini gösterir.
 
 Ayrı medya kontrolünde yine 13 dosya ve 733.396 bayt üretildi. Tek tekrar 2.131,8 ms sürdü. Önceki üç denemenin ortancası 2.010,9 ms idi. Tek tekrar kalıcı bir hız değişikliğini kanıtlamaz.
+
+#### Teknik SEO sonrası katalog karşılaştırması
+
+0.6.0 ve 0.7.0 için her senaryoda iki ısınma sonrasında 100’er istek içeren üç turun p50 ve p95 değerlerinin ayrı ayrı medyanı kullanıldı. Süreler milisaniye cinsindendir. 0.6.0 değerleri önceki sürümün kayıtlarından alınmıştır. Yerel MySQL örneğinde 5.000 ürün ve 300 kategori vardır. JSON-LD açıktır. Her iki sürümde SQL sorgu sayısı aynıdır.
+
+| Senaryo | 0.6.0 p50 | 0.7.0 p50 | 0.6.0 p95 | 0.7.0 p95 | SQL |
+|---|---:|---:|---:|---:|---:|
+| Düz, 12 kart | 42,6 | 42,9 | 51,5 | 51,3 | 5 |
+| Düz, 48 kart | 64,3 | 65,2 | 68,4 | 67,3 | 5 |
+| Ağaç, 12 kart | 40,9 | 40,7 | 53,7 | 45,3 | 5 |
+| Ağaç, 48 kart | 63,9 | 63,2 | 71,0 | 66,6 | 5 |
+| 410. sayfa | 41,3 | 41,2 | 43,1 | 42,7 | 5 |
+| İlk ana kategori | 23,4 | 22,8 | 25,5 | 24,0 | 6 |
+| Sonuçsuz arama | 19,6 | 19,2 | 21,8 | 20,4 | 3 |
+| Ürün detayı | 15,2 | 15,4 | 15,8 | 16,6 | 6 |
+| Galeri, 12 kart | 30,1 | 29,2 | 33,1 | 30,5 | 5 |
+| Galeri, 48 kart | 52,5 | 51,6 | 57,1 | 53,4 | 5 |
+
+Değişiklik öncesi 0.6.0 kontrol turunda hiyerarşik liste 41,5 ms, kategori 22,5 ms, ürün detayı 15,6 ms ve yoğun galeri 51,9 ms medyan verdi. Turlar arasında dalgalanma var. Örneğin 48 kartlı düz listede 0.7.0 p95 değerleri 67,3 / 66,7 / 87,2 ms oldu. Küçük süre farkları kalıcı hız kazancı veya kaybı göstermez. Ağ aktarımı, eş zamanlı trafik ve tarayıcı çizimi ölçülmedi.
+
+JSON-LD ile hiyerarşik 12 kartlı liste 41.557 bayttan 43.347 bayta çıktı. 48 kartlı yoğun galeri 106.813 bayttan 111.879 bayta, ek tepe belleği 1,01 MiB’dan 1,04 MiB’a yükseldi. Ayrı medya tekrarında 13 dosya ve 733.396 bayt üretildi. Tek ölçüm 0.6.0 için 2.131,8 ms, 0.7.0 için 2.080,6 ms sürdü.
+
+**Teknik SEO ölçümü** için aynı örneğe üç sabit sayfa dahil edildi. 5.303 adreslik tek denemede XML yanıtı 207,0 ms, 14 sorgu ve 1,65 MiB ek tepe bellek gerektirdi. İsteğe bağlı denetim servisi 832,8 ms, 25 sorgu ve 5,68 MiB ek tepe bellek kullandı. Denetim süresi panelin tarayıcıda açılmasını kapsamaz. Tekrar ölçmek için ayrılmış test veritabanıyla CatalogBenchmarkTest çalıştırılırken TECHNICAL_SEO_BENCHMARK ortam değişkenini 1 yapın.
 
 #### Dosya üretimi
 

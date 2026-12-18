@@ -3,6 +3,7 @@
 namespace App\Filament\Schemas\Settings;
 
 use App\Filament\Schemas\Seo\SeoFields;
+use App\Services\Seo\CrawlService;
 use App\Services\Seo\SeoTemplateService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -29,6 +30,23 @@ class SeoSettingsSchema
                     TextInput::make('meta_title')->live(debounce: 450)->rule('string')->label('Varsayılan meta başlığı')->maxLength(255)->columnSpan(['md' => 2]),
                     TextInput::make('title_suffix')->live(debounce: 450)->rule('string')->label('Başlık son eki')->maxLength(100),
                     Textarea::make('meta_description')->live(debounce: 450)->rule('string')->label('Varsayılan meta açıklaması')->maxLength(500)->rows(3)->columnSpanFull(),
+                ]),
+            Section::make('Teknik SEO')->key('technical-seo')->compact()
+                ->description('Denetim kaydedilmiş ayarlar ve yayındaki içerikler üzerinde çalışır.')
+                ->columns(2)->schema([
+                    Toggle::make('sitemap_enabled')->label('XML site haritasını yayımla')->helperText('Genel indeksleme açıkken /sitemap.xml üzerinden erişilir.'),
+                    Toggle::make('schema_enabled')->label('Schema.org verilerini yayımla')->helperText('Sayfa türüne uygun JSON-LD üretir.'),
+                    Textarea::make('robots_disallow')->label('robots.txt ile taramaya kapatılacak yollar')->rows(3)->columnSpanFull()->maxLength(3000)
+                        ->placeholder('/urunler/ornek')->helperText('Her satıra / ile başlayan bir yol yazın. Eşleşme yolun başından yapılır. / tüm siteyi engeller. /admin ve /livewire her zaman kapalıdır.')
+                        ->rules([fn () => function (string $attribute, mixed $value, \Closure $fail): void {
+                            foreach (preg_split('/\R/', (string) $value) as $path) {
+                                if (trim($path) !== '' && ! preg_match(CrawlService::PATH_PATTERN, trim($path))) {
+                                    $fail('Yalnızca / ile başlayan yerel yollar girin. Alan adı veya robots.txt komutu eklemeyin.');
+
+                                    return;
+                                }
+                            }
+                        }]),
                 ]),
             Section::make('Başlık şablonları')->collapsible()->collapsed()->description('Bir değişkene tıklayarak sona ekleyin. Özel SEO başlığı önceliklidir.')->schema([
                 self::template('product', 'Ürün'), self::template('category', 'Kategori'), self::template('page', 'Sayfa'),

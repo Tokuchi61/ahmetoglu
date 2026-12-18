@@ -22,6 +22,12 @@ class SeoSettings extends Settings
 
     public array $profiles;
 
+    public bool $sitemap_enabled;
+
+    public bool $schema_enabled;
+
+    public ?string $robots_disallow;
+
     public static function group(): string
     {
         return 'seo';
