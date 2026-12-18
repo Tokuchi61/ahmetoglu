@@ -13,7 +13,7 @@ final class ProductService
     /** @return Collection<int,Product> */
     public function getFeaturedProducts(): Collection
     {
-        return Product::publiclyVisible()->with('media')->orderByDesc('is_featured')->orderBy('sort_order')->limit(4)->get();
+        return Product::publiclyVisible()->with('coverMedia')->orderByDesc('is_featured')->orderBy('sort_order')->limit(4)->get();
     }
 
     /**
@@ -32,10 +32,10 @@ final class ProductService
         $visible = $tree->ids();
         $product = Product::publiclyVisible($tree)->with(['media', 'specifications'])->where('slug', $slug)->firstOrFail();
         $categories = $product->categories()->whereIntegerInRaw('categories.id', $visible)->get();
-        $products = $product->relatedProducts()->publiclyVisible($tree)->with('media')->orderBy('sort_order')->get();
+        $products = $product->relatedProducts()->publiclyVisible($tree)->with('coverMedia')->orderBy('sort_order')->get();
 
         $breadcrumbs = $tree->breadcrumbs($categories->first());
 
-        return ['breadcrumbs' => $breadcrumbs, 'product' => $product, 'categories' => $categories, 'products' => $products, 'title' => $product->meta_title ?: $product->name, 'description' => $product->meta_description ?: ($product->short_description ?: $product->name), 'content' => Page::sanitizeContent($product->description ?? '')];
+        return ['catalogGroups' => $tree->footerGroups(), 'breadcrumbs' => $breadcrumbs, 'product' => $product, 'categories' => $categories, 'products' => $products, 'title' => $product->meta_title ?: $product->name, 'description' => $product->meta_description ?: ($product->short_description ?: $product->name), 'content' => Page::sanitizeContent($product->description ?? '')];
     }
 }

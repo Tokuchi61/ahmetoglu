@@ -35,6 +35,8 @@ final class ProductListingService
 
         $breadcrumbs = $category === null ? [] : $categories->breadcrumbs($categories->find($category->parent_id));
 
-        return compact('roots', 'breadcrumbs', 'category', 'tree', 'products', 'title', 'description', 'search', 'sort', 'sorts', 'size', 'sizes', 'filters');
+        $catalogGroups = $categories->footerGroups();
+
+        return compact('catalogGroups', 'roots', 'breadcrumbs', 'category', 'tree', 'products', 'title', 'description', 'search', 'sort', 'sorts', 'size', 'sizes', 'filters');
     }
 }

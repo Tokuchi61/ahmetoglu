@@ -63,6 +63,9 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
     }
 
     function setZoom(active) {
+        if (active && large.src !== opener.href) {
+            large.src = opener.href;
+        }
         stage.classList.toggle('zoomed', active);
         zoom.setAttribute('aria-pressed', String(active));
         zoom.querySelector('span').textContent = active ? 'Uzaklaştır' : 'Yakınlaştır';
@@ -84,12 +87,17 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
         current = (index + total) % total;
         const selected = thumbs[current];
         if (selected) {
+            if (selected.dataset.srcset) {
+                main.srcset = selected.dataset.srcset;
+            } else {
+                main.removeAttribute('srcset');
+            }
             main.src = selected.href;
             main.alt = selected.querySelector('img').alt;
             opener.href = selected.dataset.full;
         }
         if (viewer.open) {
-            large.src = opener.href;
+            large.src = main.src;
             large.alt = main.alt;
             setZoom(false);
         }

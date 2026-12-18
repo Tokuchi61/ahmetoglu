@@ -12,7 +12,7 @@ final class CategoryService
     /** @return Collection<int,Category> */
     public function getRootCategories(): Collection
     {
-        return Category::where('is_active', true)->whereNull('parent_id')->with('media')->orderBy('sort_order')->limit(6)->get();
+        return Category::where('is_active', true)->whereNull('parent_id')->with('media')->orderBy('sort_order')->orderBy('name')->orderBy('id')->limit(6)->get();
     }
 
     /**

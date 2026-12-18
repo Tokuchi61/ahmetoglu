@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -58,6 +59,13 @@ class Product extends Model implements HasMedia
 
             return $text === '' ? null : Str::limit($text, 200, '…', preserveWords: true);
         });
+    }
+
+    public function coverMedia(): MorphOne
+    {
+        return $this->morphOne($this->getMediaModel(), 'model')
+            ->where('collection_name', 'gallery')
+            ->orderBy('order_column')->orderBy('id')->limit(1);
     }
 
     public function specifications(): HasMany

@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Http\Requests\StoreContactRequest;
-use App\Models\Category;
 use App\Models\Page;
 use App\Models\Permission;
 use App\Models\Product;
@@ -39,9 +38,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Permission::class, PermissionPolicy::class);
         Gate::policy(Page::class, PagePolicy::class);
         View::composer(['home.index', 'contact.index', 'page.show', 'product.index', 'product.show', 'category.show'], PublicSiteComposer::class);
-        View::composer('components.site.footer', function (\Illuminate\View\View $view): void {
-            $view->with('catalogGroups', Category::whereNull('parent_id')->where('is_active', true)->orderBy('sort_order')->orderBy('name')->limit(4)->get(['name', 'slug']));
-        });
         RateLimiter::for('contact', fn (Request $request): Limit => Limit::perMinute(3)
             ->by($request->ip())
             ->response(fn (Request $request, array $headers): Response => response()->view('contact.index', [

@@ -4,6 +4,25 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+## [0.5.0] - 2026-12-18
+
+### Eklenenler
+
+- Ürün galerisi ekran genişliğine ve piksel yoğunluğuna uygun görseli seçer. Slaytlar için mobil ve masaüstü WebP dönüşümleri eklendi.
+- Gerçek örnek dosyalarla medya dönüşümlerini, depolama sınırlarını, çoklu ürün kapaklarını ve eski slayt uyumluluğunu sınayan Pest kontrolleri eklendi.
+
+### Değiştirilenler
+
+- Yeni ürün görsellerinde en fazla iki ek ekran genişliği üretilir. Kategori görselleri küçük ve detay boyutlarıyla sınırlıdır. Mevcut medya kayıtları ve dosyaları korunur.
+- Büyük galeri önce detay boyutunu gösterir. Yakınlaştırma sırasında özgün dosyaya geçilir. Eski dönüşümleri bulunmayan slaytlarda yüklenen görsel kullanılmaya devam eder.
+- Slayt yüklemelerine mevcut 5 MB sınırına ek olarak 5000 × 5000 piksel sınırı getirildi.
+
+### İyileştirilenler
+
+- Ana sayfa, liste, ilgili ürünler ve teklif önizlemesinde yalnızca sıralamadaki ilk ürün görseli yüklenir. Ürün detayında tam galeri korunur.
+- Kategori ağacı yalnızca gereken Eloquent modellerini oluşturur. Katalog ve ana sayfada alt menü mevcut kategori verisini tekrar kullanır. Dinamik bağlantılar menü ve alt bölümdeki görünürlüklerine göre sorgulanır.
+- Kart özeti yalnızca bir kez hesaplanır. Kullanılmayan sabit ana görsel ön yüklemesi kaldırıldı.
+
 ## [0.4.0] - 2026-12-17
 
 ### Eklenenler

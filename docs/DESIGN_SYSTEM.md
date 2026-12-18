@@ -92,3 +92,9 @@ Masaüstünde sol menü açık, mobilde açılır bölüm olarak başlar. Ana ka
 Ziyaretçi sayfaları `resources/views` altında `home`, `product`, `category`, `page` ve `contact` dizinlerinden açılır. Sayfaya özgü bölümler ilgili alanın `partials` dizinindedir. Ürün ve kategori listesi aynı `product.partials.listing` görünümünü kullanır. Ana sayfadaki örnek kart ve gerçek ürün kartı ayrı bileşenlerdir.
 
 Ortak iskelet `components/layouts/app.blade.php` içindedir. Üst ve alt menüler `components/site`, genel arayüz öğeleri `components/ui`, tekrar kullanılan ürün öğeleri `components/product` altında bulunur. Bir görünümün adı değiştiğinde `PublicSiteComposer` kaydını, e-posta bağlantılarını ve iletişim formunun hata yanıtlarını kontrol edin.
+
+### Görsel teslimi
+
+Ürün kartları kapak küçük görselini, ana sayfadaki kategori kartları kategori küçük görselini kullanır. Ürün detayındaki ana görselde `srcset` ve `sizes` birlikte güncellenir. Küçük görseller gecikmeli yüklenir. Galeri penceresinde detay dönüşümü, yakınlaştırmada asıl görsel kullanılır. Dönüşüm bulunmadığında özgün görsel kullanılabilir.
+
+İlk slayt yüksek indirme önceliğine sahiptir. Sonraki slaytlar gecikmeli yüklenir. Yeni slaytlarda 640 piksele kadar mobil WebP, daha geniş ekranlarda masaüstü WebP seçilir. Siteye ait varsayılan pano görseli yalnızca gerektiğinde yüklenir.

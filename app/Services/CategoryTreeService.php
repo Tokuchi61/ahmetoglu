@@ -5,21 +5,25 @@ namespace App\Services;
 use App\Models\Category;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use stdClass;
 
 final class CategoryTreeService
 {
-    /** @var array<int, Category> */
+    /** @var array<int, stdClass> */
     private array $visible = [];
 
-    /** @var array<int, list<Category>> */
+    /** @var array<int, list<stdClass>> */
     private array $children = [];
+
+    /** @var array<int, Category> */
+    private array $models = [];
 
     public function __construct()
     {
         $groups = [];
         $categories = Category::where('is_active', true)
             ->orderBy('sort_order')->orderBy('name')->orderBy('id')
-            ->get(['id', 'parent_id', 'name', 'slug', 'description']);
+            ->toBase()->get(['id', 'parent_id', 'name', 'slug', 'description']);
         foreach ($categories as $item) {
             $groups[(int) $item->parent_id][] = $item;
         }
@@ -37,14 +41,18 @@ final class CategoryTreeService
 
     public function find(?int $id): ?Category
     {
-        return $this->visible[$id] ?? null;
+        if (! isset($this->visible[$id])) {
+            return null;
+        }
+
+        return $this->models[$id] ??= (new Category)->newFromBuilder((array) $this->visible[$id]);
     }
 
     public function bySlug(string $slug): ?Category
     {
         foreach ($this->visible as $item) {
             if ($item->slug === $slug) {
-                return $item;
+                return $this->find($item->id);
             }
         }
 
@@ -70,6 +78,12 @@ final class CategoryTreeService
         return $ids;
     }
 
+    /** @return Collection<int, stdClass> */
+    public function footerGroups(): Collection
+    {
+        return collect(array_slice($this->children[0] ?? [], 0, 4));
+    }
+
     public function roots(?Category $selected, int $page): LengthAwarePaginator
     {
         $roots = $this->children[0] ?? [];
@@ -77,13 +91,14 @@ final class CategoryTreeService
         while ($selected?->parent_id !== null) {
             $selected = $this->find($selected->parent_id);
         }
-        if ($page < 1 && $selected !== null) {
-            $page = intdiv(array_search($selected, $roots, true), $size) + 1;
+        $root = $selected ? $this->visible[$selected->id] : null;
+        if ($page < 1 && $root !== null) {
+            $page = intdiv(array_search($root, $roots, true), $size) + 1;
         }
         $page = max(1, min($page, (int) ceil(count($roots) / $size)));
         $items = array_slice($roots, ($page - 1) * $size, $size);
-        if ($selected !== null && ! in_array($selected, $items, true)) {
-            array_unshift($items, $selected);
+        if ($root !== null && ! in_array($root, $items, true)) {
+            array_unshift($items, $root);
         }
 
         return new LengthAwarePaginator($items, count($roots), $size, $page, [
@@ -91,7 +106,7 @@ final class CategoryTreeService
         ]);
     }
 
-    /** @return Collection<int, list<Category>> */
+    /** @return Collection<int, list<stdClass>> */
     public function navigation(?Category $selected, LengthAwarePaginator $roots): Collection
     {
         $levels = [0 => $roots->items()];

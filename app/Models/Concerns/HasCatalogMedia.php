@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Media\ProductImageWidths;
 use App\Models\Product;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -27,12 +28,22 @@ trait HasCatalogMedia
 
     public function registerMediaConversions(?Media $media = null): void
     {
-        $this->addMediaConversion('thumb')->fit(Fit::Max, 480, 480)->format('webp')->quality(85)->nonOptimized()->nonQueued();
-        $this->addMediaConversion('detail')->fit(Fit::Max, 1400, 1100)->format('webp')->quality(85)->withResponsiveImages()->nonOptimized()->nonQueued();
+        $product = $this instanceof Product;
+        $size = $product ? 480 : 360;
+        $this->addMediaConversion('thumb')->fit(Fit::Max, $size, $size)->format('webp')->quality(80)->nonOptimized()->nonQueued();
+        $detail = $this->addMediaConversion('detail')->fit(Fit::Max, $product ? 1400 : 960, $product ? 1100 : 960)
+            ->format('webp')->quality(82)->nonOptimized()->nonQueued();
+        if ($product) {
+            $detail->withResponsiveImages()->withWidthCalculator(new ProductImageWidths);
+        }
     }
 
     public function coverUrl(string $conversion = 'detail'): ?string
     {
+        if ($this instanceof Product && $this->relationLoaded('coverMedia')) {
+            return $this->coverMedia?->getAvailableUrl([$conversion]);
+        }
+
         return $this->getFirstMedia($this instanceof Product ? 'gallery' : 'cover')?->getAvailableUrl([$conversion]);
     }
 }

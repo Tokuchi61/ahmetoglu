@@ -17,8 +17,9 @@
             <span class="mb-2 text-xs font-semibold tracking-wide text-slate-500">{{ $product->product_code }}</span>
         @endif
         <span class="text-lg leading-6 font-semibold tracking-tight group-hover:text-electric">{{ $product->name }}</span>
-        @if(filled($product->short_description))
-            <span class="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{{ $product->short_description }}</span>
+        @php($summary = $product->short_description)
+        @if(filled($summary))
+            <span class="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{{ $summary }}</span>
         @endif
         <span class="mt-auto pt-5">
             <span class="flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-sm font-semibold text-electric">

@@ -3,6 +3,7 @@
 namespace App\View\Composers;
 
 use App\Http\Requests\StoreContactRequest;
+use App\Models\Category;
 use App\Models\Page;
 use App\Rules\GoogleMapsEmbed;
 use App\Settings\BrandingSettings;
@@ -10,6 +11,7 @@ use App\Settings\ContactSettings;
 use App\Settings\GeneralSettings;
 use App\Settings\SeoSettings;
 use App\Settings\SocialMediaSettings;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
 class PublicSiteComposer
@@ -40,12 +42,16 @@ class PublicSiteComposer
         $title = ($seo->meta_title ?: $general->site_name.' | Elektrik Malzemeleri').($seo->title_suffix ? ' '.$seo->title_suffix : '');
         $description = $seo->meta_description ?: ($general->company_description ?: 'Ahmetoğlu ile kablo, şalt, aydınlatma ve elektrik tesisat malzemelerini keşfedin. Projeniz için ihtiyacınız olan çözümleri birlikte değerlendirelim.');
 
-        $publishedPages = Page::query()->where('is_active', true)->orderBy('title')->get(['title', 'slug', 'show_in_menu', 'show_in_footer']);
+        $catalogGroups = $view->getData()['catalogGroups'] ?? Category::whereNull('parent_id')
+            ->where('is_active', true)->orderBy('sort_order')->orderBy('name')->orderBy('id')->limit(4)->get(['name', 'slug']);
+        $publishedPages = Page::query()->where('is_active', true)
+            ->where(fn (Builder $query): Builder => $query->where('show_in_menu', true)->orWhere('show_in_footer', true))
+            ->orderBy('title')->get(['title', 'slug', 'show_in_menu', 'show_in_footer']);
         $navigationPages = $publishedPages->where('show_in_menu', true);
         $footerPages = $publishedPages->where('show_in_footer', true);
         $formToken = $view->name() === 'contact.index' ? StoreContactRequest::issueToken() : null;
         $view->with('formToken', $formToken);
-        $defaults = compact('general', 'branding', 'contact', 'seo', 'socialLinks', 'phone', 'alternativePhone', 'whatsappUrl', 'email', 'mapEmbed', 'title', 'description', 'navigationPages', 'footerPages');
+        $defaults = compact('catalogGroups', 'general', 'branding', 'contact', 'seo', 'socialLinks', 'phone', 'alternativePhone', 'whatsappUrl', 'email', 'mapEmbed', 'title', 'description', 'navigationPages', 'footerPages');
         $view->with([...$defaults, ...$view->getData()]);
     }
 

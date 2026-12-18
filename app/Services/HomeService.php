@@ -18,7 +18,9 @@ final class HomeService
             $categories = $this->categories->getRootCategories();
             $products = $this->products->getFeaturedProducts();
 
-            return compact('slides', 'categories', 'products');
+            $catalogGroups = $categories->take(4);
+
+            return compact('catalogGroups', 'slides', 'categories', 'products');
         }
         $categories = [
             ['name' => 'Kablo ve İletkenler', 'description' => 'Enerjinin her noktaya güvenle ulaşması için.', 'type' => 'cable'],

@@ -23,8 +23,9 @@ final class SlideForm
             ]),
             Section::make('Arka plan')->schema([
                 SpatieMediaLibraryFileUpload::make('background')->label('Görsel')->collection('background')->disk('public')
-                    ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(5120)
-                    ->helperText('Yatay 16:9 görsel önerilir. JPG, PNG veya WebP, en fazla 5 MB. Görsel yüklenmezse elektrik panosu kullanılır.'),
+                    ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(5120)->rules(['image', 'dimensions:max_width=5000,max_height=5000'])
+                    ->validationMessages(['dimensions' => 'Görsel en fazla 5000 × 5000 piksel olabilir.'])
+                    ->helperText('Yatay 16:9 görsel önerilir. JPG, PNG veya WebP, en fazla 5 MB ve 5000 × 5000 piksel. Görsel yüklenmezse elektrik panosu kullanılır.'),
                 TextInput::make('image_alt')->label('Görsel açıklaması')->maxLength(255),
             ]),
             Section::make('İsteğe bağlı düğmeler')->description('Site içi yol (/urunler), bölüm (#iletisim) veya https:// ile başlayan adres girin.')->columns(2)->schema([

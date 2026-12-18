@@ -7,8 +7,8 @@
         <div class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6 lg:gap-4">
             @foreach($categories as $category)
                 <a href="{{ is_array($category) ? '#urunler' : route('category.show', $category->slug) }}" class="group min-w-0 wrap-anywhere flex flex-col items-center rounded-lg border border-slate-200 bg-white px-3 pt-4 pb-5 text-center transition-colors hover:border-electric hover:bg-blue-50/40">
-                    @if(!is_array($category) && $category->coverUrl())
-                        <img src="{{ $category->coverUrl() }}" alt="" width="220" height="176" loading="lazy" class="aspect-[5/4] w-full max-w-44 object-contain" />
+                    @if(!is_array($category) && ($cover = $category->coverUrl('thumb')))
+                        <img src="{{ $cover }}" alt="" width="220" height="176" loading="lazy" class="aspect-[5/4] w-full max-w-44 object-contain" />
                     @elseif(is_array($category))
                     <x-product.art :type="$category['type']" :uid="'category-'.$loop->index" class="aspect-[5/4] w-full max-w-44" />
                     @endif

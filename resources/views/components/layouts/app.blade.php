@@ -1,4 +1,4 @@
-@props(['general', 'branding', 'seo', 'title', 'description', 'navigationPages', 'footerPages', 'contact', 'phone', 'email', 'socialLinks'])
+@props(['general', 'branding', 'seo', 'title', 'description', 'navigationPages', 'footerPages', 'catalogGroups', 'contact', 'phone', 'email', 'socialLinks'])
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -29,13 +29,12 @@
     @if($seo->bing_verification_code)
         <meta name="msvalidate.01" content="{{ $seo->bing_verification_code }}" />
     @endif
-    @if(request()->routeIs('home'))<link rel="preload" as="image" href="{{ asset('images/home/electrical-panel.webp') }}" fetchpriority="high" />@endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="font-sans antialiased">
     <a href="#ana-icerik" class="fixed top-3 left-3 z-100 -translate-y-24 rounded-md bg-white px-5 py-3 font-semibold text-electric shadow-lg focus:translate-y-0">Ana içeriğe geç</a>
     <x-site.header :general="$general" :branding="$branding" :navigation-pages="$navigationPages" />
     {{ $slot }}
-    <x-site.footer :general="$general" :branding="$branding" :contact="$contact" :phone="$phone" :email="$email" :social-links="$socialLinks" :navigation-pages="$footerPages" />
+    <x-site.footer :general="$general" :branding="$branding" :contact="$contact" :phone="$phone" :email="$email" :social-links="$socialLinks" :navigation-pages="$footerPages" :catalog-groups="$catalogGroups" />
 </body>
 </html>

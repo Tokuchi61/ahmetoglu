@@ -293,6 +293,44 @@ Aynı yerel test paketinde 5.000 ürün ve 300 kategori kullanıldı. 0.3.0 ve 0
 
 12 kartlı hiyerarşik listede medyan aynı kaldı. HTML 41.995 bayttan 41.350 bayta indi. 48 kartlı yoğun galeride yaklaşık ek tepe bellek 2,44 MiB’dan 2,46 MiB’a çıktı. Düz 48 kartta ve 410. sayfada p95 yükseldi. 410. sayfanın yeni tur p95 değerleri 55,1 / 59,4 / 43,7 ms oldu. Tek başına bu sonuçlar değişimin nedenini belirlemeye yetmez. Testler ağ, gerçek görsel indirme, tarayıcı çizimi veya eş zamanlı ziyaretçi yükünü ölçmez.
 
+### Medya ve servis performansı
+
+Yeni ürün görselleri için 480 piksel küçük görsel ve 1400 × 1100 sınırında detay WebP üretilir. Detaydan kaynak genişliğini aşmadan 640 ve 1200 piksel hedefli en fazla iki ek boyut alınır. Kategori küçük ve detay dönüşümlerinin uzun kenar sınırları 360 ve 960 pikseldir. Yeni slaytların mobil ve masaüstü WebP sınırları 768 ve 1920 pikseldir. Slayt yüklemesinde en fazla 5 MB ve 5000 × 5000 piksel kabul edilir.
+
+Mevcut medya dosyaları otomatik olarak silinmez veya yeniden oluşturulmaz. Eski galeri varyantları kullanılabilir. Dönüşümsüz slaytta özgün dosya gösterilir. Dağıtımda ön yüzü `npm run build` ile derleyin ve varsa yapılandırma ve görünüm önbelleklerini yenileyin. Redis, yeni paket veya şema değişikliği gerekmez.
+
+#### 18 Aralık 2026 · 0.4.0 ile karşılaştırma
+
+5.000 ürün, 300 kategori ve aynı on senaryo kullanıldı. Her sürümde senaryo başına 100 isteklik üç turun p50 ve p95 değerlerinin medyanları aşağıda milisaniye cinsinden gösterilmiştir. 0.4.0 için bir önceki tabloda kayıtlı üç tur esas alındı. Değişiklik öncesindeki ilave 1.000 istekli kontrolde hiyerarşik liste 43,5 ms, yoğun galeri 61,5 ms medyan verdi. Ağ ve gerçek tarayıcı indirmeleri bu testlere dahil değildir.
+
+| Senaryo | Önce p50 | Sonra p50 | Önce p95 | Sonra p95 | SQL önce → sonra |
+|---|---:|---:|---:|---:|---:|
+| Düz, 12 kart | 44,6 | 38,1 | 48,2 | 39,7 | 6 → 5 |
+| Düz, 48 kart | 68,1 | 58,3 | 85,0 | 59,8 | 6 → 5 |
+| Ağaç, 12 kart | 41,9 | 36,3 | 44,8 | 37,3 | 6 → 5 |
+| Ağaç, 48 kart | 65,0 | 56,5 | 68,7 | 58,8 | 6 → 5 |
+| 410. sayfa | 42,5 | 36,8 | 55,1 | 38,2 | 6 → 5 |
+| İlk ana kategori | 26,0 | 20,3 | 29,0 | 21,4 | 6 → 5 |
+| Sonuçsuz arama | 22,0 | 17,2 | 24,6 | 17,6 | 4 → 3 |
+| Ürün detayı | 17,0 | 11,6 | 19,7 | 12,3 | 8 → 7 |
+| Galeri, 12 kart | 34,6 | 26,6 | 42,7 | 27,9 | 6 → 5 |
+| Galeri, 48 kart | 62,7 | 47,8 | 67,2 | 49,0 | 6 → 5 |
+
+48 kartlı yoğun galeride istek başına ek tepe bellek 2,46 MiB’dan 0,98 MiB’a düştü. Yeni sürümde üç tur medyanı 47,8 / 57,9 / 47,7 ms olarak ölçüldü. Sorgu süreleri turlar arasında değişti. Hiyerarşik listenin HTML boyutu 41.350 bayttan 41.442 bayta çıktı. Kategori ağacı, üst menü ve alt bölüm verileri istek içinde tekrar kullanılır. Kalıcı sayfa önbelleği yoktur.
+
+#### Dosya üretimi
+
+İzole test disklerinde iki örnek ürün görseli ve bir kategori kapağı için orijinaller dahil 26 dosya ve 1.330.776 bayt yerine 13 dosya ve 733.396 bayt üretildi. Üç denemenin ortanca işleme süresi 6.276,2 ms’den 2.010,9 ms’ye indi. Ölçüm slaytları veya mevcut disk içeriğini kapsamaz. Yeni profili ayrılmış test veritabanıyla ölçmek için PowerShell komutları aşağıdadır.
+
+```powershell
+$env:MEDIA_BENCHMARK = '1'
+try {
+    php vendor/bin/pest tests/Feature/MediaPerformanceTest.php --compact
+} finally {
+    Remove-Item Env:MEDIA_BENCHMARK
+}
+```
+
 ## Geliştirme kuralları
 
 Her geliştirme görevinden önce `VERSION`, `CHANGELOG.md`, varsa `docs/ROADMAP.md`, ilgili proje kuralları ve Laravel Boost yönergeleri okunur; Git durumu ve değişiklik kapsamı incelenir.
