@@ -123,12 +123,27 @@ class Product extends Model implements HasMedia
         });
     }
 
-    public function scopePubliclyVisible(Builder $query, ?CategoryTreeService $tree = null, ?int $branch = null): Builder
+    public function scopePubliclyVisible(Builder $query, ?CategoryTreeService $tree = null, ?int $branch = null, bool $materializeIds = false, bool $orderedScan = false): Builder
     {
         $ids = ($tree ?? app(CategoryTreeService::class))->ids($branch);
 
-        return $query->where('products.is_active', true)
-            ->whereIn('products.id', DB::table('category_product')
-                ->select('product_id')->whereIntegerInRaw('category_id', $ids));
+        $links = DB::table('category_product')
+            ->select('product_id')->whereIntegerInRaw('category_id', $ids);
+
+        $query->where('products.is_active', true);
+
+        if ($orderedScan) {
+            return $query->where(
+                $links->select(DB::raw('1'))->whereColumn('product_id', 'products.id')->limit(1),
+                '=',
+                1
+            );
+        }
+
+        if ($materializeIds) {
+            $links = DB::query()->fromSub($links->distinct(), 'visible_products')->select('product_id');
+        }
+
+        return $query->whereIn('products.id', $links);
     }
 }

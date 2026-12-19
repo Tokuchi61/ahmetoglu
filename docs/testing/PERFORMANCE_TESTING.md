@@ -5,3 +5,11 @@
 3. Yalnızca bu ortamda php artisan migrate --no-interaction ve BENCH_SIZE=large ile php artisan db:seed --class=PerformanceSeeder --no-interaction çalıştırın. Dolu tablolar reddedilir. small, medium ve large sırasıyla 1.000, 5.000 ve 10.000 ürün oluşturur. Büyük profil 500 kategori, 100.000 özellik, 30.000 dosyasız medya kaydı, 500 sayfa ve 100 sentetik kullanıcı içerir.
 4. Yeni bir süreçte pwsh -NoProfile -File tests/Performance/Run-Local.ps1 -ProfileName stress çalıştırın. Laragon yolu farklıysa -NginxDirectory verin. 18761–18765 yerel portları boş olmalı. Betik yalnızca geçici ölçüm sunucusuna GET gönderir. Sütunlar istemci, istek, hata, ortalama, p50, p95, p99, başlık medyanı ve istek/sn şeklindedir. Üç hata veya 3 saniyeyi aşan aşama p95 değeri durdurma sebebidir.
 5. smoke, normal, spike, soak ve breakpoint kısa yerel profillerdir. k6 sürelerini taklit etmez. Performans veritabanı yeniden kullanım için korunur. Üretime taşımayın.
+
+## Ek katalog ölçümleri
+
+- Standart 5.000 ürün için CATALOG_SAMPLES=100, CATALOG_EXPLAIN=1 kullanın. Ayrı PowerShell sürecinde CATALOG_LARGE=1 ve CATALOG_SAMPLES=10 ile aynı Pest senaryosunu 50.000 üründe çalıştırın. Bu büyük profilde yalnızca katalog ölçülür.
+- HTTP ve Chrome için önce yerel ölçüm veritabanına indeks migration dosyasını uygulayın. Başlangıç ölçümünü eski sürüm ve eski şema üzerinde, sonuç ölçümünü yeni sürüm ve yeni şema üzerinde alın. Aynı anda yalnızca bir ölçüm çalıştırın.
+- pwsh -NoProfile -File tests/Performance/Run-Local.ps1 -ProfileName capacity komutu 4, 20, 50, 100 ve tekrar 4 istemciyle çalışır. 50 ve 100 aşamalarında 360’ar, diğerlerinde 54’er istek gönderilir. Bu profil için p95 kesme sınırı 8 saniye, istek zaman aşımı 12 saniyedir. Diğer profillerin sınırları korunur.
+- pwsh -NoProfile -File tests/Performance/Run-Local.ps1 -ProfileName browser komutu Windows üzerinde standart Program Files dizinindeki Chrome'u geçici profille çalıştırır. Ölçüm doğrudan yerel sunucuda yapılır. Dış ağ ve CPU kısıtlaması simüle edilmez. İlk görsel, yatay taşma, HTTP kaynak hataları ve tarayıcı zamanlamaları kontrol edilir.
+- Deneme ortamı Vite üretim dosyalarını ve örnek görseli yerel diskte sunar. Önce npm run build çalıştırın. Bu ayarlar yalnızca ölçüm sunucusu içindir.

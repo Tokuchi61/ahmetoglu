@@ -11,11 +11,12 @@ uses(RefreshDatabase::class);
 test('katalog performans senaryoları', function () {
     config(['app.debug' => false]);
     $samples = max(1, min(500, (int) getenv('CATALOG_SAMPLES')));
+    $productCount = getenv('CATALOG_LARGE') === '1' ? 50000 : 5000;
     $categories = [];
     for ($i = 1; $i <= 300; $i++) {
         $categories[] = DB::table('categories')->insertGetId(['name' => "Grup $i", 'slug' => "grup-$i", 'is_active' => true]);
     }
-    foreach (array_chunk(range(1, 5000), 250) as $positions) {
+    foreach (array_chunk(range(1, $productCount), 250) as $positions) {
         $products = $links = $images = [];
         foreach ($positions as $i) {
             $products[] = ['name' => "Kablo $i", 'slug' => "item-$i", 'product_code' => "PK-$i", 'is_active' => true, 'sort_order' => $i, 'short_description' => str_repeat('test ', 18)];
@@ -24,7 +25,7 @@ test('katalog performans senaryoları', function () {
         $ids = DB::table('products')->whereIn('sort_order', $positions)->pluck('id', 'sort_order');
         foreach ($ids as $position => $id) {
             $links[] = ['product_id' => $id, 'category_id' => $categories[($position - 1) % 300]];
-            if ($position <= 60 || $position > 4800) {
+            if ($position <= 60 || $position > $productCount - 200) {
                 foreach ([1, 2] as $order) {
                     $images[] = [
                         'model_type' => Product::class, 'model_id' => $id, 'collection_name' => 'gallery',
@@ -87,7 +88,7 @@ test('katalog performans senaryoları', function () {
                         fprintf(STDERR, "%.2f ms %s\n", $query['time'], substr($query['query'], 0, 160));
                     }
                 }
-                if ($i === 0 && $scenario === 'Ağaç' && $path === '/urunler' && getenv('CATALOG_EXPLAIN') === '1') {
+                if ($i === 0 && $path === '/urunler' && getenv('CATALOG_EXPLAIN') === '1') {
                     foreach ($queries as $query) {
                         if (str_contains($query['query'], 'from `products`')) {
                             $plan = DB::select('EXPLAIN '.$query['query'], $query['bindings']);
@@ -107,7 +108,7 @@ test('katalog performans senaryoları', function () {
             $bytes = strlen($response->getContent());
             if ($path === '/urunler') {
                 expect($bytes)->toBeLessThan(65000);
-                $response->assertViewHas('products', fn ($list): bool => $list->total() === 5000);
+                $response->assertViewHas('products', fn ($list): bool => $list->total() === $productCount);
             }
             if ($samples > 1) {
                 sort($times);
@@ -119,7 +120,7 @@ test('katalog performans senaryoları', function () {
         }
     }
 
-    if (getenv('TECHNICAL_SEO_BENCHMARK') === '1') {
+    if ($productCount === 5000 && getenv('TECHNICAL_SEO_BENCHMARK') === '1') {
         app(SeoSettings::class)->fill(['indexing_enabled' => true])->save();
         foreach (['Harita', 'Denetim'] as $operation) {
             DB::flushQueryLog();

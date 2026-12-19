@@ -99,6 +99,6 @@ Ortak iskelet `components/layouts/app.blade.php` içindedir. Üst ve alt menüle
 
 ### Görsel teslimi
 
-Ürün kartları kapak küçük görselini, ana sayfadaki kategori kartları kategori küçük görselini kullanır. Ürün detayındaki ana görselde `srcset` ve `sizes` birlikte güncellenir. Küçük görseller gecikmeli yüklenir. Galeri penceresinde detay dönüşümü, yakınlaştırmada asıl görsel kullanılır. Dönüşüm bulunmadığında özgün görsel kullanılabilir.
+Ürün kartları kapak küçük görselini, ana sayfadaki kategori kartları kategori küçük görselini kullanır. Ürün detayındaki ana görselde `srcset` ve `sizes` birlikte güncellenir. Ürün ve kategori listelerinde yalnızca ilk kartın görseli yüksek öncelikli yüklenir. Sonraki kartlar ve galeri küçük görselleri gecikmeli yüklenir. Galeri penceresinde detay dönüşümü, yakınlaştırmada asıl görsel kullanılır. Dönüşüm bulunmadığında özgün görsel kullanılabilir.
 
 İlk slayt yüksek indirme önceliğine sahiptir. Sonraki slaytlar gecikmeli yüklenir. Yeni slaytlarda 640 piksele kadar mobil WebP, daha geniş ekranlarda masaüstü WebP seçilir. Siteye ait varsayılan pano görseli yalnızca gerektiğinde yüklenir.

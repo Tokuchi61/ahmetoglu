@@ -1,8 +1,8 @@
-@props(['product', 'branding'])
+@props(['product', 'branding', 'priority' => false])
 <a href="{{ route('product.show', $product->slug) }}" class="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white wrap-anywhere transition hover:border-electric/50 hover:shadow-md focus-visible:border-electric">
     <div class="relative grid aspect-[5/4] place-items-center overflow-hidden border-b border-slate-100 bg-mist">
         @if($image = $product->coverUrl('thumb') ?: $branding->imageUrl('default_product_image'))
-            <img src="{{ $image }}" alt="" width="480" height="384" loading="lazy" class="absolute inset-0 size-full object-contain transition-transform duration-300 motion-safe:group-hover:scale-105">
+            <img src="{{ $image }}" alt="" width="480" height="384" @if($priority) loading="eager" fetchpriority="high" @else loading="lazy" @endif class="absolute inset-0 size-full object-contain transition-transform duration-300 motion-safe:group-hover:scale-105">
         @else
             <x-ui.icon name="box" class="size-14 text-slate-400" />
         @endif

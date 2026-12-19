@@ -16,7 +16,7 @@
         @else
             <div class="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
                 @foreach($products as $item)
-                    <x-product.card :product="$item" :branding="$branding" />
+                    <x-product.card :product="$item" :branding="$branding" :priority="$loop->first" />
                 @endforeach
             </div>
             {{ $products->onEachSide(1)->links('components.ui.pagination') }}

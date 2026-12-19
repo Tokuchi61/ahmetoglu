@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('smoke','normal','stress','spike','soak','breakpoint')]
+    [ValidateSet('browser','capacity','smoke','normal','stress','spike','soak','breakpoint')]
     [string]$ProfileName='stress',
     [string]$NginxDirectory='C:/laragon/bin/nginx/nginx-1.28.2'
 )
@@ -30,9 +30,14 @@ $ng=$NginxDirectory; $path=$base.Replace('\','/'); $public="$($root.Replace('\',
 @"
 worker_processes 1;
 pid logs/audit.pid;
-events { worker_connections 256; }
-http { access_log off; upstream bench { server 127.0.0.1:18762; server 127.0.0.1:18763; server 127.0.0.1:18764; server 127.0.0.1:18765; }
-server { listen 127.0.0.1:18761; root "$public"; location / {
+events { worker_connections 1024; }
+http { include "$ng/conf/mime.types"; access_log off; upstream bench { server 127.0.0.1:18762; server 127.0.0.1:18763; server 127.0.0.1:18764; server 127.0.0.1:18765; }
+server { listen 127.0.0.1:18761; root "$public";
+location = /favicon.ico { try_files `$uri =204; }
+location ^~ /build/ { try_files `$uri =404; }
+location ^~ /images/ { try_files `$uri =404; }
+location ^~ /storage/images/product/ { rewrite ^ /images/home/catalog-sample.webp last; }
+location / {
 limit_except GET { deny all; }
 include "$ng/conf/fastcgi_params";
 fastcgi_param SCRIPT_FILENAME "$public/index.php";
@@ -51,7 +56,11 @@ try {
 $web=Start-Process "$ng/nginx.exe" -ArgumentList "-p $path/ -c bench.conf" -WindowStyle Hidden -PassThru
 Start-Sleep -Seconds 2
 if ($web.HasExited -or ($children | Where-Object HasExited)) { throw 'Yerel ölçüm sunucusu başlatılamadı.' }
-node tests/Performance/load.mjs $ProfileName 2>&1 | Tee-Object -FilePath "$base/latest.log"
+if ($ProfileName -eq 'browser') {
+    node tests/Performance/browser.mjs
+} else {
+    node tests/Performance/load.mjs $ProfileName 2>&1 | Tee-Object -FilePath "$base/latest.log"
+}
 if ($LASTEXITCODE -ne 0) { throw "Yük ölçümü durduruldu." }
 $children|Select-Object Id,CPU,WorkingSet
 } finally {

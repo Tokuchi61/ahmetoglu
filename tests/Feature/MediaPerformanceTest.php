@@ -55,7 +55,9 @@ test('liste birden fazla ürünün yalnızca ilk görselini yükler ve detay tü
             $product->addMedia(public_path('images/home/'.$file))->preservingOriginal()->toMediaCollection('gallery');
         }
     }
-    $list = $this->get('/urunler')->assertOk()->viewData('products');
+    $response = $this->get('/urunler')->assertOk();
+    expect(substr_count($response->getContent(), 'loading="eager" fetchpriority="high"'))->toBe(1);
+    $list = $response->viewData('products');
     expect($list->total())->toBe(3);
     foreach ($list as $item) {
         expect($item->relationLoaded('media'))->toBeFalse()

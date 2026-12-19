@@ -9,22 +9,25 @@ const paths = [
 ]
 const host = 'http://127.0.0.1:18761'
 const profiles = {
+    capacity: [4, 20, 50, 100, 4],
     smoke: [1], normal: [1, 5, 10, 5, 1], stress: [1, 4, 10, 20, 4, 1],
     spike: [1, 20, 1], soak: Array(30).fill(5), breakpoint: [1, 5, 10, 15, 20, 25, 1]
 }
-const stages = profiles[process.argv[2] || 'stress']
+const profile = process.argv[2] || 'stress'
+const stages = profiles[profile]
 const probe = await fetch(host + '/urun/item-1', {redirect:'error'})
 if (probe.headers.get('x-audit') !== 'isolated' || !(await probe.text()).includes('Kablo 1')) throw Error('Ölçüm ortamı doğrulanamadı')
 for (const users of stages) {
+    const requests = profile === 'capacity' && users >= 50 ? 360 : 54
     const times = [], first = []
     let failed = 0, sent = 0
     const start = performance.now()
     await Promise.all(Array.from({length:users}, async () => {
-        while (sent < 54 && failed < 3) {
+        while (sent < requests && failed < 3) {
             const [path, text] = paths[sent++ % paths.length]
             const at = performance.now()
             try {
-                const response = await fetch(host + path, {signal:AbortSignal.timeout(5000),redirect:'error'})
+                const response = await fetch(host + path, {signal:AbortSignal.timeout(profile === 'capacity' ? 12000 : 5000),redirect:'error'})
                 first.push(performance.now()-at)
                 const html = await response.text()
                 if (!response.ok || !html.includes(text)) {
@@ -41,5 +44,5 @@ for (const users of stages) {
     console.log(users, times.length, failed, (times.reduce((a,b)=>a+b,0)/times.length).toFixed(1),
         percentile(times,.5), percentile(times,.95), percentile(times,.99), percentile(first,.5), (times.length/seconds).toFixed(1))
     if (failed) process.exitCode = 1
-    if (failed >= 3 || Number(percentile(times,.95)) > 3000) { process.exitCode=1; break }
+    if (failed >= 3 || Number(percentile(times,.95)) > (profile === 'capacity' ? 8000 : 3000)) { process.exitCode=1; break }
 }

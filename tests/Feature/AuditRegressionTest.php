@@ -49,3 +49,28 @@ test('medya raporu dosyaları silmeden kayıtsız klasörü ve eksik asıl dosya
     $this->artisan('catalog:media-report')->expectsOutputToContain('Eksik asıl dosya')->expectsOutputToContain('Kayıtsız medya klasörü')->expectsOutputToContain('Bulgu sayısı · 2')->assertSuccessful();
     $disk->assertExists('999/999/demo.jpg');
 });
+
+test('indeks sırası ve toplam, çakışan kategorilerde aynı ürün kümesini gösterir', function () {
+    $categories = Category::factory()->count(2)->create(['is_active' => true]);
+    $items = Product::factory()->count(16)->create(['is_active' => true, 'sort_order' => 5, 'is_featured' => false]);
+    foreach ($categories as $category) {
+        $category->products()->attach($items);
+    }
+
+    $items[15]->update(['is_featured' => true, 'sort_order' => 100]);
+    $items[14]->update(['sort_order' => 1]);
+    $items[13]->update(['is_active' => false]);
+    $items[12]->delete();
+    Product::factory()->create(['is_active' => true, 'is_featured' => true]);
+
+    $first = $this->get('/urunler')->assertOk()->viewData('products');
+    $second = $this->get('/urunler?page=2')->assertOk()->viewData('products');
+    expect($first->total())->toBe(14)->and($second->total())->toBe(14)
+        ->and([...$first->pluck('id'), ...$second->pluck('id')])
+        ->toBe([$items[15]->id, $items[14]->id, ...$items->take(12)->modelKeys()]);
+
+    $categories[0]->update(['is_active' => false]);
+    expect($this->get('/urunler?sort=az')->viewData('products')->total())->toBe(14);
+    $categories[1]->delete();
+    expect($this->get('/urunler')->viewData('products')->total())->toBe(0);
+});

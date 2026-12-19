@@ -6,10 +6,12 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Katalog sıralaması için geri alınabilir bileşik indeks, 50.000 ürünlü ölçek kontrolü, yerel Chrome ölçümü ve 50–100 istemcili kapasite profili eklendi.
 - Katalog için salt okunur medya raporu, ayrı ölçüm verisi üreticisi, yerel yük testi ve sorgu sayısı kontrolleri eklendi.
 
 ### İyileştirilenler
 
+- Genel listede toplam hesabı ve sıralı ürün seçimi ayrıldı. İlk ürün kartının görseline yükleme önceliği verildi. Çok kategorili ürünler ve sayfa sınırları için test eklendi.
 - Site haritası için yalnızca gerekli sütunlar ham satırlar halinde okunur. Kategori ağacı ve ürün kartlarında gereksiz veri aktarımı azaltıldı.
 - İlgili ürün seçimi arama sırasında sınırlı sayıda sonuç getirir. Katalog ölçümlerine p99, ortalama ve isteğe bağlı EXPLAIN eklendi.
 
