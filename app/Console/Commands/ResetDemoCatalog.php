@@ -40,7 +40,8 @@ class ResetDemoCatalog extends Command
 
             return self::FAILURE;
         }
-        if (ProductTransfer::query()->whereIn('status', ['pending', 'running'])->exists()) {
+        if (ProductTransfer::query()->whereIn('status', ['pending', 'running'])->exists()
+            || DB::table('product_transfer_media')->whereIn('status', ['pending', 'running'])->exists()) {
             $this->error('Önce devam eden ürün aktarımlarını tamamlayın.');
 
             return self::FAILURE;

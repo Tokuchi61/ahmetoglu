@@ -43,6 +43,10 @@ class DataBackupService
         $transactionLevel = DB::transactionLevel();
 
         try {
+            if (DB::table('product_transfers')->where('direction', 'import')->whereIn('status', ['pending', 'running'])->exists()
+                || DB::table('product_transfer_media')->whereIn('status', ['pending', 'running'])->exists()) {
+                throw ValidationException::withMessages(['scopes' => 'İçe aktarma veya görsel dönüşümleri sürüyor. Yedeklemeyi işlem tamamlandıktan sonra başlatın.']);
+            }
             $inventory = app(BackupInventoryService::class);
             if ($transactionLevel === 0 && in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
                 DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');

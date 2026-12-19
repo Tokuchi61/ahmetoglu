@@ -6,7 +6,6 @@ use App\Jobs\ProcessProductTransfer;
 use App\Models\Product;
 use App\Models\ProductTransfer;
 use App\Models\User;
-use DomainException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
@@ -16,13 +15,12 @@ use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 use RuntimeException;
 use Throwable;
-use ZipArchive;
 
 class ProductTransferService
 {
     public const FORMATS = ['xlsx' => 'Excel (.xlsx)', 'csv' => 'CSV (.csv)'];
 
-    public const MAX_FILE_KILOBYTES = 10240;
+    public const MAX_FILE_KILOBYTES = ProductTransfer::MAX_FILE_KILOBYTES;
 
     /** @return array<string, string> */
     public function files(string $directory): array
@@ -124,18 +122,7 @@ class ProductTransferService
 
     public function import(ProductTransfer $transfer): void
     {
-        $path = Storage::disk('local')->path($transfer->path);
-        if (! is_file($path) || filesize($path) > self::MAX_FILE_KILOBYTES * 1024) {
-            throw new DomainException('İçe aktarma dosyası bulunamadı veya 10 MB sınırını aşıyor.');
-        }
-
-        if ($transfer->format === 'xlsx') {
-            $this->validateWorkbook($path);
-        }
-
-        $import = new ProductSpreadsheetImport($transfer);
-        Excel::import($import, $transfer->path, 'local', $transfer->format === 'csv' ? 'Csv' : 'Xlsx');
-        $import->saveProgress();
+        app(ProductImportPipeline::class)->advance($transfer);
     }
 
     public function export(ProductTransfer $transfer): void
@@ -154,27 +141,6 @@ class ProductTransferService
             }
         } finally {
             $disk->delete($staging);
-        }
-    }
-
-    private function validateWorkbook(string $path): void
-    {
-        $zip = new ZipArchive;
-        if ($zip->open($path, ZipArchive::RDONLY) !== true) {
-            throw new DomainException('Geçerli bir XLSX dosyası seçin.');
-        }
-
-        try {
-            $expandedBytes = 0;
-            for ($index = 0; $index < $zip->numFiles; $index++) {
-                $entry = $zip->statIndex($index);
-                $expandedBytes += $entry['size'] ?? 0;
-                if ($expandedBytes > 100 * 1024 * 1024) {
-                    throw new DomainException('Excel dosyasının açılmış boyutu 100 MB sınırını aşıyor.');
-                }
-            }
-        } finally {
-            $zip->close();
         }
     }
 }

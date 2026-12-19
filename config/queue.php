@@ -15,6 +15,8 @@ return [
 
     'default' => env('QUEUE_CONNECTION', 'database'),
 
+    'product_media_workers' => (int) env('PRODUCT_MEDIA_WORKERS', 4),
+
     /*
     |--------------------------------------------------------------------------
     | Queue Connections
@@ -49,8 +51,17 @@ return [
             'connection' => env('DB_QUEUE_CONNECTION'),
             'table' => env('DB_QUEUE_TABLE', 'jobs'),
             'queue' => 'product-transfers',
-            'retry_after' => 1200,
+            'retry_after' => 180,
             'after_commit' => false,
+        ],
+
+        'product-media' => [
+            'driver' => 'database',
+            'connection' => env('DB_QUEUE_CONNECTION'),
+            'table' => env('DB_QUEUE_TABLE', 'jobs'),
+            'queue' => 'product-media',
+            'retry_after' => 180,
+            'after_commit' => true,
         ],
 
         'beanstalkd' => [

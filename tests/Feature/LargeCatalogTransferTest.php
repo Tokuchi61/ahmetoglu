@@ -113,7 +113,7 @@ function runMeasuredCatalogWorker(ProductTransfer $transfer): array
         ]);
         $progress = [];
         App\Models\ProductTransfer::updated(function ($transfer) use (&$progress): void {
-            if ($transfer->processed_rows > 0 && end($progress) !== $transfer->processed_rows) {
+            if ($transfer->processed_rows > 0 && $transfer->processed_rows % 25 === 0 && end($progress) !== $transfer->processed_rows) {
                 $progress[] = $transfer->processed_rows;
             }
         });
@@ -121,14 +121,18 @@ function runMeasuredCatalogWorker(ProductTransfer $transfer): array
         gc_collect_cycles();
         memory_reset_peak_usage();
         $baseline = memory_get_usage(true);
+        $maxPeak = $baseline;
+        Event::listen(Illuminate\Queue\Events\JobAttempted::class, function ($event) use (&$maxPeak): void {
+            $maxPeak = max($maxPeak, (int) ($event->memoryUsage * 1024 * 1024));
+        });
         $start = hrtime(true);
         $exit = Artisan::call('queue:work', [
-            'connection' => 'product-transfers', '--queue' => 'product-transfers', '--once' => true,
+            'connection' => 'product-transfers', '--queue' => 'product-transfers,product-media', '--stop-when-empty' => true,
             '--sleep' => 0, '--timeout' => 1080, '--tries' => 1,
         ]);
         echo json_encode([
             'exit' => $exit, 'seconds' => round((hrtime(true) - $start) / 1e9, 3),
-            'baseline_bytes' => $baseline, 'peak_bytes' => memory_get_peak_usage(true),
+            'baseline_bytes' => $baseline, 'peak_bytes' => max($maxPeak, memory_get_peak_usage(true)),
             'final_bytes' => memory_get_usage(true), 'memory_limit' => ini_get('memory_limit'), 'progress' => $progress,
         ], JSON_THROW_ON_ERROR);
         PHP;

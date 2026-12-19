@@ -17,9 +17,11 @@ class ProcessProductTransfer implements ShouldQueue
 {
     use Queueable;
 
-    public int $tries = 1;
+    public int $tries = 10;
 
-    public int $timeout = 1080;
+    public int $maxExceptions = 3;
+
+    public int $timeout = 120;
 
     public bool $failOnTimeout = true;
 
@@ -30,13 +32,19 @@ class ProcessProductTransfer implements ShouldQueue
 
     public function handle(ProductTransferService $transfers): void
     {
-        $claimed = ProductTransfer::query()->whereKey($this->transferId)->where('status', 'pending')
-            ->update(['status' => 'running']);
-        if (! $claimed) {
+        $executionLock = Cache::store('file')->lock('product-transfer:'.$this->transferId, 150);
+        if (! $executionLock->get()) {
+            $this->release(15);
+
             return;
         }
+        $transfer = ProductTransfer::query()->find($this->transferId);
+        if (! $transfer?->isRunning()) {
+            $executionLock->release();
 
-        $transfer = ProductTransfer::query()->findOrFail($this->transferId);
+            return;
+        }
+        $transfer->update(['status' => 'running']);
         $user = User::query()->find($transfer->user_id);
         $guard = Auth::guard('web');
         $previousUser = $guard->user();
@@ -50,11 +58,16 @@ class ProcessProductTransfer implements ShouldQueue
             $guard->setUser($user);
             app()->setLocale('tr');
             if ($transfer->direction === 'import') {
-                Cache::store('file')->lock('catalog-data-integrity', 1200)->block(15, fn () => $transfers->import($transfer));
+                Cache::store('file')->lock('catalog-data-integrity', 180)->block(15, function () use ($transfer, $transfers): void {
+                    $transfer->refresh();
+                    if ($transfer->isRunning()) {
+                        $transfers->import($transfer);
+                    }
+                });
             } else {
                 $transfers->export($transfer);
+                $transfer->update(['status' => 'completed']);
             }
-            $transfer->update(['status' => 'completed']);
         } catch (DomainException $exception) {
             $transfer->update(['status' => 'failed', 'failure_message' => $exception->getMessage()]);
         } finally {
@@ -65,6 +78,7 @@ class ProcessProductTransfer implements ShouldQueue
                 $guard->forgetUser();
             }
             $this->cleanWorkingFile($transfer);
+            $executionLock->release();
             gc_collect_cycles();
             gc_mem_caches();
         }
@@ -84,6 +98,9 @@ class ProcessProductTransfer implements ShouldQueue
 
     private function cleanWorkingFile(ProductTransfer $transfer): void
     {
+        if ($transfer->direction === 'import') {
+            return;
+        }
         Storage::disk('local')->delete($transfer->direction === 'import'
             ? $transfer->path
             : 'export/.processing/'.$transfer->filename);

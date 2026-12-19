@@ -153,6 +153,9 @@ test('imports 5000 rows and refuses larger files before writing', function () {
     $valid = $service->queueImport(auth()->user(), null, 'buyuk.csv');
     runProductTransfer($valid);
 
+    expect(DB::table('failed_jobs')->value('exception'))->toBeNull();
+    expect($valid->fresh()->failure_message)->toBeNull();
+    expect($valid->fresh()->status)->toBe('completed');
     expect($valid->fresh()->progress())->toBe(100)->and($valid->fresh()->processed_rows)->toBe(5000);
     $this->assertDatabaseCount('products', 5000);
 
@@ -167,8 +170,8 @@ function runProductTransfer(ProductTransfer $transfer): void
     expect($transfer->fresh()->status)->toBe('pending');
     expect(Artisan::call('queue:work', [
         'connection' => 'product-transfers',
-        '--queue' => 'product-transfers',
-        '--once' => true,
+        '--queue' => 'product-transfers,product-media',
+        '--stop-when-empty' => true,
         '--sleep' => 0,
     ]))->toBe(0);
 }

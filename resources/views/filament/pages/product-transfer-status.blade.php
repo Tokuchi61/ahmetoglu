@@ -36,6 +36,14 @@
             @if ($transfer->failure_message)
                 <p class="fi-sc-text">{{ $transfer->failure_message }}</p>
             @endif
+            @if ($transfer->media_total > 0)
+                <p class="fi-sc-text">{{ $transfer->media_processed }} / {{ $transfer->media_total }} görsel dönüştürüldü · {{ $transfer->media_failed }} hata</p>
+            @endif
+            @if ($transfer->direction === 'import' && $transfer->status !== 'completed')
+                <x-filament::button wire:click="resumeImport({{ $transfer->id }})" wire:loading.attr="disabled" icon="heroicon-o-arrow-path">
+                    Kaldığı yerden sürdür
+                </x-filament::button>
+            @endif
         </div>
 
         @if ($canDownload)

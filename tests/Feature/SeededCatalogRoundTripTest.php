@@ -78,10 +78,12 @@ test('foreign media metadata is reported as a row error without deleting existin
         ->and(seededCatalogSnapshot())->toBe($snapshot);
 });
 
+/** The functional worker shares the fixture process; isolated benchmarks measure production memory. */
 function runSeededTransfer(): void
 {
     expect(Artisan::call('queue:work', [
-        'connection' => 'product-transfers', '--queue' => 'product-transfers', '--once' => true, '--sleep' => 0,
+        'connection' => 'product-transfers', '--queue' => 'product-transfers,product-media', '--stop-when-empty' => true, '--sleep' => 0,
+        '--memory' => 512,
     ]))->toBe(0);
     expect(DB::table('failed_jobs')->value('exception'))->toBeNull();
 }

@@ -40,7 +40,11 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
 
     private int $processed = 0;
 
-    public function __construct(private ProductTransfer $transfer) {}
+    /** @param list<string> $seenCodes */
+    public function __construct(private ProductTransfer $transfer, private bool $staging = false, private ?int $rowId = null, array $seenCodes = [])
+    {
+        $this->seenCodes = array_fill_keys($seenCodes, true);
+    }
 
     public function chunkSize(): int
     {
@@ -92,23 +96,48 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
             $data[$heading] = $this->cellValue($value);
         }
 
-        if (count(array_filter($data, fn (?string $value): bool => $value !== null)) === 0) {
+        if ($this->staging) {
+            DB::table('product_transfer_rows')->insertOrIgnore([
+                'transfer_id' => $this->transfer->id, 'row_number' => $row->getIndex(),
+                'payload' => json_encode($data, JSON_THROW_ON_ERROR),
+                'normalized_code' => isset($data['product_code']) ? Str::limit(Str::lower($data['product_code']), 100, '') : null,
+                'status' => 'pending', 'created_at' => now(), 'updated_at' => now(),
+            ]);
+
             return;
+        }
+
+        $message = $this->processData($data);
+        if ($message !== null) {
+            $this->addError($row->getIndex(), $message);
+        }
+    }
+
+    /** @param array<string, string|null> $data */
+    public function processData(array $data): ?string
+    {
+        if (count(array_filter($data, fn (?string $value): bool => $value !== null)) === 0) {
+            return null;
         }
 
         try {
             $this->saveProduct($data);
         } catch (ValidationException $exception) {
-            $this->addError($row->getIndex(), $exception->validator->errors()->first());
+            return $exception->validator->errors()->first();
         } catch (UniqueConstraintViolationException) {
-            $this->addError($row->getIndex(), 'Ürün kodu veya ürün adı çakıştı. Satırı kontrol edip yeniden deneyin.');
+            return 'Ürün kodu veya ürün adı çakıştı. Satırı kontrol edip yeniden deneyin.';
         } catch (FileCannotBeAdded|CouldNotLoadImage|UnsupportedImageFormat) {
-            $this->addError($row->getIndex(), 'Görsel galeriye eklenemedi.');
+            return 'Görsel galeriye eklenemedi.';
         }
+
+        return null;
     }
 
     public function saveProgress(): void
     {
+        if ($this->staging) {
+            return;
+        }
         $this->transfer->update(['processed_rows' => $this->processed, 'row_errors' => $this->errors]);
     }
 
@@ -231,12 +260,26 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
 
             try {
                 foreach ($images as $image) {
-                    $media = $product->addMedia($image['source'])->preservingOriginal()
-                        ->withProperties($image['uuid'] ? ['uuid' => $image['uuid']] : [])
-                        ->withCustomProperties(['import_source' => $image['path']])
-                        ->toMediaCollection('gallery');
+                    $deferred = config('media-library.defer_import_conversions', false);
+                    config(['media-library.defer_import_conversions' => $this->rowId !== null]);
+                    try {
+                        $media = $product->addMedia($image['source'])->preservingOriginal()
+                            ->withProperties($image['uuid'] ? ['uuid' => $image['uuid']] : [])
+                            ->withCustomProperties(['import_source' => $image['path']])
+                            ->toMediaCollection('gallery');
+                    } finally {
+                        config(['media-library.defer_import_conversions' => $deferred]);
+                    }
                     if ($media->original_checksum !== $image['checksum']) {
                         throw ValidationException::withMessages(['image_paths' => 'Görsel işlem sırasında değişti. Satır kaydedilmedi.']);
+                    }
+                    if ($this->rowId !== null) {
+                        DB::table('product_transfer_media')->insert([
+                            'transfer_id' => $this->transfer->id, 'row_id' => $this->rowId, 'media_id' => $media->id,
+                            'media_uuid' => $media->uuid, 'product_uuid' => $product->uuid, 'checksum' => $media->original_checksum,
+                            'status' => 'pending', 'created_at' => now(), 'updated_at' => now(),
+                        ]);
+                        ProductTransfer::whereKey($this->transfer->id)->increment('media_total');
                     }
                 }
                 $this->restoreMetadata($product, $values);

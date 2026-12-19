@@ -146,8 +146,13 @@ Yedekleme, içe aktarma ve dışa aktarma formları kendi Filament sekmelerinde 
 `composer run dev` aktarım işleyicisini de başlatır. Laragon veya üretimde web sunucusundan ayrı çalışan bir işleyici için aşağıdaki komutu kullanın.
 
 ```shell
-php artisan queue:work product-transfers --queue=product-transfers --timeout=1080 --tries=1 --no-interaction
+php artisan queue:work product-transfers --queue=product-transfers --timeout=120 --tries=3 --no-interaction
+php artisan queue:work product-media --queue=product-media --timeout=120 --tries=3 --no-interaction
 ```
+
+İçe aktarma önce dosyayı kalıcı satır kontrol noktalarına ayırır, ardından her işte en fazla 25 satır işler. Her satır ayrı veritabanı işlemiyle kaydedilir; tamamlanan satırlar yeniden oluşturulmaz. Yeni görsellerin özgün dosyaları bu aşamada eklenir, küçük/detay/responsive görseller ayrı `product-media` kuyruğunda üretilir. İşlerin süresi 120 saniye, yeniden alınma süresi 180 saniyedir. Geçici hatalar otomatik yeniden denenir; işleyici veya kuyruk kaybında paneldeki **Kaldığı yerden sürdür** düğmesi tamamlanmamış işleri tekrar kuyruğa alır. Dönüşümler bitmeden aktarım tamamlandı sayılmaz. Başarısız aktarımın çalışma dosyası yeniden denemek için korunur.
+
+Panel satır ve görsel sayaçlarını ayrı gösterir. Görsel içeren aktarımda ilk %50 satırları, kalan %50 dönüşümleri temsil eder. İçe aktarma/dönüşümler sürerken yedekleme reddedilir. `composer run dev`, bir ürün işleyicisi ve varsayılan dört görsel işleyicisi başlatır; `PRODUCT_MEDIA_WORKERS` ayarıyla görsel işleyicisi sayısı 1–8 aralığında seçilebilir. Ayrı sunucu işleyicilerinde ikinci komutun birden fazla örneğini bir süreç yöneticisiyle çalıştırın.
 
 5.000 ürünlük performans ve bütünlük testi `php vendor/pestphp/pest/bin/pest --no-tia --compact tests/Feature/LargeCatalogTransferTest.php` ile çalıştırılır. Test yalnızca `ahmetoglu_app_02` veritabanını ve sahte depolama disklerini kullanır; yerel 200 ürünlük kataloğa erişmez. Her üründe farklı 16×16 PNG, alt metin, tüm SEO alanları, kategori ve teknik özellik bulunur. SEO/alt metinler değiştirilip teknik özellik ve ilişkili ürün bağlantıları silindikten sonra dosyadan geri alınır; ürün/medya UUID değerleri, dosya yolları ve içerik özetleriyle birlikte önceki durumla karşılaştırılır.
 
@@ -155,12 +160,34 @@ php artisan queue:work product-transfers --queue=product-transfers --timeout=108
 
 | İşlem | Süre | Tepe bellek | İşlem sonu bellek |
 | --- | ---: | ---: | ---: |
-| XLSX dışa aktarma | 6,5 sn | 222 MiB | 100 MiB |
-| XLSX içe aktarma | 61,9 sn | 86 MiB | 76 MiB |
-| CSV dışa aktarma | 5,7 sn | 170 MiB | 98 MiB |
-| CSV içe aktarma | 45,8 sn | 68 MiB | 68 MiB |
+| XLSX dışa aktarma | 6,6 sn | 222 MiB | 102 MiB |
+| XLSX içe aktarma | 92,1 sn | 84 MiB | 76 MiB |
+| CSV dışa aktarma | 5,7 sn | 170 MiB | 100 MiB |
+| CSV içe aktarma | 76,4 sn | 68 MiB | 68 MiB |
 
-İşlem sonu temizlik, dışa aktarmanın ardından belleği varsayılan 128 MiB işleyici yeniden başlama sınırının altına indirir. Test bu sınırı, 256 MiB tepe bellek sınırını ve 1.080 saniyelik iş süresini denetler. Ölçümler `storage/framework/testing/large-catalog-*.json` dosyalarına yazılır; bu çalışma dosyaları Git'e eklenmez.
+İşlem sonu temizlik, dışa aktarmanın ardından belleği varsayılan 128 MiB işleyici yeniden başlama sınırının altına indirir. Referans aktarımı testi bu sınırı, 256 MiB tepe bellek sınırını ve toplam aktarım için 1.080 saniyelik bütçeyi denetler. Ölçümler `storage/framework/testing/large-catalog-*.json` dosyalarına yazılır; bu çalışma dosyaları Git'e eklenmez.
+
+Gerçek boyutlu yeni görsellerle yük testi açıkça etkinleştirilir; normal test koşusunda atlanır:
+
+```powershell
+$env:RUN_REAL_IMAGE_BENCHMARK = '1'
+$env:CATALOG_REAL_IMAGE_PRODUCTS = '5000'
+php vendor/pestphp/pest/bin/pest --no-tia --compact tests/Feature/RealImageCatalogTransferTest.php
+```
+
+Bu senaryoda iki temsili fotoğraftan ürün başına iki adet 2048×1536 JPEG hazırlanır; 5.000 ürünün kaynak dosyaları yaklaşık 4,9 GiB tutar. Her dosyanın içerik özeti ürün UUID değeriyle ayrılır. Önce 25 satırlık ürün işleri, ardından sekiz ayrı PHP görsel işleyicisi çalıştırılarak bu iki aşamanın süreleri ayrı ölçülür. Küçük, detay ve iki responsive çıktı gerçekten üretilir. Ürün/medya UUID değerleri, alt metinler, tüm SEO alanları ve dosya özetleri denetlenir; XLSX/CSV dışa aktarma ve tekrar içe aktarmada görsellerin çoğalmadığı ve yeniden dönüştürülmediği kontrol edilir. Her işin 120 saniyenin altında kaldığı doğrulanır. Sonuçlar `storage/framework/testing/real-image-catalog-5000.json` dosyasındadır. Kısa pilot için ürün sayısı `5` yapılabilir. Bu test de yalnızca test veritabanı ve disklerini kullanır.
+
+2026-12-20 tarihli tam yük koşusu 165.046 doğrulamayla tamamlandı; 5.000 ürün ve 10.000 medya korundu. 10.000 küçük, 10.000 detay ve 20.000 responsive çıktı üretildi. Yeni aktarım 200 satır işi ve 10.000 görsel işiyle tamamlandı; tüm aşamalardaki en uzun tek iş 22,5 saniyeydi.
+
+| Gerçek görsel senaryosu | Süre |
+| --- | ---: |
+| Ürün satırları ve özgün görsellerin kaydı | 4 dk 40 sn |
+| Sekiz işleyiciyle görsel dönüşümleri | 24 dk 33 sn |
+| Yeni ürün importu, iki aşama toplamı | 29 dk 13 sn |
+| XLSX dışa / yeniden içe aktarma | 16,8 / 102,0 sn |
+| CSV dışa / yeniden içe aktarma | 15,9 / 78,6 sn |
+
+Dönüşüm sırasında işleyicilerden alınan PHP bellek örneklerinde 84 MiB gözlendi; sekiz gerçek PHP sürecinin bir örnekteki toplam işletim sistemi çalışma kümesi yaklaşık 875 MiB idi. Bu koşunun çıkış bellek alanları Laravel 13'ün iş aralarında sayaç sıfırlamasından etkilenmiştir; raporda bu ayrım not edilmiştir. Test aracı sonraki koşular için `JobAttempted` olayından her işin gerçek tepe belleğini toplayacak şekilde güncellendi. Yukarıdaki süreler tek makinenin ölçümüdür; üretimde satır ve görsel işleyicileri eş zamanlı çalışabilir.
 
 ### Kalıcı kimlik geçişi ve yedek doğrulama
 

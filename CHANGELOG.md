@@ -14,6 +14,9 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Ürün importu 25 satırlık, kalıcı kontrol noktalarıyla devam eden kuyruk işlerine bölündü. Görsel dönüşümleri ayrı kuyruğa taşındı; panelde dönüşüm sayaçları, hatalar ve kaldığı yerden sürdürme eklendi. Çalışan aktarım/dönüşüm sırasında tutarsız yedek alınması engellendi.
+- 5.000 ürün ve 10.000 adet 2048×1536 yeni görsel, sekiz ayrı dönüşüm işleyicisiyle uçtan uca doğrulandı. Küçük/detay/responsive çıktılar üretildi; XLSX/CSV dönüşlerinde UUID, alt metin, SEO ve dosya özetleri korundu. Kesilen kuyruk, tekrarlanan iş, kaynak onarımı ve sayısal medya kimliği değişimi için regresyon testleri eklendi.
+
 - 5.000 ürün ve 5.000 farklı görselle XLSX/CSV aktarımını ayrı kuyruk süreçlerinde ölçen performans testi eklendi. Test; UUID, dosya yolu/özeti, alt metin, SEO, kategori, teknik özellik ve ilişkili ürün bütünlüğünü, yüzde ilerlemesini ve bellek sınırlarını yalnızca ayrılmış test veritabanında doğrular.
 
 - Mevcut ID ve dosya yollarını koruyan ürün UUID geçişi, medya sahipliği ve kalıcı dosya özeti denetimi eklendi. XLSX/CSV aktarımı ürün ve medya UUID değerleriyle eşleşir, yanlış ürüne görsel bağlama ve değişmiş dosyalar satır hatası verir.

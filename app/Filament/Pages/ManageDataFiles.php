@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Models\ProductTransfer;
 use App\Models\User;
 use App\Services\DataBackupService;
+use App\Services\ProductImportPipeline;
 use App\Services\ProductTransferService;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -30,6 +31,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
@@ -274,6 +276,20 @@ class ManageDataFiles extends Page implements HasTable
         $this->showQueuedTransfer($transfer);
     }
 
+    public function resumeImport(int $id): void
+    {
+        $this->authorizeTransfer();
+        $transfer = ProductTransfer::query()->where('direction', 'import')->whereKey($id)->firstOrFail();
+        try {
+            app(ProductImportPipeline::class)->resume($transfer);
+        } catch (LockTimeoutException) {
+            Notification::make()->title('Devam eden yedekleme veya import parçası bitince yeniden deneyin.')->warning()->send();
+
+            return;
+        }
+        $this->showQueuedTransfer($transfer);
+    }
+
     public function inspectTransfer(int $id): void
     {
         abort_unless(static::canAccess(), 403);
@@ -293,7 +309,7 @@ class ManageDataFiles extends Page implements HasTable
         $history = (clone $query)->limit(20)->get(['id', 'filename', 'created_at']);
         $selected = $this->selectedTransfers[$tab] ?? $history->first()?->id;
         $transfer = $selected ? $query->whereKey($selected)->first() : null;
-        $errors = $transfer?->row_errors ?? [];
+        $errors = array_merge($transfer?->row_errors ?? [], $transfer?->media_errors ?? []);
         $pageCount = max(1, (int) ceil(count($errors) / 25));
         $page = max(1, min($this->getPage('transferErrors'), $pageCount));
 
