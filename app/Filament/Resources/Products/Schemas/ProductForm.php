@@ -78,8 +78,8 @@ final class ProductForm
                             ]),
                     ]),
                 Tab::make('Görseller')
-                    ->columns(['default' => 1, 'lg' => 2])->schema([
-                        Section::make('Galeri')->columnSpan(1)->schema([
+                    ->columns(['default' => 1, 'lg' => 3])->schema([
+                        Section::make('Galeri')->columnSpan(['default' => 1, 'lg' => 2])->schema([
                             CatalogFields::image('gallery', 'Ürün görselleri')->live()
                                 ->multiple()->appendFiles()->reorderable()->panelLayout('grid')
                                 ->hint('İlk görsel kapaktır. Sıralamak için sürükleyin.')

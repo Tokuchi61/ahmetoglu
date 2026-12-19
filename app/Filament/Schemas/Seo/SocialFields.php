@@ -29,10 +29,10 @@ final class SocialFields
         $show = fn (Get $get): bool => (bool) $get($prefix.'custom_social');
 
         return [
-            Toggle::make($prefix.'custom_social')->label('Paylaşım metinlerini özelleştir')->helperText('Kapalıyken SEO başlığı ve açıklaması kullanılır.')->live(),
+            Toggle::make($prefix.'custom_social')->label('Paylaşım metinlerini özelleştir')->helperText('Kapalıyken SEO başlığı ve açıklaması kullanılır.')->columnSpanFull()->live(),
             TextInput::make($prefix.'og_title')->label('Paylaşım başlığı')->maxLength(255)->visible($show)->dehydratedWhenHidden()->live(debounce: 450),
             Textarea::make($prefix.'og_description')->label('Paylaşım açıklaması')->maxLength(500)->visible($show)->dehydratedWhenHidden()->live(debounce: 450),
-            $image->live(),
+            $image->columnSpanFull()->live(),
             TextInput::make($prefix.'og_image_alt')->label('Görselin alternatif metni')->maxLength(255)->live(debounce: 450),
         ];
     }

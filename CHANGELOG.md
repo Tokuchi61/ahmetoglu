@@ -4,6 +4,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+- Yönetim formlarındaki galeri, kapak, logo ve paylaşım görselleri geniş sütuna veya tam genişlikteki panele taşındı.
+
 - Yönetim form alanları ve SEO önizlemeleri duyarlı sütunlara ayrıldı. Katalog ve referans listelerine yetki kontrollü Sil eylemi eklendi.
 
 - Kategori ve sayfa yönetiminde içerik ile SEO sekmeleri ayrıldı. Sayfa yayın ayarları geniş ekranda sağ sütuna taşındı.

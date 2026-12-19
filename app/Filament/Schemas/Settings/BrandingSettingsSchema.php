@@ -15,7 +15,7 @@ class BrandingSettingsSchema
     public static function components(): array
     {
         return [
-            Grid::make(['default' => 1, 'lg' => 2])->schema([
+            Grid::make(1)->schema([
                 Section::make('Logo ve site simgesi')->icon(Heroicon::OutlinedPhoto)->compact()
                     ->description('Üst bilgi, alt bilgi ve tarayıcı sekmesinde kullanılacak kurumsal görseller.')
                     ->columns(['default' => 1, 'sm' => 2])->schema([

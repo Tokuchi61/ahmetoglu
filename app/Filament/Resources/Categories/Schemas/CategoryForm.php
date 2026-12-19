@@ -29,9 +29,9 @@ final class CategoryForm
                             Select::make('parent_id')->label('Üst kategori')->searchable()
                                 ->options(fn (?Category $record): array => Category::parentOptions($record?->id))->columnSpanFull(),
                             Textarea::make('description')->live(onBlur: true)->label('Açıklama')->maxLength(5000)->columnSpanFull(),
-                        ]),
-                        Section::make('Görsel ve yayın')->columnSpan(1)->schema([
                             CatalogFields::image('cover', 'Kategori görseli', 'category_images')->live(),
+                        ]),
+                        Section::make('Yayın ve sıralama')->columnSpan(1)->schema([
                             Toggle::make('is_active')->label('Aktif')->default(false),
                             CatalogFields::sortOrder(),
                         ]),

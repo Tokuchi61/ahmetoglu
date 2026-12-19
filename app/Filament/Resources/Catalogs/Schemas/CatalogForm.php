@@ -37,8 +37,6 @@ final class CatalogForm
                         TextInput::make('external_url')->label('PDF adresi')->url()->rules(['url:http,https'])->maxLength(2048)
                             ->visible(fn (Get $get): bool => $get('source') === 'url')->required(fn (Get $get): bool => $get('source') === 'url'),
                     ]),
-                ]),
-                Group::make()->columnSpan(1)->schema([
                     Section::make('Kapak görseli')->columns(1)->schema([
                         FileUpload::make('cover_path')->label('Katalog kapak görseli')->disk('public')->directory('catalog-covers')->visibility('public')
                             ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
@@ -46,7 +44,9 @@ final class CatalogForm
                             ->preventFilePathTampering(allowFilePathUsing: fn (string $path, ?Catalog $record): bool => $record?->cover_path === $path)
                             ->helperText('PNG, JPEG veya WebP. En fazla 2 MB ve 4096 × 4096 piksel.'),
                     ]),
-                    Section::make('Yayın ve sıralama')->columns(2)->schema([
+                ]),
+                Group::make()->columnSpan(1)->schema([
+                    Section::make('Yayın ve sıralama')->schema([
                         Toggle::make('is_active')->label('Yayında')->default(true),
                         TextInput::make('sort_order')->label('Sıra')->integer()->minValue(0)->maxValue(2147483647)->default(0)->required(),
                     ]),

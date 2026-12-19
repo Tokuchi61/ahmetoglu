@@ -125,4 +125,4 @@ Katalog ve referans kartları beyaz yüzeyi korur. Kart grupları açık gri, ke
 
 Yönetim formlarında kategori ve sayfa SEO alanları ayrı sekmede yer alır. Sayfa içeriği geniş sütunda, yayın ayarları sağ sütunda gösterilir. Katalog, referans ve slayt formlarında geniş ekranda içerik ve dosya alanları iki sütuna ayrılır. Dar ekranda alanlar tek sütunda sıralanır.
 
-Yönetim formunda ilişkili alanlar aynı sütunda gruplanır ve paneller üstten hizalanır. SEO alanları ve canlı önizleme geniş ekranda yan yana, dar ekranda alt alta gösterilir. Tekrarlanan ürün özelliklerinde ad ve değer aynı satırı paylaşır.
+Yönetim formunda ilişkili alanlar aynı sütunda gruplanır ve paneller üstten hizalanır. SEO alanları ve canlı önizleme tam genişlikte alt alta gösterilir. Görsel yükleme alanları geniş sol sütunu veya tam genişlikteki paneli kullanır. Tekrarlanan ürün özelliklerinde ad ve değer aynı satırı paylaşır.
