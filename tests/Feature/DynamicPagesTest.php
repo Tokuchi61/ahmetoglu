@@ -57,7 +57,7 @@ test('legacy unsafe html is sanitized again on public output with fallback metad
 test('authorized editors create and update pages through separate Filament pages', function () {
     $this->actingAs(User::factory()->create()->assignRole(Role::findOrCreate(User::SUPER_ADMIN)));
 
-    Livewire::test(CreatePage::class)->fillForm(['title' => 'Kurumsal', 'slug' => 'kurumsal', 'content' => '<p>Sayfa içeriği</p>', 'is_active' => false])
+    Livewire::test(CreatePage::class)->assertSee('SEO ve Paylaşım')->assertSee('Yayın bilgileri')->fillForm(['title' => 'Kurumsal', 'slug' => 'kurumsal', 'content' => '<p>Sayfa içeriği</p>', 'is_active' => false])
         ->call('create')->assertHasNoFormErrors()->assertNotified();
     $page = Page::where('slug', 'kurumsal')->sole();
     expect($page->is_active)->toBeFalse();

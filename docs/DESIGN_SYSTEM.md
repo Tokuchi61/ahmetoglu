@@ -122,3 +122,5 @@ PDF kartlarında görüntüleme ile dosya erişimi ayrı düğmelerdir. Referans
 Katalog kartları isteğe bağlı kapak görselini sabit yükseklikte ve kırpmadan gösterir. Kapaksız kartlarda PDF simgesi bulunur. Görüntüleyici araçları sayfa başlığında, tam ekrandan çıkış düğmesi açık PDF çerçevesinin üstündedir.
 
 Katalog ve referans kartları beyaz yüzeyi korur. Kart grupları açık gri, kenarlıklı bir panelde sunulur. Ana sayfa ve referans dizini aynı firma kartını kullanır.
+
+Yönetim formlarında kategori ve sayfa SEO alanları ayrı sekmede yer alır. Sayfa içeriği geniş sütunda, yayın ayarları sağ sütunda gösterilir. Katalog, referans ve slayt formlarında geniş ekranda içerik ve dosya alanları iki sütuna ayrılır. Dar ekranda alanlar tek sütunda sıralanır.

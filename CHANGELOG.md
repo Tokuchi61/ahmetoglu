@@ -4,6 +4,9 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+- Kategori ve sayfa yönetiminde içerik ile SEO sekmeleri ayrıldı. Sayfa yayın ayarları geniş ekranda sağ sütuna taşındı.
+- Katalog, referans ve slayt düzenleme formlarında duyarlı iki sütunlu Filament yerleşimi kullanıldı.
+
 - Ana sayfaya seçili ve yayımlanmış referansları gösterme seçeneği eklendi. Katalog ve referans formları Filament bölümlerine ayrıldı.
 - Katalog ve referans kartları ortak panellere alındı. Dinamik sayfanın gövdesinde tekrar eden ilk başlık gizlendi.
 

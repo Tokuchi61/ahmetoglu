@@ -102,7 +102,7 @@ test('ürün formu görselleri doğrular ve güvenli dosya adıyla kaydeder', fu
 
 test('kategori panelden oluşturulabilir', function () {
     $this->actingAs(User::factory()->create()->assignRole(User::SUPER_ADMIN));
-    Livewire::test(CreateCategory::class)->fillForm(['name' => 'Dış Mekan'])->call('create')->assertHasNoFormErrors();
+    Livewire::test(CreateCategory::class)->assertSeeInOrder(['Genel bilgiler', 'SEO ve Paylaşım'])->fillForm(['name' => 'Dış Mekan'])->call('create')->assertHasNoFormErrors();
     expect(Category::sole()->slug)->toBe('dis-mekan');
 });
 
