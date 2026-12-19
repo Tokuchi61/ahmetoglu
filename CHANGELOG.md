@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Alt bilgi logosu büyütüldü. Ayrı bir alt bilgi logosu seçilmediğinde site logosu koyu zemin üzerinde açık bir yüzeyle gösterilir.
+
 - Ürün detayında kısa açıklamanın ayrı gösterimi kaldırıldı. Detaylı açıklama gösterilmeye devam eder.
 
 - Ürün grubu ve ürün kodu satırlarına ok ayıracı, ürün kodu etiketine ikon eklendi.
