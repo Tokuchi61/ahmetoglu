@@ -67,13 +67,29 @@ try {
                     const cover=document.querySelector('main img[fetchpriority=high]')
                     const downloads=files.filter(file=>file.name===hint?.href)
                     const imageReady=hint && cover?.currentSrc===hint.href && cover.naturalWidth>0 && downloads.length===1
-                    return {imageReady:Boolean(imageReady),imageStart:downloads[0]?.startTime,imageEnd:downloads[0]?.responseEnd,...vitals,ttfb:nav.responseStart,load:nav.loadEventEnd,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
+                    const cards=[...document.querySelectorAll('[data-product-card]')]
+                    const levels=cards.map(card=>{
+                        const frame=card.firstElementChild.getBoundingClientRect()
+                        const link=card.querySelector('[data-product-card-link]').getBoundingClientRect()
+                        return {height:frame.height,offset:link.top-frame.top}
+                    })
+                    const cardsAligned=levels.every(item=>Math.abs(item.height-levels[0].height)<1 && Math.abs(item.offset-levels[0].offset)<1)
+                    const opener=document.querySelector('[data-gallery-open]')
+                    let galleryFits=true
+                    if(opener){
+                        opener.click()
+                        const dialog=document.querySelector('[data-viewer]')
+                        galleryFits=dialog.open && getComputedStyle(dialog).backgroundColor==='rgba(0, 0, 0, 0)'
+                            && getComputedStyle(dialog.querySelector('[data-large]')).objectFit==='contain'
+                        dialog.querySelector('[data-close]').click()
+                    }
+                    return {cardsAligned,galleryFits,imageReady:Boolean(imageReady),imageStart:downloads[0]?.startTime,imageEnd:downloads[0]?.responseEnd,...vitals,ttfb:nav.responseStart,load:nav.loadEventEnd,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
                         bytes:nav.transferSize+files.reduce((a,b)=>a+b.transferSize,0),dom:document.querySelectorAll('*').length,
                         ok:document.body.innerText.includes('Kablo')&&!!document.querySelector('img')?.naturalWidth&&document.documentElement.scrollWidth<=innerWidth,
                         errors:files.filter(r=>r.responseStatus>=400).map(r=>r.name)}
                 })()`})
                 console.log(JSON.stringify({width,path,...result.value}))
-                if(!result.value?.ok||!result.value.imageReady||result.value.errors.length)process.exitCode=1
+                if(!result.value?.ok||!result.value.imageReady||!result.value.cardsAligned||!result.value.galleryFits||result.value.errors.length)process.exitCode=1
             }
         }
     }

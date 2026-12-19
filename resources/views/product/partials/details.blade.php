@@ -1,7 +1,7 @@
 <article>
     <div class="grid items-start gap-6 lg:grid-cols-[1.06fr_1fr] lg:gap-8">
         @include('product.partials.gallery', ['fallback' => $branding->imageUrl('default_product_image')])
-        <section aria-labelledby="product-info-title" class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <section aria-labelledby="product-info-title" class="min-w-0 rounded-2xl border border-slate-200 site-panel-gradient p-5 shadow-sm sm:p-7">
             <h2 id="product-info-title" class="mb-4 text-2xl font-semibold tracking-tight">Ürün bilgileri</h2>
             <div class="flex flex-wrap gap-2 text-sm font-semibold text-electric">
                 @foreach($categories as $group)

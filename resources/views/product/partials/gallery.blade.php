@@ -14,7 +14,7 @@
     <section data-gallery aria-label="Ürün galerisi" class="min-w-0">
         <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-mist">
             <a href="{{ $slides[0]['full'] }}" data-gallery-open class="group block cursor-zoom-in focus-visible:-outline-offset-4" aria-label="Ürün görselini büyüt">
-                <img data-gallery-main sizes="{{ $gallerySizes }}" @if($slides[0]['srcset']) srcset="{{ $slides[0]['srcset'] }}" @endif src="{{ $slides[0]['detail'] }}" alt="{{ $slides[0]['alt'] }}" width="700" height="550" fetchpriority="high" class="aspect-[14/11] w-full object-contain">
+                <img data-gallery-main sizes="{{ $gallerySizes }}" @if($slides[0]['srcset']) srcset="{{ $slides[0]['srcset'] }}" @endif src="{{ $slides[0]['detail'] }}" alt="{{ $slides[0]['alt'] }}" width="700" height="550" fetchpriority="high" class="aspect-[14/11] w-full object-cover">
                 <span class="absolute right-4 bottom-4 flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold shadow-sm group-hover:text-electric">
                     <x-ui.icon name="expand" class="size-4" /> Büyüt
                 </span>
@@ -34,11 +34,11 @@
             </div>
         @endif
         <dialog data-viewer aria-label="{{ $product->name }} — Büyütülmüş görsel" aria-describedby="gallery-help"
-            class="fixed inset-0 m-auto max-h-[95dvh] w-[calc(100%-2rem)] max-w-5xl overflow-auto rounded-xl border border-slate-200 bg-white p-4 text-ink shadow-xl backdrop:bg-slate-950/80 sm:p-6">
+            class="fixed inset-0 m-auto max-h-[95dvh] w-[calc(100%-2rem)] max-w-5xl overflow-auto border-0 bg-transparent p-2 text-white backdrop:bg-slate-950/95 sm:p-4">
             <p id="gallery-help" class="sr-only">Sol ve sağ ok tuşlarıyla gezinebilir, Escape ile kapatabilirsiniz.</p>
             <div class="mb-4 flex flex-wrap items-center gap-2 sm:gap-4">
                 <p class="min-w-0 flex-1 text-sm font-semibold max-[350px]:sr-only">Ürün görseli</p>
-                <span data-counter aria-live="polite" class="mr-auto text-sm text-slate-600 tabular-nums"></span>
+                <span data-counter aria-live="polite" class="mr-auto text-sm text-slate-200 tabular-nums"></span>
                 <button type="button" data-zoom aria-pressed="false" class="gallery-action">
                     <x-ui.icon name="search" class="size-4" /><span class="max-sm:sr-only">Yakınlaştır</span>
                 </button>
@@ -46,7 +46,7 @@
             </div>
             <div @class(['relative', 'sm:px-12' => $slides->count() > 1])>
                 <div data-stage class="overflow-auto">
-                    <img data-large alt="{{ $slides[0]['alt'] }}" class="w-full cursor-zoom-in object-contain">
+                    <img data-large alt="{{ $slides[0]['alt'] }}" class="h-auto w-auto max-w-full cursor-zoom-in object-contain">
                     <p data-image-error hidden class="py-12 text-center text-sm">Görsel yüklenemedi.</p>
                 </div>
                 @if($slides->count() > 1)

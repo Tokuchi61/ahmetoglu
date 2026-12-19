@@ -1,6 +1,6 @@
 @props(['title', 'description' => null, 'eyebrow' => null, 'links' => []])
 <header data-page-heading class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white wrap-anywhere">
-    <div class="bg-linear-to-br from-blue-50 via-mist to-white px-5 py-4 sm:px-6">
+    <div class="site-panel-gradient px-5 py-4 sm:px-6">
         <nav aria-label="İçerik yolu" class="mb-2 text-xs text-slate-600">
             <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <li><a href="{{ route('home') }}" class="inline-flex min-h-6 items-center hover:text-electric hover:underline">Ana Sayfa</a></li>
