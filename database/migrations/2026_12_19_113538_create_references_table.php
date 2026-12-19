@@ -19,6 +19,8 @@ return new class extends Migration
             $table->unsignedInteger('sort_order')->default(0);
             $table->index(['is_active', 'sort_order']);
             $table->string('logo')->nullable();
+            $table->boolean('show_on_home')->default(false);
+            $table->index(['show_on_home', 'is_active', 'sort_order'], 'references_home_order');
             $table->text('website')->nullable();
             $table->timestamps();
         });

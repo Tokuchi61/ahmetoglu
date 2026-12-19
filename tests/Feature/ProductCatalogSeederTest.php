@@ -8,37 +8,38 @@ use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
-test('örnek katalog tekrar yüklendiğinde üç kategoride on beşer ürün ve aynı görseller korunur', function () {
+test('örnek katalog tekrar yüklendiğinde 20 kategori ve 200 ürünün kimlikleri korunur', function () {
     config(['media-library.image_generators' => []]);
-    $categories = Storage::fake('category_images');
-    $products = Storage::fake('product_images');
-
+    Storage::fake('category_images');
+    Storage::fake('product_images');
+    Storage::fake('product_documents');
     $this->seed(ProductCatalogSeeder::class);
-    $this->assertDatabaseCount('products', 45);
-    $this->assertDatabaseCount('media', 93);
+    $this->assertDatabaseCount('products', 200);
+    $this->assertDatabaseCount('categories', 20);
+    expect(Category::whereNull('parent_id')->count())->toBe(5);
+    expect(Category::whereNotNull('parent_id')->count())->toBe(15);
     $first = Product::where('product_code', 'DEMO-KBL-01')->sole();
+    $uuid = $first->uuid;
     $first->update(['name' => 'Düzenlenen ürün']);
     $this->seed(ProductCatalogSeeder::class);
-
-    expect($first->refresh()->name)->toBe('Düzenlenen ürün');
-    expect(Category::publiclyVisible()->withCount('products')->get()->pluck('products_count')->all())->toBe([15, 15, 15]);
-    $this->assertDatabaseCount('categories', 3);
-    $this->assertDatabaseCount('products', 45);
-    $this->assertDatabaseCount('category_product', 45);
-    $this->assertDatabaseCount('product_attributes', 90);
-    $this->assertDatabaseCount('media', 93);
-    foreach (Category::with('media')->get() as $category) {
-        $categories->assertExists($category->getFirstMedia('cover')->getPathRelativeToRoot());
-    }
-
-    $catalog = Product::publiclyVisible()->with('media')->get();
-    expect($catalog)->toHaveCount(45);
-    expect($catalog->where('is_featured', true))->toHaveCount(3);
-    foreach ($catalog as $product) {
-        $gallery = $product->getMedia('gallery');
-        expect($gallery->pluck('file_name')->all())->toBe(['catalog-sample.webp', 'electrical-panel.webp']);
-        foreach ($gallery as $image) {
-            $products->assertExists($image->getPathRelativeToRoot());
+    expect($first->fresh()->name)->toBe('Düzenlenen ürün')->and($first->fresh()->uuid)->toBe($uuid);
+    $this->assertDatabaseCount('products', 200);
+    $this->assertDatabaseCount('category_product', 200);
+    $this->assertDatabaseCount('product_attributes', 800);
+    $this->assertDatabaseCount('related_products', 400);
+    $this->assertDatabaseCount('media', 840);
+    foreach (Product::with('media')->get() as $product) {
+        expect($product->meta_title)->not->toBeEmpty()
+            ->and($product->canonical_url)->not->toBeEmpty()
+            ->and($product->focus_keyword)->not->toBeEmpty()
+            ->and($product->getMedia('gallery'))->toHaveCount(2)
+            ->and($product->getMedia('social_image'))->toHaveCount(1)
+            ->and($product->getMedia('documents'))->toHaveCount(1);
+        foreach ($product->getMedia('gallery') as $image) {
+            expect($image->getCustomProperty('alt'))->not->toBeEmpty()
+                ->and($image->product_uuid)->toBe($product->uuid)
+                ->and($image->original_checksum)->not->toBeEmpty();
+            Storage::disk('product_images')->assertExists($image->getPathRelativeToRoot());
         }
     }
 });

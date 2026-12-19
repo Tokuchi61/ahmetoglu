@@ -19,6 +19,11 @@ return new class extends Migration
             $table->unsignedInteger('sort_order')->default(0);
             $table->index(['is_active', 'sort_order']);
             $table->string('source')->nullable();
+            $table->string('cover_path')->nullable();
+            $table->string('meta_title', 160)->nullable();
+            $table->text('meta_description')->nullable();
+            $table->string('og_image_alt')->nullable();
+            $table->boolean('is_indexable')->default(true);
             $table->string('upload_path')->nullable();
             $table->string('folder_path')->nullable();
             $table->text('external_url')->nullable();

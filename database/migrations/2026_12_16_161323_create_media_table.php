@@ -12,7 +12,9 @@ return new class extends Migration
             $table->id();
 
             $table->morphs('model');
-            $table->uuid()->nullable()->unique();
+            $table->uuid()->unique();
+            $table->uuid('product_uuid')->nullable()->index();
+            $table->char('original_checksum', 64)->nullable();
             $table->string('collection_name');
             $table->string('name');
             $table->string('file_name');

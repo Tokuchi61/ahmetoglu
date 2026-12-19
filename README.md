@@ -121,6 +121,16 @@ Süper Yönetici, **Yönetim → Yedekler ve Veri Dosyaları** sayfasında SQL d
 
 MySQL veya MariaDB dökümü için ilgili döküm aracı sunucunun `PATH` değişkeninde bulunmalıdır. Laragon kullanırken alternatif olarak `DB_DUMP_BINARY_PATH` ile kurulu veritabanı sürümünün `bin` dizinini belirtin. Örneğin MySQL 8.4.3 için `C:/laragon/bin/mysql/mysql-8.4.3-winx64/bin` kullanılabilir.
 
+### Yerel örnek katalog ve migration düzeni
+
+Tabloların güncel UUID, SEO, görünürlük ve indeks alanları ilgili oluşturma migration dosyalarındadır. Bu düzen canlıya geçiş öncesi başlangıç şemasıdır. Eski ara migration geçmişine sahip ortamlar yerel katalog yenileme komutuyla uyarlanır. Üretimde geçmiş migration dosyalarını geriye dönük birleştirmeyin.
+
+`php artisan db:seed --class=ProductCatalogSeeder --no-interaction` 5 ana kategori, 15 alt kategori ve 200 örnek ürün ekler. Aynı komut tekrar çalıştırıldığında mevcut kayıt kimliklerini ve düzenlenmiş alanları korur. Her üründe iki temsili galeri görseli, sosyal paylaşım görseli, alt metinler, dört teknik özellik, örnek PDF, ilişkili ürünler ve SEO alanları bulunur. Görseller projedeki iki örnek varlıktan çoğaltılır. Teknik bilgiler temsilidir.
+
+`php artisan catalog:reset-demo --backup --no-interaction` yerel ortamda önce SQL ve dosya yedeği alır, ürünleri ve kategori ağacını ilişkili medyalarıyla birlikte kalıcı olarak siler, ardından örnek kataloğu oluşturur. Yönetici hesapları, roller, site ayarları ve içerik kayıtları korunur. Bu komut devam eden ürün aktarımı varsa durur. Temiz yerel kurulumda normal seeding de örnek kataloğu oluşturur.
+
+`catalog_totals` sayım önbelleği ve revizyon takibi, `content_file_cleanups` dosya temizliği tekrar denemeleri, `slug_histories` eski adres yönlendirmeleri için kullanılır. Bu tablolar uygulamanın çalışma şemasının parçasıdır.
+
 ### Ürün aktarımı
 
 Yedekleme, içe aktarma ve dışa aktarma formları kendi Filament sekmelerinde doğrudan açılır. Dosyalar sekmeye ait tabloda listelenir.
@@ -545,13 +555,13 @@ Ana sayfa dışındaki ziyaretçi sayfalarında içerik yolu ve başlık aynı p
 
 ### Örnek ürün kataloğu
 
-Yerel geliştirme ortamında ürünleri ve kategorileri birlikte oluşturmak için aşağıdaki komutu çalıştırın. Genel kurulum bu seeder'ı çağırmaz.
+Yerel geliştirme ortamında ürünleri ve kategorileri birlikte oluşturmak için aşağıdaki komutu çalıştırın. Yerel ve test ortamında genel kurulum da bu seeder'ı çağırır.
 
 ```shell
 php artisan db:seed --class=ProductCatalogSeeder --no-interaction
 ```
 
-Kablo ve İletkenler, Şalt Malzemeleri ve Aydınlatma kategorilerinin her birine 15 aktif örnek ürün eklenir. Her üründe iki özellik, ortak kapak ve ikinci bir pano görseli bulunur. Her kategorinin ilk ürünü öne çıkar. Görseller temsilidir ve her ürüne ayrı medya kaydı olarak kopyalanır.
+Beş ana kategori ve bunlara bağlı on beş alt kategorinin her birine on aktif örnek ürün eklenir. Toplam 200 ürünün her birinde iki galeri görseli, sosyal paylaşım görseli, dört teknik özellik, örnek PDF ve SEO alanları bulunur. Her kategorinin ilk ürünü öne çıkar. Görseller temsilidir ve her ürüne ayrı medya kaydı olarak kopyalanır.
 
 Komut kategori bağlantısını ve DEMO- ile başlayan ürün kodlarını eşleştirir. Bu değerler değişmediği sürece tekrar çalıştırmak kayıtları çoğaltmaz. Mevcut ürün adlarını ve özelliklerini değiştirmez, çöp kutusundaki kayıtları geri yüklemez. Eksik örnek görselleri yeniden ekleyebilir. İlk çalıştırmada küçük görseller ve farklı ekran boyutları için dosyalar üretildiğinden işlem birkaç dakika sürebilir.
 

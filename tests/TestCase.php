@@ -25,6 +25,8 @@ abstract class TestCase extends BaseTestCase
         }
 
         $app['config']->set('database.connections', ['mysql' => $mysql]);
+        $app['config']->set('cache.stores.file.path', storage_path('framework/testing/cache/data'));
+        $app['config']->set('cache.stores.file.lock_path', storage_path('framework/testing/cache/locks'));
         if ($app['db']->connection()->scalar('SELECT DATABASE()') !== 'ahmetoglu_app_02') {
             throw new \RuntimeException('MySQL test veritabanı doğrulanamadı.');
         }

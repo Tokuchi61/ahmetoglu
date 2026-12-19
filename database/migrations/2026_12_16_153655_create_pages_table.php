@@ -21,6 +21,17 @@ return new class extends Migration
             $table->text('meta_description')->nullable();
             $table->timestamps();
             $table->softDeletes();
+            $table->string('focus_keyword')->nullable();
+            $table->string('og_title')->nullable();
+            $table->text('og_description')->nullable();
+            $table->string('og_image_alt')->nullable();
+            $table->text('canonical_url')->nullable();
+            $table->boolean('is_indexable')->nullable();
+            $table->boolean('is_followable')->nullable();
+            $table->boolean('use_title_suffix')->default(true);
+            $table->boolean('custom_social')->default(false);
+            $table->boolean('show_in_menu')->default(false);
+            $table->boolean('show_in_footer')->default(false);
         });
     }
 

@@ -36,13 +36,14 @@ final class PerformanceSeeder extends Seeder
             for ($start = 1; $start <= $size; $start += 100) {
                 $products = $links = $attrs = $media = [];
                 for ($i = $start; $i < $start + 100; $i++) {
-                    $products[] = ['id' => $i, 'name' => "Kablo $i", 'product_code' => "K-$i", 'slug' => "item-$i", 'is_active' => $i % 31 !== 0, 'deleted_at' => $i % 109 === 0 ? now() : null, 'short_description' => 'Örnek ürün', 'description' => str_repeat('Teknik açıklama ', 120), 'sort_order' => $i];
+                    $productUuid = (string) Str::uuid();
+                    $products[] = ['uuid' => $productUuid, 'id' => $i, 'name' => "Kablo $i", 'product_code' => "K-$i", 'slug' => "item-$i", 'is_active' => $i % 31 !== 0, 'deleted_at' => $i % 109 === 0 ? now() : null, 'short_description' => 'Örnek ürün', 'description' => str_repeat('Teknik açıklama ', 120), 'sort_order' => $i];
                     $links[] = ['product_id' => $i, 'category_id' => ($i - 1) % $groups + 1];
                     foreach (range(1, 10) as $j) {
                         $attrs[] = ['product_id' => $i, 'name' => "Özellik $j", 'value' => (string) ($i + $j), 'sort_order' => $j];
                     }
                     foreach (range(1, 3) as $j) {
-                        $media[] = ['model_type' => Product::class, 'model_id' => $i, 'uuid' => Str::uuid()->toString(), 'collection_name' => 'gallery', 'name' => 'örnek', 'file_name' => 'demo.webp', 'disk' => 'product_images', 'conversions_disk' => 'product_images', 'size' => 1024, 'manipulations' => '[]', 'custom_properties' => '[]', 'responsive_images' => '[]', 'generated_conversions' => '[]', 'order_column' => $j];
+                        $media[] = ['product_uuid' => $productUuid, 'model_type' => Product::class, 'model_id' => $i, 'uuid' => Str::uuid()->toString(), 'collection_name' => 'gallery', 'name' => 'örnek', 'file_name' => 'demo.webp', 'disk' => 'product_images', 'conversions_disk' => 'product_images', 'size' => 1024, 'manipulations' => '[]', 'custom_properties' => '[]', 'responsive_images' => '[]', 'generated_conversions' => '[]', 'order_column' => $j];
                     }
                 }
                 DB::table('products')->insert($products);

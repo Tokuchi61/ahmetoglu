@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Şema değişiklikleri ilgili tablo oluşturma migration dosyalarında birleştirildi. Kullanılmayan özellik şablonu tabloları başlangıç şemasından çıkarıldı. Yerel örnek katalog 5 ana ve 15 alt kategori, 200 ürün, görseller, alt metinler, teknik belgeler ve SEO alanlarıyla yenilendi.
+
 - Yedekler ve veri dosyaları ekranı Filament sekmeleri, formları, dosya tablosu ve aktarım durum bileşenleriyle yenilendi.
 
 - Yedek oluşturma, içe aktarma ve dışa aktarma formları ilgili yönetim sekmelerinde doğrudan gösterilir.
