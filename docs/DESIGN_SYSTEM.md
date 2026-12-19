@@ -118,3 +118,5 @@ Kategori filtresi, kartlar ve sayfalama ortak katalog panelinde yer alır. Harit
 Katalog kartlarında görsel yüksekliği ekran aralığına göre sabitlenir. Başlık en fazla iki satır kaplar. Genel paneller beyaz yüzeye döner ve renk geçişi sayfa başlığında kalır. Galeri önizlemesi görselin tamamını ekrana sığdırır. Küçük görseller ayrı şeritte gruplanır. Açılır galeride görüntü orantılı biçimde çerçeveye sığar ve çevresi koyu görünür.
 
 PDF kartlarında görüntüleme ile dosya erişimi ayrı düğmelerdir. Referans kartları eşit yükseklikte logo çerçevesi kullanır. Galeri küçük görselleri ileri ve geri düğmeleri arasında, büyütülmüş görünümde daha kompakt bir şeritte yer alır. Formlarda zorunluluk etiketi alanın yanında görünür.
+
+Katalog kartları isteğe bağlı kapak görselini sabit yükseklikte ve kırpmadan gösterir. Kapaksız kartlarda PDF simgesi bulunur. Görüntüleyici araçları sayfa başlığında, tam ekrandan çıkış düğmesi açık PDF çerçevesinin üstündedir.

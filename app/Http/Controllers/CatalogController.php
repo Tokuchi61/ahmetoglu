@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Catalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -42,9 +41,9 @@ final class CatalogController
         $root = realpath($disk->path($folder));
         $file = realpath($disk->path($relative));
         abort_unless($root && $file && dirname($file) === $root && is_file($file) && (new \finfo(FILEINFO_MIME_TYPE))->file($file) === 'application/pdf', 404);
-        $filename = (Str::slug($catalog->name) ?: 'katalog').'.pdf';
+        $filename = $catalog->pdfFilename();
         $headers = ['Content-Type' => 'application/pdf', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex'];
 
-        return $mode === 'download' ? response()->download($file, $filename, $headers) : response()->file($file, $headers);
+        return $mode === 'download' ? response()->download($file, $filename, $headers) : response()->file($file, $headers)->setContentDisposition('inline', $filename);
     }
 }

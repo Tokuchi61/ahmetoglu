@@ -4,6 +4,11 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+### Katalog Görünümü
+
+- Katalog kapak görseli yükleme alanı eklendi. Katalog ve referans kartları yenilendi.
+- PDF araçları sayfa başlığına taşındı. Görüntüleyici sayfaya sığdırma isteğiyle açılıyor ve tam ekranda mevcut PDF korunuyor.
+
 ### Eklenenler
 
 - İçerik Yönetimi altında PDF katalog ve firma referansı yönetimi eklendi. Ziyaretçiler için Kataloglar ve Referanslar sayfaları açıldı.

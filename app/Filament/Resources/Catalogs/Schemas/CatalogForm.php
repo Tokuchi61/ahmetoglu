@@ -18,6 +18,11 @@ final class CatalogForm
     {
         return $schema->components([
             TextInput::make('name')->label('Ad')->required()->maxLength(255),
+            FileUpload::make('cover_path')->label('Katalog kapak görseli')->disk('public')->directory('catalog-covers')->visibility('public')
+                ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                ->rules(['mimes:jpg,jpeg,png,webp', 'dimensions:max_width=4096,max_height=4096'])->maxSize(2048)
+                ->preventFilePathTampering(allowFilePathUsing: fn (string $path, ?Catalog $record): bool => $record?->cover_path === $path)
+                ->helperText('PNG, JPEG veya WebP. En fazla 2 MB ve 4096 × 4096 piksel.'),
             Textarea::make('description')->label('Açıklama')->maxLength(2000)->columnSpanFull(),
 
             Select::make('source')->label('PDF kaynağı')->options(['upload' => 'PDF yükle', 'folder' => 'PDF klasöründen seç', 'url' => 'Dış bağlantı'])->required()->default('upload')->live(),

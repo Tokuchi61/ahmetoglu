@@ -89,3 +89,20 @@
         break-inside: avoid;
     }
 }
+
+[data-catalog-viewer]:fullscreen,
+.catalog-viewer-expanded {
+    @apply flex h-dvh flex-col bg-slate-900;
+}
+.catalog-viewer-expanded {
+    @apply fixed inset-0 z-50;
+}
+body:has(.catalog-viewer-expanded) { overflow: hidden; }
+[data-catalog-viewer]:fullscreen [data-catalog-exit],
+.catalog-viewer-expanded [data-catalog-exit] {
+    display: flex;
+}
+[data-catalog-viewer]:fullscreen [data-catalog-frame],
+.catalog-viewer-expanded [data-catalog-frame] {
+    @apply h-auto min-h-0 flex-1;
+}

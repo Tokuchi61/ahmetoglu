@@ -202,12 +202,38 @@ document.querySelector('[data-product-tools]')?.addEventListener('click', async 
 });
 
 const catalogFullscreen = document.querySelector('[data-catalog-fullscreen]');
-const catalogFrame = document.querySelector('[data-catalog-frame]');
-if (catalogFullscreen && catalogFrame && catalogFrame.requestFullscreen) {
-    catalogFullscreen.addEventListener('click', (event) => {
+const catalogViewer = document.querySelector('[data-catalog-viewer]');
+if (catalogFullscreen && catalogViewer) {
+    const exit = catalogViewer.querySelector('[data-catalog-exit] button');
+    catalogFullscreen.addEventListener('click', async (event) => {
         event.preventDefault();
-        catalogFrame.requestFullscreen().then(() => {
-            catalogFrame.src = catalogFullscreen.href;
-        }).catch(() => { window.location.assign(catalogFullscreen.href); });
+        if (catalogViewer.requestFullscreen && document.fullscreenEnabled) {
+            try {
+                await catalogViewer.requestFullscreen();
+                exit.focus();
+                return;
+            } catch {
+                // Aynı PDF çerçevesi sayfa içinde büyütülebilir.
+            }
+        }
+        catalogViewer.classList.add('catalog-viewer-expanded');
+        exit.focus();
+    });
+
+    const closeCatalog = () => {
+        if (document.fullscreenElement === catalogViewer) {
+            document.exitFullscreen();
+        } else {
+            catalogViewer.classList.remove('catalog-viewer-expanded');
+            catalogFullscreen.focus();
+        }
+    };
+
+    exit.addEventListener('click', closeCatalog);
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && catalogViewer.classList.contains('catalog-viewer-expanded')) closeCatalog();
+    });
+    document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement) catalogFullscreen.focus();
     });
 }

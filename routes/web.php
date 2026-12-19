@@ -23,7 +23,7 @@ Route::middleware(HandlePublicSiteSettings::class)->group(function (): void {
     Route::get('/urun/{slug}', [ProductController::class, 'show'])->name('product.show');
     Route::get('/kataloglar', [CatalogController::class, 'index'])->name('catalog.index');
     Route::get('/kataloglar/{catalog}', [CatalogController::class, 'show'])->whereNumber('catalog')->middleware('throttle:catalog-view')->name('catalog.show');
-    Route::get('/kataloglar/{catalog}/dosya/{mode}', [CatalogController::class, 'file'])->whereNumber('catalog')->whereIn('mode', ['view', 'full', 'print', 'download'])->middleware('throttle:catalog-document')->name('catalog.file');
+    Route::get('/kataloglar/{catalog}/dosya/{mode}/{filename?}', [CatalogController::class, 'file'])->whereNumber('catalog')->whereIn('mode', ['view', 'full', 'print', 'download'])->where('filename', '[a-z0-9-]+\.pdf')->middleware('throttle:catalog-document')->name('catalog.file');
     Route::get('/referanslar', ReferenceController::class)->name('reference.index');
     Route::get('/iletisim', [ContactController::class, 'show'])->name('contact.show');
     Route::post('/iletisim', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store');

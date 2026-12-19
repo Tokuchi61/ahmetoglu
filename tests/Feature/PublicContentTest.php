@@ -22,8 +22,8 @@ test('yayındaki PDF görüntülenir, indirme sınırı ve pasif kayıt denetimi
     Storage::disk('public')->put('pdf/kitap.pdf', "%PDF-1.4\n%%EOF");
     $pdf = Catalog::create(['name' => 'Elektrik kataloğu', 'source' => 'folder', 'folder_path' => 'pdf/kitap.pdf', 'is_active' => true]);
     $this->get(route('catalog.index'))->assertOk()->assertSee($pdf->name);
-    $this->get(route('catalog.show', $pdf))->assertOk()->assertSee('Tam ekran')->assertSee('Yazdır');
-    $this->get(route('catalog.file', [$pdf, 'view']))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    $this->get(route('catalog.show', $pdf))->assertOk()->assertSeeInOrder(['data-page-heading', 'Tam ekran', 'Yazdır', 'İndir', 'data-catalog-viewer'], false)->assertSee('elektrik-katalogu.pdf#page=1&amp;view=Fit', false);
+    $this->get(route('catalog.file', [$pdf, 'view', $pdf->pdfFilename()]))->assertOk()->assertHeader('Content-Type', 'application/pdf')->assertHeader('Content-Disposition', 'inline; filename=elektrik-katalogu.pdf');
     for ($i = 0; $i < 8; $i++) {
         $this->get(route('catalog.file', [$pdf, 'download']))->assertDownload('elektrik-katalogu.pdf');
     }
@@ -60,12 +60,15 @@ test('referans sayfası yalnız yayımlanan firmaları gösterir ve panel işlem
 test('panelden PDF yüklenir ve referans oluşturulup düzenlenebilir', function () {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
     Storage::fake('local');
+    Storage::fake('public');
     $this->actingAs(User::factory()->create()->assignRole(Role::findOrCreate(User::SUPER_ADMIN, 'web')));
     Livewire::test(CreateCatalog::class)
-        ->fillForm(['name' => 'Panel PDF', 'source' => 'upload', 'upload_path' => UploadedFile::fake()->createWithContent('katalog.pdf', "%PDF-1.4\n%%EOF")])
+        ->fillForm(['name' => 'Panel PDF', 'source' => 'upload', 'cover_path' => UploadedFile::fake()->image('kapak.png'), 'upload_path' => UploadedFile::fake()->createWithContent('katalog.pdf', "%PDF-1.4\n%%EOF")])
         ->call('create')->assertHasNoFormErrors();
     $catalog = Catalog::where('name', 'Panel PDF')->sole();
     Storage::disk('local')->assertExists($catalog->upload_path);
+    Storage::disk('public')->assertExists($catalog->cover_path);
+    $this->get(route('catalog.index'))->assertSee(Storage::disk('public')->url($catalog->cover_path), false);
     $this->get(route('catalog.file', [$catalog, 'view']))->assertOk();
 
     Livewire::test(CreateReference::class)
