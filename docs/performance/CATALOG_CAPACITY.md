@@ -126,3 +126,94 @@ Yukarıdaki tarayıcı profiliyle altı senaryoda üçer gezinti yapıldı. 18 g
 | 390 | /urunler | 67,4 → 64,4 | 96,0 → 92,0 | 80,9 → 78,8 | 434926,0 → 435694,0 |
 | 390 | /urunler?per_page=48 | 75,4 → 81,1 | 112,0 → 124,0 | 95,4 → 104,1 | 500738,0 → 501506,0 |
 | 390 | /urun/item-1 | 61,6 → 66,7 | 92,0 → 96,0 | 74,5 → 82,2 | 344417,0 → 347090,0 |
+
+## 0.8.0 sonrası SQL ve ürün detayı · 19 Aralık 2026
+
+Başlangıç kaydı 6b747c2. Karşılaştırmada aynı yerel MySQL, varsayılan ürün ayarları ve aynı katalog senaryoları kullanıldı. Süreler ms cinsindendir. Negatif fark, sürenin kısaldığını gösterir.
+
+### Sorgu planı
+
+- Genel toplam, ara tabloda benzersiz kimlikler üretmek yerine görünür kategori bağlantılarını ürünlerle birleştirip benzersiz ürünleri sayar. Beş kısa denemede 5.000 ürün için yalnız sayımın ortancası 11,36 → 9,04 ms oldu. Her sayfada güncel toplam alınır.
+- Detayda MySQL, products_slug_unique üzerinden tek ürüne erişir. İlgili kayıt kontrolü, related_products birincil anahtarında ilk bağlantıda durur. Bağlantı varsa ayrı sorgu yalnız görünür ürünleri getirir. İlgili ürünler kapalıysa bağlantı kontrolü yapılmaz.
+- Ürünün kategori kimlikleri bir kez okunur ve istekte oluşturulan görünür ağaçtan çözümlenir. Ürün görünmüyorsa medya ve özellikler yüklenmez. Test verisindeki detay sorgusu sayısı altı olarak kaldı.
+- Ana sayfa ürünleri indeksli katalog sırasından seçilir. Yeni veritabanı indeksi, kalıcı önbellek veya sunucu ayarı gerekmez.
+
+### 5.000 ürün
+
+Her senaryoda iki ısınmayı izleyen 100 istek ve üç tur kullanıldı. Tabloda tur sonuçlarının ortancaları yer alır.
+
+| Senaryo | 0.8.0 p50 | Yeni p50 | Fark | p95 | SQL p50 | Yeni sorgu sayısı |
+|---|---:|---:|---:|---:|---:|---:|
+| Düz /urunler | 35,4 | 30,7 | -13,3% | 45,9 → 38,8 | 13,2 → 10,8 | 5 |
+| Düz /urunler?per_page=48 | 55,5 | 52,7 | -5,0% | 68,4 → 57,3 | 13,4 → 11,3 | 5 |
+| Ağaç /urunler | 30,6 | 27,8 | -9,2% | 38,4 → 29,5 | 12,6 → 10,5 | 5 |
+| Ağaç /urunler?per_page=48 | 53,4 | 50,6 | -5,2% | 62,6 → 56,6 | 13,3 → 11,2 | 5 |
+| Ağaç /urunler?page=410 | 44,4 | 42,5 | -4,3% | 48,1 → 45,4 | 26,1 → 24,6 | 5 |
+| Ağaç /urunler/grup-1 | 24,3 | 24,1 | -0,8% | 26,8 → 26,4 | 4,8 → 4,7 | 6 |
+| Ağaç /urunler?q=missing | 19,9 | 19,8 | -0,5% | 22,1 → 21,7 | 10,1 → 10,2 | 3 |
+| Ağaç /urun/item-1 | 15,8 | 12,0 | -24,1% | 17,4 → 13,0 | 5,3 → 1,6 | 6 |
+| Galeri /urunler | 28,5 | 28,7 | 0,7% | 32,1 → 31,4 | 10,6 → 11,0 | 5 |
+| Galeri /urunler?per_page=48 | 52,2 | 52,7 | 1,0% | 55,7 → 56,7 | 11,9 → 12,0 | 5 |
+
+### 50.000 ürün
+
+Karşılaştırma tablosunda her sürüm için senaryo başına tek tur ve 10 ölçüm kullanıldı. Bu boyutta p95 en yavaş örneğe karşılık gelir. Özellikle SQL süreleri önbellek ve yerel makine yüküne duyarlıdır.
+
+| Senaryo | 0.8.0 p50 | Yeni p50 | Fark | p95 | SQL p50 | Yeni sorgu sayısı |
+|---|---:|---:|---:|---:|---:|---:|
+| Düz /urunler | 167,0 | 127,6 | -23,6% | 192,2 → 161,6 | 142,3 → 99,0 | 5 |
+| Düz /urunler?per_page=48 | 160,4 | 137,6 | -14,2% | 167,1 → 166,6 | 115,7 → 93,1 | 5 |
+| Ağaç /urunler | 180,7 | 115,2 | -36,2% | 198,4 → 153,7 | 158,9 → 95,7 | 5 |
+| Ağaç /urunler?per_page=48 | 156,0 | 136,2 | -12,7% | 162,3 → 140,5 | 113,9 → 94,0 | 5 |
+| Ağaç /urunler?page=410 | 152,1 | 124,9 | -17,9% | 155,5 → 132,6 | 131,9 → 107,1 | 5 |
+| Ağaç /urunler/grup-1 | 45,9 | 44,0 | -4,1% | 61,5 → 45,9 | 26,2 → 25,0 | 6 |
+| Ağaç /urunler?q=missing | 104,3 | 100,7 | -3,5% | 107,6 → 105,9 | 93,3 → 90,7 | 3 |
+| Ağaç /urun/item-1 | 40,4 | 11,9 | -70,5% | 41,8 → 13,2 | 28,2 → 1,5 | 6 |
+| Galeri /urunler | 138,8 | 106,1 | -23,6% | 190,2 → 113,5 | 119,5 → 88,5 | 5 |
+| Galeri /urunler?per_page=48 | 162,1 | 130,3 | -19,6% | 167,8 → 131,4 | 120,3 → 88,5 | 5 |
+
+İlk denemelerde MySQL yoğun galeri aşamasında ürün tablosunun satır sayısını bir olarak tahmin etti ve sayımı ürünlerden başlattı. 12 kartta üç deneme 150,5 / 151,7 / 151,5 ms sürdü. Son sorguda JOIN_ORDER ile kategori bağlantılarından başlanması istendi. EXPLAIN bu aşamada category_product indeks taramasını ve products birincil anahtar aramasını doğruladı. Aynı test 106,1 ms sürdü. Çok az aktif ürün veya ürün başına çok fazla kategori bulunan farklı veri dağılımlarında plan yeniden kontrol edilmelidir.
+
+### Yük altında bekleme
+
+10.000 ürünlü izole Nginx ortamında her profil 882 istek içerir. 50 ve 100 istemcili aşamalarda 360’ar istek gönderildi. Arşiv satırı önceki rapordan gelir. Tekrar satırı 0.8.0 koduyla zamanlama ölçümü eklenerek alındı. Kodun etkisi için dört süreçli tekrarı ve dört süreçli yeni sonucu karşılaştırın.
+
+| Deneme | İstemci | p50 | p95 | p99 | İstek/sn | Bekleme p50 | Kalan TTFB p50 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0.8.0 arşiv | 50 | 834,2 | 1011,5 | 1038,7 | 53,8 | — | — |
+| 0.8.0 arşiv | 100 | 1728,9 | 1825,2 | 1880,0 | 54,7 | — | — |
+| 0.8.0 tekrar | 50 | 810,5 | 935,0 | 961,6 | 55,5 | 738,8 | 66,8 |
+| 0.8.0 tekrar | 100 | 1674,6 | 1818,0 | 1867,8 | 56,1 | 1603,7 | 66,1 |
+| Yeni, 4 süreç | 50 | 890,8 | 979,2 | 1010,0 | 52,2 | 817,9 | 69,8 |
+| Yeni, 4 süreç | 100 | 1829,9 | 2006,1 | 2050,6 | 51,7 | 1754,4 | 71,6 |
+| Yeni, 8 süreç | 50 | 443,4 | 623,9 | 648,2 | 92,9 | 361,3 | 77,8 |
+| Yeni, 8 süreç | 100 | 914,6 | 1189,2 | 1232,9 | 94,2 | 830,0 | 80,3 |
+
+Bekleme, Nginx’in FastCGI parametrelerini oluşturduğu an ile PHP isteğinin başlangıcı arasındaki yaklaşık süredir. Aktarım ve zamanlayıcı farklarını da içerir. İstemcinin ilk bayt süresinden her istek için bu değer çıkarıldı. Kalan süre PHP, SQL ve yanıt iletimini içerir. Ayrı ayrı hesaplanan ortancalar birebir toplanamaz.
+
+Yerel deneyi tekrarlamak için hazırlanan ölçüm veritabanında aşağıdaki komutları sırayla çalıştırın. Varsayılan dört süreçtir.
+
+```powershell
+pwsh -NoProfile -File tests/Performance/Run-Local.ps1 -ProfileName capacity -Workers 4
+pwsh -NoProfile -File tests/Performance/Run-Local.ps1 -ProfileName capacity -Workers 8
+```
+
+### Chrome 159
+
+Aynı masaüstü ve mobil emülasyon profillerinde üçer gezintinin ortancası kullanıldı. 18 gezintide de CLS sıfırdı. Yatay taşma, ilk görsel yükleme sorunu veya HTTP kaynak hatası kaydedilmedi.
+
+| Genişlik | Adres | TTFB | LCP | Yükleme |
+|---|---|---:|---:|---:|
+| 1440 | /urunler | 142,9 → 147,3 | 184,0 → 200,0 | 166,0 → 185,2 |
+| 1440 | /urunler?per_page=48 | 73,1 → 88,1 | 164,0 → 128,0 | 101,5 → 109,4 |
+| 1440 | /urun/item-1 | 77,6 → 60,7 | 144,0 → 92,0 | 97,7 → 74,8 |
+| 390 | /urunler | 64,4 → 76,3 | 92,0 → 104,0 | 78,8 → 89,9 |
+| 390 | /urunler?per_page=48 | 81,1 → 89,2 | 124,0 → 124,0 | 104,1 → 109,2 |
+| 390 | /urun/item-1 | 66,7 → 60,3 | 96,0 → 88,0 | 82,2 → 74,4 |
+
+### Değerlendirme
+
+- 5.000 ürünle detay sayfası %24,1 hızlandı. Yoğun galeri listelerindeki medyan süreler 0,2 ve 0,5 ms arttı. 50.000 ürünlü tek turda detay süresi %70,5 azaldı. Sonuçsuz arama hâlâ yaklaşık 100 ms sürüyor.
+- Chrome’da ürün detayı LCP değeri masaüstünde 52 ms, mobil emülasyonda 8 ms düştü. İlk 12 kartlı listede ise sırasıyla 16 ve 12 ms artış var. Üç gezinti gerçek kullanıcı trafiğini temsil etmez.
+- Her yük profilinde 882 istek hatasız tamamlandı. Aynı dört süreçle 100 istemcide p95, 0.8.0 tekrarına göre %10,3 yükseldi. Bekleme ortancası 150,7 ms arttı. Tekil SQL kazanımı karma HTTP yükünde kapasite artışı sağlamadı.
+- Yeni kodda sekiz süreç, dört sürece göre 100 istemcide p95 değerini %40,7 düşürdü. Saniyelik istek sayısı 51,7’den 94,2’ye çıktı. Yerel ölçümde ana sınırlama PHP süreçlerinin önündeki beklemeydi. Gerçek sunucuda süreç sayısını değiştirmeden önce CPU, bellek ve MySQL bağlantı kapasitesi birlikte ölçülmelidir. Canlı sunucuya ayar uygulanmadı.

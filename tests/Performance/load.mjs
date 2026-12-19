@@ -19,7 +19,7 @@ const probe = await fetch(host + '/urun/item-1', {redirect:'error'})
 if (probe.headers.get('x-audit') !== 'isolated' || !(await probe.text()).includes('Kablo 1')) throw Error('Ölçüm ortamı doğrulanamadı')
 for (const users of stages) {
     const requests = profile === 'capacity' && users >= 50 ? 360 : 54
-    const times = [], first = []
+    const times = [], first = [], waits = [], remaining = []
     let failed = 0, sent = 0
     const start = performance.now()
     await Promise.all(Array.from({length:users}, async () => {
@@ -28,7 +28,13 @@ for (const users of stages) {
             const at = performance.now()
             try {
                 const response = await fetch(host + path, {signal:AbortSignal.timeout(profile === 'capacity' ? 12000 : 5000),redirect:'error'})
-                first.push(performance.now()-at)
+                const ttfb = performance.now()-at
+                first.push(ttfb)
+                const wait = Number(response.headers.get('x-bench-wait') ?? NaN)
+                if (Number.isFinite(wait)) {
+                    waits.push(wait)
+                    remaining.push(ttfb-wait)
+                }
                 const html = await response.text()
                 if (!response.ok || !html.includes(text)) {
                     if (!failed) console.error(path, response.status)
@@ -43,6 +49,9 @@ for (const users of stages) {
     const percentile = (a,p) => a.sort((x,y)=>x-y)[Math.ceil(p*a.length)-1]?.toFixed(1)
     console.log(users, times.length, failed, (times.reduce((a,b)=>a+b,0)/times.length).toFixed(1),
         percentile(times,.5), percentile(times,.95), percentile(times,.99), percentile(first,.5), (times.length/seconds).toFixed(1))
+    if (waits.length) {
+        console.log('Bekleme', users, waits.length, percentile(waits,.5), percentile(waits,.95), 'Kalan TTFB', percentile(remaining,.5), percentile(remaining,.95))
+    }
     if (failed) process.exitCode = 1
     if (failed >= 3 || Number(percentile(times,.95)) > (profile === 'capacity' ? 8000 : 3000)) { process.exitCode=1; break }
 }

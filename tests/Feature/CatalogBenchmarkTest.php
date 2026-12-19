@@ -88,7 +88,7 @@ test('katalog performans senaryoları', function () {
                         fprintf(STDERR, "%.2f ms %s\n", $query['time'], substr($query['query'], 0, 160));
                     }
                 }
-                if ($i === 0 && $path === '/urunler' && getenv('CATALOG_EXPLAIN') === '1') {
+                if ($i === 0 && in_array($path, ['/urunler', '/urun/item-1'], true) && getenv('CATALOG_EXPLAIN') === '1') {
                     foreach ($queries as $query) {
                         if (str_contains($query['query'], 'from `products`')) {
                             $plan = DB::select('EXPLAIN '.$query['query'], $query['bindings']);

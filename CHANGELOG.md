@@ -4,6 +4,12 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+### İyileştirilenler
+
+- Genel katalog toplamında görünür kategori bağlantıları üzerinden benzersiz ürünler sayılıyor. Ana sayfa ürün seçkisi katalog sıralama indeksini ve kart alanlarını kullanıyor.
+- Ürün detayında kategori ağacı yeniden kullanılıyor. Ürün görünürlüğü doğrulandıktan sonra medya ve özellikler yükleniyor. İlgili ürün bağlantıları ve teklif formundaki ürünler indeks üzerinden aranıyor.
+- Katalog testleri ürün detayının sorgu planını, çok kategorili ürünlerin toplamını ve kategori görünürlüğünü denetliyor. Yerel yük aracına Nginx ile PHP arasındaki bekleme ölçümü ve sekiz süreçli deney seçeneği eklendi.
+
 ## [0.8.0] - 2026-12-19
 
 ### Eklenenler

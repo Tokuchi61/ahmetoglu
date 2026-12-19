@@ -45,7 +45,7 @@ class AppServiceProvider extends ServiceProvider
                 'formError' => 'Çok fazla deneme yaptınız. Lütfen bir dakika sonra tekrar deneyin.',
                 'formInput' => StoreContactRequest::displayInput($request),
                 'quoteProduct' => $request->integer('product_id') > 0
-                    ? Product::publiclyVisible()->find($request->integer('product_id'))
+                    ? Product::publiclyVisible(probeByProduct: true)->find($request->integer('product_id'))
                     : null,
             ], 429, $headers)));
         Role::observe(RoleObserver::class);

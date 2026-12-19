@@ -52,3 +52,32 @@ test('ad değişikliğinde hiyerarşi kilitlenmez ve taşıma döngüyü reddede
     DB::disableQueryLog();
     expect(collect(DB::getQueryLog())->pluck('query')->implode(' '))->toContain('for update');
 });
+
+test('ürün detayı ve genel toplam yalnızca görünür bağlantıları kullanır', function () {
+    $visible = Category::factory()->count(2)->create(['is_active' => true]);
+    $parent = Category::factory()->create(['is_active' => false]);
+    $hidden = Category::factory()->for($parent, 'parent')->create(['is_active' => true]);
+    $product = Product::factory()->create();
+    $product->categories()->attach([...$visible->modelKeys(), $hidden->id]);
+    $inactive = Product::factory()->create(['is_active' => false]);
+    $inactive->categories()->attach($visible);
+    $deleted = Product::factory()->create();
+    $deleted->categories()->attach($visible);
+    $deleted->delete();
+    $url = route('product.show', $product->slug);
+    $this->get(route('product.index'))->assertViewHas('products', fn ($items): bool => $items->total() === 1);
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $this->get($url)->assertOk()->assertSee($visible->first()->name)->assertDontSee($hidden->name);
+    DB::disableQueryLog();
+    $reads = collect(DB::getQueryLog())->pluck('query');
+    expect($reads->filter(fn (string $sql): bool => str_contains($sql, 'from `categories`')))->toHaveCount(1);
+    expect($reads->filter(fn (string $sql): bool => str_contains($sql, 'category_product')))->toHaveCount(1);
+    $product->categories()->sync([$hidden->id]);
+    $this->get($url)->assertNotFound();
+    $this->get(route('product.index'))->assertViewHas('products', fn ($items): bool => $items->total() === 0);
+    $parent->update(['is_active' => true]);
+    $this->get($url)->assertOk();
+    $parent->delete();
+    $this->get($url)->assertNotFound();
+});

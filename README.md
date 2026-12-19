@@ -16,7 +16,7 @@ Site Ayarları içindeki Ürün Ayarları sekmesi varsayılan sıralamayı, sayf
 
 ## Teknik denetim ve performans
 
-[Katalog kapasite raporu](docs/performance/CATALOG_CAPACITY.md) Chrome ve eş zamanlı HTTP ölçümlerini içerir. MySQL için yeni katalog indeksi gerektiğinden uygulamayı trafiğe açmadan önce migration işlemini tamamlayın. Geri dönüşte eski kodu etkinleştirdikten sonra indeksi geri alın.
+[Katalog kapasite raporu](docs/performance/CATALOG_CAPACITY.md) Chrome ve eş zamanlı HTTP ölçümlerini içerir. Rapordaki 0.8.0 sonrası bölümünde dört ve sekiz PHP sürecinde kuyruk beklemesi ayrı gösterilir. Süreç sayısı yalnızca izole test ortamında değiştirildi. MySQL için yeni katalog indeksi gerektiğinden uygulamayı trafiğe açmadan önce migration işlemini tamamlayın. Geri dönüşte eski kodu etkinleştirdikten sonra indeksi geri alın.
 
 [Son inceleme ve testler](docs/OPTIMIZATION_SUMMARY.md) yerel performans karşılaştırmasını ve yayın kontrol listesini içerir. Ürün ve kategori asıl dosyalarıyla medya klasörlerini silmeden denetlemek için php artisan catalog:media-report --no-interaction çalıştırılabilir.
 
