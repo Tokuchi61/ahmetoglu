@@ -8,6 +8,8 @@ use App\Filament\Schemas\Settings\GeneralSettingsSchema;
 use App\Filament\Schemas\Settings\ProductSettingsSchema;
 use App\Filament\Schemas\Settings\SeoSettingsSchema;
 use App\Filament\Schemas\Settings\SocialMediaSettingsSchema;
+use App\Services\ManagedFileService;
+use App\Services\Seo\CrawlCacheService;
 use App\Services\Seo\TechnicalAuditService;
 use App\Settings\BrandingSettings;
 use App\Settings\ContactSettings;
@@ -134,7 +136,7 @@ class ManageSiteSettings extends SettingsPage
                 ->modalContent(function (TechnicalAuditService $audit): View {
                     $this->authorizeGroup('seo');
 
-                    return view('filament.seo.audit', $audit->report());
+                    return view('filament.seo.audit', $audit->preview());
                 }),
         ];
     }
@@ -200,7 +202,10 @@ class ManageSiteSettings extends SettingsPage
 
             $this->callHook('beforeSave');
             $settings = $this->activeSettings();
-            $settings->fill(Arr::only($data, array_keys($settings->toArray())))->save();
+            $before = $settings->toArray();
+            $settings->fill(Arr::only($data, array_keys($before)))->save();
+            app(ManagedFileService::class)->changedSettings($before, $settings->toArray());
+            app(CrawlCacheService::class)->invalidate();
             $this->callHook('afterSave');
         } catch (Halt $exception) {
             $exception->shouldRollbackDatabaseTransaction() ? $this->rollBackDatabaseTransaction() : $this->commitDatabaseTransaction();

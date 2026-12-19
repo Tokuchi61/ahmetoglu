@@ -1,13 +1,17 @@
 <?php
 
+use App\Filament\Resources\Catalogs\Pages\ListCatalogs;
 use App\Filament\Resources\Categories\Pages\ListCategories;
 use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Filament\Resources\Permissions\Pages\ManagePermissions;
 use App\Filament\Resources\Products\Pages\ListProducts;
+use App\Filament\Resources\References\Pages\ListReferences;
 use App\Filament\Resources\Roles\Pages\ManageRoles;
 use App\Filament\Resources\Slides\Pages\ListSlides;
 use App\Filament\Resources\Users\Pages\ManageUsers;
+use App\Models\Catalog;
 use App\Models\Permission;
+use App\Models\Reference;
 use App\Models\Role;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -30,6 +34,8 @@ function resourceTableAdmin(): User
 }
 
 dataset('resource table pages', [
+    'catalogs' => [ListCatalogs::class, 'sort_order'],
+    'references' => [ListReferences::class, 'sort_order'],
     'slides' => [ListSlides::class, 'sort_order'],
     'products' => [ListProducts::class, 'name'],
     'categories' => [ListCategories::class, 'name'],
@@ -192,4 +198,22 @@ test('permissions sort by identifier and role count and show Turkish settings la
         ->assertTableColumnStateSet('roles_count', 2, $second)
         ->assertTableColumnFormattedStateSet('name', 'Genel Ayarlar: Görüntüleme', $first)
         ->assertTableColumnFormattedStateSet('name', 'SEO Ayarları: Güncelleme', $second);
+});
+
+test('katalog kaynak filtresi ve referans ana sayfa filtresi yeniden açılışta korunur', function () {
+    $this->actingAs(resourceTableAdmin());
+    $catalog = Catalog::factory()->create(['source' => 'url', 'sort_order' => 2]);
+    $other = Catalog::factory()->create(['source' => 'upload', 'sort_order' => 1]);
+    Livewire::test(ListCatalogs::class)->filterTable('source', 'url')
+        ->assertCanSeeTableRecords([$catalog])->assertCanNotSeeTableRecords([$other]);
+    Livewire::test(ListCatalogs::class)
+        ->assertCanSeeTableRecords([$catalog])->assertCanNotSeeTableRecords([$other])
+        ->resetTableFilters()->sortTable('sort_order')->assertCanSeeTableRecords([$other, $catalog], inOrder: true);
+    $shown = Reference::factory()->create(['show_on_home' => true]);
+    $hidden = Reference::factory()->create(['show_on_home' => false]);
+    Livewire::test(ListReferences::class)->filterTable('show_on_home', true)
+        ->assertCanSeeTableRecords([$shown])->assertCanNotSeeTableRecords([$hidden]);
+    Livewire::test(ListReferences::class)
+        ->assertCanSeeTableRecords([$shown])->assertCanNotSeeTableRecords([$hidden])
+        ->resetTableFilters()->assertCanSeeTableRecords([$shown, $hidden]);
 });

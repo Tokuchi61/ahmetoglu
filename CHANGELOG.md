@@ -6,6 +6,14 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Ürün kartlarından kullanılmayan açıklama sorguları kaldırıldı; derin MySQL sayfalamasında indeks üzerinden kimlik seçimi eklendi. Ana sayfa kategori ağacı paylaşıldı ve aktif slayt sayısı 10 ile sınırlandı.
+- Admin ve hata yanıtları ortak güvenlik başlıkları kapsamına alındı. Sayaç desteği kontrolünde hata olursa gerçek sayıma dönülüyor.
+- Başarısız dosya silmeleri için kalıcı tekrar deneme ve ortak dosya koruması eklendi. Kurumsal/SEO görselleri ve medya raporu kapsamı genişletildi.
+- Ürün, kategori ve sayfalarda slug geçmişi ve görünürlük kontrollü 301 yönlendirmesi eklendi.
+- Site haritası parçaları ve teknik SEO raporu önbelleğe alındı; ağır denetim veritabanı kuyruğuna taşındı. Redis kullanılmıyor.
+- Katalog oluşturma kapak önizlemesi, kart açıklamaları, mobil aktif menü ve katalog/referans tablo yönetimi tamamlandı.
+- Yük aracı izole şemayı ve görünümleri hazırlar; önbellek ve oturum sürücüleri seçilebilir. GitHub kalite ve kapsam raporu akışı eklendi.
+
 - Katalog PDF doğrulaması servis katmanına taşındı. Site haritasına katalog ve referans dizinleri eklendi. Katalog SEO alanları, sayaç tetikleyici sağlık kontrolü ve işlem sonrası kullanılmayan dosya temizliği eklendi.
 - İletişim gönderimi yapılandırılmış mail sürücüsünü kullanıyor. Ana sayfa referansları 12 kayıtla sınırlandırıldı.
 

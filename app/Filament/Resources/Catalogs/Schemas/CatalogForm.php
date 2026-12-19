@@ -42,7 +42,7 @@ final class CatalogForm
                             ->visible(fn (Get $get): bool => $get('source') === 'url')->required(fn (Get $get): bool => $get('source') === 'url'),
                     ]),
                     Section::make('Kapak görseli')->columns(1)->schema([
-                        FileUpload::make('cover_path')->label('Katalog kapak görseli')->disk('public')->directory('catalog-covers')->visibility('public')
+                        FileUpload::make('cover_path')->live()->label('Katalog kapak görseli')->disk('public')->directory('catalog-covers')->visibility('public')
                             ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->rules(['mimes:jpg,jpeg,png,webp', 'dimensions:max_width=4096,max_height=4096'])->maxSize(2048)
                             ->preventFilePathTampering(allowFilePathUsing: fn (string $path, ?Catalog $record): bool => $record?->cover_path === $path)
@@ -59,6 +59,7 @@ final class CatalogForm
                     Section::make('SEO önizlemesi')->schema([
                         View::make('filament.seo.preview')->viewData(function ($livewire, ?Catalog $record): array {
                             $data = $livewire->data ?? [];
+                            $data['catalog_preview'] = true;
                             $data['title'] = $data['name'] ?? 'Katalog';
                             $data['canonical_url'] = $record ? route('catalog.show', $record) : route('catalog.index');
                             $seo = app(SeoService::class)->resolve('page', $data, $record);

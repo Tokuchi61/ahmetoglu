@@ -529,3 +529,15 @@ Uygulama adreslerinde IP başına dakika sınırları görüntüleme için 60, a
 Referans kartları firma adı, logo, internet sitesi ve açıklamayı gösterir. Ana sayfada en fazla 12 firma gösterilir. Ana sayfadaki bölüme eklemek için yayındaki referansta **Ana sayfada göster** seçeneğini açın. Seçili ve yayında kayıt yoksa bölüm görünmez. Sıra ve yayın durumu katalog ve referans kayıtlarında panelden yönetilir. Silinen veya değiştirilen özel PDF, kapak ve logo dosyaları başka kayıtta kullanılmıyorsa veritabanı işlemi tamamlandıktan sonra temizlenir. Klasörden bağlanan PDF dosyaları korunur.
 
 Katalog SEO başlığı ve açıklaması katalog formunda yönetilir. Katalog ve referans dizinlerinin SEO metinleri Site Ayarları içindeki SEO bölümündedir. Sayaç tetikleyicileri 30 saniyelik sağlık kontrolüyle doğrulanır. Eksik tetikleyici durumunda doğrudan sayım kullanılır. İletişim formu yapılandırılmış mail sürücüsünü kullanır.
+
+## Yayın öncesi kod ve arayüz düzeltmeleri
+
+Ürün kartları açıklama alanlarını SQL’den yüklemez. Numaralı sayfalama korunur; MySQL üzerinde genel katalogda 100. sayfadan sonra önce indeks üzerinden sayfa kimlikleri seçilir, yalnızca o ürünlerin kart verileri alınır. Arama, kelime içi ve joker karakterleri düz metin olarak arama davranışını korur. Ana sayfada tek kategori ağacı paylaşılır ve en fazla 10 aktif slayt gösterilir.
+
+Ürün, kategori ve sayfa slug değişiklikleri eski adresi güncel adrese 301 ile yönlendirir. Hedef pasif, silinmiş veya görünmeyen bir kategori altındaysa eski adres de 404 döner. Bu özellik kurulumdan sonraki değişikliklerin geçmişini tutar; geçmişte değişmiş adresler tahmin edilmez.
+
+Katalog/referans tablolarında sütun tercihleri, sıralama ve filtreler oturumda korunur. Katalog kaynak filtresi, referans ana sayfa filtresi ve tarih sütunları eklendi. Mobil menü aktif sayfayı gösterir; katalog kartları açıklamayı üç satırla sınırlar. Yeni katalog kapağı, kaydetmeden önce SEO önizlemesinde gösterilir.
+
+Dosya temizliği başarısız olduğunda görev veritabanında saklanır ve giderek uzayan aralıklarla yeniden denenir. Logo ve sabit sayfa SEO görselleri de kapsanır; diğer kayıtta/ayarda kullanılan dosyalar ve klasörden bağlanan PDF’ler korunur. catalog:media-report bu dizinleri de silmeden inceler. Kurulum ve komutlar [yayın belgesindedir](docs/deployment/NATRO_DEPLOYMENT.md).
+
+GitHub kalite akışı MySQL 8.4, PHP 8.5 ve PCOV ile test/kapsam raporu, değişen PHP dosyalarında Pint, Composer/npm güvenlik denetimi ve Vite derlemesi çalıştırır. Kapsam yüzdesi ancak GitHub çalışması tamamlanınca doğrulanabilir; yeni uygulama paketi eklenmedi.

@@ -1,3 +1,6 @@
+@if($pending ?? false)
+    <p role="status" class="text-sm">SEO denetimi hazırlanıyor. Biraz sonra bu pencereyi yeniden açın. İşlem arka planda hazırlanır.</p>
+@else
 <div style="overflow-wrap:anywhere">
     <p><strong>{{ $total }} yayımlanmış adres</strong> · {{ $eligible }} adres site haritasına uygun</p>
     <p>Kaydedilmiş içerikler ve tarama ayarları incelendi. Bilinçli kısıtlar da listelenir. Dış adreslere istek gönderilmez.</p>
@@ -15,3 +18,5 @@
         <p>Denetlenen alanlarda sorun bulunmadı.</p>
     @endforelse
 </div>
+
+@endif

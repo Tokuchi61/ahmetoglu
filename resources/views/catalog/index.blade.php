@@ -17,7 +17,7 @@
                         </div>
                         <div class="flex flex-1 flex-col p-4 sm:p-5">
                         <h2 class="text-lg font-semibold wrap-anywhere">{{ $catalog->name }}</h2>
-                        @if($catalog->description)<p class="mt-2 text-sm leading-6 wrap-anywhere text-slate-600">{{ $catalog->description }}</p>@endif
+                        @if($catalog->description)<p class="mt-2 line-clamp-3 text-sm leading-6 wrap-anywhere text-slate-600">{{ $catalog->description }}</p>@endif
                         <div class="mt-auto flex flex-wrap gap-2 pt-5">
                             <x-ui.button :href="route('catalog.show', $catalog)">Görüntüle</x-ui.button>
                             <a class="inline-flex min-h-12 items-center rounded-lg border border-slate-300 px-4 text-sm font-semibold hover:text-electric" href="{{ route('catalog.file', [$catalog, 'download']) }}">{{ $catalog->source === 'url' ? 'PDF kaynağı' : 'İndir' }}</a>

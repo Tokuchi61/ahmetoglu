@@ -143,7 +143,7 @@ test('katalog performans senaryoları', function () {
                 $count = app(TechnicalAuditService::class)->report()['eligible'];
             }
             DB::disableQueryLog();
-            expect($count)->toBe(5303);
+            expect($count)->toBe(5305);
             fprintf(STDERR, "%s %d adres %.1f ms sorgu=%d ek bellek=%.2f MiB\n", $operation, $count, (hrtime(true) - $time) / 1e6, count(DB::getQueryLog()), (memory_get_peak_usage() - $start) / 1048576);
         }
     }

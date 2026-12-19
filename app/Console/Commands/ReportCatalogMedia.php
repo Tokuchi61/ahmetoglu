@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\ManagedFileService;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -34,6 +35,17 @@ final class ReportCatalogMedia extends Command
                     if (ctype_digit(basename($directory)) && ! isset($known[$directory])) {
                         $issues++;
                         $this->warn("Kayıtsız medya klasörü · $disk/$directory");
+                    }
+                }
+            }
+        }
+        $files = app(ManagedFileService::class);
+        foreach (['local' => ['catalog-pdfs'], 'public' => ['catalog-covers', 'reference-logos', 'site-branding', 'seo']] as $disk => $folders) {
+            foreach ($folders as $folder) {
+                foreach (Storage::disk($disk)->allFiles($folder) as $path) {
+                    if (! $files->isReferenced($disk, $path)) {
+                        $issues++;
+                        $this->warn("Kullanılmayan içerik dosyası · $disk/$path");
                     }
                 }
             }

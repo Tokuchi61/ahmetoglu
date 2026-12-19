@@ -27,10 +27,6 @@ class HandlePublicSiteSettings
             $response = $next($request);
         }
 
-        $response->headers->set('X-Content-Type-Options', 'nosniff');
-        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
-
         $robots = $this->seoSettings->indexing_enabled ? $request->attributes->get('seo.robots', 'index, follow') : 'noindex, nofollow';
         if ($robots !== 'index, follow') {
             $response->headers->set('X-Robots-Tag', $robots);

@@ -13,6 +13,7 @@ const profiles = {
     smoke: [1], normal: [1, 5, 10, 5, 1], stress: [1, 4, 10, 20, 4, 1],
     spike: [1, 20, 1], soak: Array(30).fill(5), breakpoint: [1, 5, 10, 15, 20, 25, 1]
 }
+console.log('İstemci İstek Hata Ortalama p50 p95 p99 TTFB-p50 İstek/sn');
 const profile = process.argv[2] || 'stress'
 const stages = profiles[profile]
 const probe = await fetch(host + '/urun/item-1', {redirect:'error'})
@@ -23,11 +24,16 @@ for (const users of stages) {
     let failed = 0, sent = 0
     const start = performance.now()
     await Promise.all(Array.from({length:users}, async () => {
+        const cookies = new Map();
         while (sent < requests && failed < 3) {
             const [path, text] = paths[sent++ % paths.length]
             const at = performance.now()
             try {
-                const response = await fetch(host + path, {signal:AbortSignal.timeout(profile === 'capacity' ? 12000 : 5000),redirect:'error'})
+                const response = await fetch(host + path, {signal:AbortSignal.timeout(profile === 'capacity' ? 12000 : 5000),redirect:'error', headers: cookies.size ? { Cookie: [...cookies].map(([key,value]) => key+'='+value).join('; ') } : {}})
+                for (const value of response.headers.getSetCookie()) {
+                    const [name, ...parts] = value.split(';')[0].split('=');
+                    cookies.set(name, parts.join('='));
+                }
                 const ttfb = performance.now()-at
                 first.push(ttfb)
                 const wait = Number(response.headers.get('x-bench-wait') ?? NaN)

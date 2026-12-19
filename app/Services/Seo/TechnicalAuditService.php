@@ -2,8 +2,10 @@
 
 namespace App\Services\Seo;
 
+use App\Jobs\RefreshSeoCache;
 use App\Settings\GeneralSettings;
 use App\Settings\SeoSettings;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 final class TechnicalAuditService
@@ -12,6 +14,27 @@ final class TechnicalAuditService
 
     /** @return array{total:int,eligible:int,issues:array<string,int>,examples:array<string,list<string>>} */
     public function report(): array
+    {
+        return app(CrawlCacheService::class)->remember('audit', fn (): array => $this->buildReport());
+    }
+
+    /** @return array<string,mixed> */
+    public function preview(): array
+    {
+        $key = app(CrawlCacheService::class)->key('audit');
+        $report = Cache::get($key);
+        if ($report !== null) {
+            return $report;
+        }
+        if (Cache::add($key.':pending', true, 60)) {
+            RefreshSeoCache::dispatch()->afterCommit();
+        }
+
+        return ['pending' => true, 'total' => 0, 'eligible' => 0, 'issues' => [], 'examples' => []];
+    }
+
+    /** @return array{total:int,eligible:int,issues:array<string,int>,examples:array<string,list<string>>} */
+    private function buildReport(): array
     {
         $issues = [];
         $examples = [];

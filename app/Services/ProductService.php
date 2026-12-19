@@ -15,9 +15,9 @@ final class ProductService
     public function __construct(private readonly ProductListingService $listing, private readonly ProductListingQuery $cards) {}
 
     /** @return Collection<int,Product> */
-    public function getFeaturedProducts(): Collection
+    public function getFeaturedProducts(?CategoryTreeService $tree = null): Collection
     {
-        return $this->cards->build(new CategoryTreeService, null, '', 'catalog')->limit(app(ProductSettings::class)->featured_limit)->get();
+        return $this->cards->build($tree ?? new CategoryTreeService, null, '', 'catalog')->limit(app(ProductSettings::class)->featured_limit)->get();
     }
 
     /**
@@ -52,7 +52,7 @@ final class ProductService
         }
         $products = $settings->show_related && $product->has_related_links
             ? $product->relatedProducts()->publiclyVisible($tree, probeByProduct: true)->with('coverMedia')->orderBy('sort_order')
-                ->orderBy('products.id')->limit($settings->related_limit)->get(['products.id', 'products.slug', 'products.name', 'products.product_code', 'products.is_featured', 'products.short_description', 'products.description'])
+                ->orderBy('products.id')->limit($settings->related_limit)->get(['products.id', 'products.slug', 'products.name', 'products.product_code', 'products.is_featured'])
             : new Collection;
 
         $breadcrumbs = $tree->breadcrumbs($tree->find($categories->first()?->id));

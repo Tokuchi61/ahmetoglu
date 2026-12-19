@@ -16,11 +16,12 @@ final class HomeService
     {
         $references = Reference::where('show_on_home', true)->where('is_active', true)
             ->orderBy('sort_order')->orderBy('id')->limit(12)->get();
-        $slides = Slide::where('is_active', true)->with('media')->orderBy('sort_order')->orderBy('id')->get();
+        $slides = Slide::where('is_active', true)->with('media')->orderBy('sort_order')->orderBy('id')->limit(10)->get();
 
         if (Category::withTrashed()->exists()) {
-            $categories = $this->categories->getRootCategories();
-            $products = $this->products->getFeaturedProducts();
+            $tree = new CategoryTreeService;
+            $categories = $this->categories->getRootCategories($tree);
+            $products = $this->products->getFeaturedProducts($tree);
 
             $catalogGroups = $categories->take(4);
 

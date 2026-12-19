@@ -6,9 +6,14 @@ param(
     [ValidateRange(128,512)]
     [int]$MemoryLimitMB=256,
     [switch]$Baseline,
+    [ValidateSet('file','database')]
+    [string]$CacheDriver='file',
+    [ValidateSet('array','database')]
+    [string]$SessionDriver='array',
     [string]$NginxDirectory='C:/laragon/bin/nginx/nginx-1.28.2'
 )
 $ErrorActionPreference='Stop'
+if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'Bu aracı PowerShell 7 (pwsh) ile çalıştırın.' }
 Set-Location (Resolve-Path "$PSScriptRoot/../..")
 $root=(Get-Location).Path
 $base="$root/storage/framework/audit-run"
@@ -24,9 +29,9 @@ $env:DB_HOST='127.0.0.1'
 $env:DB_CONNECTION='mysql'
 $env:DB_PORT='3306'
 $env:DB_URL=''
-$env:SESSION_DRIVER='array'
+$env:SESSION_DRIVER=$SessionDriver
 $env:MAIL_MAILER='array'
-$env:CACHE_STORE='file'
+$env:CACHE_STORE=$CacheDriver
 $env:CACHE_PREFIX='audit_test_'
 $env:VIEW_COMPILED_PATH="$base/views"
 foreach($key in 'CONFIG','ROUTES','EVENTS','PACKAGES','SERVICES'){[Environment]::SetEnvironmentVariable("APP_${key}_CACHE","storage/framework/audit-run/bootstrap/$key.php",'Process')}
@@ -36,6 +41,10 @@ if (!$Baseline) {
     $env:APP_ROUTES_CACHE="storage/framework/audit-run/bootstrap/routes-$profileId.php"
 }
 php -r 'require "vendor/autoload.php"; $app=require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); if(config("database.connections.mysql.host")!=="127.0.0.1"||!app()->environment("benchmark")||DB::selectOne("select database() as db")->db!=="ahmetoglu_app_benchmark"||!str_ends_with(storage_path(),"audit-run"))exit(1); echo "DB OK";'; if($LASTEXITCODE -ne 0){throw 'Test ortamı doğrulanamadı'};
+php artisan migrate --force --no-interaction
+if ($LASTEXITCODE -ne 0) { throw 'İzole ölçüm şeması güncellenemedi.' }
+php artisan view:cache --no-interaction
+if ($LASTEXITCODE -ne 0) { throw 'Ölçüm görünümleri derlenemedi.' }
 # Yalnızca izole FastCGI süreçlerinde Nginx gönderimi ile PHP başlangıcı arasındaki süreyi ölç.
 @'
 <?php
@@ -84,6 +93,11 @@ try {
 $web=Start-Process "$ng/nginx.exe" -ArgumentList "-p $path/ -c bench.conf" -WindowStyle Hidden -PassThru
 Start-Sleep -Seconds 2
 if ($web.HasExited -or ($children | Where-Object HasExited)) { throw 'Yerel ölçüm sunucusu başlatılamadı.' }
+foreach($warmPath in '/','/urunler','/urun/item-1','/urunler/grup-1','/urunler?q=Kablo','/urunler?sort=az&per_page=24','/urunler?page=3','/sayfa/sayfa-1','/iletisim','/kataloglar','/referanslar') {
+    $warm=Invoke-WebRequest -Uri ("http://127.0.0.1:18761"+$warmPath) -UseBasicParsing -TimeoutSec 30
+    if ($warm.StatusCode -ne 200 -or $warm.Headers['X-Audit'] -ne 'isolated') { throw "Ölçüm hazırlığı başarısız: $warmPath" }
+}
+Write-Output "Sürücüler: cache=$CacheDriver session=$SessionDriver. Veri ve görseller değiştirilmedi."
 if ($ProfileName -eq 'browser') {
     node tests/Performance/browser.mjs
 } else {

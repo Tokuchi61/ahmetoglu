@@ -386,3 +386,19 @@ Her senaryo beş kez gezildi. Tarayıcı önbelleği kapalıydı. LCP ve ilk bay
 | 390 | /urun/item-1 | 58,8 → 42,0 | 88,0 → 64,0 |
 
 Masaüstünde 12 kartlı listenin LCP medyanı 36 ms arttı. 48 kartlı liste 8 ms, detay 16 ms iyileşti. CSS aktarımı derleme çıktısında 94,2 kB’den 51,0 kB’ye düştü. Soğuk Kablo araması 106,5 → 105,5 ms sürdü. Canlı hosting kapasitesi ölçüm kapsamı dışındadır.
+
+
+## Yayın hazırlığı düzeltmeleri
+
+Yerel MySQL 8.4, Nginx ve dört Windows PHP-CGI süreci kullanıldı. İzole ölçüm şeması güncellendi ve Blade görünümleri ısıtıldı. Mevcut katalog kayıtları ve görseller korundu. Son turda önbellek ve oturum sürücüleri veritabanıydı. İstemciler kendi oturum çerezlerini sakladı.
+
+| Eş zamanlı istemci | İstek | Hata | p50 | p95 | İstek/sn |
+|---:|---:|---:|---:|---:|---:|
+| 50 | 360 | 0 | 738,0 ms | 837,1 ms | 61,7 |
+| 100 | 360 | 0 | 1.477,5 ms | 1.703,7 ms | 61,7 |
+
+Önceki 0.9.0 tablosundaki dört süreçli p95 değerleri 649,3 ve 1.290,7 ms idi. Oturum ve önbellek sürücüleri farklı olduğundan bu fark doğrudan kod gerilemesi olarak ölçülemez. Son turda PHP öncesi bekleme p95 değeri 50 istemcide 772,8 ms, 100 istemcide 1.635,7 ms ölçüldü.
+
+5.000 ürünlü test süreci ölçümünde her senaryo için 10 örnek kullanıldı. 410. sayfanın toplam medyanı 32,7 → 29,3 ms, SQL medyanı 15,7 → 11,8 ms oldu. Hiyerarşik 12 kartlı liste 18,5 → 19,2 ms, ürün detayı 11,3 → 11,6 ms ölçüldü. 48 kartlı galeri 41,6 → 55,1 ms ile bu turda yavaşladı. Soğuk site haritası ve teknik denetim 5.305 adres için sırasıyla 118,7 ve 680,4 ms sürdü. Tekrar sitemap isteğinin katalog sorgularını çalıştırmadığı regresyon testiyle doğrulandı.
+
+Windows tarayıcı erişimi URL politikası nedeniyle durduruldu. Bu tur için yeni mobil ve masaüstü görsel onayı veya LCP ölçümü bulunmuyor.

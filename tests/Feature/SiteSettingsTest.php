@@ -537,7 +537,7 @@ test('teknik SEO ayarları robots komutu enjeksiyonunu reddeder ve haritayı kap
 
 test('teknik denetim SEO izniyle açılır ve izinsiz kullanıcıya sunulmaz', function () {
     $this->actingAs(settingsUser(['panel.access', 'settings.seo.view']));
-    settingsPage('seo')->mountAction('technicalAudit')->assertActionMounted('technicalAudit')->assertMountedActionModalSee('yayımlanmış adres');
+    settingsPage('seo')->mountAction('technicalAudit')->assertActionMounted('technicalAudit')->assertMountedActionModalSee('SEO denetimi hazırlanıyor');
     $this->actingAs(settingsUser(['panel.access', 'settings.general.view']));
     settingsPage('general')->assertDontSee('SEO denetimini çalıştır')->set('activeGroup', 'seo')->assertForbidden();
 });

@@ -18,15 +18,15 @@ final class SocialPreviewService
      */
     public function image(string $kind, array $data, ?Model $record): array
     {
-        if ($record instanceof Catalog) {
-            $path = $data['cover_path'] ?? $record->cover_path;
+        if ($record instanceof Catalog || ($data['catalog_preview'] ?? false)) {
+            $path = $data['cover_path'] ?? $record?->cover_path;
             if (is_array($path)) {
                 $path = reset($path);
             }
-            if ($path instanceof TemporaryUploadedFile && $path->isPreviewable()) {
+            if ($path instanceof TemporaryUploadedFile && $path->isPreviewable() && in_array($path->getMimeType(), ['image/jpeg', 'image/png', 'image/webp'], true)) {
                 return [$path->temporaryUrl(), 'Katalog kapak görseli'];
             }
-            if (is_string($path) && $path === $record->cover_path && preg_match('~^catalog-covers/[^/\\\\]+$~D', $path) && Storage::disk('public')->exists($path)) {
+            if (is_string($path) && $path === $record?->cover_path && preg_match('~^catalog-covers/[^/\\\\]+$~D', $path) && Storage::disk('public')->exists($path)) {
                 return [url(Storage::disk('public')->url($path)), 'Katalog kapak görseli'];
             }
             $record = null;

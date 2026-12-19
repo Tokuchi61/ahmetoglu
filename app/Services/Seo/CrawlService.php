@@ -11,6 +11,7 @@ use App\Settings\GeneralSettings;
 use App\Settings\SeoSettings;
 use Generator;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use XMLWriter;
 
@@ -122,27 +123,42 @@ final class CrawlService
         if (! $this->enabled()) {
             return null;
         }
-        $count = 0;
-        $urls = [];
-        $offset = (($part ?? 1) - 1) * self::PART_SIZE;
-        foreach ($this->entries() as [, $url, $data]) {
-            if ($this->exclusion($url, $data) !== null) {
-                continue;
-            }
-            if ($count++ >= $offset && count($urls) < self::PART_SIZE) {
+        $key = app(CrawlCacheService::class)->key('sitemap');
+        $count = Cache::remember($key, 300, function () use ($key): int {
+            $count = 0;
+            $urls = [];
+            $number = 1;
+            foreach ($this->entries() as [, $url, $data]) {
+                if ($this->exclusion($url, $data) !== null) {
+                    continue;
+                }
                 $urls[] = $url;
+                $count++;
+                if (count($urls) === self::PART_SIZE) {
+                    Cache::put($key.':'.$number++, $this->xml($urls), 600);
+                    $urls = [];
+                }
             }
-            if ($part !== null && $count >= $offset + self::PART_SIZE && $count > self::PART_SIZE) {
-                break;
+            if ($urls !== [] || $count === 0) {
+                Cache::put($key.':'.$number, $this->xml($urls), 600);
             }
+
+            return $count;
+        });
+        if ($part !== null) {
+            return $count > self::PART_SIZE && $part <= (int) ceil($count / self::PART_SIZE)
+                ? Cache::get($key.':'.$part) : null;
         }
-        if ($part !== null && (! $urls || $count <= self::PART_SIZE)) {
-            return null;
+        if ($count <= self::PART_SIZE) {
+            return Cache::get($key.':1');
         }
-        $index = $part === null && $count > self::PART_SIZE;
-        if ($index) {
-            $urls = array_map(fn (int $number): string => route('seo.part', $number), range(1, (int) ceil($count / self::PART_SIZE)));
-        }
+
+        return $this->xml(array_map(fn (int $number): string => route('seo.part', $number), range(1, (int) ceil($count / self::PART_SIZE))), true);
+    }
+
+    /** @param list<string> $urls */
+    private function xml(array $urls, bool $index = false): string
+    {
         $xml = new XMLWriter;
         $xml->openMemory();
         $xml->startDocument('1.0', 'UTF-8');

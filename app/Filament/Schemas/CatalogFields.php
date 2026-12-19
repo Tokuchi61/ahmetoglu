@@ -12,7 +12,7 @@ final class CatalogFields
     public static function slug(): TextInput
     {
         return TextInput::make('slug')->label('Kalıcı bağlantı')
-            ->helperText('Boş bırakırsanız addan oluşturulur.')->required(fn (string $operation): bool => $operation === 'edit')
+            ->helperText('Boş bırakırsanız addan oluşturulur. Değişiklikten sonra eski adres yeni adrese yönlendirilir.')->required(fn (string $operation): bool => $operation === 'edit')
             ->maxLength(180)->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')->unique(ignoreRecord: true);
     }
 

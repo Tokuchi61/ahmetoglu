@@ -28,8 +28,7 @@ final class ProductListingService
         $search = $input['q'];
         $filters = array_filter(['q' => $search, 'sort' => $sort === $settings->default_sort ? null : $sort, 'per_page' => $size === $settings->per_page ? null : $size], fn (int|string|null $value): bool => filled($value));
 
-        $products = $this->listing->build($categories, $category?->id, $search, $sort)
-            ->paginate($size, page: $input['page'] ?? 1, total: $this->listing->total($categories, $category?->id, $search))
+        $products = $this->listing->paginate($categories, $category?->id, $search, $sort, $size, $input['page'] ?? 1)
             ->appends($filters);
         $roots = $categories->roots($category, $input['category_page'])
             ->appends($filters + ['page' => $products->currentPage()])->fragment('kategoriler');

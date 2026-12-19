@@ -4,14 +4,17 @@ namespace App\Providers;
 
 use App\Http\Requests\StoreContactRequest;
 use App\Models\Catalog;
+use App\Models\Category;
 use App\Models\Page;
 use App\Models\Permission;
 use App\Models\Product;
 use App\Models\Reference;
 use App\Models\Role;
 use App\Models\User;
+use App\Observers\CrawlCacheObserver;
 use App\Observers\PublicContentObserver;
 use App\Observers\RoleObserver;
+use App\Observers\SlugHistoryObserver;
 use App\Policies\PagePolicy;
 use App\Policies\PermissionPolicy;
 use App\Policies\RolePolicy;
@@ -25,6 +28,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\Permission\PermissionRegistrar;
 
 class AppServiceProvider extends ServiceProvider
@@ -60,6 +64,12 @@ class AppServiceProvider extends ServiceProvider
                     ? Product::publiclyVisible(probeByProduct: true)->find($request->integer('product_id'))
                     : null,
             ], 429, $headers)));
+        foreach ([Product::class, Category::class, Page::class] as $model) {
+            $model::observe(SlugHistoryObserver::class);
+        }
+        foreach ([Product::class, Category::class, Page::class, Catalog::class, Reference::class, Media::class] as $model) {
+            $model::observe(CrawlCacheObserver::class);
+        }
         Role::observe(RoleObserver::class);
         Catalog::observe(PublicContentObserver::class);
         Reference::observe(PublicContentObserver::class);

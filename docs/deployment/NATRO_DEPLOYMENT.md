@@ -20,7 +20,7 @@ php artisan view:cache
 php artisan filament:optimize
 ~~~
 
-Bağlantı zaten varsa yeniden oluşturmayın. Filament bileşenleri değişirse önce filament:optimize-clear çalıştırın. Geri dönüşte önceki sürümü ve onun derlenmiş varlıklarını etkinleştirin, sürüme ait önbellekleri yeniden üretin. Bu çalışma yeni migration içermez. Veritabanını otomatik geri sarmayın.
+Bağlantı zaten varsa yeniden oluşturmayın. Filament bileşenleri değişirse önce filament:optimize-clear çalıştırın. Geri dönüşte önceki sürümü ve onun derlenmiş varlıklarını etkinleştirin, sürüme ait önbellekleri yeniden üretin. Güncel sürüm katalog SEO alanları, dosya temizliği bekleyenleri ve slug geçmişi için yeni migration içerir; kodu açmadan önce tüm geçişleri tamamlayın. Veritabanını otomatik geri sarmayın.
 
 ## Katalog sayacı ve arama
 
@@ -47,3 +47,13 @@ Yönetilen sunucularda havuz ayarları sağlayıcının denetimindedir. [Örnek 
 - Windows ölçümleri PHP-CGI ile yapıldı. PHP-FPM havuz dosyası canlı sunucuya kurulmadı. Windows çalışma kümesi ve özel bellek ölçümlerini Linux kapasite sınırı olarak kullanmayın.
 
 0.9.0 geçişi ürün değişikliklerini bağlantı kimliğine göre 16 sayaç satırına dağıtır. Satır 0 el ile geçersiz kılma için kullanılır. Geçiş sırasında katalog yazmalarını duraklatın ve uygulamayı geçiş tamamlandıktan sonra etkinleştirin. İzole Nginx aracı en az bağlantı ilkesini ve Laravel yapılandırma ve rota önbelleğini kullanır. Önceki sunucu profili için -Baseline seçeneği bulunur.
+
+## Uygulama düzeltmelerinin kurulumu
+
+Yeni geçişler yalnızca tablo/alan ekler; mevcut ürünleri, görselleri veya test kayıtlarını dönüştürmez. content_file_cleanups başarısız dosya silmelerini saklar; content:cleanup-files kullanılan dosyaları koruyarak yeniden dener. Komut saatlik zamanlayıcıya bağlıdır. Mevcut dosyalar için toplu temizlik çalıştırılmaz.
+
+Site haritası parçaları ve teknik SEO sonuçları varsayılan Laravel önbellek sürücüsünde beş dakika saklanır. İçerik ve panel ayar değişiklikleri önbelleği geçersiz kılar. Ham SQL veya dış aktarım sonrasında php artisan seo:refresh-cache --no-interaction kullanılabilir. Büyük teknik denetim admin isteğinde çalışmaz; database bağlantısının seo kuyruğuna gönderilir. İşleyici: php artisan queue:work database --queue=seo --timeout=60 --tries=3. Zamanlayıcı da beş dakikada bir önbelleği hazırlayabilir. Redis gerekmez. Kanonik alan adı yayın ayarlarıyla uyumlu olmalıdır.
+
+Güvenlik başlıkları admin, ziyaretçi ve hata yanıtlarını kapsar. CSP, temel adresi, form hedefini, nesne kaynağını ve çerçevelemeyi aynı kaynakla sınırlar; script-src için nonce tabanlı bir politika bu değişikliğin parçası değildir. Native PDF araçlarının işlemleri uygulama istek sınırıyla sayılamaz.
+
+Yedekten dönüş, canlı izleme, gerçek hosting provası ve MFA bu çalışma kapsamında yapılmadı; kullanıcı kararıyla ertelendi.

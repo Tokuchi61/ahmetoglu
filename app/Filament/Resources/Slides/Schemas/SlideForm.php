@@ -38,7 +38,7 @@ final class SlideForm
                 Group::make()->columnSpan(1)->schema([
                     Section::make('Yayın ve sıralama')->schema([
                         TextInput::make('sort_order')->label('Gösterim sırası')->integer()->minValue(0)->maxValue(999999)->required()->default(0)->helperText('Küçük sayılar önce gösterilir.'),
-                        Toggle::make('is_active')->label('Yayında')->default(true),
+                        Toggle::make('is_active')->label('Yayında')->helperText('Ana sayfada sıralamaya göre ilk 10 aktif slayt gösterilir.')->default(true),
                     ]),
                 ]),
             ]),

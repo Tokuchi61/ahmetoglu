@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
-test('kart sayısı büyüdüğünde sorgu sayısı sabit ve detay metni yalnızca gerektiğinde yüklenir', function () {
+test('kart sayısı büyüdüğünde sorgu sayısı sabit ve kartlar açıklama yüklemez', function () {
     $category = Category::factory()->create(['is_active' => true, 'description' => 'Seçili açıklama']);
     $items = Product::factory()->count(50)->create(['short_description' => 'Özet', 'description' => 'Uzun metin']);
     $category->products()->attach($items);
@@ -23,7 +23,7 @@ test('kart sayısı büyüdüğünde sorgu sayısı sabit ve detay metni yalnız
         DB::disableQueryLog();
         expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(5);
         $products = $response->viewData('products');
-        expect($products->count())->toBe($size)->and($products[0]->short_description)->toBe('Uzun metin')->and($products[1]->description)->toBeNull();
+        expect($products->count())->toBe($size)->and($products[0]->getAttributes())->not->toHaveKeys(['description', 'short_description']);
     }
     $this->get(route('category.show', $category->slug))->assertSee('Seçili açıklama');
     $category->update(['is_active' => false]);
@@ -40,6 +40,8 @@ test('bozuk sayfalama ilk sayfaya döner ve bakım yanıtları güvenli başlık
 });
 
 test('medya raporu dosyaları silmeden kayıtsız klasörü ve eksik asıl dosyayı bulur', function () {
+    Storage::fake('public');
+    Storage::fake('local');
     $disk = Storage::fake('product_images');
     Storage::fake('category_images');
     $disk->put('999/999/demo.jpg', 'örnek');

@@ -1,0 +1,76 @@
+name: Kalite kontrolleri
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: ahmetoglu_app_02
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: ahmetoglu_app_02
+      DB_USERNAME: root
+      DB_PASSWORD: ""
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      MAIL_MAILER: array
+      QUEUE_CONNECTION: sync
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: gd, exif, intl, mbstring, zip, dom, fileinfo, pdo_mysql
+          coverage: pcov
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Bağımlılıkları kur
+        run: composer install --no-interaction --prefer-dist
+      - name: İzole test anahtarını üret
+        run: echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - name: Değişen PHP dosyalarını biçimlendir ve farkı kontrol et
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          base="$BASE_REF"
+          if ! git cat-file -e "$base^{commit}" 2>/dev/null; then base="HEAD^"; fi
+          git diff --name-only --diff-filter=ACMR "$base" HEAD -- '*.php' | while IFS= read -r file; do
+            php vendor/bin/pint --format agent "$file"
+          done
+          git diff --exit-code
+      - name: Güvenlik denetimleri
+        run: |
+          composer audit --no-interaction
+          npm ci --ignore-scripts
+          npm audit
+      - name: Testler ve kapsam raporu
+        run: php vendor/bin/pest --compact --coverage-clover coverage/clover.xml
+      - name: Arayüzü derle
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-kapsami
+          path: coverage/clover.xml
+          retention-days: 7
