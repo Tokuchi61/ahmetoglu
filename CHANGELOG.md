@@ -14,6 +14,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- 5.000 ürün ve 5.000 farklı görselle XLSX/CSV aktarımını ayrı kuyruk süreçlerinde ölçen performans testi eklendi. Test; UUID, dosya yolu/özeti, alt metin, SEO, kategori, teknik özellik ve ilişkili ürün bütünlüğünü, yüzde ilerlemesini ve bellek sınırlarını yalnızca ayrılmış test veritabanında doğrular.
+
 - Mevcut ID ve dosya yollarını koruyan ürün UUID geçişi, medya sahipliği ve kalıcı dosya özeti denetimi eklendi. XLSX/CSV aktarımı ürün ve medya UUID değerleriyle eşleşir, yanlış ürüne görsel bağlama ve değişmiş dosyalar satır hatası verir.
 - ZIP yedeklerine UUID ve dosya özeti envanteri, değişiklik sırasında tutarsız yedeği reddetme ve arşiv/geri yükleme doğrulama komutları eklendi.
 
@@ -22,6 +24,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 - Süper Yönetici paneline SQL, görsel ve yüklenen belge seçimiyle özel klasöre ZIP yedeği oluşturma ve yedek, içe aktarma, dışa aktarma dosyalarını listeleme eklendi.
 
 ### Düzeltilenler
+
+- Büyük ürün aktarımları sonunda döngüsel referanslar ve PHP bellek önbelleği temizlenir. 5.000 ürünlük dışa aktarma sonrasında kalan bellek XLSX için 158 MiB'den 100 MiB'ye, CSV için 152 MiB'den 98 MiB'ye indirildi.
 
 - XLSX/CSV aktarımında eksik kalan SEO alanları, kalıcı adres, medya alt metinleri ve sıraları, teknik özellikler ve ilişkili ürün UUID değerleri korundu. Hatalı medya bilgisi olan satırların mevcut görselleri silmesi engellendi. Yedek geri yükleme denetimine ürün alanları ve medya alt metinleri eklendi; 200 ürünle kuyruklu XLSX/CSV dönüşü ve SQL/dosya geri yükleme testleri eklendi.
 

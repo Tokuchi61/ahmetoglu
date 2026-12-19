@@ -149,6 +149,19 @@ Yedekleme, içe aktarma ve dışa aktarma formları kendi Filament sekmelerinde 
 php artisan queue:work product-transfers --queue=product-transfers --timeout=1080 --tries=1 --no-interaction
 ```
 
+5.000 ürünlük performans ve bütünlük testi `php vendor/pestphp/pest/bin/pest --no-tia --compact tests/Feature/LargeCatalogTransferTest.php` ile çalıştırılır. Test yalnızca `ahmetoglu_app_02` veritabanını ve sahte depolama disklerini kullanır; yerel 200 ürünlük kataloğa erişmez. Her üründe farklı 16×16 PNG, alt metin, tüm SEO alanları, kategori ve teknik özellik bulunur. SEO/alt metinler değiştirilip teknik özellik ve ilişkili ürün bağlantıları silindikten sonra dosyadan geri alınır; ürün/medya UUID değerleri, dosya yolları ve içerik özetleriyle birlikte önceki durumla karşılaştırılır.
+
+2026-12-20 tarihinde Windows, PHP 8.5.5 ve MySQL 8.4.3 üzerinde tek işleyiciyle ölçülen sonuçlar aşağıdadır. Her işlem ayrı PHP sürecinde, `memory_limit=256M` ile çalışır. Süreler uygulama açılışı ve test verisi hazırlığı hariç kuyruktan alma/işleme süresidir; bellek PHP'nin ayırdığı bellektir, işletim sistemi çalışma kümesi değildir. Küçük test görselleri ve mevcut medyaya referans veren aktarım ölçülmüştür; yeni görsel dönüştürme süresi dahil değildir.
+
+| İşlem | Süre | Tepe bellek | İşlem sonu bellek |
+| --- | ---: | ---: | ---: |
+| XLSX dışa aktarma | 6,5 sn | 222 MiB | 100 MiB |
+| XLSX içe aktarma | 61,9 sn | 86 MiB | 76 MiB |
+| CSV dışa aktarma | 5,7 sn | 170 MiB | 98 MiB |
+| CSV içe aktarma | 45,8 sn | 68 MiB | 68 MiB |
+
+İşlem sonu temizlik, dışa aktarmanın ardından belleği varsayılan 128 MiB işleyici yeniden başlama sınırının altına indirir. Test bu sınırı, 256 MiB tepe bellek sınırını ve 1.080 saniyelik iş süresini denetler. Ölçümler `storage/framework/testing/large-catalog-*.json` dosyalarına yazılır; bu çalışma dosyaları Git'e eklenmez.
+
 ### Kalıcı kimlik geçişi ve yedek doğrulama
 
 UUID geçişi mevcut ürün ve medya ID değerlerini, dosya yollarını ve var olan medya UUID değerlerini korur. Yeni ürünler Laravel'in UUID üreticisini, medyalar kurulu Spatie paketinin UUID desteğini kullanır. Yeni medya yazılırken ürün UUID ve SHA-256 dosya özeti kaydedilir. Mevcut dosyaların ilk özetleri dağıtım sırasında aşağıdaki komutla kaydedilmelidir. İlk özet kaydı mevcut dosyayı başlangıç kabul eder. Önceden karışmış dosyaların tarihsel doğruluğu ayrıca incelenmelidir. Sonraki çalıştırmalarda kayıtlı özet değiştirilmez, farklılıklar raporlanır.

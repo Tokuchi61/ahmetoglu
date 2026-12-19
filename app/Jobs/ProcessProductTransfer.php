@@ -65,6 +65,8 @@ class ProcessProductTransfer implements ShouldQueue
                 $guard->forgetUser();
             }
             $this->cleanWorkingFile($transfer);
+            gc_collect_cycles();
+            gc_mem_caches();
         }
     }
 
