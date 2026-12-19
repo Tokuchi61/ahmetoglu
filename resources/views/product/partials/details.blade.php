@@ -27,9 +27,6 @@
                 </dl>
             @endif
             <p data-copy-status role="status" class="mt-2 text-sm text-slate-700 select-all empty:hidden print:hidden"></p>
-            @if(filled($product->getRawOriginal('short_description')))
-                <p class="mt-6 font-medium leading-7 text-ink">{{ $product->short_description }}</p>
-            @endif
             @if($content)<div class="page-content mt-4">{!! $content !!}</div>@endif
             @include('product.partials.tools')
             @include('product.partials.documents')
