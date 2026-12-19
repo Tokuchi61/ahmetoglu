@@ -5,6 +5,6 @@
 >
     <main id="ana-icerik" class="site-container pt-6 pb-16 sm:pt-10">
         <x-site.page-heading eyebrow="Kurumsal" :title="$page->title" />
-        <article class="page-content w-full min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 lg:p-10" aria-label="{{ $page->title }} içeriği">{!! $content !!}</article>
+        <article class="page-content w-full min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 lg:p-10" aria-label="{{ $page->title }} içeriği"><div class="mx-auto max-w-[72ch]">{!! $content !!}</div></article>
     </main>
 </x-layouts.app>

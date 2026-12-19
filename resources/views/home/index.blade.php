@@ -9,9 +9,9 @@
 
         @include('home.partials.categories')
 
-        @include('home.partials.about')
-
         @include('home.partials.featured-products')
+
+        @include('home.partials.about')
 
         @include('home.partials.advantages')
 

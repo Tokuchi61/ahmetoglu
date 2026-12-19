@@ -6,10 +6,10 @@
             <x-slot:actions>
                 <div class="flex flex-wrap items-center gap-2" aria-label="Katalog işlemleri">
                     @if($catalog->source === 'url')
-                        <x-ui.button :href="route('catalog.file', [$catalog, 'view'])" target="_blank" rel="noopener noreferrer">PDF kaynağını aç</x-ui.button>
+                        <x-ui.button :href="route('catalog.file', [$catalog, 'view'])" target="_blank" rel="noopener noreferrer">PDF kaynağını aç<span class="sr-only"> (yeni sekmede açılır)</span></x-ui.button>
                     @else
                         <a href="{{ route('catalog.file', [$catalog, 'full', $catalog->pdfFilename()]) }}#view=Fit" target="_blank" rel="noopener noreferrer" data-catalog-fullscreen class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold hover:text-electric"><x-ui.icon name="expand" class="size-4" /> Tam ekran</a>
-                        <a href="{{ route('catalog.file', [$catalog, 'print', $catalog->pdfFilename()]) }}#view=Fit" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold hover:text-electric" aria-label="Yazdırmak için PDF’yi yeni sekmede aç">Yazdır</a>
+                        <a href="{{ route('catalog.file', [$catalog, 'print', $catalog->pdfFilename()]) }}#view=Fit" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold hover:text-electric" aria-label="Yazdırmak için PDF’yi yeni sekmede aç">Yazdırmak için aç</a>
                         <x-ui.button :href="route('catalog.file', [$catalog, 'download'])">İndir</x-ui.button>
                     @endif
                 </div>
@@ -24,7 +24,7 @@
                     </div>
                     <iframe data-catalog-frame class="block h-[82dvh] min-h-[25rem] w-full bg-mist" title="{{ $catalog->name }}" src="{{ route('catalog.file', [$catalog, 'view', $catalog->pdfFilename()]) }}#page=1&amp;view=Fit"></iframe>
                 </div>
-                <p class="p-3 text-sm text-slate-600">Yazdırmak için açılan sekmedeki PDF araçlarını kullanın. <a class="font-semibold text-electric underline" href="{{ route('catalog.file', [$catalog, 'view', $catalog->pdfFilename()]) }}#view=Fit" target="_blank" rel="noopener noreferrer">PDF’yi yeni sekmede aç</a></p>
+                <p class="p-3 text-sm text-slate-600">Yazdırmak için açılan sekmedeki PDF araçlarını kullanın. <a class="font-semibold text-electric underline" href="{{ route('catalog.file', [$catalog, 'view', $catalog->pdfFilename()]) }}#view=Fit" target="_blank" rel="noopener noreferrer">PDF açılmadıysa yeni sekmede görüntüle</a></p>
             </section>
         @else
             <p class="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">Görüntüleme ve indirme, PDF’nin yayımlandığı sitede yapılır.</p>

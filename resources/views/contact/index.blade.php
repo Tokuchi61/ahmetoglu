@@ -19,6 +19,13 @@
                 </x-slot:actions>
             </x-site.page-heading>
         </div>
+        @if($phone || $contact->address || $whatsappUrl)
+            <nav aria-label="Hızlı iletişim" class="site-container mb-6 flex flex-wrap gap-2">
+                @if($phone)<a href="{{ $phone }}" class="quick-contact"><x-ui.icon name="phone" class="size-4" /> Hemen ara</a>@endif
+                @if($whatsappUrl)<a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" class="quick-contact"><x-ui.icon name="chat" class="size-4" /> WhatsApp<span class="sr-only"> (yeni sekmede açılır)</span></a>@endif
+                @if($contact->address)<a href="https://www.google.com/maps/search/?api=1&amp;query={{ rawurlencode($contact->address) }}" target="_blank" rel="noopener noreferrer" class="quick-contact"><x-ui.icon name="pin" class="size-4" /> Yol tarifi<span class="sr-only"> (yeni sekmede açılır)</span></a>@endif
+            </nav>
+        @endif
         <div class="site-container grid items-start gap-8 pb-14 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
             @include('contact.partials.form')
             @include('contact.partials.information')

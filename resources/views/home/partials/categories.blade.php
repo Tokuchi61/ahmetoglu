@@ -1,6 +1,6 @@
-<section id="kategoriler" aria-labelledby="categories-title" class="section-space bg-mist">
+<section id="kategoriler" aria-labelledby="categories-title" class="bg-mist py-10 md:py-16">
     <div class="site-container">
-        <div class="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+        <div class="mb-6 flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div><p class="mb-3 text-sm font-semibold text-electric">Ürün grupları</p><h2 id="categories-title" class="section-title">İhtiyacınız olan enerji,<br class="hidden sm:block" /> doğru ürünle başlar.</h2></div>
             <p class="max-w-sm text-sm leading-7 text-slate-600">Küçük bir yenilemeden kapsamlı bir projeye, elektrik malzemelerini kullanım alanına göre keşfedin.</p>
         </div>

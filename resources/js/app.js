@@ -1,4 +1,7 @@
 for (const menu of document.querySelectorAll('[data-site-menu]')) {
+    const menuTrigger = menu.querySelector('summary');
+    menu.addEventListener('toggle', () => menuTrigger.setAttribute('aria-expanded', String(menu.open)));
+    menuTrigger.setAttribute('aria-expanded', String(menu.open));
     menu.addEventListener('click', (event) => {
         if (event.target.closest('a')) {
             menu.open = false;
@@ -35,6 +38,13 @@ if (contactForm) {
             label.closest('button').disabled = false;
         }
     });
+}
+
+const filterPanel = document.querySelector('[data-catalog-filters]');
+if (filterPanel) {
+    const screen = window.matchMedia('(min-width: 64rem)');
+    filterPanel.open = screen.matches;
+    screen.addEventListener('change', event => { filterPanel.open = event.matches; });
 }
 
 const categories = document.querySelector('[data-categories]');
@@ -229,6 +239,17 @@ if (catalogFullscreen && catalogViewer) {
         }
     };
 
+    catalogViewer.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab' || !catalogViewer.classList.contains('catalog-viewer-expanded')) return;
+        const frame = catalogViewer.querySelector('[data-catalog-frame]');
+        if (event.shiftKey && document.activeElement === exit) {
+            event.preventDefault();
+            frame.focus();
+        } else if (!event.shiftKey && document.activeElement === frame) {
+            event.preventDefault();
+            exit.focus();
+        }
+    });
     exit.addEventListener('click', closeCatalog);
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && catalogViewer.classList.contains('catalog-viewer-expanded')) closeCatalog();
