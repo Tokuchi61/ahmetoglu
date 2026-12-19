@@ -35,7 +35,8 @@
     .page-link { @apply grid size-11 place-items-center rounded-md text-sm font-semibold hover:bg-mist aria-[current=page]:bg-electric aria-[current=page]:text-white; }
     .catalog-category { @apply flex min-h-12 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-mist hover:text-electric aria-[current=page]:bg-ink aria-[current=page]:text-white; }
     .catalog-input { @apply block h-11 w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 text-base font-normal sm:text-sm; }
-    .gallery-strip { @apply flex gap-3 overflow-x-auto px-1 py-3; }
+    .gallery-strip { @apply flex gap-3 overflow-x-auto px-1 py-3; scrollbar-width: none; }
+    .gallery-strip::-webkit-scrollbar { display: none; }
     .gallery-thumb { @apply size-16 shrink-0 rounded-xl border-2 border-transparent bg-white p-1 ring-1 ring-slate-200 hover:border-slate-400 aria-[current=true]:border-electric sm:size-20; }
     .gallery-control { @apply grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-slate-200 bg-white text-ink shadow-sm transition-colors hover:border-electric hover:text-electric; }
     .gallery-action { @apply inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-medium hover:bg-mist; }
