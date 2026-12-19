@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Models\ProductTransfer;
+use App\Models\User;
+use App\Services\ProductTransferService;
+use DomainException;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Throwable;
+
+class ProcessProductTransfer implements ShouldQueue
+{
+    use Queueable;
+
+    public int $tries = 1;
+
+    public int $timeout = 1080;
+
+    public bool $failOnTimeout = true;
+
+    public function __construct(public int $transferId)
+    {
+        $this->onConnection('product-transfers')->onQueue('product-transfers');
+    }
+
+    public function handle(ProductTransferService $transfers): void
+    {
+        $claimed = ProductTransfer::query()->whereKey($this->transferId)->where('status', 'pending')
+            ->update(['status' => 'running']);
+        if (! $claimed) {
+            return;
+        }
+
+        $transfer = ProductTransfer::query()->findOrFail($this->transferId);
+        $user = User::query()->find($transfer->user_id);
+        $guard = Auth::guard('web');
+        $previousUser = $guard->user();
+        $previousLocale = app()->getLocale();
+
+        try {
+            if (! $user?->hasRole(User::SUPER_ADMIN, 'web')) {
+                throw new DomainException('Bu işlem için Süper Yönetici yetkisi gerekiyor.');
+            }
+
+            $guard->setUser($user);
+            app()->setLocale('tr');
+            if ($transfer->direction === 'import') {
+                $transfers->import($transfer);
+            } else {
+                $transfers->export($transfer);
+            }
+            $transfer->update(['status' => 'completed']);
+        } catch (DomainException $exception) {
+            $transfer->update(['status' => 'failed', 'failure_message' => $exception->getMessage()]);
+        } finally {
+            app()->setLocale($previousLocale);
+            if ($previousUser) {
+                $guard->setUser($previousUser);
+            } else {
+                $guard->forgetUser();
+            }
+            $this->cleanWorkingFile($transfer);
+        }
+    }
+
+    public function failed(?Throwable $exception): void
+    {
+        $transfer = ProductTransfer::query()->find($this->transferId);
+        if ($transfer?->isRunning()) {
+            $transfer->update([
+                'status' => 'failed',
+                'failure_message' => 'İşlem tamamlanamadı. Dosyanın biçimini kontrol edip yeniden deneyin.',
+            ]);
+            $this->cleanWorkingFile($transfer);
+        }
+    }
+
+    private function cleanWorkingFile(ProductTransfer $transfer): void
+    {
+        Storage::disk('local')->delete($transfer->direction === 'import'
+            ? $transfer->path
+            : 'export/.processing/'.$transfer->filename);
+    }
+}

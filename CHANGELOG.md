@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Yedekleme, içe aktarma ve dışa aktarma tek yönetim sayfasında sekmelere taşındı. XLSX ve CSV ürün dosyaları yüklenebilir veya özel klasörden seçilebilir. Kuyruk işlemleri 5.000 satıra kadar ilerleme ve satır hatalarını gösterir. Dışa aktarılan dosyalar Süper Yönetici panelinden indirilebilir.
+
 - Süper Yönetici paneline SQL, görsel ve yüklenen belge seçimiyle özel klasöre ZIP yedeği oluşturma ve yedek, içe aktarma, dışa aktarma dosyalarını listeleme eklendi.
 
 ### Düzeltilenler

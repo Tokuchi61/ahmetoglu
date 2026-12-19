@@ -121,6 +121,20 @@ Süper Yönetici, **Yönetim → Yedekler ve Veri Dosyaları** sayfasında SQL d
 
 MySQL veya MariaDB dökümü için ilgili döküm aracı sunucunun `PATH` değişkeninde bulunmalıdır. Laragon kullanırken alternatif olarak `DB_DUMP_BINARY_PATH` ile kurulu veritabanı sürümünün `bin` dizinini belirtin. Örneğin MySQL 8.4.3 için `C:/laragon/bin/mysql/mysql-8.4.3-winx64/bin` kullanılabilir.
 
+### Ürün aktarımı
+
+- **İçe Aktarma** sekmesinde bir XLSX veya CSV dosyası yükleyin ya da `storage/app/private/import` klasöründen seçin. Dosya tek çalışma sayfası, en fazla 10 MB ve başlık dışında en fazla 5.000 satır içerebilir. XLSX dosyasında ürün kodlarını metin olarak biçimlendirin. CSV için UTF-8 kullanın.
+- `product_code` ve `name` zorunludur. Ürün kodu mevcut bir kayıtla eşleşirse kayıt güncellenir, yeni bir kodsa ürün oluşturulur. Çöp kutusundaki ürün kodları satır hatası olarak gösterilir. İsteğe bağlı sütunlar `short_description`, `description`, `is_active`, `is_featured`, `sort_order`, `category_slugs` ve `image_paths` alanlarıdır. Durum alanlarında 0 veya 1 kullanın. Kategori listesi dolu olduğunda mevcut ilişkileri değiştirir.
+- `image_paths` alanına `storage/app/public/images/product` dizinine göre mevcut JPEG, PNG veya WebP dosyasının yolunu yazın. Birden çok görsel ve kategori adresi için satır sonu veya `|` kullanın. Görseller ürün galerisine eklenir. Aynı yol ikinci kez eklenmez. Aktarım dosyaları yalnızca yol bilgisi taşır.
+- **Dışa Aktarma** sekmesinde biçimi ve ürün sayısını seçip işlemi başlatın. Tamamlanan dosya `storage/app/private/export` altında saklanır ve panelden indirilebilir. Sonraki grup için önceki dosyanın son ürün kimliğini başlangıç alanına girin. Ürün kodu boş olan kayıtlar dışa aktarılabilir. Yeniden içe aktarmadan önce bu satırlara ürün kodu girin.
+- İşlem durumu, yüzde ve hata ayrıntıları ilgili sekmede görüntülenir. Hatalı satır atlanır ve diğer geçerli satırlar işlenir. Paneldeki hata numaraları başlık dahil dosya satır numaralarıdır.
+
+`composer run dev` aktarım işleyicisini de başlatır. Laragon veya üretimde web sunucusundan ayrı çalışan bir işleyici için aşağıdaki komutu kullanın.
+
+```shell
+php artisan queue:work product-transfers --queue=product-transfers --timeout=1080 --tries=1 --no-interaction
+```
+
 ## Yerel kurulum
 
 PHP 8.5, Composer, Git ve Vite 8 ile uyumlu Node.js/NPM kurulu olmalıdır. PHP tarafında kullanılan veritabanına uygun PDO sürücüsü ve testler için PDO MySQL desteği gerekir. Web sunucusunun belge kökünü `public` dizinine yönlendirin.
