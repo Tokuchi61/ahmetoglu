@@ -13,6 +13,9 @@
                     </ul>
                 </nav>
             @endif
+            @if($productSettings->show_quote)
+                <a href="{{ route('contact.show', ['product_id' => $product->id]) }}" class="mb-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-electric px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 sm:w-auto"><x-ui.icon name="chat" class="size-5" /> Teklif al</a>
+            @endif
             @if($productSettings->show_code && filled($product->product_code))
                 <dl class="mt-4 flex flex-wrap items-baseline gap-x-3 rounded-xl bg-mist px-4 py-3 text-sm">
                     <dt class="text-slate-600">Ürün kodu</dt>
@@ -23,11 +26,8 @@
                 <p class="mt-6 font-medium leading-7 text-ink">{{ $product->short_description }}</p>
             @endif
             @if($content)<div class="page-content mt-4">{!! $content !!}</div>@endif
-            @if($productSettings->show_quote || $product->specifications->isNotEmpty())
+            @if($product->specifications->isNotEmpty())
                 <div class="mt-6 flex flex-col gap-2.5 border-t border-slate-200 pt-5 sm:flex-row sm:flex-wrap">
-                    @if($productSettings->show_quote)
-                        <a href="{{ route('contact.show', ['product_id' => $product->id]) }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-electric px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"><x-ui.icon name="chat" class="size-5" /> Teklif al</a>
-                    @endif
                     @if($product->specifications->isNotEmpty())
                         <a href="#ozellikler" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:border-electric hover:text-electric"><x-ui.icon name="layers" class="size-5" /> Teknik özellikler <x-ui.icon name="chevron" class="size-4 rotate-90" /></a>
                     @endif

@@ -46,9 +46,10 @@
                 <button type="button" data-close autofocus class="gallery-action">Kapat <x-ui.icon name="close" class="size-4" /></button>
             </div>
             <div class="relative">
-                <div data-stage class="overflow-auto">
+                <div data-stage aria-busy="false" class="overflow-auto">
+                    <p data-image-loading role="status" hidden class="py-8 text-center text-sm text-slate-200">Görsel yükleniyor…</p>
                     <img data-large alt="{{ $slides[0]['alt'] }}" class="h-auto w-auto max-w-full cursor-zoom-in object-contain">
-                    <p data-image-error hidden class="py-12 text-center text-sm">Görsel yüklenemedi.</p>
+                    <div data-image-error role="alert" hidden class="py-8 text-center text-sm"><p>Görsel yüklenemedi.</p><button data-image-retry type="button" class="gallery-action mt-3">Tekrar dene</button></div>
                 </div>
             </div>
             @if($slides->count() > 1)

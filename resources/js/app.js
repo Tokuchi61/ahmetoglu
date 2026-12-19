@@ -23,9 +23,13 @@ for (const menu of document.querySelectorAll('[data-site-menu]')) {
 }
 
 document.querySelector('[data-form-feedback]')?.focus();
+document.querySelectorAll('[data-form-feedback] a[href^="#"]').forEach(link => {
+    link.addEventListener('click', () => document.querySelector(link.hash)?.focus());
+});
 
 const contactForm = document.querySelector('[data-contact-form]');
 if (contactForm) {
+    const initialSubmitLabel = contactForm.querySelector('[data-submit-label]').textContent;
     contactForm.addEventListener('submit', () => {
         const button = contactForm.querySelector('button[type="submit"]');
         button.disabled = true;
@@ -34,7 +38,7 @@ if (contactForm) {
     window.addEventListener('pageshow', () => {
         const label = contactForm.querySelector('[data-submit-label]');
         if (label.textContent === 'Gönderiliyor…') {
-            label.textContent = 'Mesajı gönder';
+            label.textContent = initialSubmitLabel;
             label.closest('button').disabled = false;
         }
     });
@@ -43,16 +47,16 @@ if (contactForm) {
 const filterPanel = document.querySelector('[data-catalog-filters]');
 if (filterPanel) {
     const screen = window.matchMedia('(min-width: 64rem)');
-    filterPanel.open = screen.matches;
-    screen.addEventListener('change', event => { filterPanel.open = event.matches; });
+    filterPanel.open = screen.matches || filterPanel.dataset.active === 'true';
+    screen.addEventListener('change', event => { filterPanel.open = event.matches || filterPanel.dataset.active === 'true'; });
 }
 
 const categories = document.querySelector('[data-categories]');
 if (categories) {
     const desktop = window.matchMedia('(min-width: 64rem)');
-    categories.open = desktop.matches || location.hash === '#kategoriler';
+    categories.open = desktop.matches || categories.dataset.selected === 'true' || location.hash === '#kategoriler';
     desktop.addEventListener('change', event => {
-        categories.open = event.matches;
+        categories.open = event.matches || categories.dataset.selected === 'true';
     });
 }
 
@@ -63,6 +67,18 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
     const large = viewer.querySelector('[data-large]');
     const stage = viewer.querySelector('[data-stage]');
     const error = viewer.querySelector('[data-image-error]');
+    const loading = viewer.querySelector('[data-image-loading]');
+    const retry = viewer.querySelector('[data-image-retry]');
+    function beginImageLoad(source) {
+        error.hidden = true;
+        loading.hidden = false;
+        large.hidden = true;
+        zoom.disabled = true;
+        stage.setAttribute('aria-busy', 'true');
+        large.src = source;
+        if (large.complete && large.naturalWidth) large.dispatchEvent(new Event('load'));
+    }
+    retry.addEventListener('click', () => { const source = large.src; large.removeAttribute('src'); beginImageLoad(source); });
     const zoom = viewer.querySelector('[data-zoom]');
     const thumbs = [...gallery.querySelectorAll('[data-slide]')];
     const total = thumbs.length || 1;
@@ -74,7 +90,7 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
 
     function setZoom(active) {
         if (active && large.src !== opener.href) {
-            large.src = opener.href;
+            beginImageLoad(opener.href);
         }
         stage.classList.toggle('zoomed', active);
         zoom.setAttribute('aria-pressed', String(active));
@@ -85,10 +101,14 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
     large.addEventListener('error', () => {
         large.hidden = true;
         error.hidden = false;
+        loading.hidden = true;
+        stage.setAttribute('aria-busy', 'false');
         zoom.disabled = true;
     });
     large.addEventListener('load', () => {
         large.hidden = false;
+        loading.hidden = true;
+        stage.setAttribute('aria-busy', 'false');
         error.hidden = true;
         zoom.disabled = false;
     });
@@ -107,7 +127,7 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
             opener.href = selected.dataset.full;
         }
         if (viewer.open) {
-            large.src = main.src;
+            beginImageLoad(main.src);
             large.alt = main.alt;
             setZoom(false);
         }
@@ -215,6 +235,28 @@ const catalogFullscreen = document.querySelector('[data-catalog-fullscreen]');
 const catalogViewer = document.querySelector('[data-catalog-viewer]');
 if (catalogFullscreen && catalogViewer) {
     const exit = catalogViewer.querySelector('[data-catalog-exit] button');
+    const blocked = [];
+    function isolateCatalog(active) {
+        if (active) {
+            catalogViewer.setAttribute('role', 'dialog');
+            catalogViewer.setAttribute('aria-modal', 'true');
+            catalogViewer.setAttribute('aria-label', 'Katalog tam ekran görüntüleyici');
+            let current = catalogViewer;
+            while (current.parentElement && current !== document.body) {
+                for (const sibling of current.parentElement.children) {
+                    if (sibling !== current && !sibling.inert) {
+                        sibling.inert = true;
+                        blocked.push(sibling);
+                    }
+                }
+                current = current.parentElement;
+            }
+        } else {
+            catalogViewer.removeAttribute('role');
+            catalogViewer.removeAttribute('aria-modal');
+            while (blocked.length) blocked.pop().inert = false;
+        }
+    }
     catalogFullscreen.addEventListener('click', async (event) => {
         event.preventDefault();
         if (catalogViewer.requestFullscreen && document.fullscreenEnabled) {
@@ -226,6 +268,7 @@ if (catalogFullscreen && catalogViewer) {
                 // Aynı PDF çerçevesi sayfa içinde büyütülebilir.
             }
         }
+        isolateCatalog(true);
         catalogViewer.classList.add('catalog-viewer-expanded');
         exit.focus();
     });
@@ -235,6 +278,7 @@ if (catalogFullscreen && catalogViewer) {
             document.exitFullscreen();
         } else {
             catalogViewer.classList.remove('catalog-viewer-expanded');
+            isolateCatalog(false);
             catalogFullscreen.focus();
         }
     };

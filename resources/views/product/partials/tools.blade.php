@@ -4,10 +4,10 @@
 @endphp
 <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4 text-sm font-semibold text-ink print:hidden" data-product-tools>
     @if($whatsappUrl)
-        <a class="inline-flex min-h-10 items-center rounded-lg border border-slate-200 bg-white px-3 hover:border-electric hover:text-electric" href="{{ $whatsappUrl }}?text={{ $message }}" rel="noopener noreferrer" target="_blank">WhatsApp ile sor</a>
+        <a class="inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-3 hover:border-electric hover:text-electric" href="{{ $whatsappUrl }}?text={{ $message }}" rel="noopener noreferrer" target="_blank">WhatsApp ile sor<span class="sr-only"> (yeni sekmede açılır)</span></a>
     @endif
     @if($productSettings->show_code && filled($product->product_code))
-        <button type="button" class="min-h-10 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 hover:border-electric hover:text-electric" data-copy="{{ $product->product_code }}">Ürün kodunu kopyala</button>
+        <button type="button" class="min-h-10 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 hover:border-electric hover:text-electric" aria-describedby="product-copy-status" data-copy="{{ $product->product_code }}">Ürün kodunu kopyala</button>
     @endif
     <button class="min-h-10 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 hover:border-electric hover:text-electric" type="button" data-print>Yazdır</button>
     @if($productSettings->show_share)
@@ -21,5 +21,5 @@
             </div>
         </details>
     @endif
-    <span role="status" class="w-full text-ink wrap-anywhere select-all empty:hidden"></span>
+    <span id="product-copy-status" role="status" class="w-full text-ink wrap-anywhere select-all empty:hidden"></span>
 </div>

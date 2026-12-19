@@ -108,3 +108,5 @@ body:has(.catalog-viewer-expanded) { overflow: hidden; }
 .catalog-viewer-expanded [data-catalog-frame] {
     @apply h-auto min-h-0 flex-1;
 }
+
+[id$="-error"], input[id], textarea[id] { scroll-margin-top: 8rem; }

@@ -4,7 +4,7 @@
             <div><p class="mb-3 text-sm font-semibold text-electric">Ürün grupları</p><h2 id="categories-title" class="section-title">İhtiyacınız olan enerji,<br class="hidden sm:block" /> doğru ürünle başlar.</h2></div>
             <p class="max-w-sm text-sm leading-7 text-slate-600">Küçük bir yenilemeden kapsamlı bir projeye, elektrik malzemelerini kullanım alanına göre keşfedin.</p>
         </div>
-        <div class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6 lg:gap-4">
+        <div class="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6 lg:gap-4">
             @foreach($categories as $category)
                 <a href="{{ is_array($category) ? '#urunler' : route('category.show', $category->slug) }}" class="group min-w-0 wrap-anywhere flex flex-col items-center rounded-lg border border-slate-200 bg-white px-3 pt-4 pb-5 text-center transition-colors hover:border-electric hover:bg-blue-50/40">
                     @if(!is_array($category) && ($cover = $category->coverUrl('thumb')))

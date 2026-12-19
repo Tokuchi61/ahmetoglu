@@ -1,3 +1,4 @@
+@php($filtersActive = $sort !== $productSettings->default_sort || $size !== $productSettings->per_page || filled($search))
 @php($resetUrl = $category ? route('category.show', $category->slug) : route('product.index'))
 <form method="get" role="search" aria-label="Ürün arama ve sıralama" action="{{ $resetUrl }}"
     class="grid gap-3 border-t border-slate-200 bg-slate-50/60 p-3 sm:px-6 sm:py-4 lg:grid-cols-[minmax(12rem,1fr)_auto]">
@@ -12,9 +13,9 @@
             <button class="min-h-11 cursor-pointer rounded-lg bg-electric px-4 text-sm font-semibold text-white hover:bg-blue-800">Ara</button>
         </div>
     @endif
-    <details data-catalog-filters class="rounded-lg border border-slate-200 bg-white lg:min-w-96">
+    <details data-catalog-filters data-active="{{ $filtersActive ? 'true' : 'false' }}" @if($filtersActive) open @endif class="rounded-lg border border-slate-200 bg-white lg:min-w-96">
         <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
-            Sıralama ve filtreler <x-ui.icon name="chevron" class="size-4 rotate-90" />
+            <span>Sıralama ve filtreler<span class="mt-0.5 block text-xs font-normal text-slate-600">{{ $sorts[$sort] }} · {{ $size }} ürün{{ $filtersActive ? ' · Filtre etkin' : '' }}</span></span> <x-ui.icon name="chevron" class="size-4 rotate-90" />
         </summary>
         <div class="grid gap-3 border-t border-slate-200 p-3 sm:grid-cols-2">
             <label class="text-sm font-semibold">Sıralama

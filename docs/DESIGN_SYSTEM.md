@@ -128,3 +128,5 @@ Yönetim formlarında kategori ve sayfa SEO alanları ayrı sekmede yer alır. S
 Yönetim formunda ilişkili alanlar aynı sütunda gruplanır ve paneller üstten hizalanır. SEO alanları ve canlı önizleme tam genişlikte alt alta gösterilir. Görsel yükleme alanları geniş sol sütunu veya tam genişlikteki paneli kullanır. Tekrarlanan ürün özelliklerinde ad ve değer aynı satırı paylaşır.
 
 Mobilde katalog araması görünür kalır ve sıralama seçenekleri açılır panelde sunulur. Uzun kurumsal metinler 72 karakter genişliğiyle sınırlandırılır. Yazılı sayfalama düğmeleri içerik genişliğine göre boyutlanır. İletişim kısayolları formun üstünde bulunur.
+
+Katalog filtreleri etkinse mobilde açık kalır ve seçili değerler başlıkta özetlenir. Görsel hatalarında tekrar deneme sunulur. PDF sayfa içi tam ekranda arka içerik etkileşime kapanır. Ürün kartlarının tam adı erişilebilir ad ve yerel başlık ipucuyla korunur.
