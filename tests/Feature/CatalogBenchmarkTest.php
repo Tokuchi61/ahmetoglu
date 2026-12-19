@@ -67,12 +67,20 @@ test('katalog performans senaryoları', function () {
         if ($scenario === 'Ağaç') {
             array_push($paths, '/urunler?page=410', '/urunler/grup-1', '/urunler?q=missing', '/urun/item-1');
         }
+        if ($scenario === 'Ağaç' && getenv('CATALOG_SEARCH_PROFILE') === '1') {
+            $paths = ['/urunler?q=missing', '/urunler?q=Kablo', '/urunler?q=PK-497', '/urunler?q=ablo%20497'];
+        } elseif (getenv('CATALOG_SEARCH_PROFILE') === '1') {
+            continue;
+        }
         foreach ($paths as $path) {
             if (getenv('CATALOG_DETAIL_ONLY') === '1' && $path !== '/urun/item-1') {
                 continue;
             }
             $times = $sql = $memory = [];
             for ($i = ($samples > 1 ? -2 : 0); $i < $samples; $i++) {
+                if (getenv('CATALOG_COLD') === '1') {
+                    DB::table('catalog_totals')->where('id', '>', 0)->update(['total' => null]);
+                }
                 DB::flushQueryLog();
                 DB::enableQueryLog();
                 memory_reset_peak_usage();
@@ -88,7 +96,7 @@ test('katalog performans senaryoları', function () {
                         fprintf(STDERR, "%.2f ms %s\n", $query['time'], substr($query['query'], 0, 160));
                     }
                 }
-                if ($i === 0 && in_array($path, ['/urunler', '/urun/item-1'], true) && getenv('CATALOG_EXPLAIN') === '1') {
+                if ($i === 0 && (in_array($path, ['/urunler', '/urun/item-1'], true) || str_contains($path, '?q=')) && getenv('CATALOG_EXPLAIN') === '1') {
                     foreach ($queries as $query) {
                         if (str_contains($query['query'], 'from `products`')) {
                             $plan = DB::select('EXPLAIN '.$query['query'], $query['bindings']);

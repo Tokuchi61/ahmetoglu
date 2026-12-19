@@ -61,13 +61,17 @@ try {
                 await pause(1000)
                 const {result}=await send('Runtime.evaluate',{returnByValue:true,expression:`(()=>{
                     const nav=performance.getEntriesByType('navigation')[0], files=performance.getEntriesByType('resource')
-                    return {...vitals,ttfb:nav.responseStart,load:nav.loadEventEnd,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
+                    const hint=document.querySelector('link[rel=preload][as=image]')
+                    const cover=document.querySelector('main img[fetchpriority=high]')
+                    const downloads=files.filter(file=>file.name===hint?.href)
+                    const imageReady=!location.pathname.startsWith('/urunler') || (hint && cover?.currentSrc===hint.href && cover.naturalWidth>0 && downloads.length===1)
+                    return {imageReady:Boolean(imageReady),imageStart:downloads[0]?.startTime,imageEnd:downloads[0]?.responseEnd,...vitals,ttfb:nav.responseStart,load:nav.loadEventEnd,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
                         bytes:nav.transferSize+files.reduce((a,b)=>a+b.transferSize,0),dom:document.querySelectorAll('*').length,
                         ok:document.body.innerText.includes('Kablo')&&!!document.querySelector('img')?.naturalWidth&&document.documentElement.scrollWidth<=innerWidth,
                         errors:files.filter(r=>r.responseStatus>=400).map(r=>r.name)}
                 })()`})
                 console.log(JSON.stringify({width,path,...result.value}))
-                if(!result.value?.ok||result.value.errors.length)process.exitCode=1
+                if(!result.value?.ok||!result.value.imageReady||result.value.errors.length)process.exitCode=1
             }
         }
     }

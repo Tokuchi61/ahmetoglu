@@ -3,6 +3,8 @@ param(
     [string]$ProfileName='stress',
     [ValidateSet(4,8)]
     [int]$Workers=4,
+    [ValidateRange(128,512)]
+    [int]$MemoryLimitMB=256,
     [string]$NginxDirectory='C:/laragon/bin/nginx/nginx-1.28.2'
 )
 $ErrorActionPreference='Stop'
@@ -65,7 +67,7 @@ fastcgi_pass bench; } } }
 "@ | Set-Content "$base/bench.conf" -Encoding ascii
 $children=@()
 try {
-    foreach($port in $ports){$children+=Start-Process php-cgi.exe -WindowStyle Hidden -PassThru -ArgumentList "-d auto_prepend_file=`"$path/timing.php`" -d variables_order=EGPCS -d opcache.enable=1 -b 127.0.0.1:$port"}
+    foreach($port in $ports){$children+=Start-Process php-cgi.exe -WindowStyle Hidden -PassThru -ArgumentList "-d memory_limit=$($MemoryLimitMB)M -d auto_prepend_file=`"$path/timing.php`" -d variables_order=EGPCS -d opcache.enable=1 -b 127.0.0.1:$port"}
 $web=Start-Process "$ng/nginx.exe" -ArgumentList "-p $path/ -c bench.conf" -WindowStyle Hidden -PassThru
 Start-Sleep -Seconds 2
 if ($web.HasExited -or ($children | Where-Object HasExited)) { throw 'Yerel ölçüm sunucusu başlatılamadı.' }
@@ -75,7 +77,11 @@ if ($ProfileName -eq 'browser') {
     node tests/Performance/load.mjs $ProfileName 2>&1 | Tee-Object -FilePath "$base/latest.log"
 }
 if ($LASTEXITCODE -ne 0) { throw "Yük ölçümü durduruldu." }
-$children|Select-Object Id,CPU,WorkingSet
+$children | ForEach-Object { $_.Refresh() }
+$children | Select-Object Id,CPU,WorkingSet64,PeakWorkingSet64,PrivateMemorySize64 | Format-Table -AutoSize
+$peak=($children | Measure-Object PeakWorkingSet64 -Maximum).Maximum
+$private=($children | Measure-Object PrivateMemorySize64 -Sum).Sum
+Write-Output ("Bellek (MiB) · süreç sınırı {0} · en yüksek çalışma kümesi {1:N1} · son toplam özel bellek {2:N1}" -f $MemoryLimitMB,($peak/1MB),($private/1MB))
 } finally {
     foreach ($p in $children) {
         if (!$p.HasExited) { $p.Kill() }

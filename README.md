@@ -4,6 +4,10 @@ AhmetogluApp, kullanıcıları, rolleri ve izinleri Türkçe bir yönetim paneli
 
 Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır. Tamamlanan değişiklikler ve sürüm tarihleri [değişiklik günlüğünde](CHANGELOG.md) bulunur. Yükseltmeden önce son sürümün **Yükseltme notu** bölümünü inceleyin. Yerel sürüm etiketi ve GitHub sürüm yayını ayrı işlemlerdir.
 
+## Katalog performansı ve kurulum
+
+Yeni katalog sürümünü açmadan önce MySQL geçişini çalıştırın. Katalog ve arama toplamları beş dakika boyunca sınırlı sayıda satırda saklanır. Ürün veya kategori ilişkisi değiştiğinde eski toplamlar kullanılmaz. Ayrıntılar [kurulum ve PHP-FPM kapasitesi](docs/deployment/NATRO_DEPLOYMENT.md) ve [ölçüm raporu](docs/performance/CATALOG_CAPACITY.md) belgelerindedir.
+
 ## 0.8.0 ürün yönetimi
 
 **Yükseltme notu** — Veritabanı ve medya yedeğini aldıktan sonra `php artisan migrate --force`, `php artisan db:seed --class=ProductToolPermissionsSeeder --force`, `php artisan settings:clear-cache` ve `npm run build` işlemlerini tamamlayın. Keşif önbelleğini kullanan kurulumlarda `php artisan settings:discover` çalıştırın. Genel depolama bağlantısı etkin olmalıdır. Eski boş ayar taslağını çalıştırmış kurulumlarda da yeni geçiş 11 değeri ekler.

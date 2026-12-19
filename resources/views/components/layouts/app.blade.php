@@ -1,9 +1,12 @@
-@props(['general', 'branding', 'seo', 'metadata', 'schema', 'navigationPages', 'footerPages', 'catalogGroups', 'contact', 'phone', 'email', 'socialLinks'])
+@props(['general', 'branding', 'seo', 'metadata', 'schema', 'navigationPages', 'footerPages', 'catalogGroups', 'contact', 'phone', 'email', 'socialLinks', 'preloadImage' => null])
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    @if($preloadImage)
+        <link rel="preload" as="image" href="{{ $preloadImage }}" fetchpriority="high">
+    @endif
     @include('components.seo.meta')
     @include('components.seo.schema')
     @if($branding->favicon)

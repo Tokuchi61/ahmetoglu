@@ -106,3 +106,7 @@ Ortak iskelet `components/layouts/app.blade.php` içindedir. Üst ve alt menüle
 ## Ürün araçları
 
 Detay sayfasında teklif ve teknik özellik bağlantılarının altında metin düğmeleri bulunur. WhatsApp sorusu yalnızca geçerli numara varsa gösterilir. Paylaşım bağlantıları açılır bölümde gruplanır. Kopyalama sonucu ekran okuyuculara bildirilir. Pano erişimi yoksa kullanıcıya seçilebilir metin sunulur. Baskıda gezinme ve etkileşim araçları gizlenir. PDF listesinde belge adı, biçim ve boyut birlikte verilir. Galeri görselinin alternatif metni boşsa ürün adı kullanılır.
+
+## Katalog kapak yüklemesi
+
+Ürün ve kategori listelerinde ilk kartın küçük kapak görseli sayfanın başında yüksek öncelikle istenir. Kart ve ön yükleme aynı dosyayı kullanır. İlk ürünün görseli yoksa yapılandırılmış varsayılan görsel seçilir. Boş sonuçta veya görsel yoksa ön yükleme üretilmez. Diğer kartlar gecikmeli yüklenir.

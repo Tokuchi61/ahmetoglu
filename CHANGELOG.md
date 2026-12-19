@@ -4,7 +4,14 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+### Eklenenler
+
+- MySQL üzerinde sınırlı katalog ve arama toplamı önbelleği, değişiklik tetikleyicileri ve eş zamanlı sayım koruması eklendi.
+- PHP-FPM havuz örneği, bellek ölçümleri, ilk ve tekrarlanan arama profilleri ile Chrome görsel indirme kontrolü eklendi.
+
 ### İyileştirilenler
+
+- Genel ürün araması katalog sırasını, adı ve kodu içeren indeksi kullanıyor. İlk ürün kapağı ürün ve kategori listelerinde önceden isteniyor.
 
 - Genel katalog toplamında görünür kategori bağlantıları üzerinden benzersiz ürünler sayılıyor. Ana sayfa ürün seçkisi katalog sıralama indeksini ve kart alanlarını kullanıyor.
 - Ürün detayında kategori ağacı yeniden kullanılıyor. Ürün görünürlüğü doğrulandıktan sonra medya ve özellikler yükleniyor. İlgili ürün bağlantıları ve teklif formundaki ürünler indeks üzerinden aranıyor.

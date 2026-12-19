@@ -217,3 +217,98 @@ Aynı masaüstü ve mobil emülasyon profillerinde üçer gezintinin ortancası 
 - Chrome’da ürün detayı LCP değeri masaüstünde 52 ms, mobil emülasyonda 8 ms düştü. İlk 12 kartlı listede ise sırasıyla 16 ve 12 ms artış var. Üç gezinti gerçek kullanıcı trafiğini temsil etmez.
 - Her yük profilinde 882 istek hatasız tamamlandı. Aynı dört süreçle 100 istemcide p95, 0.8.0 tekrarına göre %10,3 yükseldi. Bekleme ortancası 150,7 ms arttı. Tekil SQL kazanımı karma HTTP yükünde kapasite artışı sağlamadı.
 - Yeni kodda sekiz süreç, dört sürece göre 100 istemcide p95 değerini %40,7 düşürdü. Saniyelik istek sayısı 51,7’den 94,2’ye çıktı. Yerel ölçümde ana sınırlama PHP süreçlerinin önündeki beklemeydi. Gerçek sunucuda süreç sayısını değiştirmeden önce CPU, bellek ve MySQL bağlantı kapasitesi birlikte ölçülmelidir. Canlı sunucuya ayar uygulanmadı.
+
+## Redis olmadan katalog, arama ve kapasite · 19 Aralık 2026
+
+Önceki değerler 8f8b636 kaydına aittir. Varsayılan ayarlar, aynı PHP ve MySQL ortamı ve aynı veri üreticileri kullanıldı. Süreler ms cinsindendir. Yüzde fark p50 süresine aittir. Negatif değer daha kısa süre demektir. Yeni genel liste ve arama ölçümleri iki ısınmanın ardından alınır. İlk arama maliyeti ayrıca ölçüldü.
+
+### 5.000 ürün
+
+Her senaryo üç kez çalıştırıldı. Her turda 100 isteğin p50 ve p95 değerleri alındı. Tabloda üç turun ortancası var.
+
+| Senaryo | Önceki p50 | Yeni p50 | Fark | p95 | SQL p50 | Yeni sorgu sayısı |
+|---|---:|---:|---:|---:|---:|---:|
+| Düz /urunler | 30,7 | 21,2 | -30,9% | 38,8 → 29,8 | 10,8 → 1,9 | 5 |
+| Düz /urunler?per_page=48 | 52,7 | 43,5 | -17,5% | 57,3 → 47,8 | 11,3 → 2,4 | 5 |
+| Ağaç /urunler | 27,8 | 18,9 | -32,0% | 29,5 → 20,1 | 10,5 → 1,8 | 5 |
+| Ağaç /urunler?per_page=48 | 50,6 | 41,8 | -17,4% | 56,6 → 45,2 | 11,2 → 2,5 | 5 |
+| Ağaç /urunler?page=410 | 42,5 | 32,6 | -23,3% | 45,4 → 34,3 | 24,6 → 15,2 | 5 |
+| Ağaç /urunler/grup-1 | 24,1 | 23,1 | -4,1% | 26,4 → 24,1 | 4,7 → 4,5 | 6 |
+| Ağaç /urunler?q=missing | 19,8 | 10,3 | -48,0% | 21,7 → 14,1 | 10,2 → 0,9 | 3 |
+| Ağaç /urun/item-1 | 12,0 | 11,3 | -5,8% | 13,0 → 14,4 | 1,6 → 1,5 | 6 |
+| Galeri /urunler | 28,7 | 19,6 | -31,7% | 31,4 → 22,5 | 11,0 → 2,6 | 5 |
+| Galeri /urunler?per_page=48 | 52,7 | 42,6 | -19,2% | 56,7 → 53,9 | 12,0 → 3,5 | 5 |
+
+### 50.000 ürün
+
+Senaryo başına bir turda 10 örnek kullanıldı. Bu ölçekte p95 en yavaş örnektir. Kategoriye özel sorgular önbelleğe alınmıyor. Sayfa numarası büyüdükçe atlanan satırların maliyeti devam ediyor.
+
+| Senaryo | Önceki p50 | Yeni p50 | Fark | p95 | SQL p50 | Yeni sorgu sayısı |
+|---|---:|---:|---:|---:|---:|---:|
+| Düz /urunler | 127,6 | 21,1 | -83,5% | 161,6 → 24,0 | 99,0 → 1,8 | 5 |
+| Düz /urunler?per_page=48 | 137,6 | 44,2 | -67,9% | 166,6 → 47,8 | 93,1 → 2,4 | 5 |
+| Ağaç /urunler | 115,2 | 21,5 | -81,3% | 153,7 → 26,9 | 95,7 → 2,1 | 5 |
+| Ağaç /urunler?per_page=48 | 136,2 | 42,7 | -68,6% | 140,5 → 54,6 | 94,0 → 2,5 | 5 |
+| Ağaç /urunler?page=410 | 124,9 | 32,9 | -73,7% | 132,6 → 34,5 | 107,1 → 15,6 | 5 |
+| Ağaç /urunler/grup-1 | 44,0 | 44,8 | 1,8% | 45,9 → 60,8 | 25,0 → 24,8 | 6 |
+| Ağaç /urunler?q=missing | 100,7 | 10,0 | -90,1% | 105,9 → 10,2 | 90,7 → 0,9 | 3 |
+| Ağaç /urun/item-1 | 11,9 | 11,4 | -4,2% | 13,2 → 12,8 | 1,5 → 1,5 | 6 |
+| Galeri /urunler | 106,1 | 19,8 | -81,3% | 113,5 → 21,7 | 88,5 → 2,6 | 5 |
+| Galeri /urunler?per_page=48 | 130,3 | 42,7 | -67,2% | 131,4 → 44,3 | 88,5 → 3,6 | 5 |
+
+### 50.000 üründe arama
+
+Eski kodla ayrıca ölçülen arama profili sonuçları aşağıdadır. Her aramada 10 ölçüm kullanıldı. Soğuk sütununda her istekten önce yalnızca toplamlar geçersiz kılındı. MySQL tamponları ve işletim sistemi önbelleği temizlenmedi. Sıcak sütununda önceki aramanın toplamı kullanıldı. Süreler p50 değeridir.
+
+| Arama | Önceki | Soğuk | Sıcak | SQL önceki | SQL soğuk | SQL sıcak |
+|---|---:|---:|---:|---:|---:|---:|
+| Ağaç /urunler?q=missing | 101,4 | 25,8 | 10,2 | 91,1 | 16,2 | 0,9 |
+| Ağaç /urunler?q=Kablo | 256,7 | 106,5 | 19,5 | 238,3 | 87,7 | 1,9 |
+| Ağaç /urunler?q=PK-497 | 195,0 | 48,8 | 50,2 | 176,9 | 30,7 | 25,5 |
+| Ağaç /urunler?q=ablo%20497 | 196,1 | 49,9 | 33,1 | 177,7 | 31,7 | 14,8 |
+
+Arama adı ve kodu içinde eşleşmeye devam eder. Yüzde ve alt çizgi kullanıcı girdisinde düz metindir. İndeks aktiflik, silinme, katalog sırası, ad ve kodu kapsar. Başında joker bulunan desenler hâlâ tarama gerektirebilir. Toplam önbelleği kartları saklamaz. Dizin disk tüketimini ve güncelleme maliyetini artırır. Sürüm satırı yoğun eş zamanlı yazmalarda bekleme yaratabilir. Testler ziyaretçi okumalarına odaklandı.
+
+### PHP süreçleri ve kuyruk
+
+10.000 ürün, 500 kategori, 100.000 özellik ve 30.000 medya kaydı. Dört ve sekiz süreçle 882’şer istek gönderildi. Her iki profilde de hata sayısı sıfırdı. 50 ve 100 istemcili aşamaların her biri 360 istek içerdi.
+
+| Deneme | İstemci | p50 | p95 | p99 | İstek/sn | Bekleme p50 | Kalan TTFB p50 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Önceki, 4 süreç | 50 | 890,8 | 979,2 | 1010,0 | 52,2 | 817,9 | 69,8 |
+| Önceki, 4 süreç | 100 | 1829,9 | 2006,1 | 2050,6 | 51,7 | 1754,4 | 71,6 |
+| Önceki, 8 süreç | 50 | 443,4 | 623,9 | 648,2 | 92,9 | 361,3 | 77,8 |
+| Önceki, 8 süreç | 100 | 914,6 | 1189,2 | 1232,9 | 94,2 | 830,0 | 80,3 |
+| Yeni, 4 süreç | 50 | 749,0 | 909,7 | 994,4 | 59,1 | 681,2 | 61,8 |
+| Yeni, 4 süreç | 100 | 1526,4 | 1707,5 | 1742,6 | 60,1 | 1463,2 | 62,1 |
+| Yeni, 8 süreç | 50 | 363,2 | 489,5 | 517,5 | 113,8 | 298,0 | 62,0 |
+| Yeni, 8 süreç | 100 | 755,1 | 897,5 | 933,0 | 113,0 | 692,1 | 63,5 |
+
+PHP-CGI süreçlerinde istek başına 256 MiB sınır kullanıldı. Aşağıdaki değerler Windows işlem sayaçlarından alınmıştır. Çalışma kümesi sütunu tek bir sürecin en yüksek değeridir. Özel bellek sütunu tur sonunda tüm süreçlerin toplamıdır.
+
+| Süreç | En yüksek çalışma kümesi (MiB) | Toplam özel bellek (MiB) |
+|---|---:|---:|
+| 4 | 63,8 | 77,7 |
+| 8 | 63,2 | 153,5 |
+
+Yerel ortamda PHP-FPM bulunmadığı için Linux havuz dosyasının INI yapısı ve parametre sınırları kontrol edildi. FPM ile çalışma ve gerçek sunucu bellek kapasitesi doğrulanmadı. Kurulum ve boyutlandırma notları [yayın belgesinde](../deployment/NATRO_DEPLOYMENT.md) yer alır.
+
+### Chrome
+
+Aynı altı senaryoda üçer gezinti yapıldı. Toplam 18 gezintinin CLS değeri sıfırdı. Listeye ait 12 gezintide ön yükleme adresi ilk kartın görüntüsüyle eşleşti ve o görsel için tek indirme kaydedildi. Yerel ölçümde ağ veya CPU yavaşlatması yoktur. İlk bayt ve LCP’deki farklar hem sunucu hem tarayıcı değişikliklerini içerir.
+
+| Genişlik | Adres | TTFB | LCP | Yükleme |
+|---|---|---:|---:|---:|
+| 1440 | /urunler | 147,3 → 120,4 | 200,0 → 192,0 | 185,2 → 169,4 |
+| 1440 | /urunler?per_page=48 | 88,1 → 66,8 | 128,0 → 164,0 | 109,4 → 84,3 |
+| 1440 | /urun/item-1 | 60,7 → 59,7 | 92,0 → 120,0 | 74,8 → 79,5 |
+| 390 | /urunler | 76,3 → 61,9 | 104,0 → 92,0 | 89,9 → 75,3 |
+| 390 | /urunler?per_page=48 | 89,2 → 68,6 | 124,0 → 108,0 | 109,2 → 87,9 |
+| 390 | /urun/item-1 | 60,3 → 58,4 | 88,0 → 92,0 | 74,4 → 79,2 |
+
+### Sonuç ve sınırlar
+
+- Tekrarlanan 12 kartlı ağaç listesi 5.000 üründe %32, 50.000 üründe %81,3 daha kısa sürdü. 50.000 üründe önbellek dışındaki kategori sayfası 44,0 → 44,8 ms oldu. 5.000 üründe ürün detayı p95 değeri 13,0 → 14,4 ms yükseldi.
+- 100 istemcide aynı süreç sayısıyla p95 dört süreçte %14,9, sekiz süreçte %24,5 azaldı. Sekiz süreçte tur sonundaki toplam özel bellek yaklaşık iki katına çıktı. Kuyruk hâlâ gecikmenin en büyük bölümünü oluşturuyor.
+- Mobil 12 ve 48 kartlı listelerin LCP medyanı 12 ve 16 ms azaldı. Masaüstünde 48 kartlı listede 36 ms, ürün detayında 28 ms artış görüldü. Üçer yerel ölçümden canlı kullanıcı deneyimi hakkında kesin sonuç çıkarılamaz.
+- Katalog ölçümünde CATALOG_COLD=1 toplamların her istekte yeniden hesaplanmasını sağlar. CATALOG_SEARCH_PROFILE=1 arama senaryolarını seçer. 50.000 ürün için CATALOG_LARGE=1 ve 10 örnek için CATALOG_SAMPLES=10 kullanıldı. Yalnızca ayrılmış test veritabanında çalıştırılmalıdır.

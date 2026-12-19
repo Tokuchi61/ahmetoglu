@@ -58,6 +58,11 @@ test('liste birden fazla ürünün yalnızca ilk görselini yükler ve detay tü
     $response = $this->get('/urunler')->assertOk();
     expect(substr_count($response->getContent(), 'loading="eager" fetchpriority="high"'))->toBe(1);
     $list = $response->viewData('products');
+    $image = $list->first()->coverUrl('thumb');
+    foreach ([$response, $this->get(route('category.show', $root->slug))->assertOk()] as $page) {
+        $page->assertSeeInOrder(['<link rel="preload" as="image" href="'.e($image).'" fetchpriority="high">', '</head>', '<img src="'.e($image).'"'], false);
+    }
+    $this->get('/urunler?q=bulunamayan')->assertDontSee('rel="preload" as="image"', false);
     expect($list->total())->toBe(3);
     foreach ($list as $item) {
         expect($item->relationLoaded('media'))->toBeFalse()
