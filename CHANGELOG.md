@@ -6,7 +6,7 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
-- Alt bilgi logosu büyütüldü. Ayrı bir alt bilgi logosu seçilmediğinde site logosu koyu zemin üzerinde açık bir yüzeyle gösterilir.
+- Alt bilgi logosu büyütüldü ve şeffaf logo doğrudan alt bilgi zemini üzerinde gösterildi.
 
 - Ürün detayında kısa açıklamanın ayrı gösterimi kaldırıldı. Detaylı açıklama gösterilmeye devam eder.
 

@@ -1,11 +1,8 @@
 @props(['general', 'branding', 'contact', 'phone', 'email', 'socialLinks' => [], 'catalogGroups', 'navigationPages' => []])
-    @php($footerLogo = $branding->imageUrl('footer_logo'))
-    @php($siteLogo = $branding->imageUrl('site_logo'))
     <footer class="border-t border-slate-700 bg-ink text-white">
         <div class="site-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
             <div class="min-w-0">
-                <x-site.brand :name="$general->site_name" :logo="$footerLogo ?: $siteLogo" :light="true"
-                    :class="$siteLogo && ! $footerLogo ? 'max-w-full rounded-lg bg-white px-3 py-2 focus-visible:outline-white sm:px-4' : 'max-w-full'" />
+                <x-site.brand :name="$general->site_name" :logo="$branding->imageUrl('footer_logo') ?: $branding->imageUrl('site_logo')" :light="true" class="max-w-full" />
                 <p class="mt-5 max-w-xs text-sm leading-7 text-slate-300">{{ $general->company_description ?: 'Doğru malzeme, sağlam bağlantılar. Elektrik ihtiyaçlarınız için birlikte çözüm bulalım.' }}</p>
             </div>
             <div>
