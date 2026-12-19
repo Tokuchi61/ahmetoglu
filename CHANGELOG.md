@@ -4,6 +4,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+- İletişim sayfasındaki Hemen ara, WhatsApp ve Yol tarifi kısayol grubu kaldırıldı.
+
 - Dinamik sayfa gövdesinin ilk içerik öğesindeki fazladan üst boşluk giderildi.
 
 - Dinamik sayfa metnindeki ortalanmış dar sütun kaldırıldı. İçerik panel genişliğini kullanıyor.
