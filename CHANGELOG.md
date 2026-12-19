@@ -4,6 +4,12 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+- Dinamik sayfa gövdesinin ilk içerik öğesindeki fazladan üst boşluk giderildi.
+
+- Dinamik sayfa metnindeki ortalanmış dar sütun kaldırıldı. İçerik panel genişliğini kullanıyor.
+
+- Katalog araç çubuğundaki yerleşim hatası giderildi. Dar masaüstünde filtre paneli, geniş ekranda hizalı sütunlar kullanılıyor.
+
 - Masaüstü katalog araç çubuğunda arama, sıralama ve sayfa boyutu aynı satıra hizalandı.
 
 - Etkin filtre ve kategori bilgileri görünür hâle getirildi. Galeriye yükleniyor durumu ve tekrar deneme eklendi. PDF büyütme odak yönetimi, form geri dönüşü ve Türkçe dosya istek sınırı sayfası düzenlendi.

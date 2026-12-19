@@ -46,7 +46,7 @@ if (contactForm) {
 
 const filterPanel = document.querySelector('[data-catalog-filters]');
 if (filterPanel) {
-    const screen = window.matchMedia('(min-width: 64rem)');
+    const screen = window.matchMedia('(min-width: 80rem)');
     filterPanel.open = screen.matches || filterPanel.dataset.active === 'true';
     screen.addEventListener('change', event => { filterPanel.open = event.matches || filterPanel.dataset.active === 'true'; });
 }

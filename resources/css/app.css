@@ -110,3 +110,6 @@ body:has(.catalog-viewer-expanded) { overflow: hidden; }
 }
 
 [id$="-error"], input[id], textarea[id] { scroll-margin-top: 8rem; }
+
+.page-body > :first-child { margin-top: 0; }
+.page-body > p:empty { display: none; }
