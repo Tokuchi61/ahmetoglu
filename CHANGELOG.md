@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- İletişim sayfasında alternatif telefon, WhatsApp ve faks satırlarına ikon eklendi. Yalnızca bu bilgiler mevcutsa boş durum mesajı gizlenir.
+
 - İletişim ayarlarında çalışma günü anahtarı açıldığında saat alanları etkinleşir. Kayıtlı açık ve kapalı günler panelde doğru gösterilir.
 
 - Ürün kartlarından kullanılmayan açıklama sorguları kaldırıldı; derin MySQL sayfalamasında indeks üzerinden kimlik seçimi eklendi. Ana sayfa kategori ağacı paylaşıldı ve aktif slayt sayısı 10 ile sınırlandı.

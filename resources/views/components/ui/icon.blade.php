@@ -3,6 +3,8 @@
     @switch($name)
         @case('bolt') <path d="m13 2-9 12h7l-1 8 10-13h-8l1-7Z"/> @break
         @case('phone') <path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-7-7l2-2-2-5Z"/> @break
+        @case('whatsapp') <path d="M20.5 11.5a8.5 8.5 0 0 1-12.8 7.3L3 20l1.3-4.6a8.5 8.5 0 1 1 16.2-3.9Z"/><path d="M9 8H8v1a7 7 0 0 0 7 7h1v-1l-2-1-1 1a5 5 0 0 1-4-4l1-1-1-2Z"/> @break
+        @case('fax') <rect x="3" y="8" width="18" height="10" rx="2"/><path d="M7 8V3h10v5M7 15h10v6H7zM17 11h1"/> @break
         @case('mail') <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/> @break
         @case('pin') <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/> @break
         @case('shield') <path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"/><path d="m8 12 3 3 5-6"/> @break
