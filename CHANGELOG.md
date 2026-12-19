@@ -4,6 +4,9 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+- Ana sayfaya seçili ve yayımlanmış referansları gösterme seçeneği eklendi. Katalog ve referans formları Filament bölümlerine ayrıldı.
+- Katalog ve referans kartları ortak panellere alındı. Dinamik sayfanın gövdesinde tekrar eden ilk başlık gizlendi.
+
 ### Katalog Görünümü
 
 - Katalog kapak görseli yükleme alanı eklendi. Katalog ve referans kartları yenilendi.

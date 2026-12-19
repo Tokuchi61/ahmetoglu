@@ -23,10 +23,10 @@ beforeEach(function () {
 
 test('published pages render sanitized content and page specific seo', function () {
     $page = Page::factory()->create(['title' => 'Hakkımızda', 'slug' => 'hakkimizda', 'is_active' => true,
-        'content' => '<h2>Biz kimiz?</h2><p>Kurumsal metin <strong>kalın</strong></p><script>alert(1)</script><a href="javascript:alert(1)">Bağlantı</a><iframe src="https://evil.example"></iframe><p style="position:fixed" onclick="alert(1)">Güvenli</p>',
+        'content' => '<h2>Hakkımızda</h2><h2>Biz kimiz?</h2><p>Kurumsal metin <strong>kalın</strong></p><script>alert(1)</script><a href="javascript:alert(1)">Bağlantı</a><iframe src="https://evil.example"></iframe><p style="position:fixed" onclick="alert(1)">Güvenli</p>',
         'meta_title' => 'Kurumsal SEO', 'meta_description' => 'Kurumsal SEO açıklaması']);
 
-    $this->get(route('page.show', $page->slug))->assertOk()->assertSee('data-page-heading', false)->assertDontSee('Kurumsal sayfalar')->assertSee('<h2>Biz kimiz?</h2>', false)
+    $this->get(route('page.show', $page->slug))->assertOk()->assertSee('data-page-heading', false)->assertDontSee('Kurumsal sayfalar')->assertDontSee('<h2>Hakkımızda</h2>', false)->assertSee('<h2>Biz kimiz?</h2>', false)
         ->assertSee('<strong>kalın</strong>', false)->assertSee('<title>Kurumsal SEO</title>', false)
         ->assertSee('Kurumsal SEO açıklaması')->assertDontSee('javascript:', false)->assertDontSee('onclick=', false)
         ->assertDontSee('position:fixed', false)->assertDontSee('evil.example')->assertDontSee('alert(1)', false)

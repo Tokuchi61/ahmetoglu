@@ -120,3 +120,5 @@ Katalog kartlarında görsel yüksekliği ekran aralığına göre sabitlenir. B
 PDF kartlarında görüntüleme ile dosya erişimi ayrı düğmelerdir. Referans kartları eşit yükseklikte logo çerçevesi kullanır. Galeri küçük görselleri ileri ve geri düğmeleri arasında, büyütülmüş görünümde daha kompakt bir şeritte yer alır. Formlarda zorunluluk etiketi alanın yanında görünür.
 
 Katalog kartları isteğe bağlı kapak görselini sabit yükseklikte ve kırpmadan gösterir. Kapaksız kartlarda PDF simgesi bulunur. Görüntüleyici araçları sayfa başlığında, tam ekrandan çıkış düğmesi açık PDF çerçevesinin üstündedir.
+
+Katalog ve referans kartları beyaz yüzeyi korur. Kart grupları açık gri, kenarlıklı bir panelde sunulur. Ana sayfa ve referans dizini aynı firma kartını kullanır.

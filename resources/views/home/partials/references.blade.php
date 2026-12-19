@@ -1,13 +1,17 @@
-<section id="referanslar" aria-labelledby="references-title" class="section-space bg-blue-50/60">
-    <div class="site-container grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center lg:gap-20">
-        <div><p class="mb-3 text-sm font-semibold text-electric">Referanslar</p><h2 id="references-title" class="section-title">Farklı alanlar.<br />Ortak ihtiyaç: enerji.</h2><p class="mt-5 max-w-md text-sm leading-7 text-slate-600">Elektrik malzemelerinin hayat bulduğu uygulama alanlarına bir bakış. Projenizin ihtiyaçlarını birlikte konuşalım.</p></div>
-        <div>
-            <div class="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200">
-                @foreach(['Konut projeleri' => 'Yaşam alanları', 'Ticari alanlar' => 'Mağaza ve ofisler', 'Endüstriyel yapılar' => 'Üretim alanları', 'Ortak kullanım alanları' => 'Sosyal alanlar'] as $area => $detail)
-                    <div class="flex min-h-34 flex-col justify-center gap-2 bg-white p-5 sm:p-7"><h3 class="text-base font-semibold">{{ $area }}</h3><p class="text-xs text-slate-500">{{ $detail }}</p></div>
+@if($references->isNotEmpty())
+    <section id="referanslar" aria-labelledby="references-title" class="section-space bg-mist">
+        <div class="site-container">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <h2 id="references-title" class="section-title">Referanslar</h2>
+                <a href="{{ route('reference.index') }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-electric hover:underline">
+                    Tüm referanslar <x-ui.icon class="size-4" />
+                </a>
+            </div>
+            <div class="grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
+                @foreach($references as $reference)
+                    <x-reference.card :reference="$reference" heading="h3" />
                 @endforeach
             </div>
-            <p class="mt-4 text-xs leading-5 text-slate-500">Örnek uygulama alanlarıdır. Tamamlanmış müşteri veya proje referansı olarak sunulmamaktadır.</p>
         </div>
-    </div>
-</section>
+    </section>
+@endif

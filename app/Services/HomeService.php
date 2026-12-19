@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Category;
+use App\Models\Reference;
 use App\Models\Slide;
 use App\Settings\ProductSettings;
 
@@ -13,6 +14,8 @@ final class HomeService
     /** @return array<string,mixed> */
     public function getContent(): array
     {
+        $references = Reference::where('show_on_home', true)->where('is_active', true)
+            ->orderBy('sort_order')->orderBy('id')->get();
         $slides = Slide::where('is_active', true)->with('media')->orderBy('sort_order')->orderBy('id')->get();
 
         if (Category::withTrashed()->exists()) {
@@ -21,7 +24,7 @@ final class HomeService
 
             $catalogGroups = $categories->take(4);
 
-            return compact('catalogGroups', 'slides', 'categories', 'products');
+            return compact('catalogGroups', 'slides', 'categories', 'products', 'references');
         }
         $categories = [
             ['name' => 'Kablo ve İletkenler', 'description' => 'Enerjinin her noktaya güvenle ulaşması için.', 'type' => 'cable'],
@@ -40,6 +43,6 @@ final class HomeService
 
         $products = array_slice($products, 0, app(ProductSettings::class)->featured_limit);
 
-        return compact('slides', 'categories', 'products');
+        return compact('slides', 'categories', 'products', 'references');
     }
 }

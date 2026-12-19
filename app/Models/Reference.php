@@ -11,5 +11,10 @@ class Reference extends Model
     /** @use HasFactory<ReferenceFactory> */
     use HasFactory;
 
-    protected $fillable = ['name', 'description', 'is_active', 'sort_order', 'logo', 'website'];
+    protected $fillable = ['name', 'description', 'is_active', 'sort_order', 'logo', 'website', 'show_on_home'];
+
+    protected function casts(): array
+    {
+        return ['is_active' => 'boolean', 'show_on_home' => 'boolean'];
+    }
 }

@@ -80,3 +80,15 @@ test('panelden PDF yüklenir ve referans oluşturulup düzenlenebilir', function
     Livewire::test(EditReference::class, ['record' => $reference->id])->callAction('delete');
     $this->assertModelMissing($reference);
 });
+
+test('ana sayfa yalnızca seçilen yayındaki referansları sıralı gösterir', function () {
+    Reference::factory()->create(['name' => 'Daha sonra', 'show_on_home' => true, 'is_active' => true, 'sort_order' => 2]);
+    Reference::factory()->create(['name' => 'Önce göster', 'show_on_home' => true, 'is_active' => true, 'sort_order' => 1]);
+    Reference::factory()->create(['name' => 'Yalnız listede', 'show_on_home' => false, 'is_active' => true]);
+    Reference::factory()->create(['name' => 'Yayın dışı', 'show_on_home' => true, 'is_active' => false]);
+
+    $this->get(route('home'))->assertOk()
+        ->assertSeeInOrder(['Önce göster', 'Daha sonra'])
+        ->assertDontSee('Yalnız listede')->assertDontSee('Yayın dışı');
+    $this->get(route('reference.index'))->assertOk()->assertSee('Yalnız listede')->assertDontSee('Yayın dışı');
+});

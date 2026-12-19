@@ -17,7 +17,7 @@ test('homepage renders all sections and clearly identifies temporary content', f
         ->assertSee('Projenizin temel parçaları.')->assertSee('Neden Ahmetoğlu?')
         ->assertSee('Referanslar')->assertSee('İletişim')
         ->assertSee('Örnek ürün seçkisidir; satış kataloğu değildir.')
-        ->assertSee('Tamamlanmış müşteri veya proje referansı olarak sunulmamaktadır.')
+        ->assertDontSee('id="referanslar"', false)
         ->assertDontSee('id="iletisim"', false)
         ->assertDontSee('href="tel:', false)->assertDontSee('href="mailto:', false);
 });
