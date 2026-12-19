@@ -80,7 +80,7 @@
 }
 
 @media print {
-    body:has([data-product-tools]) :is(header, footer, nav, button, dialog, article + section, [href="#ozellikler"], [href*="product_id="]) {
+    body:has([data-product-tools]) :is(header, footer, nav, button, dialog, article + section, [href*="product_id="]) {
         display: none !important;
     }
 

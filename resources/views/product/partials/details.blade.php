@@ -4,21 +4,23 @@
         <section data-product-info aria-labelledby="product-info-title" class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
             <h1 id="product-info-title" class="mb-5 text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl">{{ $product->name }}</h1>
             @if($categories->isNotEmpty())
-                <nav aria-label="Ürün grupları" class="mb-5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-                    <p class="mb-1 flex items-center gap-2 text-xs font-semibold text-slate-600"><x-ui.icon name="layers" class="size-4" /> Ürün grubu</p>
-                    <ul class="flex flex-wrap gap-x-4 gap-y-1">
-                        @foreach($categories as $group)
-                            <li><a class="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-electric hover:underline" href="{{ route('category.show', $group->slug) }}">{{ $group->name }}<x-ui.icon name="chevron" class="size-3 shrink-0" /></a></li>
-                        @endforeach
-                    </ul>
-                </nav>
+                <dl class="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-3 rounded-xl bg-mist px-4 py-3 text-sm">
+                    <dt class="flex items-center gap-1.5 text-slate-600"><x-ui.icon name="layers" class="size-4 shrink-0" /> Ürün grubu</dt>
+                    <dd class="min-w-0">
+                        <ul class="flex flex-wrap gap-x-4 gap-y-1">
+                            @foreach($categories as $group)
+                                <li class="min-w-0"><a class="inline-flex min-h-9 min-w-0 items-center gap-1.5 text-sm font-semibold text-electric hover:underline" href="{{ route('category.show', $group->slug) }}"><span class="min-w-0 wrap-anywhere">{{ $group->name }}</span><x-ui.icon name="chevron" class="size-3 shrink-0" /></a></li>
+                            @endforeach
+                        </ul>
+                    </dd>
+                </dl>
             @endif
             @if($productSettings->show_code && filled($product->product_code))
-                <dl class="mt-4 flex flex-wrap items-baseline gap-x-3 rounded-xl bg-mist px-4 py-3 text-sm">
+                <dl class="mt-3 grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-3 rounded-xl bg-mist px-4 py-3 text-sm">
                     <dt class="text-slate-600">Ürün kodu</dt>
-                    <dd class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 font-semibold text-ink">
-                        <button type="button" data-copy="{{ $product->product_code }}" aria-label="Ürün kodunu kopyala" class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs text-electric hover:bg-blue-50 print:hidden"><x-ui.icon name="copy" class="size-4" /> Kopyala</button>
-                        <span class="wrap-anywhere">{{ $product->product_code }}</span>
+                    <dd class="flex min-w-0 items-center justify-between gap-2 font-semibold text-ink">
+                        <span class="min-w-0 wrap-anywhere">{{ $product->product_code }}</span>
+                        <button type="button" data-copy="{{ $product->product_code }}" aria-label="Ürün kodunu kopyala" class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs text-electric hover:bg-blue-50 print:hidden"><x-ui.icon name="copy" class="size-4" /> Kopyala</button>
                     </dd>
                 </dl>
             @endif

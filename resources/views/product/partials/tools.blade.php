@@ -1,18 +1,11 @@
 @php
     $address = route('product.show', $product->slug);
-    $message = rawurlencode($product->name.' hakkında bilgi almak istiyorum. '.$address);
     $secondary = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-ink hover:border-electric hover:text-electric';
 @endphp
 
 <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4 print:hidden" data-product-tools>
     @if($productSettings->show_quote)
         <a href="{{ route('contact.show', ['product_id' => $product->id]) }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-electric px-4 text-sm font-semibold text-white hover:bg-blue-800"><x-ui.icon name="chat" class="size-4" /> Teklif al</a>
-    @endif
-    @if($product->specifications->isNotEmpty())
-        <a href="#ozellikler" class="{{ $secondary }}"><x-ui.icon name="specifications" class="size-4" /> Teknik özellikler</a>
-    @endif
-    @if($whatsappUrl)
-        <a class="{{ $secondary }}" href="{{ $whatsappUrl }}?text={{ $message }}" rel="noopener noreferrer" target="_blank"><x-ui.icon name="whatsapp" class="size-4" /> WhatsApp ile sor<span class="sr-only"> (yeni sekmede açılır)</span></a>
     @endif
     <button class="{{ $secondary }}" type="button" data-print>Yazdır</button>
     @if($productSettings->show_share)
