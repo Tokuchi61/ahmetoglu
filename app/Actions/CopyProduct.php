@@ -3,9 +3,11 @@
 namespace App\Actions;
 
 use App\Models\Product;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Spatie\MediaLibrary\MediaCollections\FileAdder;
 use Throwable;
 
 final class CopyProduct
@@ -24,7 +26,8 @@ final class CopyProduct
             $copy->specifications()->createMany($source->specifications->map(fn ($item): array => $item->only(['name', 'value', 'sort_order'])));
             try {
                 foreach ($source->media as $media) {
-                    $media->copy($copy, $media->collection_name, $media->disk);
+                    $media->copy($copy, $media->collection_name, $media->disk, fileAdderCallback: fn (FileAdder $adder): FileAdder => $adder
+                        ->withCustomProperties(Arr::except($media->custom_properties, ['import_source'])));
                 }
             } catch (Throwable $error) {
                 $copy->media()->get()->each->delete();

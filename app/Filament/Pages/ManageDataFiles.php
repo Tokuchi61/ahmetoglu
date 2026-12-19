@@ -189,7 +189,7 @@ class ManageDataFiles extends Page implements HasTable
                 ->options(fn (ProductTransferService $transfers): array => $transfers->files('import'))
                 ->required(fn (Get $get): bool => $get('source') === 'folder')
                 ->visible(fn (Get $get): bool => $get('source') === 'folder'),
-        ], 'product_code ve name sütunları zorunludur. image_paths sütununda görsel yollarını satır sonuyla veya | ile ayırın.');
+        ], 'product_code ve name zorunludur. Dışa aktarılan UUID sütunlarını koruyun. Yeni görseller incoming/ürün-UUID/ klasöründen eklenir.');
     }
 
     public function exportForm(Schema $schema): Schema

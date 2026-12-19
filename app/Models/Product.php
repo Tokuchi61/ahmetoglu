@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Spatie\MediaLibrary\HasMedia;
 
 class Product extends Model implements HasMedia
@@ -101,6 +102,12 @@ class Product extends Model implements HasMedia
     protected static function booted(): void
     {
         static::saving(function (Product $product): void {
+            if (! $product->exists && blank($product->uuid)) {
+                $product->uuid = (string) Str::uuid();
+            }
+            if (! Str::isUuid($product->uuid) || ($product->exists && $product->isDirty('uuid'))) {
+                throw ValidationException::withMessages(['uuid' => 'Ürünün kalıcı kimliği geçersiz veya değiştirilmiş.']);
+            }
             if (! $product->exists) {
                 $product->created_by = auth()->id();
             }

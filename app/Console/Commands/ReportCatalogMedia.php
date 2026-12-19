@@ -2,12 +2,16 @@
 
 namespace App\Console\Commands;
 
+use App\Models\CatalogMedia;
+use App\Models\Product;
+use App\Services\CatalogIdentityService;
 use App\Services\ManagedFileService;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 #[Signature('catalog:media-report')]
 #[Description('Ürün ve kategori görsellerindeki eksik dosyaları ve kayıtsız medya klasörlerini silmeden raporlar.')]
@@ -16,6 +20,27 @@ final class ReportCatalogMedia extends Command
     public function handle(): int
     {
         $issues = 0;
+        $identity = app(CatalogIdentityService::class);
+        foreach (CatalogMedia::query()->lazyById(200) as $media) {
+            if (in_array($media->disk, ['product_images', 'category_images'], true)
+                && ! Storage::disk($media->disk)->exists($media->getPathRelativeToRoot())) {
+                continue;
+            }
+            try {
+                if ($media->product_uuid) {
+                    $owner = Product::withTrashed()->find($media->model_id);
+                    if (! $owner) {
+                        throw ValidationException::withMessages(['media' => 'Ürün kaydı bulunamadı.']);
+                    }
+                    $identity->reference($owner, $media);
+                } elseif (! $media->original_checksum || $identity->checksum($media->disk, $media->getPathRelativeToRoot()) !== $media->original_checksum) {
+                    throw ValidationException::withMessages(['media' => 'Dosya özeti uyuşmuyor veya ilk kayıt eksik.']);
+                }
+            } catch (ValidationException $exception) {
+                $issues++;
+                $this->warn("Medya {$media->uuid} · ".$exception->validator->errors()->first());
+            }
+        }
         foreach (['product_images', 'category_images'] as $disk) {
             $storage = Storage::disk($disk);
             $known = [];

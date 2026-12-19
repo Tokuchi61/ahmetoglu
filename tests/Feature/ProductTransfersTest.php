@@ -10,7 +10,9 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
@@ -28,16 +30,18 @@ beforeEach(function () {
 
 test('the import tab can select a private CSV and reports rejected rows', function () {
     $images = Storage::disk('product_images');
+    $uuid = (string) Str::uuid();
+    $incoming = "incoming/{$uuid}/item.png";
     $image = UploadedFile::fake()->image('item.png');
-    $images->put('incoming/item.png', file_get_contents($image->getRealPath()));
+    $images->put($incoming, file_get_contents($image->getRealPath()));
     $images->put('incoming/corrupt.png', 'not an image');
     Storage::disk('local')->put('import/urunler.csv', implode("\n", [
-        'product_code;name;image_paths',
-        '001;İlk ürün;incoming/item.png',
-        '002;Dış yol;../secret.png',
-        '001;Yinelenen ürün;',
-        '004;Bozuk görsel;incoming/corrupt.png',
-        '003;Son ürün;',
+        'product_code;name;image_paths;product_uuid',
+        "001;İlk ürün;{$incoming};{$uuid}",
+        '002;Dış yol;../secret.png;',
+        '001;Yinelenen ürün;;',
+        '004;Bozuk görsel;incoming/corrupt.png;',
+        '003;Son ürün;;',
     ]));
 
     $screen = Livewire::test(ManageDataFiles::class)->set('activeTab', 'import')
@@ -50,11 +54,14 @@ test('the import tab can select a private CSV and reports rejected rows', functi
 
     runProductTransfer($transfer);
 
+    expect(DB::table('failed_jobs')->value('exception'))->toBeNull();
+    expect($transfer->fresh()->failure_message)->toBeNull();
+    expect($transfer->fresh()->row_errors)->toHaveCount(3);
     $product = Product::query()->where('product_code', '001')->sole();
     expect($product->name)->toBe('İlk ürün')
         ->and($product->getMedia('gallery'))->toHaveCount(1)
         ->and($product->created_by)->toBe(auth()->id());
-    $images->assertExists('incoming/item.png');
+    $images->assertExists($incoming);
     expect($transfer->fresh()->progress())->toBe(100)
         ->and($transfer->fresh()->processed_rows)->toBe(5)
         ->and(array_column($transfer->fresh()->row_errors, 'row'))->toBe([3, 4, 5]);

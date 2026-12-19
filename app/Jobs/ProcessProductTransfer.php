@@ -9,6 +9,7 @@ use DomainException;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -49,7 +50,7 @@ class ProcessProductTransfer implements ShouldQueue
             $guard->setUser($user);
             app()->setLocale('tr');
             if ($transfer->direction === 'import') {
-                $transfers->import($transfer);
+                Cache::store('file')->lock('catalog-data-integrity', 1200)->block(15, fn () => $transfers->import($transfer));
             } else {
                 $transfers->export($transfer);
             }

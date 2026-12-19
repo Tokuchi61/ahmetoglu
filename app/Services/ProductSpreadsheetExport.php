@@ -17,6 +17,7 @@ class ProductSpreadsheetExport extends StringValueBinder implements FromGenerato
     public const HEADINGS = [
         'product_code', 'name', 'short_description', 'description', 'is_active',
         'is_featured', 'sort_order', 'category_slugs', 'image_paths', 'product_id',
+        'product_uuid', 'media_uuids', 'image_checksums',
     ];
 
     /** @param list<int> $ids */
@@ -42,6 +43,8 @@ class ProductSpreadsheetExport extends StringValueBinder implements FromGenerato
         ])->lazyById(200);
 
         foreach ($products as $product) {
+            $references = $product->getMedia('gallery')
+                ->map(fn ($media): array => app(CatalogIdentityService::class)->reference($product, $media));
             $values = [
                 $product->product_code,
                 $product->name,
@@ -51,8 +54,11 @@ class ProductSpreadsheetExport extends StringValueBinder implements FromGenerato
                 (int) $product->is_featured,
                 $product->sort_order,
                 $product->categories->pluck('slug')->sort()->implode("\n"),
-                $product->getMedia('gallery')->map(fn ($media): string => $media->getPathRelativeToRoot())->implode("\n"),
+                $references->pluck('path')->implode("\n"),
                 $product->id,
+                $product->uuid,
+                $references->pluck('uuid')->implode("\n"),
+                $references->pluck('checksum')->implode("\n"),
             ];
             yield $this->transfer->format === 'csv'
                 ? array_map(fn ($value) => is_string($value) && self::needsCsvEscape($value) ? "'".$value : $value, $values)

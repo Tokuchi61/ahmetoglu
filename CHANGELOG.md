@@ -12,6 +12,9 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Mevcut ID ve dosya yollarını koruyan ürün UUID geçişi, medya sahipliği ve kalıcı dosya özeti denetimi eklendi. XLSX/CSV aktarımı ürün ve medya UUID değerleriyle eşleşir, yanlış ürüne görsel bağlama ve değişmiş dosyalar satır hatası verir.
+- ZIP yedeklerine UUID ve dosya özeti envanteri, değişiklik sırasında tutarsız yedeği reddetme ve arşiv/geri yükleme doğrulama komutları eklendi.
+
 - Yedekleme, içe aktarma ve dışa aktarma tek yönetim sayfasında sekmelere taşındı. XLSX ve CSV ürün dosyaları yüklenebilir veya özel klasörden seçilebilir. Kuyruk işlemleri 5.000 satıra kadar ilerleme ve satır hatalarını gösterir. Dışa aktarılan dosyalar Süper Yönetici panelinden indirilebilir.
 
 - Süper Yönetici paneline SQL, görsel ve yüklenen belge seçimiyle özel klasöre ZIP yedeği oluşturma ve yedek, içe aktarma, dışa aktarma dosyalarını listeleme eklendi.

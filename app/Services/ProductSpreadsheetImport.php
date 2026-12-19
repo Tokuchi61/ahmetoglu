@@ -9,7 +9,6 @@ use DomainException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Concerns\OnEachRow;
@@ -155,6 +154,7 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
     private function saveProduct(array $data): void
     {
         $values = validator($data, [
+            'product_uuid' => ['nullable', 'uuid'],
             'product_code' => ['required', 'string', 'max:100'],
             'name' => ['required', 'string', 'max:255'],
             'short_description' => ['nullable', 'string', 'max:16000'],
@@ -164,6 +164,8 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:4294967295'],
             'category_slugs' => ['nullable', 'string', 'max:10000'],
             'image_paths' => ['nullable', 'string', 'max:10000'],
+            'media_uuids' => ['nullable', 'string', 'max:10000'],
+            'image_checksums' => ['nullable', 'string', 'max:16000'],
         ], ['boolean' => ':attribute 0 veya 1 olmalıdır.'], [
             'product_code' => 'ürün kodu',
             'name' => 'ürün adı',
@@ -180,13 +182,22 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
         }
 
         DB::transaction(function () use ($values): void {
-            $product = Product::withTrashed()->where('product_code', $values['product_code'])->lockForUpdate()->first()
-                ?? new Product;
+            $byCode = Product::withTrashed()->where('product_code', $values['product_code'])->lockForUpdate()->first();
+            $uuid = $values['product_uuid'] ?? null;
+            $byUuid = $uuid ? Product::withTrashed()->where('uuid', $uuid)->lockForUpdate()->first() : null;
+            if (($uuid && $byCode && $byCode->uuid !== $uuid)
+                || ($byUuid && $byUuid->product_code !== $values['product_code'])) {
+                throw ValidationException::withMessages(['product_uuid' => 'Ürün UUID ile ürün kodu çakışıyor. Eski dosyayı güncel ürün koduyla düzeltin.']);
+            }
+            $product = $byUuid ?? $byCode ?? new Product;
+            if (! $product->exists) {
+                $product->uuid = $uuid ?? (string) Str::uuid();
+            }
             if ($product->trashed()) {
                 throw ValidationException::withMessages(['product_code' => 'Bu ürün kodu çöp kutusundaki bir ürüne ait.']);
             }
 
-            $fields = Arr::except($values, ['category_slugs', 'image_paths']);
+            $fields = Arr::except($values, ['product_uuid', 'category_slugs', 'image_paths', 'media_uuids', 'image_checksums']);
             foreach (['is_active', 'is_featured', 'sort_order'] as $key) {
                 if (($fields[$key] ?? null) === null) {
                     unset($fields[$key]);
@@ -194,7 +205,7 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
             }
 
             $categoryIds = $this->categoryIds($values['category_slugs'] ?? null);
-            $images = $this->imageSources($product, $values['image_paths'] ?? null);
+            $images = app(CatalogIdentityService::class)->imageSources($product, $values);
             $originalMediaIds = $images === [] ? [] : $product->getMedia('gallery')->modelKeys();
 
             $product->fill($fields)->save();
@@ -203,10 +214,14 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
             }
 
             try {
-                foreach ($images as $path => $source) {
-                    $product->addMedia($source)->preservingOriginal()
-                        ->withCustomProperties(['import_source' => $path])
+                foreach ($images as $image) {
+                    $media = $product->addMedia($image['source'])->preservingOriginal()
+                        ->withProperties($image['uuid'] ? ['uuid' => $image['uuid']] : [])
+                        ->withCustomProperties(['import_source' => $image['path']])
                         ->toMediaCollection('gallery');
+                    if ($media->original_checksum !== $image['checksum']) {
+                        throw ValidationException::withMessages(['image_paths' => 'Görsel işlem sırasında değişti. Satır kaydedilmedi.']);
+                    }
                 }
             } catch (Throwable $exception) {
                 $product->media()->where('collection_name', 'gallery')->whereNotIn('id', $originalMediaIds)
@@ -233,44 +248,6 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
         }
 
         return $categories->values()->all();
-    }
-
-    /** @return array<string, string> */
-    private function imageSources(Product $product, ?string $value): array
-    {
-        if ($value === null) {
-            return [];
-        }
-
-        $disk = Storage::disk('product_images');
-        $root = realpath($disk->path(''));
-        $gallery = $product->exists ? $product->getMedia('gallery') : collect();
-        $sources = [];
-        foreach ($this->split($value) as $entry) {
-            $path = Str::chopStart(str_replace('\\', '/', $entry), ['/storage/images/product/', 'storage/images/product/']);
-            if (preg_match('~^(?!/)(?!.*(?:^|/)\.{1,2}(?:/|$))[^:\x00-\x1f]+\.(?:jpe?g|png|webp)$~i', $path) !== 1) {
-                throw ValidationException::withMessages(['image_paths' => 'Görsel yolu ürün görselleri klasörüne göre JPEG, PNG veya WebP olmalıdır.']);
-            }
-            $candidate = realpath($disk->path($path));
-            if ($root === false || $candidate === false || ! str_starts_with($candidate, $root.DIRECTORY_SEPARATOR)
-                || ! is_file($candidate) || filesize($candidate) > 5 * 1024 * 1024) {
-                throw ValidationException::withMessages(['image_paths' => 'Görsel bulunamadı veya 5 MB sınırını aşıyor.']);
-            }
-
-            if ($gallery->contains(fn ($media): bool => $media->getPathRelativeToRoot() === $path || $media->getCustomProperty('import_source') === $path)) {
-                continue;
-            }
-
-            $size = @getimagesize($candidate);
-            if (! $size || ! in_array($size[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)
-                || $size[0] > 5000 || $size[1] > 5000) {
-                throw ValidationException::withMessages(['image_paths' => 'Görsel okunamadı veya 5.000 piksel boyut sınırını aşıyor.']);
-            }
-
-            $sources[$path] = $candidate;
-        }
-
-        return $sources;
     }
 
     /** @return list<string> */

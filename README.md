@@ -126,8 +126,9 @@ MySQL veya MariaDB dökümü için ilgili döküm aracı sunucunun `PATH` deği�
 Yedekleme, içe aktarma ve dışa aktarma formları kendi Filament sekmelerinde doğrudan açılır. Dosyalar sekmeye ait tabloda listelenir.
 
 - **İçe Aktarma** sekmesinde bir XLSX veya CSV dosyası yükleyin ya da `storage/app/private/import` klasöründen seçin. Dosya tek çalışma sayfası, en fazla 10 MB ve başlık dışında en fazla 5.000 satır içerebilir. XLSX dosyasında ürün kodlarını metin olarak biçimlendirin. CSV için UTF-8 kullanın.
-- `product_code` ve `name` zorunludur. Ürün kodu mevcut bir kayıtla eşleşirse kayıt güncellenir, yeni bir kodsa ürün oluşturulur. Çöp kutusundaki ürün kodları satır hatası olarak gösterilir. İsteğe bağlı sütunlar `short_description`, `description`, `is_active`, `is_featured`, `sort_order`, `category_slugs` ve `image_paths` alanlarıdır. Durum alanlarında 0 veya 1 kullanın. Kategori listesi dolu olduğunda mevcut ilişkileri değiştirir.
-- `image_paths` alanına `storage/app/public/images/product` dizinine göre mevcut JPEG, PNG veya WebP dosyasının yolunu yazın. Birden çok görsel ve kategori adresi için satır sonu veya `|` kullanın. Görseller ürün galerisine eklenir. Aynı yol ikinci kez eklenmez. Aktarım dosyaları yalnızca yol bilgisi taşır.
+- `product_code` ve `name` zorunludur. Dışa aktarılan dosya ayrıca `product_uuid`, `media_uuids` ve `image_checksums` sütunlarını içerir. UUID ürünün kalıcı kimliğidir. UUID ile ürün kodu çakışırsa satır durdurulur. Ürün kodu değişmişse eski dosyadaki kodu güncel kodla düzeltin. UUID içermeyen eski dosyalar ürün koduyla eşleştirilir. Çöp kutusundaki ürün kodları satır hatası olarak gösterilir. İsteğe bağlı alanlar `short_description`, `description`, `is_active`, `is_featured`, `sort_order`, `category_slugs` ve `image_paths` alanlarıdır. Durum alanlarında 0 veya 1 kullanın. Kategori listesi dolu olduğunda mevcut ilişkileri değiştirir.
+- `image_paths` alanına `storage/app/public/images/product` dizinine göre mevcut JPEG, PNG veya WebP dosyasının yolunu yazın. Birden çok görsel ve kategori adresi için satır sonu veya `|` kullanın. `media_uuids` ve `image_checksums` değerleri yollarla aynı sırada olmalıdır. Kayıtlı görselin ürüne ait olduğu ve dosya özeti doğrulanır. Sayısal ID değiştiğinde aynı medya UUID ile yeni yol bulunabilir. Başka ürüne ait görsel, eksik dosya veya değişmiş içerik satır hatası verir.
+- Yeni görselleri `storage/app/public/images/product/incoming/ÜRÜN-UUID/` altına yerleştirin ve göreli yolu dosyaya yazın. Yeni ürünün UUID değerini `product_uuid` sütununda belirtin. Yeni bir medya UUID değeri de verilebilir. Başkasının ID klasörü veya UUID klasörü yeni görsel kaynağı olarak kullanılamaz. Tekrarlanan aktarım mevcut görseli çoğaltmaz. Aktarım dosyaları yol, UUID ve dosya özeti bilgilerini taşır.
 - **Dışa Aktarma** sekmesinde biçimi ve ürün sayısını seçip işlemi başlatın. Tamamlanan dosya `storage/app/private/export` altında saklanır ve panelden indirilebilir. Sonraki grup için önceki dosyanın son ürün kimliğini başlangıç alanına girin. Ürün kodu boş olan kayıtlar dışa aktarılabilir. Yeniden içe aktarmadan önce bu satırlara ürün kodu girin.
 - İşlem durumu, yüzde ve hata ayrıntıları ilgili sekmede görüntülenir. Hatalı satır atlanır ve diğer geçerli satırlar işlenir. Paneldeki hata numaraları başlık dahil dosya satır numaralarıdır.
 
@@ -136,6 +137,20 @@ Yedekleme, içe aktarma ve dışa aktarma formları kendi Filament sekmelerinde 
 ```shell
 php artisan queue:work product-transfers --queue=product-transfers --timeout=1080 --tries=1 --no-interaction
 ```
+
+### Kalıcı kimlik geçişi ve yedek doğrulama
+
+UUID geçişi mevcut ürün ve medya ID değerlerini, dosya yollarını ve var olan medya UUID değerlerini korur. Yeni ürünler Laravel'in UUID üreticisini, medyalar kurulu Spatie paketinin UUID desteğini kullanır. Yeni medya yazılırken ürün UUID ve SHA-256 dosya özeti kaydedilir. Mevcut dosyaların ilk özetleri dağıtım sırasında aşağıdaki komutla kaydedilmelidir. İlk özet kaydı mevcut dosyayı başlangıç kabul eder. Önceden karışmış dosyaların tarihsel doğruluğu ayrıca incelenmelidir. Sonraki çalıştırmalarda kayıtlı özet değiştirilmez, farklılıklar raporlanır.
+
+```shell
+php artisan migrate --no-interaction
+php artisan catalog:identity-backfill --no-interaction
+php artisan catalog:media-report --no-interaction
+```
+
+Yeni ZIP yedekleri kökte `backup-manifest.json` içerir. Bu envanter yedek UUID, ürün ve medya UUID ilişkilerini, dosya yollarını ve özetlerini taşır. Dosyalar geçici alanda hazırlanır, SQL ile aynı envantere bağlanır ve doğrulamadan sonra yedek klasörüne taşınır. Katalog tabloları işlem boyunca paylaşımlı okuma kilidiyle korunur. Yönetim yazmaları yedek bitene kadar bekleyebilir. SQL dökümü tek işlem ve tablo kilidi almayan seçeneklerle çalışır. İşlem sırasında katalog veya seçili dosyalar değişirse yedek reddedilir. Eksik veya özeti uyuşmayan medya da yedeği durdurur. Geçici alan için seçilen dosyalar kadar ek disk alanı gerekir.
+
+Bir ZIP'i doğrulamak için `php artisan catalog:verify-backup "YEDEK.zip" --no-interaction` kullanın. Geri yüklemeyi önce izole ortamda yapın. SQL ve dosyalar yüklendikten sonra `php artisan catalog:verify-backup "YEDEK.zip" --restored --no-interaction` ürün ve medya UUID ilişkilerini, kayıt sayılarını ve asıl dosyaların özetlerini karşılaştırır. Tam SQL yedeği eski sayısal ID yollarını da içerir. Farklı ID'lerle yapılan ürün aktarımında kalıcı UUID eşleştirmesi kullanılır.
 
 ## Yerel kurulum
 

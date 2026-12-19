@@ -15,6 +15,9 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     $local = Storage::fake('local');
     $public = Storage::fake('public');
+    Storage::fake('product_images');
+    Storage::fake('category_images');
+    Storage::fake('product_documents');
     config([
         'backup.backup.temporary_directory' => $local->path('.backup-temp'),
         'backup.backup.source.files.relative_path' => dirname($public->path('')),
