@@ -4,6 +4,10 @@ AhmetogluApp, kullanıcıları, rolleri ve izinleri Türkçe bir yönetim paneli
 
 Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır. Tamamlanan değişiklikler ve sürüm tarihleri [değişiklik günlüğünde](CHANGELOG.md) bulunur. Yükseltmeden önce son sürümün **Yükseltme notu** bölümünü inceleyin. Yerel sürüm etiketi ve GitHub sürüm yayını ayrı işlemlerdir.
 
+## 0.9.0 yükseltmesi
+
+Katalog yazmalarını duraklatın ve yeni geçişi çalıştırın. Önbellek geçersiz kılma satırlarının sayısı 17’ye yükseldi. Üretim varlıklarını npm run build ile yeniden derleyin. Kurulum ve kapasite ayrıntıları [yayın belgesinde](docs/deployment/NATRO_DEPLOYMENT.md) yer alır.
+
 ## Katalog performansı ve kurulum
 
 Yeni katalog sürümünü açmadan önce MySQL geçişini çalıştırın. Katalog ve arama toplamları beş dakika boyunca sınırlı sayıda satırda saklanır. Ürün veya kategori ilişkisi değiştiğinde eski toplamlar kullanılmaz. Ayrıntılar [kurulum ve PHP-FPM kapasitesi](docs/deployment/NATRO_DEPLOYMENT.md) ve [ölçüm raporu](docs/performance/CATALOG_CAPACITY.md) belgelerindedir.

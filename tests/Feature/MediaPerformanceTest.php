@@ -34,6 +34,9 @@ test('örnek katalog görsellerinin dönüşümleri sınırlı sayıda üretilir
         ->and($files)->toBeLessThanOrEqual(13)
         ->and($bytes)->toBeLessThan(1000000);
     $detail = $this->get(route('product.show', $product->slug))->assertOk();
+    $detail->assertSee('imagesrcset="'.e($gallery->first()->getSrcset('detail')).'"', false)
+        ->assertDontSee('imagesrcset="'.e($gallery->last()->getSrcset('detail')).'"', false);
+    expect(substr_count($detail->getContent(), 'rel="preload" as="image"'))->toBe(1);
     foreach ($gallery as $media) {
         $srcset = $media->getSrcset('detail');
         expect($srcset)->not->toBeEmpty()->not->toContain('data:image');

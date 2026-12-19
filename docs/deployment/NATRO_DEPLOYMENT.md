@@ -26,9 +26,9 @@ Bağlantı zaten varsa yeniden oluşturmayın. Filament bileşenleri değişirse
 
 Yeni kodu etkinleştirmeden önce migration çalıştırılmalıdır. MySQL 8.4 üzerinde products_search_cover indeksi ürün durumu, silinme tarihi, katalog sırası, ürün adı ve kodunu içerir. İndeks kurulumu için boş disk alanı ve yazma yoğunluğunu kontrol edin. Dizin ve tetikleyiciler her yazma işlemine ek maliyet getirir. Yoğun içe aktarımları kısa işlemlere bölün.
 
-Katalog toplamları aynı MySQL veritabanında tutulur. Genel toplam için tek satır, arama toplamları için 64 satır ve bir sürüm satırı vardır. Bir arama aynı yuvaya denk gelen diğer aramanın yerini alabilir. Anahtarın tamamı ve görünür kategori kimlikleri kontrol edilir. Arama metni saklanmaz. Kategoriye özel sayfalarda doğrudan sayım yapılır.
+Katalog toplamları aynı MySQL veritabanında tutulur. Genel toplam için tek satır, arama toplamları için 64 satır ve 17 sürüm satırı vardır. Bir arama aynı yuvaya denk gelen diğer aramanın yerini alabilir. Anahtarın tamamı ve görünür kategori kimlikleri kontrol edilir. Arama metni saklanmaz. Kategoriye özel sayfalarda doğrudan sayım yapılır.
 
-Tetikleyici oluşturma yetkisi yoksa sayaç tablosu boş kalır, uygulama doğrudan sayım yapar. Kurulumda ve geri yüklemede altı tetikleyici ile 66 satırı birlikte doğrulayın. Eksik tetikleyicilerle eski sayaçları taşımayın. Veritabanı yedeğine tetikleyicileri ekleyin. TRUNCATE, elle veri aktarımı veya tetikleyicisiz geri yükleme sonrasında trafik açılmadan önce aşağıdaki komutla mevcut toplamları geçersiz kılın. Normal panel işlemlerinde buna gerek yoktur.
+Tetikleyici oluşturma yetkisi yoksa sayaç tablosu boş kalır, uygulama doğrudan sayım yapar. Kurulumda ve geri yüklemede altı tetikleyici ile 82 satırı birlikte doğrulayın. Eksik tetikleyicilerle eski sayaçları taşımayın. Veritabanı yedeğine tetikleyicileri ekleyin. TRUNCATE, elle veri aktarımı veya tetikleyicisiz geri yükleme sonrasında trafik açılmadan önce aşağıdaki komutla mevcut toplamları geçersiz kılın. Normal panel işlemlerinde buna gerek yoktur.
 
 ~~~sql
 UPDATE catalog_totals SET revision = revision + 1 WHERE id = 0;
@@ -45,3 +45,5 @@ Yönetilen sunucularda havuz ayarları sağlayıcının denetimindedir. [Örnek 
 - İşletim sistemi, MySQL, web sunucusu, OPcache ve güvenlik payını toplam bellekten çıkarın. Kalan bütçeyi yoğun yükte ölçülen süreç başına özel bellek tüketiminin p95 değerine bölüp aşağı yuvarlayın.
 - Elde edilen sınırı CPU ve kullanılabilir MySQL bağlantı kapasitesiyle karşılaştırın. En düşük güvenli sınırı kullanın. Dört ve sekiz süreçle aynı yükü karşılaştırın. Yük altında bekleme, bellek baskısı ve 5xx yanıtlarını izleyin.
 - Windows ölçümleri PHP-CGI ile yapıldı. PHP-FPM havuz dosyası canlı sunucuya kurulmadı. Windows çalışma kümesi ve özel bellek ölçümlerini Linux kapasite sınırı olarak kullanmayın.
+
+0.9.0 geçişi ürün değişikliklerini bağlantı kimliğine göre 16 sayaç satırına dağıtır. Satır 0 el ile geçersiz kılma için kullanılır. Geçiş sırasında katalog yazmalarını duraklatın ve uygulamayı geçiş tamamlandıktan sonra etkinleştirin. İzole Nginx aracı en az bağlantı ilkesini ve Laravel yapılandırma ve rota önbelleğini kullanır. Önceki sunucu profili için -Baseline seçeneği bulunur.

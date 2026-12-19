@@ -312,3 +312,77 @@ Aynı altı senaryoda üçer gezinti yapıldı. Toplam 18 gezintinin CLS değeri
 - 100 istemcide aynı süreç sayısıyla p95 dört süreçte %14,9, sekiz süreçte %24,5 azaldı. Sekiz süreçte tur sonundaki toplam özel bellek yaklaşık iki katına çıktı. Kuyruk hâlâ gecikmenin en büyük bölümünü oluşturuyor.
 - Mobil 12 ve 48 kartlı listelerin LCP medyanı 12 ve 16 ms azaldı. Masaüstünde 48 kartlı listede 36 ms, ürün detayında 28 ms artış görüldü. Üçer yerel ölçümden canlı kullanıcı deneyimi hakkında kesin sonuç çıkarılamaz.
 - Katalog ölçümünde CATALOG_COLD=1 toplamların her istekte yeniden hesaplanmasını sağlar. CATALOG_SEARCH_PROFILE=1 arama senaryolarını seçer. 50.000 ürün için CATALOG_LARGE=1 ve 10 örnek için CATALOG_SAMPLES=10 kullanıldı. Yalnızca ayrılmış test veritabanında çalıştırılmalıdır.
+
+## 0.9.0 · 19 Aralık 2026
+
+Önceki kayıt 917b34b. Süreler ms cinsindendir. Yeni ölçümler yalnızca yerel MySQL, Chrome, Nginx ve Windows PHP-CGI ortamını kapsar.
+
+### Yazma işlemleri
+
+Her bağlantı ayrı 20 ürünü güncelledi. Her işlem geri alındı. Üç turda bağlantı başına 60 işlem ölçüldü. Sütunlar tur ortancalarını gösterir. Bağlantılar 16 sayaç satırına dağıtılır. Aynı satıra düşen bağlantılar sıraya girebilir.
+
+| Bağlantı | p50 | p95 | İşlem/sn |
+|---|---:|---:|---:|
+| 1 | 5,0 → 4,2 | 6,9 → 6,1 | 179,4 → 205,4 |
+| 4 | 9,7 → 6,2 | 14,5 → 8,7 | 369,2 → 579,3 |
+| 8 | 20,1 → 7,1 | 29,2 → 17,1 | 370,8 → 928,6 |
+
+### 5.000 ürün
+
+Üç tur ve tur başına 100 örnek kullanıldı.
+
+| Senaryo | Önceki p50 | Yeni p50 | Fark | p95 | SQL p50 | Yeni sorgu sayısı |
+|---|---:|---:|---:|---:|---:|---:|
+| Düz /urunler | 21,2 | 20,9 | -1,4% | 29,8 → 25,3 | 1,9 → 1,9 | 5 |
+| Düz /urunler?per_page=48 | 43,5 | 44,1 | 1,4% | 47,8 → 48,9 | 2,4 → 2,6 | 5 |
+| Ağaç /urunler | 18,9 | 19,6 | 3,7% | 20,1 → 21,1 | 1,8 → 1,9 | 5 |
+| Ağaç /urunler?per_page=48 | 41,8 | 43,0 | 2,9% | 45,2 → 49,3 | 2,5 → 2,6 | 5 |
+| Ağaç /urunler?page=410 | 32,6 | 33,3 | 2,1% | 34,3 → 36,2 | 15,2 → 15,5 | 5 |
+| Ağaç /urunler/grup-1 | 23,1 | 23,5 | 1,7% | 24,1 → 25,1 | 4,5 → 4,6 | 6 |
+| Ağaç /urunler?q=missing | 10,3 | 10,2 | -1,0% | 14,1 → 11,1 | 0,9 → 1,0 | 3 |
+| Ağaç /urun/item-1 | 11,3 | 11,9 | 5,3% | 14,4 → 13,6 | 1,5 → 1,5 | 6 |
+| Galeri /urunler | 19,6 | 20,3 | 3,6% | 22,5 → 22,1 | 2,6 → 2,7 | 5 |
+| Galeri /urunler?per_page=48 | 42,6 | 43,4 | 1,9% | 53,9 → 45,7 | 3,5 → 3,8 | 5 |
+
+### 50.000 ürün
+
+Senaryo başına 10 örnek kullanıldı.
+
+| Senaryo | Önceki p50 | Yeni p50 | Fark | p95 | SQL p50 | Yeni sorgu sayısı |
+|---|---:|---:|---:|---:|---:|---:|
+| Düz /urunler | 21,1 | 20,5 | -2,8% | 24,0 → 25,6 | 1,8 → 2,0 | 5 |
+| Düz /urunler?per_page=48 | 44,2 | 42,7 | -3,4% | 47,8 → 43,6 | 2,4 → 2,6 | 5 |
+| Ağaç /urunler | 21,5 | 18,9 | -12,1% | 26,9 → 21,8 | 2,1 → 2,0 | 5 |
+| Ağaç /urunler?per_page=48 | 42,7 | 40,6 | -4,9% | 54,6 → 43,9 | 2,5 → 2,7 | 5 |
+| Ağaç /urunler?page=410 | 32,9 | 33,7 | 2,4% | 34,5 → 35,6 | 15,6 → 17,0 | 5 |
+| Ağaç /urunler/grup-1 | 44,8 | 45,1 | 0,7% | 60,8 → 48,2 | 24,8 → 26,2 | 6 |
+| Ağaç /urunler?q=missing | 10,0 | 10,0 | 0,0% | 10,2 → 10,4 | 0,9 → 1,0 | 3 |
+| Ağaç /urun/item-1 | 11,4 | 11,2 | -1,8% | 12,8 → 11,4 | 1,5 → 1,5 | 6 |
+| Galeri /urunler | 19,8 | 19,5 | -1,5% | 21,7 → 20,5 | 2,6 → 2,7 | 5 |
+| Galeri /urunler?per_page=48 | 42,7 | 42,1 | -1,4% | 44,3 → 42,8 | 3,6 → 3,9 | 5 |
+
+### Eş zamanlı HTTP yükü
+
+Önceki kayıt ile aynı 10.000 ürünlü veri seti kullanıldı. Yeni sunucu profili Laravel ayar ve rota önbelleği ile Nginx least_conn içerir. Her süreç profilinde 882 istek gönderildi.
+
+| PHP süreci | İstemci | p95 | İstek/sn |
+|---|---:|---:|---:|
+| 4 | 50 | 909,7 → 649,3 | 59,1 → 78,8 |
+| 4 | 100 | 1707,5 → 1290,7 | 60,1 → 77,4 |
+| 8 | 50 | 489,5 → 336,1 | 113,8 → 149,8 |
+| 8 | 100 | 897,5 → 679,7 | 113,0 → 151,0 |
+
+### Chrome
+
+Her senaryo beş kez gezildi. Tarayıcı önbelleği kapalıydı. LCP ve ilk bayt değerleri ortancadır. İlk ürün görseliyle ön yükleme adresinin aynı olduğu ve tek indirme yapıldığı kontrol edildi. Örnek galeri dosyaları yerel ölçüm sunucusundan gelir.
+
+| Genişlik | Adres | İlk bayt | LCP |
+|---|---|---:|---:|
+| 1440 | /urunler | 62,5 → 46,6 | 92,0 → 128,0 |
+| 1440 | /urunler?per_page=48 | 70,0 → 67,1 | 108,0 → 100,0 |
+| 1440 | /urun/item-1 | 58,3 → 42,2 | 84,0 → 68,0 |
+| 390 | /urunler | 58,5 → 53,2 | 88,0 → 80,0 |
+| 390 | /urunler?per_page=48 | 66,2 → 66,1 | 104,0 → 100,0 |
+| 390 | /urun/item-1 | 58,8 → 42,0 | 88,0 → 64,0 |
+
+Masaüstünde 12 kartlı listenin LCP medyanı 36 ms arttı. 48 kartlı liste 8 ms, detay 16 ms iyileşti. CSS aktarımı derleme çıktısında 94,2 kB’den 51,0 kB’ye düştü. Soğuk Kablo araması 106,5 → 105,5 ms sürdü. Canlı hosting kapasitesi ölçüm kapsamı dışındadır.

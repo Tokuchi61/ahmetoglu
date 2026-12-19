@@ -5,6 +5,7 @@ param(
     [int]$Workers=4,
     [ValidateRange(128,512)]
     [int]$MemoryLimitMB=256,
+    [switch]$Baseline,
     [string]$NginxDirectory='C:/laragon/bin/nginx/nginx-1.28.2'
 )
 $ErrorActionPreference='Stop'
@@ -29,6 +30,11 @@ $env:CACHE_STORE='file'
 $env:CACHE_PREFIX='audit_test_'
 $env:VIEW_COMPILED_PATH="$base/views"
 foreach($key in 'CONFIG','ROUTES','EVENTS','PACKAGES','SERVICES'){[Environment]::SetEnvironmentVariable("APP_${key}_CACHE","storage/framework/audit-run/bootstrap/$key.php",'Process')}
+if (!$Baseline) {
+    $profileId=[guid]::NewGuid().ToString('N')
+    $env:APP_CONFIG_CACHE="storage/framework/audit-run/bootstrap/config-$profileId.php"
+    $env:APP_ROUTES_CACHE="storage/framework/audit-run/bootstrap/routes-$profileId.php"
+}
 php -r 'require "vendor/autoload.php"; $app=require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); if(config("database.connections.mysql.host")!=="127.0.0.1"||!app()->environment("benchmark")||DB::selectOne("select database() as db")->db!=="ahmetoglu_app_benchmark"||!str_ends_with(storage_path(),"audit-run"))exit(1); echo "DB OK";'; if($LASTEXITCODE -ne 0){throw 'Test ortamı doğrulanamadı'};
 # Yalnızca izole FastCGI süreçlerinde Nginx gönderimi ile PHP başlangıcı arasındaki süreyi ölç.
 @'
@@ -40,6 +46,7 @@ if ($dispatch > 0) {
 '@ | Set-Content "$base/timing.php" -Encoding ascii
 $ports=18762..(18761+$Workers)
 $servers=($ports | ForEach-Object { "server 127.0.0.1:$_;" }) -join ' '
+if (!$Baseline) { $servers="least_conn; $servers" }
 $ng=$NginxDirectory; $path=$base.Replace('\','/'); $public="$($root.Replace('\','/'))/public"; $env:PHP_FCGI_MAX_REQUESTS='2000'
 @"
 worker_processes 1;
@@ -67,6 +74,12 @@ fastcgi_pass bench; } } }
 "@ | Set-Content "$base/bench.conf" -Encoding ascii
 $children=@()
 try {
+    if (!$Baseline) {
+        php artisan config:cache --no-interaction
+        if ($LASTEXITCODE -ne 0) { throw 'Ayar önbelleği hazırlanamadı.' }
+        php artisan route:cache --no-interaction
+        if ($LASTEXITCODE -ne 0) { throw 'Rota önbelleği hazırlanamadı.' }
+    }
     foreach($port in $ports){$children+=Start-Process php-cgi.exe -WindowStyle Hidden -PassThru -ArgumentList "-d memory_limit=$($MemoryLimitMB)M -d auto_prepend_file=`"$path/timing.php`" -d variables_order=EGPCS -d opcache.enable=1 -b 127.0.0.1:$port"}
 $web=Start-Process "$ng/nginx.exe" -ArgumentList "-p $path/ -c bench.conf" -WindowStyle Hidden -PassThru
 Start-Sleep -Seconds 2
@@ -88,5 +101,9 @@ Write-Output ("Bellek (MiB) · süreç sınırı {0} · en yüksek çalışma k�
     }
     if ($web -and !$web.HasExited) {
         & "$ng/nginx.exe" -p "$path/" -c bench.conf -s quit
+    }
+    if (!$Baseline) {
+        php artisan route:clear --no-interaction
+        php artisan config:clear --no-interaction
     }
 }

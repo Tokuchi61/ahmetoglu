@@ -4,6 +4,14 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+## [0.9.0] - 2026-12-19
+
+### Değiştirilenler
+
+- Katalog sürüm sayaçları eş zamanlı yazmalarda beklemeyi azaltmak için 16 satıra dağıtıldı.
+- Ürün detayında ekran genişliğine uygun galeri görseli önceden yükleniyor. Tailwind taraması genel site kaynaklarına odaklanıyor.
+- Yerel kapasite aracı rota ve yapılandırma önbelleğiyle en az bağlantılı PHP sürecini kullanıyor. Yazma yükü ve Chrome LCP ölçümleri genişletildi.
+
 ### Eklenenler
 
 - MySQL üzerinde sınırlı katalog ve arama toplamı önbelleği, değişiklik tetikleyicileri ve eş zamanlı sayım koruması eklendi.

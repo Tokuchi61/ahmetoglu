@@ -47,13 +47,15 @@ try {
     await send('Network.setCacheDisabled',{cacheDisabled:true})
     await send('Page.addScriptToEvaluateOnNewDocument',{source:`
         window.vitals={cls:0,lcp:null}
-        new PerformanceObserver(l=>{for(const e of l.getEntries())vitals.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true})
+        new PerformanceObserver(l=>{for(const e of l.getEntries())Object.assign(vitals,{lcp:e.startTime,lcpTag:e.element?.tagName,lcpUrl:e.url,lcpLoad:e.loadTime})}).observe({type:'largest-contentful-paint',buffered:true})
         new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)vitals.cls+=e.value}).observe({type:'layout-shift',buffered:true})
     `})
+    const samples=Number(process.env.BROWSER_SAMPLES || 3)
+    if(!Number.isInteger(samples)||samples<1||samples>20) throw Error('Örnek sayısı 1 ile 20 arasında olmalı.')
     for(const width of [1440,390]){
         await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width===390})
         for(const path of ['/urunler','/urunler?per_page=48','/urun/item-1']){
-            for(let i=0;i<3;i++){
+            for(let i=0;i<samples;i++){
                 loaded=false
                 await send('Page.navigate',{url:host+path})
                 for(let n=0;n<200&&!loaded;n++) await pause(50)
@@ -64,7 +66,7 @@ try {
                     const hint=document.querySelector('link[rel=preload][as=image]')
                     const cover=document.querySelector('main img[fetchpriority=high]')
                     const downloads=files.filter(file=>file.name===hint?.href)
-                    const imageReady=!location.pathname.startsWith('/urunler') || (hint && cover?.currentSrc===hint.href && cover.naturalWidth>0 && downloads.length===1)
+                    const imageReady=hint && cover?.currentSrc===hint.href && cover.naturalWidth>0 && downloads.length===1
                     return {imageReady:Boolean(imageReady),imageStart:downloads[0]?.startTime,imageEnd:downloads[0]?.responseEnd,...vitals,ttfb:nav.responseStart,load:nav.loadEventEnd,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
                         bytes:nav.transferSize+files.reduce((a,b)=>a+b.transferSize,0),dom:document.querySelectorAll('*').length,
                         ok:document.body.innerText.includes('Kablo')&&!!document.querySelector('img')?.naturalWidth&&document.documentElement.scrollWidth<=innerWidth,

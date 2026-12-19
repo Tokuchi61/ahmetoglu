@@ -1,12 +1,13 @@
-@props(['general', 'branding', 'seo', 'metadata', 'schema', 'navigationPages', 'footerPages', 'catalogGroups', 'contact', 'phone', 'email', 'socialLinks', 'preloadImage' => null])
+@props(['general', 'branding', 'seo', 'metadata', 'schema', 'navigationPages', 'footerPages', 'catalogGroups', 'contact', 'phone', 'email', 'socialLinks', 'preloadImage' => null, 'preloadSrcset' => null, 'preloadSizes' => null])
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     @if($preloadImage)
-        <link rel="preload" as="image" href="{{ $preloadImage }}" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ $preloadImage }}" fetchpriority="high"@if($preloadSrcset) imagesrcset="{{ $preloadSrcset }}" imagesizes="{{ $preloadSizes }}"@endif>
     @endif
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('components.seo.meta')
     @include('components.seo.schema')
     @if($branding->favicon)
@@ -18,7 +19,6 @@
     @if($seo->bing_verification_code)
         <meta name="msvalidate.01" content="{{ $seo->bing_verification_code }}" />
     @endif
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="font-sans antialiased">
     <a href="#ana-icerik" class="fixed top-3 left-3 z-100 -translate-y-24 rounded-md bg-white px-5 py-3 font-semibold text-electric shadow-lg focus:translate-y-0">Ana içeriğe geç</a>

@@ -1,4 +1,10 @@
+@php
+    $cover = $product->getFirstMedia('gallery');
+    $gallerySizes = '(min-width: 1280px) 590px, (min-width: 1024px) 48vw, 100vw';
+@endphp
 <x-layouts.app
+    :preload-image="$cover?->getAvailableUrl(['detail']) ?: $branding->imageUrl('default_product_image')"
+    :preload-srcset="$cover?->getSrcset('detail')" :preload-sizes="$gallerySizes"
     :general="$general" :branding="$branding" :seo="$seo" :metadata="$metadata" :schema="$schema"
     :navigation-pages="$navigationPages" :footer-pages="$footerPages" :catalog-groups="$catalogGroups"
     :contact="$contact" :phone="$phone" :email="$email" :social-links="$socialLinks"
