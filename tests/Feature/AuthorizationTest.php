@@ -42,7 +42,7 @@ test('default roles and permissions can be seeded repeatedly without creating us
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $this->assertDatabaseCount('roles', 3);
-    $this->assertDatabaseCount('permissions', 63);
+    $this->assertDatabaseCount('permissions', 73);
     foreach (['viewAny', 'view', 'create', 'update', 'delete', 'restore', 'forceDelete'] as $ability) {
         $this->assertDatabaseHas('permissions', ['name' => 'slides.'.$ability, 'guard_name' => 'web']);
     }

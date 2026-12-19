@@ -7,6 +7,8 @@
                 <ul class="grid gap-1 text-sm text-slate-300">
                     <li><a href="{{ route('home') }}" class="inline-flex min-h-10 items-center hover:text-white">Ana Sayfa</a></li>
                     <li><a href="{{ route('product.index') }}" class="inline-flex min-h-10 items-center hover:text-white">Ürünler</a></li>
+                    <li><a href="{{ route('catalog.index') }}" class="inline-flex min-h-10 items-center hover:text-white">Kataloglar</a></li>
+                    <li><a href="{{ route('reference.index') }}" class="inline-flex min-h-10 items-center hover:text-white">Referanslar</a></li>
                     <li><a href="{{ route('contact.show') }}" class="inline-flex min-h-10 items-center hover:text-white">İletişim</a></li>
                     @foreach($navigationPages as $navigationPage)
                         <li><a href="{{ route('page.show', $navigationPage->slug) }}" class="inline-flex min-h-10 items-center wrap-anywhere hover:text-white">{{ $navigationPage->title }}</a></li>

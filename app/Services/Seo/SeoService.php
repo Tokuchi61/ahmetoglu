@@ -16,6 +16,14 @@ final class SeoService
     /** @param array<string,mixed> $view */
     public function forView(string $name, array $view): SeoData
     {
+        if (in_array($name, ['catalog.index', 'catalog.show', 'reference.index'], true)) {
+            return $this->resolve('page', [
+                'title' => $view['catalog']->name ?? ($name === 'reference.index' ? 'Referanslar' : 'Kataloglar'),
+                'meta_description' => $view['catalog']->description ?? null,
+                'canonical_url' => request()->url(),
+            ]);
+        }
+
         $kind = match ($name) {
             'product.index' => 'catalog',
             'product.show' => 'product',

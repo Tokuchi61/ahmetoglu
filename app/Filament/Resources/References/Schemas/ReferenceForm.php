@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Filament\Resources\References\Schemas;
+
+use App\Models\Reference;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Schema;
+
+final class ReferenceForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema->components([
+            TextInput::make('name')->label('Ad')->required()->maxLength(255),
+            Textarea::make('description')->label('Açıklama')->maxLength(2000)->columnSpanFull(),
+
+            TextInput::make('website')->label('Firma internet sitesi')->url()->rules(['url:http,https'])->maxLength(2048),
+            FileUpload::make('logo')->label('Firma logosu')->disk('public')->directory('reference-logos')->visibility('public')
+                ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->rules(['mimes:jpg,jpeg,png,webp', 'dimensions:max_width=4096,max_height=4096'])->maxSize(2048)
+                ->preventFilePathTampering(allowFilePathUsing: fn (string $path, ?Reference $record): bool => $record?->logo === $path),
+
+            Toggle::make('is_active')->label('Yayında')->default(true),
+            TextInput::make('sort_order')->label('Sıra')->integer()->minValue(0)->maxValue(2147483647)->default(0)->required(),
+        ]);
+    }
+}

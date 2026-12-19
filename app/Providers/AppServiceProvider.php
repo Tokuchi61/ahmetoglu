@@ -37,7 +37,16 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Role::class, RolePolicy::class);
         Gate::policy(Permission::class, PermissionPolicy::class);
         Gate::policy(Page::class, PagePolicy::class);
-        View::composer(['home.index', 'contact.index', 'page.show', 'product.index', 'product.show', 'category.show'], PublicSiteComposer::class);
+        View::composer(['home.index', 'contact.index', 'page.show', 'product.index', 'product.show', 'category.show', 'catalog.index', 'catalog.show', 'reference.index'], PublicSiteComposer::class);
+        RateLimiter::for('catalog-view', fn (Request $request): Limit => Limit::perMinute(30)->by('pages:'.$request->ip()));
+        RateLimiter::for('catalog-document', function (Request $request): array {
+            $mode = $request->route('mode');
+            $maximum = match ($mode) {
+                'download' => 8,'print' => 5,'full' => 12,default => 60
+            };
+
+            return [Limit::perMinute(80)->by('all:'.$request->ip()), Limit::perMinute($maximum)->by($mode.':'.$request->ip())];
+        });
         RateLimiter::for('contact', fn (Request $request): Limit => Limit::perMinute(3)
             ->by($request->ip())
             ->response(fn (Request $request, array $headers): Response => response()->view('contact.index', [

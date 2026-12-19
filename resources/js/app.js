@@ -200,3 +200,14 @@ document.querySelector('[data-product-tools]')?.addEventListener('click', async 
         status.textContent = 'Elle kopyalayın · ' + button.dataset.copy;
     }
 });
+
+const catalogFullscreen = document.querySelector('[data-catalog-fullscreen]');
+const catalogFrame = document.querySelector('[data-catalog-frame]');
+if (catalogFullscreen && catalogFrame && catalogFrame.requestFullscreen) {
+    catalogFullscreen.addEventListener('click', (event) => {
+        event.preventDefault();
+        catalogFrame.requestFullscreen().then(() => {
+            catalogFrame.src = catalogFullscreen.href;
+        }).catch(() => { window.location.assign(catalogFullscreen.href); });
+    });
+}

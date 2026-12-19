@@ -91,7 +91,7 @@ test('ürün formu görselleri doğrular ve güvenli dosya adıyla kaydeder', fu
     expect($product->fresh()->coverUrl())->toBe($second->getUrl('detail'));
     $category->update(['is_active' => true]);
     $this->get(route('product.index'))->assertOk()->assertSee($second->getUrl('thumb'), false);
-    $this->get(route('product.show', $product->slug))->assertOk()->assertSee($second->getUrl('detail'), false)->assertSeeInOrder([$second->getUrl('thumb'), $cover->getUrl('thumb')], false)->assertSeeInOrder(['Önceki görsel', 'Sonraki görsel', 'data-viewer', 'Kapat', 'Önceki büyük görsel', 'Sonraki büyük görsel', 'data-viewer-thumbs'], false);
+    $this->get(route('product.show', $product->slug))->assertOk()->assertSee($second->getUrl('detail'), false)->assertSeeInOrder([$second->getUrl('thumb'), $cover->getUrl('thumb')], false)->assertSeeInOrder(['Önceki görsel', 'Sonraki görsel', 'data-viewer', 'Kapat', 'Önceki büyük görsel', 'data-viewer-thumbs', 'Sonraki büyük görsel'], false);
     $edit = Livewire::test(EditProduct::class, ['record' => $product->id]);
     $edit->set('data.gallery.new', UploadedFile::fake()->image('yeni.jpg'));
     $key = $edit->instance()->form->getComponentByStatePath('gallery')->getKey();

@@ -4,6 +4,15 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+### Eklenenler
+
+- İçerik Yönetimi altında PDF katalog ve firma referansı yönetimi eklendi. Ziyaretçiler için Kataloglar ve Referanslar sayfaları açıldı.
+- PDF görüntüleme, tam ekran, yazdırma ve indirme adreslerine IP başına istek sınırları eklendi.
+
+### Arayüz
+
+- Zorunlu alanlar, galeri kontrolleri, sayfalama ve üst menü logosu güncellendi.
+
 ### Değiştirilenler
 
 - Ürün detayındaki kategori, paylaşım, teklif ve özellik arayüzleri yenilendi. Katalog kartları ve sayfalama sadeleştirildi. Galeride görselin tamamı gösteriliyor.

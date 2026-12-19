@@ -51,6 +51,9 @@ final class StructuredDataService
                 'page.show' => $data['page']->title,
                 'category.show' => $data['category']->name,
                 'contact.index' => 'İletişim',
+                'catalog.index' => 'Kataloglar',
+                'catalog.show' => $data['catalog']->name,
+                'reference.index' => 'Referanslar',
                 default => 'Ürünler',
             }, 'url' => $url];
             $items = [];

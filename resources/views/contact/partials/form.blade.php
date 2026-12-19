@@ -12,7 +12,7 @@
             <a class="ml-auto grid size-11 shrink-0 place-items-center rounded-full hover:bg-white" aria-label="Ürün seçimini kaldır" href="{{ route('contact.show') }}"><x-ui.icon name="close" /></a>
         </div>
     @endisset
-    <p class="mt-3 text-sm leading-6 text-slate-600">Yıldız (*) ile işaretli alanlar zorunludur.</p>
+    <p class="mt-4 flex items-center gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2.5 text-sm text-ink"><x-ui.icon name="info" class="size-4 shrink-0 text-electric" /> Zorunlu alanlar etiketlerinde belirtilmiştir.</p>
     @if(session('contact_success'))
         <div role="status" tabindex="-1" data-form-feedback class="mt-6 flex gap-3 rounded-xl border border-green-200 border-l-4 border-l-green-600 bg-green-50 p-4 text-sm text-green-950">
             <span class="grid size-9 shrink-0 place-items-center rounded-full bg-green-100"><x-ui.icon name="check" class="size-5" /></span>

@@ -517,3 +517,13 @@ php artisan db:seed --class=ProductCatalogSeeder --no-interaction
 Kablo ve İletkenler, Şalt Malzemeleri ve Aydınlatma kategorilerinin her birine 15 aktif örnek ürün eklenir. Her üründe iki özellik, ortak kapak ve ikinci bir pano görseli bulunur. Her kategorinin ilk ürünü öne çıkar. Görseller temsilidir ve her ürüne ayrı medya kaydı olarak kopyalanır.
 
 Komut kategori bağlantısını ve DEMO- ile başlayan ürün kodlarını eşleştirir. Bu değerler değişmediği sürece tekrar çalıştırmak kayıtları çoğaltmaz. Mevcut ürün adlarını ve özelliklerini değiştirmez, çöp kutusundaki kayıtları geri yüklemez. Eksik örnek görselleri yeniden ekleyebilir. İlk çalıştırmada küçük görseller ve farklı ekran boyutları için dosyalar üretildiğinden işlem birkaç dakika sürebilir.
+
+## PDF kataloglar ve firma referansları
+
+İçerik Yönetimi altında Kataloglar ve Referanslar bölümlerini kullanın. Kurulumda php artisan migrate ve php artisan db:seed --class=PublicContentPermissionsSeeder komutları çalıştırılır. Katalog ve referans izinleri ayrı yönetilir. Varsayılan rollere otomatik izin verilmez.
+
+Katalogda PDF yükleyebilir, storage/app/public/pdf dizinindeki bir dosyayı seçebilir veya HTTP(S) PDF adresi girebilirsiniz. Panel yüklemeleri 10 MB sınırla özel katalog diskine kaydedilir. Klasör seçimi kaynak dosyayı taşımaz. Yayımlanan yerel dosyalar tarayıcının PDF görüntüleyicisinde açılır. Yazdırma bağlantısı PDF’yi yeni sekmede açar. Dış PDF adresleri kaynak sunucuya yönlendirir.
+
+Uygulama adreslerinde IP başına dakika sınırları görüntüleme için 60, tam ekran için 12, yazdırma için 5 ve indirme için 8 istektir. Dosya istekleri için ortak üst sınır 80’dir. Tarayıcıdaki PDF araçları ve dış sunucudaki işlemler bu sınıra dahil değildir. Genel PDF klasörü web sunucusu tarafından sunuluyorsa doğrudan bağlantılar uygulama sınırından geçmez. Sınırın uygulanması gereken dosyaları özel yükleme seçeneğiyle ekleyin.
+
+Referans kartları firma adı, logo, internet sitesi ve açıklamayı gösterir. Sıra ve yayın durumu katalog ve referans kayıtlarında panelden yönetilir. Kayıt silindiğinde kaynak dosya depoda kalır.
