@@ -18,6 +18,9 @@
         @case('expand') <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/> @break
         @case('chevron') <path d="m9 5 7 7-7 7"/> @break
         @case('reset') <path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/> @break
+        @case('copy') <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/> @break
+        @case('specifications') <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16m-16 5h16m-10-5v10"/> @break
+        @case('linkedin') <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v6m0-8h.01M12 16v-6m0 2a2 2 0 0 1 4 0v4"/> @break
         @case('layers') <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/> @break
         @case('facebook') <path d="M14 21v-8h3l.5-4H14V7a1.5 1.5 0 0 1 1.5-1.5H18V2h-3a5 5 0 0 0-5 5v2H7v4h3v8Z"/> @break
         @case('instagram') <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/> @break

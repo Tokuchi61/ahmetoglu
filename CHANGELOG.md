@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Ürün adı bilgi kartının başına taşındı. Ürün grubu ve teknik özellikler farklı ikonlarla ayrıldı. Teklif ve diğer işlemler aynı sırada, kod kopyalama kodun yanında ve paylaşım ayrı pencerede gösterilir.
+
 - Büyütülmüş ürün galerisinde pencerenin ve yakınlaştırılan görsel alanının kaydırma çubukları gizlendi.
 
 - Ürün galerisinde ve büyütülmüş görünümde küçük resim şeridinin kaydırma çubuğu gizlendi. İleri ve geri düğmeleri seçili görseli şeritte görünür tutar.

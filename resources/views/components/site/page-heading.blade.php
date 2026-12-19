@@ -1,7 +1,7 @@
-@props(['title', 'description' => null, 'eyebrow' => null, 'links' => []])
+@props(['title', 'description' => null, 'eyebrow' => null, 'links' => [], 'showTitle' => true])
 <header data-page-heading class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white wrap-anywhere">
     <div class="site-panel-gradient px-5 py-4 sm:px-6">
-        <nav aria-label="İçerik yolu" class="mb-2 text-xs text-slate-600">
+        <nav aria-label="İçerik yolu" class="{{ $showTitle ? 'mb-2 ' : '' }}text-xs text-slate-600">
             <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <li><a href="{{ route('home') }}" class="inline-flex min-h-6 items-center hover:text-electric hover:underline">Ana Sayfa</a></li>
                 @foreach($links as $link)
@@ -16,6 +16,7 @@
                 </li>
             </ol>
         </nav>
+        @if($showTitle)
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div class="min-w-0 max-w-3xl">
                 @if($eyebrow)<p class="mb-1 text-xs font-semibold tracking-wide text-electric">{{ $eyebrow }}</p>@endif
@@ -24,6 +25,7 @@
             </div>
             {{ $actions ?? '' }}
         </div>
+        @endif
     </div>
     {{ $slot }}
 </header>

@@ -10,7 +10,7 @@
     :contact="$contact" :phone="$phone" :email="$email" :social-links="$socialLinks"
 >
     <main id="ana-icerik" class="site-container pt-6 pb-16 wrap-anywhere sm:pt-10">
-        <x-site.page-heading :title="$product->name" :links="$breadcrumbs" />
+        <x-site.page-heading :title="$product->name" :links="$breadcrumbs" :show-title="false" />
         @include('product.partials.details')
         @include('product.partials.related')
     </main>

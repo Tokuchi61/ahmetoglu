@@ -215,21 +215,43 @@ for (const slider of document.querySelectorAll('[data-home-slider]')) {
     });
 }
 
-document.querySelector('[data-product-tools]')?.addEventListener('click', async (event) => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    if (button.hasAttribute('data-print')) {
-        window.print();
-        return;
-    }
-    const status = event.currentTarget.querySelector('[role="status"]');
-    try {
-        await navigator.clipboard.writeText(button.dataset.copy);
-        status.textContent = 'Kopyalandı.';
-    } catch {
-        status.textContent = 'Elle kopyalayın · ' + button.dataset.copy;
-    }
-});
+const productInfo = document.querySelector('[data-product-info]');
+if (productInfo) {
+    const shareDialog = productInfo.querySelector('[data-share-dialog]');
+    const shareTrigger = productInfo.querySelector('[data-share-open]');
+
+    shareDialog?.addEventListener('close', () => shareTrigger.focus({ preventScroll: true }));
+    shareDialog?.addEventListener('click', (event) => {
+        if (event.target === shareDialog) shareDialog.close();
+    });
+
+    productInfo.addEventListener('click', async (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        if (button === shareTrigger) {
+            if (shareDialog && !shareDialog.open) {
+                shareDialog.querySelector('[data-copy-status]').textContent = '';
+                shareDialog.showModal();
+            }
+            return;
+        }
+        if (button.hasAttribute('data-print')) {
+            window.print();
+            return;
+        }
+        if (!button.hasAttribute('data-copy')) return;
+
+        const dialog = button.closest('dialog');
+        const status = (dialog || productInfo).querySelector('[data-copy-status]');
+        try {
+            await navigator.clipboard.writeText(button.dataset.copy);
+            status.textContent = 'Kopyalandı.';
+        } catch {
+            dialog?.querySelector('input[readonly]').select();
+            status.textContent = dialog ? 'Seçili bağlantıyı elle kopyalayın.' : 'Elle kopyalayın: ' + button.dataset.copy;
+        }
+    });
+}
 
 const catalogFullscreen = document.querySelector('[data-catalog-fullscreen]');
 const catalogViewer = document.querySelector('[data-catalog-viewer]');

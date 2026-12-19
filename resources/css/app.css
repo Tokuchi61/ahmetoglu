@@ -45,7 +45,7 @@
     [data-viewer] .gallery-strip { @apply py-1; }
     [data-viewer] .gallery-action, [data-viewer] .gallery-control { @apply border-white/25 bg-black/35 text-white hover:border-white/60 hover:bg-white/15 hover:text-white; }
     .gallery-strip :focus-visible { outline-offset: 1px; }
-    html:has([data-viewer][open]) { overflow: hidden; }
+    html:has([data-viewer][open], [data-share-dialog][open]) { overflow: hidden; }
     [data-stage] { max-height: max(8rem, calc(95dvh - 10rem)); }
     [data-stage] img { display: block; max-height: inherit; margin-inline: auto; }
     [data-stage] img[hidden] { display: none; }

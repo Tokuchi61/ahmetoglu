@@ -74,7 +74,7 @@ test('katalog başlığı filtreleri ve görünür kategori yolunu bir arada gö
     $product = Product::factory()->hasAttached($child)->create(['name' => 'Bakır tel']);
     $this->get(route('home'))->assertOk()->assertDontSee('data-page-heading', false);
     $this->get(route('category.show', $child->slug))->assertOk()->assertSeeInOrder(['data-page-heading', route('category.show', $root->slug), 'İletkenler', 'role="search"', '</header>', 'Ürünü incele'], false);
-    $this->get(route('product.show', $product->slug))->assertOk()->assertSeeInOrder(['data-page-heading', route('category.show', $root->slug), route('category.show', $child->slug), 'Bakır tel', '</header>', 'Ürün bilgileri'], false);
+    $this->get(route('product.show', $product->slug))->assertOk()->assertSeeInOrder(['data-page-heading', route('category.show', $root->slug), route('category.show', $child->slug), 'Bakır tel', '</header>', 'id="product-info-title"', 'Bakır tel', 'Ürün grubu'], false);
     $this->get(route('contact.show'))->assertOk()->assertSee('data-page-heading', false);
     $this->get(route('contact.show', ['product_id' => $product->id]))->assertOk()->assertSeeInOrder(['data-page-heading', 'İletişim', 'Teklif alın'], false);
 });

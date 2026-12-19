@@ -1,7 +1,7 @@
 @if($product->specifications->isNotEmpty())
     <section id="ozellikler" aria-labelledby="specifications-title" class="mt-6 scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:mt-8">
         <h2 id="specifications-title" class="flex items-center gap-3 border-b border-slate-200 px-5 py-4 text-xl font-semibold sm:px-7">
-            <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-electric"><x-ui.icon name="layers" class="size-5" /></span>
+            <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-electric"><x-ui.icon name="specifications" class="size-5" /></span>
             Teknik özellikler
         </h2>
         <dl class="divide-y divide-slate-100">
