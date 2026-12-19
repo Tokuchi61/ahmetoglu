@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\HasCatalogMedia;
 use App\Models\Concerns\HasCatalogSlug;
 use App\Services\CategoryTreeService;
+use App\Services\Seo\SeoService;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -59,6 +60,24 @@ class Product extends Model implements HasMedia
 
             return $text === '' ? null : Str::limit($text, 200, '…', preserveWords: true);
         });
+    }
+
+    public function cardSummary(): ?string
+    {
+        $summary = $this->short_description;
+        if (blank($summary)) {
+            return null;
+        }
+
+        if (blank($this->getRawOriginal('short_description'))) {
+            $body = preg_replace('~^\s*<h([1-6])\b[^>]*>.*?</h\1>\s*~is', '', $this->description ?? '');
+            $summary = Str::limit(SeoService::plain($body), 200, '…', preserveWords: true);
+        }
+
+        $title = preg_quote(Str::squish($this->name), '~');
+        $summary = preg_replace('~^'.$title.'(?:\s*[:–—.·-]\s*|\s+|$)~iu', '', Str::squish($summary));
+
+        return filled($summary) ? $summary : null;
     }
 
     public function coverMedia(): MorphOne

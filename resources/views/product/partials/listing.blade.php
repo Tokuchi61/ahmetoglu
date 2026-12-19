@@ -4,7 +4,7 @@
     </x-slot:actions>
     @include('product.partials.filters')
 </x-site.page-heading>
-<div class="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-9">
+<section aria-label="Ürün kataloğu" class="grid items-start gap-5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-7 lg:p-6">
     @include('category.partials.sidebar')
     <section aria-label="Ürün listesi" class="min-w-0">
         @if($products->isEmpty())
@@ -19,7 +19,11 @@
                     <x-product.card :product="$item" :branding="$branding" :priority="$loop->first" />
                 @endforeach
             </div>
-            {{ $products->onEachSide(1)->links('components.ui.pagination') }}
+            @if($products->hasPages())
+                <div class="mt-6 border-t border-slate-200 pt-1">
+                    {{ $products->onEachSide(1)->links('components.ui.pagination') }}
+                </div>
+            @endif
         @endif
     </section>
-</div>
+</section>

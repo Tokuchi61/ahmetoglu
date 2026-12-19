@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Harita, katalog listesi ve ürün bilgi panelleri ortak yüzey düzenine alındı. Dinamik sayfa gövdesi genişletildi ve ürün kartlarında yinelenen başlıklar temizlendi.
+
 - Genel site zeminleri, iletişim panelleri ve form geri bildirimleri güncellendi. İletişim haritası uzatıldı, sosyal bağlantılara erişilebilir simgeler eklendi ve İletişim ana menüye taşındı.
 
 ### Kaldırılanlar

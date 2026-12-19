@@ -1,5 +1,5 @@
 @if($product->specifications->isNotEmpty())
-    <section id="ozellikler" class="mt-10 border-t border-slate-200 pt-8 lg:mt-14">
+    <section id="ozellikler" class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7 lg:mt-8">
         <h2 class="mb-5 text-2xl font-semibold">Teknik özellikler</h2>
         <dl class="overflow-hidden rounded-xl border border-slate-200">
             @foreach($product->specifications as $attribute)
