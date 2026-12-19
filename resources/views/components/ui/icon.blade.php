@@ -22,6 +22,7 @@
         @case('youtube') <rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3Z"/> @break
         @case('x') <path d="M4 3h4l12 18h-4L4 3Zm16 0-7 8m-2 2-7 8"/> @break
         @case('info') <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/> @break
+        @case('share') <circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="m7.3 10.8 9.4-4.7m-9.4 7.1 9.4 4.7"/> @break
         @default <path d="M4 12h16m-6-6 6 6-6 6"/>
     @endswitch
 </svg>

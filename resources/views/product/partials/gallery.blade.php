@@ -12,9 +12,9 @@
 @endphp
 @if($slides->isNotEmpty())
     <section data-gallery aria-label="Ürün galerisi" class="min-w-0">
-        <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-mist">
+        <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
             <a href="{{ $slides[0]['full'] }}" data-gallery-open class="group block cursor-zoom-in focus-visible:-outline-offset-4" aria-label="Ürün görselini büyüt">
-                <img data-gallery-main sizes="{{ $gallerySizes }}" @if($slides[0]['srcset']) srcset="{{ $slides[0]['srcset'] }}" @endif src="{{ $slides[0]['detail'] }}" alt="{{ $slides[0]['alt'] }}" width="700" height="550" fetchpriority="high" class="aspect-[14/11] w-full object-cover">
+                <img data-gallery-main sizes="{{ $gallerySizes }}" @if($slides[0]['srcset']) srcset="{{ $slides[0]['srcset'] }}" @endif src="{{ $slides[0]['detail'] }}" alt="{{ $slides[0]['alt'] }}" width="700" height="550" fetchpriority="high" class="aspect-[14/11] w-full object-contain">
                 <span class="absolute right-4 bottom-4 flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold shadow-sm group-hover:text-electric">
                     <x-ui.icon name="expand" class="size-4" /> Büyüt
                 </span>
@@ -25,7 +25,7 @@
             <span data-counter aria-live="polite" class="absolute bottom-4 left-4 rounded-full bg-ink/90 px-3 py-1.5 text-sm text-white">1 / {{ $slides->count() }}</span>
         </div>
         @if($slides->count() > 1)
-            <div data-thumbs class="gallery-strip">
+            <div data-thumbs class="gallery-strip mt-3 rounded-xl border border-slate-200 bg-white px-3">
                 @foreach($slides as $slide)
                     <a href="{{ $slide['detail'] }}" data-slide="{{ $loop->index }}" data-full="{{ $slide['full'] }}" data-srcset="{{ $slide['srcset'] }}" class="gallery-thumb" aria-current="{{ $loop->first ? 'true' : 'false' }}">
                         <img loading="lazy" src="{{ $slide['thumb'] }}" width="88" height="88" alt="{{ $slide['alt'] }}" class="size-full rounded-md object-contain">
@@ -53,7 +53,7 @@
                     <x-product.gallery-arrows :expanded="true" />
                 @endif
             </div>
-            <div data-viewer-thumbs aria-label="Büyük görsel seçimi" class="gallery-strip mt-3 justify-center-safe empty:hidden"></div>
+            <div data-viewer-thumbs aria-label="Büyük görsel seçimi" class="gallery-strip mt-3 justify-center-safe rounded-xl border border-white/15 bg-white/5 px-3 empty:hidden"></div>
         </dialog>
     </section>
 @else

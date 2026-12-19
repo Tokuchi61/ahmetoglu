@@ -119,7 +119,7 @@ test('yeni ürün kodsuz ve aktif oluşturulur, adı değişince otomatik bağla
     expect($product->product_code)->toBeNull()->and($product->is_active)->toBeTrue()
         ->and($product->short_description)->toBe('İlk satır Bakır & çelik');
     $this->get(route('product.show', $product->slug))->assertOk()->assertDontSee('Ürün kodu ·');
-    $this->get(route('product.index'))->assertOk()->assertSee('İlk satır Bakır & çelik');
+    $this->get(route('product.index'))->assertOk()->assertDontSee('İlk satır Bakır & çelik');
     Livewire::test(EditProduct::class, ['record' => $product->id])
         ->assertFormSet(['short_description' => null])
         ->fillForm(['name' => 'Yeni ad', 'description' => '<p>Yeni içerik</p>'])->call('save')->assertHasNoFormErrors();

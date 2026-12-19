@@ -8,8 +8,6 @@
         @endif
     </div>
     <div class="flex grow flex-col items-start gap-2 pt-5">
-        <p class="text-xs font-medium text-electric">{{ $product['category'] }}</p>
         <h3 class="text-lg font-semibold">{{ $product['name'] }}</h3>
-        <p class="text-sm leading-6 text-slate-600">{{ $product['detail'] }}</p>
     </div>
 </article>

@@ -75,7 +75,7 @@ test('indeks sırası ve toplam, çakışan kategorilerde aynı ürün kümesini
     expect($this->get('/urunler')->viewData('products')->total())->toBe(0);
 });
 
-test('ürün kartı başlığı bir kez gösterir ve geri kalan özeti korur', function () {
+test('ürün kartı başlığı gösterir ve açıklamayı ürün detayına bırakır', function () {
     $category = Category::factory()->create(['is_active' => true]);
     $product = Product::factory()->create([
         'name' => 'Saha bağlantı kablosu',
@@ -86,10 +86,8 @@ test('ürün kartı başlığı bir kez gösterir ve geri kalan özeti korur', f
 
     $this->get(route('product.index'))->assertOk()
         ->assertSee('aria-label="Ürün kataloğu"', false)
-        ->assertSee('Dış mekân kullanımına uygun.')
+        ->assertDontSee('Dış mekân kullanımına uygun.')
         ->assertSee('>Saha bağlantı kablosu</h3>', false);
 
-    expect($product->cardSummary())->toBe('Dış mekân kullanımına uygun.');
-    $product->update(['short_description' => 'Saha bağlantı kablosu — Dış mekân kullanımına uygun.']);
-    expect($product->fresh()->cardSummary())->toBe('Dış mekân kullanımına uygun.');
+    $this->get(route('product.show', $product->slug))->assertOk()->assertSee('Dış mekân kullanımına uygun.');
 });

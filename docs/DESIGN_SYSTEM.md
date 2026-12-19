@@ -113,6 +113,6 @@ Detay sayfasında teklif ve teknik özellik bağlantılarının altında metin d
 
 Genel sayfa zemini için mevcut mist rengi, içerik kartları için beyaz ve ana sayfada bölüm ayrımı için açık mavi kullanılır. İletişim formunda başarılı gönderim, hata ve bilgi durumları simge ve metinle gösterilir. Sosyal medya simgeleri en az 44 piksel tıklama alanına ve erişilebilir ada sahiptir.
 
-Kategori filtresi, kartlar ve sayfalama ortak katalog panelinde yer alır. Harita ve ürün bilgileri beyaz panellerde sunulur. Ürün kartında ürün adı tek başlıktır ve açıklama ayrı metin alanında gösterilir.
+Kategori filtresi, kartlar ve sayfalama ortak katalog panelinde yer alır. Harita ve ürün bilgileri beyaz panellerde sunulur. Ürün kartında ürün adı ve detay bağlantısı görünür. Açıklama ürün detayında yer alır.
 
-Katalog kartlarında görsel yüksekliği ekran aralığına göre sabitlenir. Başlık ve özet için ikişer satır ayrılır. Ürün detayının galeri önizlemesi çerçeveyi doldurur. Açılır galeride görüntü orantılı biçimde çerçeveye sığar ve çevresi koyu görünür.
+Katalog kartlarında görsel yüksekliği ekran aralığına göre sabitlenir. Başlık en fazla iki satır kaplar. Genel paneller beyaz yüzeye döner ve renk geçişi sayfa başlığında kalır. Galeri önizlemesi görselin tamamını ekrana sığdırır. Küçük görseller ayrı şeritte gruplanır. Açılır galeride görüntü orantılı biçimde çerçeveye sığar ve çevresi koyu görünür.

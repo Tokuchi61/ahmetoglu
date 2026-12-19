@@ -1,7 +1,6 @@
 @if($paginator->hasPages())
-    <nav aria-label="Ürün sayfaları" class="mt-9 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
-        <p class="text-sm text-slate-600">{{ $paginator->total() }} üründen {{ $paginator->firstItem() }}–{{ $paginator->lastItem() }} arası gösteriliyor</p>
-        <div class="flex w-full items-center justify-between gap-1 sm:w-auto">
+    <nav aria-label="Ürün sayfaları" class="flex justify-center">
+        <div class="flex items-center justify-center gap-1">
             @if($paginator->previousPageUrl())
                 <a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Önceki sayfa" class="page-link"><x-ui.icon name="chevron" class="size-4 rotate-180" /></a>
             @endif

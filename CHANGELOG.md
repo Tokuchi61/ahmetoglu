@@ -6,6 +6,12 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Ürün detayındaki kategori, paylaşım, teklif ve özellik arayüzleri yenilendi. Katalog kartları ve sayfalama sadeleştirildi. Galeride görselin tamamı gösteriliyor.
+
+### Düzeltilenler
+
+- Protokolsüz yerel uygulama adreslerinde genel depolama bağlantılarının sayfa adresine eklenmesi önlendi.
+
 - Katalog kartları sıkılaştırıldı, panellerde ortak renk geçişi kullanıldı ve açılır galeriye koyu arka plan eklendi.
 
 - Harita, katalog listesi ve ürün bilgi panelleri ortak yüzey düzenine alındı. Dinamik sayfa gövdesi genişletildi ve ürün kartlarında yinelenen başlıklar temizlendi.

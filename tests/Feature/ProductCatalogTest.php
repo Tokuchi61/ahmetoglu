@@ -61,7 +61,7 @@ test('katalog filtreleri kategori dalını, kodu ve sayfalamayı birlikte uygula
     Product::factory()->hasAttached($other)->create(['name' => 'Başka kablo']);
     Product::factory()->hasAttached($child)->create(['name' => 'Gizli kablo', 'is_active' => false]);
     $url = route('category.show', $root->slug);
-    $this->get($url.'?q=kablo&sort=az&per_page=24')->assertOk()->assertViewHas('products', fn (LengthAwarePaginator $list): bool => $list->total() === 26 && $list->count() === 24 && $list->first()->is($target) && str_contains($list->nextPageUrl(), 'per_page=24'))->assertSee('Filtreleri temizle')->assertSee('Sonraki sayfa')->assertSee('26 üründen 1–24 arası gösteriliyor');
+    $this->get($url.'?q=kablo&sort=az&per_page=24')->assertOk()->assertViewHas('products', fn (LengthAwarePaginator $list): bool => $list->total() === 26 && $list->count() === 24 && $list->first()->is($target) && str_contains($list->nextPageUrl(), 'per_page=24'))->assertSee('Filtreleri temizle')->assertSee('Sonraki sayfa')->assertDontSee('26 üründen 1–24 arası gösteriliyor');
     $this->get($url.'?q=kablo&sort=za&per_page=24&page=2')->assertOk()->assertViewHas('products', fn (LengthAwarePaginator $list): bool => $list->count() === 2 && $list->last()->is($target));
     $this->get($url.'?q=KABLO-99')->assertOk()->assertSee('Adaptör')->assertDontSee('Bakır kablo');
     $this->get($url.'?q=%25')->assertOk()->assertSee('Ürün bulunamadı');
