@@ -19,6 +19,7 @@ use Filament\Actions\ViewAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -57,22 +58,24 @@ class RoleResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(1)->components([
-            Section::make('Rol bilgileri')
-                ->description('Rolü tanımlayın, ardından bu role verilecek izinleri seçin.')
-                ->icon(Heroicon::OutlinedShieldCheck)
-                ->schema([
-                    TextInput::make('name')->label('Rol adı')->validationAttribute('rol adı')
-                        ->required()->maxLength(255)->autocomplete('off')
-                        ->disabled(fn (?Role $record): bool => $record?->name === User::SUPER_ADMIN)
-                        ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('guard_name', 'web'))
-                        ->rules([Rule::notIn([User::SUPER_ADMIN])]),
-                ]),
-            Section::make('Rol izinleri')
-                ->description('İzinler işlem alanına göre gruplandırılmıştır. Her kategoriyi ayrı ayrı seçebilir veya temizleyebilirsiniz.')
-                ->icon(Heroicon::OutlinedKey)
-                ->visible(fn (): bool => Gate::allows('roles.assignPermissions'))
-                ->columns(['default' => 1, 'xl' => 2])
-                ->schema(fn (): array => static::permissionSections()),
+            Grid::make(['default' => 1, 'lg' => 3])->schema([
+                Section::make('Rol bilgileri')->columnSpan(1)
+                    ->description('Rolü tanımlayın, ardından bu role verilecek izinleri seçin.')
+                    ->icon(Heroicon::OutlinedShieldCheck)
+                    ->schema([
+                        TextInput::make('name')->label('Rol adı')->validationAttribute('rol adı')
+                            ->required()->maxLength(255)->autocomplete('off')
+                            ->disabled(fn (?Role $record): bool => $record?->name === User::SUPER_ADMIN)
+                            ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule): Unique => $rule->where('guard_name', 'web'))
+                            ->rules([Rule::notIn([User::SUPER_ADMIN])]),
+                    ]),
+                Section::make('Rol izinleri')->columnSpan(['default' => 1, 'lg' => 2])
+                    ->description('İzinler işlem alanına göre gruplandırılmıştır. Her kategoriyi ayrı ayrı seçebilir veya temizleyebilirsiniz.')
+                    ->icon(Heroicon::OutlinedKey)
+                    ->visible(fn (): bool => Gate::allows('roles.assignPermissions'))
+                    ->columns(['default' => 1, 'xl' => 2])
+                    ->schema(fn (): array => static::permissionSections()),
+            ]),
         ]);
     }
 

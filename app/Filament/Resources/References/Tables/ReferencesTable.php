@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\References\Tables;
 
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -17,6 +18,6 @@ final class ReferencesTable
             IconColumn::make('show_on_home')->label('Ana sayfada')->boolean()->sortable(),
             IconColumn::make('is_active')->label('Yayında')->boolean()->sortable(),
             TextColumn::make('sort_order')->label('Sıra')->sortable(),
-        ])->columnManager()->filters([TernaryFilter::make('is_active')->label('Yayın durumu')])->recordActions([EditAction::make()]);
+        ])->columnManager()->filters([TernaryFilter::make('is_active')->label('Yayın durumu')])->recordActions([EditAction::make(), DeleteAction::make()->label('Sil')]);
     }
 }

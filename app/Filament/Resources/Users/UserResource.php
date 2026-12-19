@@ -15,6 +15,8 @@ use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -46,15 +48,21 @@ class UserResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->label('Ad soyad')->required()->maxLength(255),
-            TextInput::make('email')->label('E-posta')->email()->required()->maxLength(255)->unique(ignoreRecord: true),
-            TextInput::make('password')->label('Şifre')->password()->revealable()->minLength(12)
-                ->required(fn (string $operation): bool => $operation === 'create')
-                ->dehydrated(fn (?string $state): bool => filled($state))
-                ->dehydrateStateUsing(fn (string $state): string => Hash::make($state)),
-            Select::make('roles')->label('Roller')->multiple()->searchable()
-                ->options(fn (): array => Role::query()->where('guard_name', 'web')->pluck('name', 'id')->all())
-                ->visible(fn (): bool => Gate::allows('users.assignRoles')),
+            Grid::make(['default' => 1, 'lg' => 2])->columnSpanFull()->schema([
+                Section::make('Kullanıcı bilgileri')->columnSpan(1)->schema([
+                    TextInput::make('name')->label('Ad soyad')->required()->maxLength(255),
+                    TextInput::make('email')->label('E-posta')->email()->required()->maxLength(255)->unique(ignoreRecord: true),
+                ]),
+                Section::make('Erişim bilgileri')->columnSpan(1)->schema([
+                    TextInput::make('password')->label('Şifre')->password()->revealable()->minLength(12)
+                        ->required(fn (string $operation): bool => $operation === 'create')
+                        ->dehydrated(fn (?string $state): bool => filled($state))
+                        ->dehydrateStateUsing(fn (string $state): string => Hash::make($state)),
+                    Select::make('roles')->label('Roller')->multiple()->searchable()
+                        ->options(fn (): array => Role::query()->where('guard_name', 'web')->pluck('name', 'id')->all())
+                        ->visible(fn (): bool => Gate::allows('users.assignRoles')),
+                ]),
+            ]),
         ]);
     }
 

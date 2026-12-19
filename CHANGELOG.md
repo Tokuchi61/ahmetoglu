@@ -4,6 +4,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+- Yönetim form alanları ve SEO önizlemeleri duyarlı sütunlara ayrıldı. Katalog ve referans listelerine yetki kontrollü Sil eylemi eklendi.
+
 - Kategori ve sayfa yönetiminde içerik ile SEO sekmeleri ayrıldı. Sayfa yayın ayarları geniş ekranda sağ sütuna taşındı.
 - Katalog, referans ve slayt düzenleme formlarında duyarlı iki sütunlu Filament yerleşimi kullanıldı.
 

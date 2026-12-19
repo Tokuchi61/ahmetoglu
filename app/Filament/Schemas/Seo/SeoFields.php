@@ -6,6 +6,7 @@ use App\Filament\Components\SeoPreview;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 
@@ -17,16 +18,18 @@ final class SeoFields
         $prefix = $profile ? 'profiles.'.$kind.'.' : '';
 
         return [
-            Tabs::make('seo-'.$kind)->columnSpanFull()->tabs([
-                Tab::make('Arama motorları')->schema([
-                    TextInput::make($prefix.'meta_title')->label('SEO başlığı')->maxLength(160)->placeholder('Otomatik başlık')->live(debounce: 450),
-                    Textarea::make($prefix.'meta_description')->label('SEO açıklaması')->maxLength(320)->rows(3)->placeholder('Otomatik açıklama')->live(debounce: 450),
-                    TextInput::make($prefix.'focus_keyword')->label('Odak anahtar kelime')->maxLength(120)->helperText('İsteğe bağlıdır. Yalnızca analizde kullanılır.')->live(debounce: 450),
+            Grid::make(['default' => 1, 'xl' => 2])->columnSpanFull()->schema([
+                Tabs::make('seo-'.$kind)->columnSpan(1)->tabs([
+                    Tab::make('Arama motorları')->schema([
+                        TextInput::make($prefix.'meta_title')->label('SEO başlığı')->maxLength(160)->placeholder('Otomatik başlık')->live(debounce: 450),
+                        Textarea::make($prefix.'meta_description')->label('SEO açıklaması')->maxLength(320)->rows(3)->placeholder('Otomatik açıklama')->live(debounce: 450),
+                        TextInput::make($prefix.'focus_keyword')->label('Odak anahtar kelime')->maxLength(120)->helperText('İsteğe bağlıdır. Yalnızca analizde kullanılır.')->live(debounce: 450),
+                    ]),
+                    Tab::make('Sosyal medya')->schema(SocialFields::fields($kind, $prefix)),
+                    Tab::make('Gelişmiş')->columns(['default' => 1, 'md' => 2])->schema(AdvancedSeoFields::fields($prefix)),
                 ]),
-                Tab::make('Sosyal medya')->schema(SocialFields::fields($kind, $prefix)),
-                Tab::make('Gelişmiş')->columns(2)->schema(AdvancedSeoFields::fields($prefix)),
+                SeoPreview::make($kind, $profile)->columnSpan(1),
             ]),
-            SeoPreview::make($kind, $profile),
         ];
     }
 }

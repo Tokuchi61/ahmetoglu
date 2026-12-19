@@ -1,13 +1,16 @@
 <?php
 
 use App\Filament\Resources\Catalogs\Pages\CreateCatalog;
+use App\Filament\Resources\Catalogs\Pages\ListCatalogs;
 use App\Filament\Resources\References\Pages\CreateReference;
 use App\Filament\Resources\References\Pages\EditReference;
+use App\Filament\Resources\References\Pages\ListReferences;
 use App\Models\Catalog;
 use App\Models\Permission;
 use App\Models\Reference;
 use App\Models\Role;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -92,3 +95,19 @@ test('ana sayfa yalnızca seçilen yayındaki referansları sıralı gösterir',
         ->assertDontSee('Yalnız listede')->assertDontSee('Yayın dışı');
     $this->get(route('reference.index'))->assertOk()->assertSee('Yalnız listede')->assertDontSee('Yayın dışı');
 });
+
+test('katalog ve referans liste satırlarında silme yetkiye bağlıdır', function (string $model, string $page, string $prefix) {
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    $user = User::factory()->create();
+    $user->givePermissionTo(Permission::findOrCreate('panel.access', 'web'), Permission::findOrCreate($prefix.'.viewAny', 'web'));
+    $this->actingAs($user);
+    $record = $model::factory()->create();
+    $action = TestAction::make('delete')->table($record);
+    Livewire::test($page)->assertActionHidden($action);
+    $user->givePermissionTo(Permission::findOrCreate($prefix.'.delete', 'web'));
+    Livewire::test($page)->callAction($action)->assertHasNoErrors();
+    $this->assertModelMissing($record);
+})->with([
+    [Catalog::class, ListCatalogs::class, 'catalogs'],
+    [Reference::class, ListReferences::class, 'references'],
+]);

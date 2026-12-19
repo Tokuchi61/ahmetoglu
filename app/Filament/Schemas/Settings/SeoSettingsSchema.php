@@ -33,7 +33,7 @@ class SeoSettingsSchema
                 ]),
             Section::make('Teknik SEO')->key('technical-seo')->compact()
                 ->description('Denetim kaydedilmiş ayarlar ve yayındaki içerikler üzerinde çalışır.')
-                ->columns(2)->schema([
+                ->columns(['default' => 1, 'md' => 2])->schema([
                     Toggle::make('sitemap_enabled')->label('XML site haritasını yayımla')->helperText('Genel indeksleme açıkken /sitemap.xml üzerinden erişilir.'),
                     Toggle::make('schema_enabled')->label('Schema.org verilerini yayımla')->helperText('Sayfa türüne uygun JSON-LD üretir.'),
                     Textarea::make('robots_disallow')->label('robots.txt ile taramaya kapatılacak yollar')->rows(3)->columnSpanFull()->maxLength(3000)
@@ -48,7 +48,7 @@ class SeoSettingsSchema
                             }
                         }]),
                 ]),
-            Section::make('Başlık şablonları')->collapsible()->collapsed()->description('Bir değişkene tıklayarak sona ekleyin. Özel SEO başlığı önceliklidir.')->schema([
+            Section::make('Başlık şablonları')->collapsible()->collapsed()->columns(['default' => 1, 'md' => 2])->description('Bir değişkene tıklayarak sona ekleyin. Özel SEO başlığı önceliklidir.')->schema([
                 self::template('product', 'Ürün'), self::template('category', 'Kategori'), self::template('page', 'Sayfa'),
                 self::template('home', 'Ana sayfa'), self::template('catalog', 'Ürün listesi'), self::template('contact', 'İletişim'),
             ]),

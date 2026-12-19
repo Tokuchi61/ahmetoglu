@@ -5,6 +5,7 @@ namespace App\Filament\Schemas\Settings;
 use App\Settings\BrandingSettings;
 use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Support\Icons\Heroicon;
 
@@ -14,20 +15,22 @@ class BrandingSettingsSchema
     public static function components(): array
     {
         return [
-            Section::make('Logo ve site simgesi')->icon(Heroicon::OutlinedPhoto)->compact()
-                ->description('Üst bilgi, alt bilgi ve tarayıcı sekmesinde kullanılacak kurumsal görseller.')
-                ->columns(['default' => 1, 'md' => 3])->schema([
-                    self::imageUpload('site_logo', 'Site logosu'),
-                    self::imageUpload('footer_logo', 'Alt bilgi logosu'),
-                    self::imageUpload('favicon', 'Site simgesi (favicon)')->acceptedFileTypes(['image/png'])->maxSize(512)
-                        ->helperText('PNG biçiminde, en fazla 512 KB.'),
-                ]),
-            Section::make('Varsayılan görseller')->icon(Heroicon::OutlinedRectangleStack)->compact()
-                ->description('Özel bir görsel seçilmediğinde kullanılacak paylaşım ve ürün görselleri.')
-                ->columns(['default' => 1, 'md' => 2])->schema([
-                    self::imageUpload('default_social_image', 'Sosyal paylaşım görseli'),
-                    self::imageUpload('default_product_image', 'Ürün görseli'),
-                ]),
+            Grid::make(['default' => 1, 'lg' => 2])->schema([
+                Section::make('Logo ve site simgesi')->icon(Heroicon::OutlinedPhoto)->compact()
+                    ->description('Üst bilgi, alt bilgi ve tarayıcı sekmesinde kullanılacak kurumsal görseller.')
+                    ->columns(['default' => 1, 'sm' => 2])->schema([
+                        self::imageUpload('site_logo', 'Site logosu'),
+                        self::imageUpload('footer_logo', 'Alt bilgi logosu'),
+                        self::imageUpload('favicon', 'Site simgesi (favicon)')->acceptedFileTypes(['image/png'])->maxSize(512)
+                            ->helperText('PNG biçiminde, en fazla 512 KB.'),
+                    ]),
+                Section::make('Varsayılan görseller')->icon(Heroicon::OutlinedRectangleStack)->compact()
+                    ->description('Özel bir görsel seçilmediğinde kullanılacak paylaşım ve ürün görselleri.')
+                    ->columns(['default' => 1, 'md' => 2])->schema([
+                        self::imageUpload('default_social_image', 'Sosyal paylaşım görseli'),
+                        self::imageUpload('default_product_image', 'Ürün görseli'),
+                    ]),
+            ]),
         ];
     }
 
