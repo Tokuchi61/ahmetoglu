@@ -18,6 +18,7 @@
         @case('expand') <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/> @break
         @case('chevron') <path d="m9 5 7 7-7 7"/> @break
         @case('reset') <path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/> @break
+        @case('tag') <path d="M3 4h8l10 10-7 7L3 10Z"/><circle cx="7.5" cy="7.5" r="1"/> @break
         @case('copy') <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/> @break
         @case('specifications') <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16m-16 5h16m-10-5v10"/> @break
         @case('linkedin') <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v6m0-8h.01M12 16v-6m0 2a2 2 0 0 1 4 0v4"/> @break

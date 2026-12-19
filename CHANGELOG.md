@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Ürün grubu ve ürün kodu satırlarına ok ayıracı, ürün kodu etiketine ikon eklendi.
+
 - Ürün grubu ve ürün kodu aynı düzende hizalandı. Kopyala düğmesi kodun sağına taşındı. Teknik özellikler ve WhatsApp ile sor kısayolları kaldırıldı.
 
 - Ürün adı bilgi kartının başına taşındı. Ürün grubu ve teknik özellikler farklı ikonlarla ayrıldı. Teklif ve diğer işlemler aynı sırada, kod kopyalama kodun yanında ve paylaşım ayrı pencerede gösterilir.
