@@ -4,6 +4,10 @@ AhmetogluApp, kullanıcıları, rolleri ve izinleri Türkçe bir yönetim paneli
 
 Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır. Tamamlanan değişiklikler ve sürüm tarihleri [değişiklik günlüğünde](CHANGELOG.md) bulunur. Yükseltmeden önce son sürümün **Yükseltme notu** bölümünü inceleyin. Yerel sürüm etiketi ve GitHub sürüm yayını ayrı işlemlerdir.
 
+## Teknik denetim ve performans
+
+[Son inceleme ve testler](docs/OPTIMIZATION_SUMMARY.md) yerel performans karşılaştırmasını ve yayın kontrol listesini içerir. Ürün ve kategori asıl dosyalarıyla medya klasörlerini silmeden denetlemek için php artisan catalog:media-report --no-interaction çalıştırılabilir.
+
 ## Ziyaretçi arayüzü ve uygulama mimarisi
 
 | Adres | Rota | Controller | Servis | Blade görünümü |

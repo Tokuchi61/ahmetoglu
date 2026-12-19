@@ -16,7 +16,7 @@ final class CategoryService
     }
 
     /**
-     * @param  array{q:string,sort:string,per_page:int,category_page:int}  $filters
+     * @param  array{q:string,sort:string,per_page:int,category_page:int,page?:int}  $filters
      * @return array<string,mixed>
      */
     public function getDetail(string $slug, array $filters): array

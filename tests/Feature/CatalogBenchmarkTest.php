@@ -87,6 +87,16 @@ test('katalog performans senaryoları', function () {
                         fprintf(STDERR, "%.2f ms %s\n", $query['time'], substr($query['query'], 0, 160));
                     }
                 }
+                if ($i === 0 && $scenario === 'Ağaç' && $path === '/urunler' && getenv('CATALOG_EXPLAIN') === '1') {
+                    foreach ($queries as $query) {
+                        if (str_contains($query['query'], 'from `products`')) {
+                            $plan = DB::select('EXPLAIN '.$query['query'], $query['bindings']);
+                            foreach ($plan as $step) {
+                                fprintf(STDERR, "Plan %s %s %s %s %s\n", $step->table, $step->type, $step->key, $step->rows, $step->Extra);
+                            }
+                        }
+                    }
+                }
                 $response->assertOk();
                 if ($i >= 0) {
                     $times[] = $duration;
@@ -104,7 +114,7 @@ test('katalog performans senaryoları', function () {
                 sort($sql);
                 sort($memory);
                 $median = (int) ceil($samples * .5) - 1;
-                fprintf(STDERR, "%s %s p50=%.1f p95=%.1f SQL=%.1f ms sorgu=%d HTML=%d B bellek=%.2f MiB\n", $scenario, $path, $times[$median], $times[(int) ceil($samples * .95) - 1], $sql[$median], count($queries), $bytes, $memory[$median]);
+                fprintf(STDERR, "%s %s p50=%.1f p95=%.1f p99=%.1f ort=%.1f SQL=%.1f ms sorgu=%d HTML=%d B bellek=%.2f MiB\n", $scenario, $path, $times[$median], $times[(int) ceil($samples * .95) - 1], $times[(int) ceil($samples * .99) - 1], array_sum($times) / $samples, $sql[$median], count($queries), $bytes, $memory[$median]);
             }
         }
     }

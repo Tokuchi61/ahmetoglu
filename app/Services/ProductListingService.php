@@ -14,7 +14,7 @@ final class ProductListingService
     public function __construct(private readonly ProductListingQuery $listing) {}
 
     /**
-     * @param  array{q:string,sort:string,per_page:int,category_page:int}  $input
+     * @param  array{q:string,sort:string,per_page:int,category_page:int,page?:int}  $input
      * @return array<string,mixed>
      */
     public function build(CategoryTreeService $categories, array $input, ?Category $category = null): array
@@ -26,7 +26,7 @@ final class ProductListingService
         $search = $input['q'];
         $filters = array_filter(['q' => $search, 'sort' => $sort === 'catalog' ? null : $sort, 'per_page' => $size === 12 ? null : $size], fn (int|string|null $value): bool => filled($value));
 
-        $products = $this->listing->build($categories, $category?->id, $search, $sort)->paginate($size)->appends($filters);
+        $products = $this->listing->build($categories, $category?->id, $search, $sort)->paginate($size, page: $input['page'] ?? 1)->appends($filters);
         $roots = $categories->roots($category, $input['category_page'])
             ->appends($filters + ['page' => $products->currentPage()])->fragment('kategoriler');
         $tree = $categories->navigation($category, $roots);

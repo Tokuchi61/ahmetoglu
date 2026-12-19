@@ -10,7 +10,9 @@ final class ProductListingQuery
 {
     public function build(CategoryTreeService $tree, ?int $branch, string $search, string $sort): Builder
     {
-        $query = Product::publiclyVisible($tree, $branch)->select(['id', 'slug', 'name', 'product_code', 'short_description', 'description', 'is_featured', 'sort_order', 'created_at'])->with('coverMedia');
+        $query = Product::publiclyVisible($tree, $branch)->select(['id', 'slug', 'name', 'product_code', 'short_description', 'is_featured', 'sort_order', 'created_at'])
+            ->selectRaw('CASE WHEN short_description IS NULL OR ASCII(short_description) <= 32 THEN description END AS description')
+            ->with('coverMedia');
         if ($search !== '') {
             $pattern = '%'.addcslashes($search, '\\%_').'%';
             $query->where(fn (Builder $query): Builder => $query->whereLike('name', $pattern)->orWhereLike('product_code', $pattern));

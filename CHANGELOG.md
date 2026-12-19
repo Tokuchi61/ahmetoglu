@@ -4,6 +4,19 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+### Eklenenler
+
+- Katalog için salt okunur medya raporu, ayrı ölçüm verisi üreticisi, yerel yük testi ve sorgu sayısı kontrolleri eklendi.
+
+### İyileştirilenler
+
+- Site haritası için yalnızca gerekli sütunlar ham satırlar halinde okunur. Kategori ağacı ve ürün kartlarında gereksiz veri aktarımı azaltıldı.
+- İlgili ürün seçimi arama sırasında sınırlı sayıda sonuç getirir. Katalog ölçümlerine p99, ortalama ve isteğe bağlı EXPLAIN eklendi.
+
+### Güvenlik
+
+- Geçersiz ve taşmaya neden olabilecek sayfa değerleri ilk sayfaya döner. Ziyaretçi ve bakım yanıtlarına çerçeve, içerik türü ve yönlendiren adres politikaları eklendi.
+
 ## [0.7.0] - 2026-12-18
 
 ### Eklenenler

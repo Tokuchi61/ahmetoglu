@@ -98,7 +98,7 @@ class Category extends Model implements HasMedia
     /** @return array<int, string> */
     public static function parentOptions(?int $exclude = null): array
     {
-        $all = static::query()->orderBy('sort_order')->orderBy('name')->get()->keyBy('id');
+        $all = static::query()->orderBy('sort_order')->orderBy('name')->toBase()->get(['id', 'parent_id', 'name'])->keyBy('id');
         $options = [];
         foreach ($all as $category) {
             $names = [];

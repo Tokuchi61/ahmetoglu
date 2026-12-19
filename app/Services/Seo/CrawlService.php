@@ -74,7 +74,13 @@ final class CrawlService
                 }
             } else {
                 $query->select(['id', 'slug', 'canonical_url', 'is_indexable']);
+                foreach ($query->toBase()->lazyById(500) as $row) {
+                    yield [$kind, route($kind.'.show', $row->slug), (array) $row, null];
+                }
+
+                continue;
             }
+
             foreach ($query->lazyById(500) as $record) {
                 $data = $record->getAttributes();
                 if ($kind === 'product' && $record->relationLoaded('categories')) {

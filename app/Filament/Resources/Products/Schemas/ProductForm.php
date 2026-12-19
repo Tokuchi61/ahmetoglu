@@ -39,7 +39,7 @@ final class ProductForm
             TextInput::make('product_code')->live(onBlur: true)->label('Ürün kodu')->nullable()->maxLength(100)->unique(ignoreRecord: true),
             Select::make('categories')->live(onBlur: true)->label('Kategoriler')->multiple()->relationship('categories', 'name')
                 ->options(fn (): array => Category::parentOptions())->searchable()->preload()->required(),
-            Select::make('relatedProducts')->label('İlgili ürünler')->multiple()->relationship('relatedProducts', 'name', ignoreRecord: true)->searchable()->preload()->columnSpanFull(),
+            Select::make('relatedProducts')->label('İlgili ürünler')->multiple()->relationship('relatedProducts', 'name', ignoreRecord: true)->searchable()->optionsLimit(30)->columnSpanFull(),
             Toggle::make('is_featured')->label('Öne çıkar')->default(false),
             Toggle::make('is_active')->label('Aktif')->default(true),
             CatalogFields::sortOrder(),

@@ -20,12 +20,16 @@ class HandlePublicSiteSettings
     public function handle(Request $request, Closure $next): Response
     {
         if ($this->generalSettings->maintenance_mode) {
-            return response('Sitemiz bakım nedeniyle geçici olarak hizmet veremiyor. Lütfen daha sonra tekrar deneyin.', 503)
+            $response = response('Sitemiz bakım nedeniyle geçici olarak hizmet veremiyor. Lütfen daha sonra tekrar deneyin.', 503)
                 ->header('Retry-After', '3600')
                 ->header('X-Robots-Tag', 'noindex, nofollow');
+        } else {
+            $response = $next($request);
         }
 
-        $response = $next($request);
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
 
         $robots = $this->seoSettings->indexing_enabled ? $request->attributes->get('seo.robots', 'index, follow') : 'noindex, nofollow';
         if ($robots !== 'index, follow') {
