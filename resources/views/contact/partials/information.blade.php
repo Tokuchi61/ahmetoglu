@@ -1,4 +1,4 @@
-<section aria-labelledby="contact-info-title" class="min-w-0 rounded-xl bg-mist p-5 sm:p-8">
+<section aria-labelledby="contact-info-title" class="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm p-5 sm:p-8">
     <h2 id="contact-info-title" class="text-2xl font-semibold">Bize ulaşın</h2>
     <dl class="mt-6 grid gap-5 border-t border-slate-200 pt-7 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         @if($phone)<div><dt class="mb-2 flex items-center gap-2 text-sm text-slate-500"><x-ui.icon name="phone" class="size-4 text-electric" />Telefon</dt><dd><a href="{{ $phone }}" class="inline-flex min-h-10 items-center font-semibold hover:text-electric">{{ $contact->phone }}</a></dd></div>@endif

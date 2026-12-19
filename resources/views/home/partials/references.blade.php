@@ -1,4 +1,4 @@
-<section id="referanslar" aria-labelledby="references-title" class="section-space bg-mist">
+<section id="referanslar" aria-labelledby="references-title" class="section-space bg-blue-50/60">
     <div class="site-container grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center lg:gap-20">
         <div><p class="mb-3 text-sm font-semibold text-electric">Referanslar</p><h2 id="references-title" class="section-title">Farklı alanlar.<br />Ortak ihtiyaç: enerji.</h2><p class="mt-5 max-w-md text-sm leading-7 text-slate-600">Elektrik malzemelerinin hayat bulduğu uygulama alanlarına bir bakış. Projenizin ihtiyaçlarını birlikte konuşalım.</p></div>
         <div>

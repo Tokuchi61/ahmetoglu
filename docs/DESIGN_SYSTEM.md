@@ -110,3 +110,5 @@ Detay sayfasında teklif ve teknik özellik bağlantılarının altında metin d
 ## Katalog kapak yüklemesi
 
 Ürün ve kategori listelerinde ilk kartın küçük kapak görseli sayfanın başında yüksek öncelikle istenir. Kart ve ön yükleme aynı dosyayı kullanır. İlk ürünün görseli yoksa yapılandırılmış varsayılan görsel seçilir. Boş sonuçta veya görsel yoksa ön yükleme üretilmez. Diğer kartlar gecikmeli yüklenir.
+
+Genel sayfa zemini için mevcut mist rengi, içerik kartları için beyaz ve ana sayfada bölüm ayrımı için açık mavi kullanılır. İletişim formunda başarılı gönderim, hata ve bilgi durumları simge ve metinle gösterilir. Sosyal medya simgeleri en az 44 piksel tıklama alanına ve erişilebilir ada sahiptir.

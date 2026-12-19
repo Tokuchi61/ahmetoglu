@@ -26,7 +26,7 @@ test('published pages render sanitized content and page specific seo', function 
         'content' => '<h2>Biz kimiz?</h2><p>Kurumsal metin <strong>kalın</strong></p><script>alert(1)</script><a href="javascript:alert(1)">Bağlantı</a><iframe src="https://evil.example"></iframe><p style="position:fixed" onclick="alert(1)">Güvenli</p>',
         'meta_title' => 'Kurumsal SEO', 'meta_description' => 'Kurumsal SEO açıklaması']);
 
-    $this->get(route('page.show', $page->slug))->assertOk()->assertSee('data-page-heading', false)->assertSee('<h2>Biz kimiz?</h2>', false)
+    $this->get(route('page.show', $page->slug))->assertOk()->assertSee('data-page-heading', false)->assertDontSee('Kurumsal sayfalar')->assertSee('<h2>Biz kimiz?</h2>', false)
         ->assertSee('<strong>kalın</strong>', false)->assertSee('<title>Kurumsal SEO</title>', false)
         ->assertSee('Kurumsal SEO açıklaması')->assertDontSee('javascript:', false)->assertDontSee('onclick=', false)
         ->assertDontSee('position:fixed', false)->assertDontSee('evil.example')->assertDontSee('alert(1)', false)
@@ -167,7 +167,7 @@ test('page editors can change independent visibility options', function () {
     expect($page->fresh()->show_in_footer)->toBeTrue();
 });
 
-test('üst ve alt menüler ürünlere bağlanır ve iletişim yalnızca düğme olarak kalır', function () {
+test('üst ve alt menüler ürünlere bağlanır ve iletişim ana menüde yer alır', function () {
     $document = new DOMDocument;
     $document->loadHTML($this->get(route('home'))->assertOk()->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
     $xpath = new DOMXPath($document);
@@ -179,6 +179,6 @@ test('üst ve alt menüler ürünlere bağlanır ve iletişim yalnızca düğme 
     $contact = route('contact.show');
     expect($xpath->query('//header//nav//a[@href="'.$catalog.'" and normalize-space(.)="Ürünler"]')->length)->toBe(2);
     expect($xpath->query('(//footer//ul)[1]//a[@href="'.$catalog.'" and normalize-space(.)="Ürünler"]')->length)->toBe(1);
-    expect($xpath->query('//header//li/a[@href="'.$contact.'"]')->length)->toBe(0);
+    expect($xpath->query('//header//li/a[@href="'.$contact.'"]')->length)->toBe(2);
     expect($xpath->query('//header//a[@href="'.$contact.'" and normalize-space(.)="İletişim"]')->length)->toBe(2);
 });

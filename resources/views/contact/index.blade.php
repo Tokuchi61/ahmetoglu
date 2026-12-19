@@ -10,9 +10,9 @@
                 :description="isset($quoteProduct) ? 'Ürün için ihtiyaç duyduğunuz miktarı ve proje bilgilerini paylaşabilirsiniz.' : 'Ürünlerimiz ve projeleriniz için bize ulaşın.'">
                 <x-slot:actions>
                     @if($socialLinks)
-                        <nav class="flex flex-wrap gap-x-5 text-sm font-semibold text-electric" aria-label="Sosyal medya">
+                        <nav class="flex flex-wrap gap-2" aria-label="Sosyal medya">
                             @foreach($socialLinks as $link)
-                                <a href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-1 hover:underline">{{ $link['label'] }}<span class="sr-only"> (yeni sekmede açılır)</span><x-ui.icon class="size-4 -rotate-45" /></a>
+                                <a href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $link['label'] }} (yeni sekmede açılır)" title="{{ $link['label'] }}" class="grid size-11 place-items-center rounded-xl border border-slate-200 bg-white text-ink shadow-sm hover:border-electric hover:bg-blue-50 hover:text-electric focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric"><x-ui.icon :name="$link['platform']" class="size-5" /></a>
                             @endforeach
                         </nav>
                     @endif

@@ -4,6 +4,14 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+### Değiştirilenler
+
+- Genel site zeminleri, iletişim panelleri ve form geri bildirimleri güncellendi. İletişim haritası uzatıldı, sosyal bağlantılara erişilebilir simgeler eklendi ve İletişim ana menüye taşındı.
+
+### Kaldırılanlar
+
+- Ana sayfanın iletişim bölümü ve dinamik sayfaların kurumsal yan menüsü kaldırıldı.
+
 ## [0.9.0] - 2026-12-19
 
 ### Değiştirilenler

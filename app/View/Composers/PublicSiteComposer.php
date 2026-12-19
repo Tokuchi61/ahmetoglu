@@ -33,7 +33,7 @@ class PublicSiteComposer
             $url = $social->{$platform.'_url'};
 
             if ($social->{$platform.'_active'} && $this->isWebUrl($url)) {
-                $socialLinks[] = ['label' => $label, 'url' => $url];
+                $socialLinks[] = ['platform' => $platform, 'label' => $label, 'url' => $url];
             }
         }
 

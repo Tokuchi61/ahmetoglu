@@ -9,9 +9,9 @@
                     @foreach($navigationPages as $navigationPage)
                         <li><a href="{{ route('page.show', $navigationPage->slug) }}" @if(request()->routeIs('page.show') && request()->route('slug') === $navigationPage->slug) aria-current="page" @endif class="inline-flex min-h-11 max-w-48 items-center py-2 wrap-anywhere hover:text-electric aria-[current=page]:text-electric">{{ $navigationPage->title }}</a></li>
                     @endforeach
+                    <li><a href="{{ route('contact.show') }}" @if(request()->routeIs('contact.show')) aria-current="page" @endif class="flex min-h-11 items-center py-2 hover:text-electric aria-[current=page]:font-semibold aria-[current=page]:text-electric">İletişim</a></li>
                 </ul>
             </nav>
-            <div class="hidden lg:block"><x-ui.button href="{{ route('contact.show') }}">İletişim</x-ui.button></div>
             <details class="group lg:hidden" data-mobile-menu data-site-menu>
                 <summary class="flex min-h-11 min-w-11 list-none items-center justify-center gap-2 rounded-md border border-slate-200 px-3 text-sm font-medium [&::-webkit-details-marker]:hidden"><x-ui.icon name="menu" />Menü</summary>
                 <nav aria-label="Mobil menü" class="absolute inset-x-0 top-full max-h-[70vh] overflow-y-auto border-b border-slate-200 bg-white p-5 shadow-lg">
@@ -19,8 +19,8 @@
                         <li><a href="{{ route('home') }}" class="flex min-h-12 items-center py-3">Ana Sayfa</a></li>
                         <li><a href="{{ route('product.index') }}" @if(request()->routeIs('product.*', 'category.show')) aria-current="page" @endif class="flex min-h-12 items-center py-3 aria-[current=page]:text-electric">Ürünler</a></li>
                         @foreach($navigationPages as $navigationPage)<li><a href="{{ route('page.show', $navigationPage->slug) }}" class="flex min-h-12 items-center py-3 wrap-anywhere">{{ $navigationPage->title }}</a></li>@endforeach
+                        <li><a href="{{ route('contact.show') }}" @if(request()->routeIs('contact.show')) aria-current="page" @endif class="flex min-h-11 items-center py-2 hover:text-electric aria-[current=page]:font-semibold aria-[current=page]:text-electric">İletişim</a></li>
                     </ul>
-                    <x-ui.button :href="route('contact.show')" class="mt-4 w-full">İletişim</x-ui.button>
                 </nav>
             </details>
         </div>

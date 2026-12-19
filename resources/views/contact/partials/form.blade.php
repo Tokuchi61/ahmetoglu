@@ -1,4 +1,4 @@
-<section aria-labelledby="form-title" class="min-w-0 rounded-xl border border-slate-200 p-5 shadow-sm sm:p-8">
+<section aria-labelledby="form-title" class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
     <h2 id="form-title" class="text-2xl font-semibold">{{ isset($quoteProduct) ? 'Teklif talebiniz' : 'Bize yazın' }}</h2>
     @isset($quoteProduct)
         <div class="mt-5 flex items-center gap-4 rounded-lg bg-mist p-4">
@@ -13,14 +13,34 @@
         </div>
     @endisset
     <p class="mt-3 text-sm leading-6 text-slate-600">Yıldız (*) ile işaretli alanlar zorunludur.</p>
-    @if(session('contact_success'))<div role="status" tabindex="-1" data-form-feedback class="mt-6 rounded-md border border-green-300 bg-green-50 p-4 text-sm leading-7 text-green-900">{{ session('contact_success') }}</div>@endif
-    @if(isset($formError))<div role="alert" tabindex="-1" data-form-feedback class="mt-6 rounded-md border border-red-300 bg-red-50 p-4 text-sm leading-7 text-red-900">{{ $formError }}</div>@endif
-    @if($errors->any())
-        <div role="alert" tabindex="-1" data-form-feedback aria-labelledby="form-errors-title" class="mt-6 rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-900">
-            <h3 id="form-errors-title" class="font-semibold">Lütfen aşağıdaki alanları kontrol edin.</h3><ul class="mt-2 list-inside list-disc space-y-2">@foreach($errors->messages() as $field => $messages)<li><a class="underline underline-offset-2" href="#{{ in_array($field, ['full_name', 'email', 'phone', 'subject', 'message']) ? $field : 'contact-form' }}">{{ $messages[0] }}</a></li>@endforeach</ul>
+    @if(session('contact_success'))
+        <div role="status" tabindex="-1" data-form-feedback class="mt-6 flex gap-3 rounded-xl border border-green-200 border-l-4 border-l-green-600 bg-green-50 p-4 text-sm text-green-950">
+            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-green-100"><x-ui.icon name="check" class="size-5" /></span>
+            <div><h3 class="font-semibold">Mesajınız gönderildi</h3><p class="mt-1 leading-6">{{ session('contact_success') }}</p></div>
         </div>
     @endif
-    @if(!$email)<p class="mt-6 rounded-md bg-mist p-4 text-sm leading-7 text-slate-600">Form geçici olarak kullanılamıyor. Lütfen mevcut diğer iletişim kanallarımızı kullanın.</p>@endif
+    @if(isset($formError) || $errors->any())
+        <div role="alert" tabindex="-1" data-form-feedback aria-labelledby="form-errors-title" class="mt-6 flex gap-3 rounded-xl border border-red-200 border-l-4 border-l-red-600 bg-red-50 p-4 text-sm text-red-950">
+            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-red-100"><x-ui.icon name="info" class="size-5" /></span>
+            <div class="min-w-0 wrap-anywhere">
+                <h3 id="form-errors-title" class="font-semibold">{{ isset($formError) ? 'Mesaj gönderilemedi' : 'Lütfen aşağıdaki alanları kontrol edin.' }}</h3>
+                @isset($formError)<p class="mt-1 leading-6">{{ $formError }}</p>@endisset
+                @if($errors->any())
+                    <ul class="mt-2 list-inside list-disc space-y-2">
+                        @foreach($errors->messages() as $field => $messages)
+                            <li><a class="underline underline-offset-2" href="#{{ in_array($field, ['full_name', 'email', 'phone', 'subject', 'message']) ? $field : 'contact-form' }}">{{ $messages[0] }}</a></li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        </div>
+    @endif
+    @if(!$email)
+        <div class="mt-6 flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-ink">
+            <x-ui.icon name="info" class="mt-0.5 size-5 shrink-0 text-electric" />
+            <p><strong class="block">Form geçici olarak kullanılamıyor.</strong> Lütfen mevcut diğer iletişim kanallarımızı kullanın.</p>
+        </div>
+    @endif
     <form id="contact-form" method="POST" action="{{ route('contact.store') }}" class="mt-7 grid gap-5" data-contact-form novalidate>
         @csrf
         @isset($quoteProduct)

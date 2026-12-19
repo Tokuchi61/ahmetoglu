@@ -18,7 +18,7 @@ test('homepage renders all sections and clearly identifies temporary content', f
         ->assertSee('Referanslar')->assertSee('İletişim')
         ->assertSee('Örnek ürün seçkisidir; satış kataloğu değildir.')
         ->assertSee('Tamamlanmış müşteri veya proje referansı olarak sunulmamaktadır.')
-        ->assertSee('İletişim bilgilerimiz yakında burada yer alacak.')
+        ->assertDontSee('id="iletisim"', false)
         ->assertDontSee('href="tel:', false)->assertDontSee('href="mailto:', false);
 });
 
@@ -66,10 +66,10 @@ test('homepage integrates general branding contact social and seo settings', fun
         ->assertSee('Projeleriniz için enerji')->assertSee('Kurumsal tanıtım metni')->assertSee('Özel telif metni')
         ->assertSee('Test Elektrik Ltd.')->assertSee('branding/logo.png')->assertSee('branding/footer.png')
         ->assertSee('branding/favicon.png')->assertSee('branding/social.png')->assertSee('branding/product.png')
-        ->assertSee('href="tel:+902125551234"', false)->assertSee('href="tel:+902125551235"', false)
-        ->assertSee('https://wa.me/905551234567')->assertSee('mailto:info@example.test')->assertSee('Örnek Mahallesi')
-        ->assertSee('0212 555 12 36')->assertSee('08:30 – 18:00')->assertSee('Kapalı')
-        ->assertSee('https://www.google.com/maps/embed?pb=test')->assertDontSee('onload=', false)
+        ->assertSee('href="tel:+902125551234"', false)->assertDontSee('href="tel:+902125551235"', false)
+        ->assertDontSee('https://wa.me/905551234567')->assertSee('mailto:info@example.test')->assertDontSee('<dd class="text-sm leading-7 whitespace-pre-line">Örnek Mahallesi', false)
+        ->assertDontSee('0212 555 12 36')->assertDontSee('08:30 – 18:00')
+        ->assertDontSee('https://www.google.com/maps/embed?pb=test')->assertDontSee('onload=', false)
         ->assertSee('https://www.instagram.com/example')->assertDontSee('https://www.facebook.com/example')
         ->assertSee('<title>Özel başlık | Test Elektrik</title>', false)->assertSee('Özel açıklama')
         ->assertSee('google-code')->assertSee('bing-code')->assertSee('index, follow');

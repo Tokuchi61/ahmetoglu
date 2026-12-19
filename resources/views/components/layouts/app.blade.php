@@ -20,7 +20,7 @@
         <meta name="msvalidate.01" content="{{ $seo->bing_verification_code }}" />
     @endif
 </head>
-<body class="font-sans antialiased">
+<body class="bg-mist font-sans text-ink antialiased">
     <a href="#ana-icerik" class="fixed top-3 left-3 z-100 -translate-y-24 rounded-md bg-white px-5 py-3 font-semibold text-electric shadow-lg focus:translate-y-0">Ana içeriğe geç</a>
     <x-site.header :general="$general" :branding="$branding" :navigation-pages="$navigationPages" />
     {{ $slot }}

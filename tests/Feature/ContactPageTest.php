@@ -4,6 +4,7 @@ use App\Mail\ContactMessage;
 use App\Models\Category;
 use App\Models\Product;
 use App\Settings\ContactSettings;
+use App\Settings\SocialMediaSettings;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\PendingMail;
@@ -185,4 +186,16 @@ test('gizli ürün için teklif gönderilmez', function () {
     $this->get(route('contact.show', ['product_id' => $product->id]))->assertNotFound();
     $this->post(route('contact.store'), [...contactFormInput(), 'product_id' => $product->id])->assertUnprocessable()->assertDontSee($product->name);
     Mail::assertNothingSent();
+});
+
+test('iletişim menü bağlantısı ve sosyal ikonlar erişilebilir ad taşır', function () {
+    $social = app(SocialMediaSettings::class);
+    $social->instagram_active = true;
+    $social->instagram_url = 'https://www.instagram.com/example';
+    $social->save();
+
+    $this->get(route('contact.show'))->assertOk()
+        ->assertSee('aria-label="Instagram (yeni sekmede açılır)"', false)
+        ->assertSee('aria-label="Mobil menü"', false)
+        ->assertSee('>İletişim</a>', false);
 });

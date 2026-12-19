@@ -17,6 +17,11 @@
         @case('chevron') <path d="m9 5 7 7-7 7"/> @break
         @case('reset') <path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/> @break
         @case('layers') <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/> @break
+        @case('facebook') <path d="M14 21v-8h3l.5-4H14V7a1.5 1.5 0 0 1 1.5-1.5H18V2h-3a5 5 0 0 0-5 5v2H7v4h3v8Z"/> @break
+        @case('instagram') <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/> @break
+        @case('youtube') <rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3Z"/> @break
+        @case('x') <path d="M4 3h4l12 18h-4L4 3Zm16 0-7 8m-2 2-7 8"/> @break
+        @case('info') <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/> @break
         @default <path d="M4 12h16m-6-6 6 6-6 6"/>
     @endswitch
 </svg>

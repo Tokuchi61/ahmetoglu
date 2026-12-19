@@ -16,8 +16,6 @@
         @include('home.partials.advantages')
 
         @include('home.partials.references')
-
-        @include('home.partials.contact')
     </main>
 
 </x-layouts.app>

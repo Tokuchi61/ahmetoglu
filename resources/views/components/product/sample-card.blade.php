@@ -11,6 +11,5 @@
         <p class="text-xs font-medium text-electric">{{ $product['category'] }}</p>
         <h3 class="text-lg font-semibold">{{ $product['name'] }}</h3>
         <p class="text-sm leading-6 text-slate-600">{{ $product['detail'] }}</p>
-        <a href="#iletisim" class="mt-auto inline-flex min-h-11 items-center gap-2 pt-4 text-sm font-semibold text-ink hover:text-electric" aria-label="{{ $product['name'] }} hakkında bilgi alın">Bilgi alın <x-ui.icon class="size-4" /></a>
     </div>
 </article>
