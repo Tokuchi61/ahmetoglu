@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\CatalogMedia;
 use App\Models\Product;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -61,8 +62,11 @@ class BackupInventoryService
             'media' => [],
             'files' => [],
         ];
-        foreach (Product::withTrashed()->select('id', 'uuid', 'product_code')->lazyById(200) as $product) {
-            $inventory['products'][] = $product->getAttributes();
+        foreach (Product::withTrashed()->lazyById(200) as $product) {
+            $inventory['products'][] = [
+                'id' => $product->id, 'uuid' => $product->uuid, 'product_code' => $product->product_code,
+                'attributes' => Arr::only($product->getAttributes(), $product->getFillable()),
+            ];
         }
         $identity = app(CatalogIdentityService::class);
         foreach (CatalogMedia::query()->lazyById(200) as $media) {
@@ -88,6 +92,9 @@ class BackupInventoryService
                 'disk' => $media->disk,
                 'path' => $media->getPathRelativeToRoot(),
                 'checksum' => $checksum,
+                'name' => $media->name,
+                'order' => $media->order_column,
+                'custom_properties' => $media->custom_properties,
                 'archive_path' => $this->archivePath(Storage::disk($media->disk)->path($media->getPathRelativeToRoot())),
             ];
         }
@@ -191,6 +198,9 @@ class BackupInventoryService
             if (! $product || $product->product_code !== $entry['product_code']) {
                 throw new RuntimeException('Geri yüklenen ürün kimliği veya kodu uyuşmuyor.');
             }
+            if (isset($entry['attributes']) && Arr::only($product->getAttributes(), $product->getFillable()) != $entry['attributes']) {
+                throw new RuntimeException('Geri yüklenen ürün alanları veya SEO verileri yedekle uyuşmuyor.');
+            }
         }
         foreach ($manifest['media'] as $entry) {
             $media = CatalogMedia::query()->where('uuid', $entry['uuid'])->first();
@@ -198,6 +208,11 @@ class BackupInventoryService
                 || $media->collection_name !== $entry['collection'] || $media->disk !== $entry['disk']
                 || $media->original_checksum !== $entry['checksum']) {
                 throw new RuntimeException('Geri yüklenen medya kimliği veya sahipliği uyuşmuyor.');
+            }
+            if (array_key_exists('custom_properties', $entry)
+                && ($media->custom_properties != $entry['custom_properties'] || $media->name !== $entry['name']
+                    || $media->order_column != $entry['order'])) {
+                throw new RuntimeException('Geri yüklenen medya alt metinleri, adı veya sırası uyuşmuyor.');
             }
             if ($entry['product_uuid']) {
                 $owner = Product::withTrashed()->where('uuid', $entry['product_uuid'])->firstOrFail();

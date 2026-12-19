@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CatalogMedia;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductTransfer;
@@ -166,6 +167,21 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
             'image_paths' => ['nullable', 'string', 'max:10000'],
             'media_uuids' => ['nullable', 'string', 'max:10000'],
             'image_checksums' => ['nullable', 'string', 'max:16000'],
+            'meta_title' => ['nullable', 'string', 'max:160'],
+            'meta_description' => ['nullable', 'string'],
+            'focus_keyword' => ['nullable', 'string', 'max:255'],
+            'og_title' => ['nullable', 'string', 'max:255'],
+            'og_description' => ['nullable', 'string'],
+            'og_image_alt' => ['nullable', 'string', 'max:255'],
+            'canonical_url' => ['nullable', 'url', 'max:2000'],
+            'is_indexable' => ['nullable', 'boolean'],
+            'is_followable' => ['nullable', 'boolean'],
+            'use_title_suffix' => ['nullable', 'boolean'],
+            'custom_social' => ['nullable', 'boolean'],
+            'media_metadata' => ['nullable', 'json', 'max:32767'],
+            'specifications' => ['nullable', 'json', 'max:32767'],
+            'related_uuids' => ['nullable', 'string', 'max:16000'],
+            'slug' => ['nullable', 'string', 'max:180', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
         ], ['boolean' => ':attribute 0 veya 1 olmalıdır.'], [
             'product_code' => 'ürün kodu',
             'name' => 'ürün adı',
@@ -197,7 +213,7 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
                 throw ValidationException::withMessages(['product_code' => 'Bu ürün kodu çöp kutusundaki bir ürüne ait.']);
             }
 
-            $fields = Arr::except($values, ['product_uuid', 'category_slugs', 'image_paths', 'media_uuids', 'image_checksums']);
+            $fields = Arr::except($values, ['product_uuid', 'category_slugs', 'image_paths', 'media_uuids', 'image_checksums', 'media_metadata', 'specifications', 'related_uuids']);
             foreach (['is_active', 'is_featured', 'sort_order'] as $key) {
                 if (($fields[$key] ?? null) === null) {
                     unset($fields[$key]);
@@ -206,7 +222,7 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
 
             $categoryIds = $this->categoryIds($values['category_slugs'] ?? null);
             $images = app(CatalogIdentityService::class)->imageSources($product, $values);
-            $originalMediaIds = $images === [] ? [] : $product->getMedia('gallery')->modelKeys();
+            $originalMediaIds = $product->getMedia('gallery')->modelKeys();
 
             $product->fill($fields)->save();
             if ($categoryIds !== null) {
@@ -223,6 +239,7 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
                         throw ValidationException::withMessages(['image_paths' => 'Görsel işlem sırasında değişti. Satır kaydedilmedi.']);
                     }
                 }
+                $this->restoreMetadata($product, $values);
             } catch (Throwable $exception) {
                 $product->media()->where('collection_name', 'gallery')->whereNotIn('id', $originalMediaIds)
                     ->get()->each->delete();
@@ -232,6 +249,52 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
         });
 
         $this->seenCodes[$code] = true;
+    }
+
+    /** @param array<string, string|null> $values */
+    private function restoreMetadata(Product $product, array $values): void
+    {
+        if (isset($values['media_metadata'])) {
+            $metadata = json_decode($values['media_metadata'], true, flags: JSON_THROW_ON_ERROR);
+            validator(['media' => $metadata], [
+                'media' => ['array'],
+                'media.*.uuid' => ['required', 'uuid', 'distinct'],
+                'media.*.checksum' => ['required', 'regex:/^[a-f0-9]{64}$/'],
+                'media.*.collection' => ['required', 'in:gallery,social_image,documents'],
+                'media.*.name' => ['required', 'string', 'max:255'],
+                'media.*.alt' => ['nullable', 'string', 'max:1000'],
+                'media.*.order' => ['nullable', 'integer', 'min:0'],
+            ])->validate();
+            foreach ($metadata as $entry) {
+                $media = CatalogMedia::query()->where('uuid', $entry['uuid'])->first();
+                if (! $media || $media->collection_name !== $entry['collection']
+                    || app(CatalogIdentityService::class)->reference($product, $media)['checksum'] !== $entry['checksum']) {
+                    throw ValidationException::withMessages(['media_metadata' => 'Medya bilgisi kayıtlı UUID, sahiplik veya dosya özetiyle eşleşmiyor.']);
+                }
+                $media->name = $entry['name'];
+                $media->order_column = $entry['order'] ?? null;
+                $media->setCustomProperty('alt', $entry['alt'] ?? null)->save();
+            }
+        }
+        if (isset($values['specifications'])) {
+            $specifications = json_decode($values['specifications'], true, flags: JSON_THROW_ON_ERROR);
+            validator(['specifications' => $specifications], [
+                'specifications' => ['array', 'max:100'],
+                'specifications.*.name' => ['required', 'string', 'max:100'],
+                'specifications.*.value' => ['required', 'string', 'max:500'],
+                'specifications.*.sort_order' => ['required', 'integer', 'min:0'],
+            ])->validate();
+            $product->specifications()->delete();
+            $product->specifications()->createMany(array_map(fn (array $entry): array => Arr::only($entry, ['name', 'value', 'sort_order']), $specifications));
+        }
+        if (isset($values['related_uuids'])) {
+            $uuids = $this->split($values['related_uuids']);
+            $ids = Product::query()->whereIn('uuid', $uuids)->whereKeyNot($product->id)->pluck('id', 'uuid');
+            if (count($uuids) !== $ids->count()) {
+                throw ValidationException::withMessages(['related_uuids' => 'İlişkili ürün UUID bulunamadı veya ürün kendisiyle eşleştirilmiş.']);
+            }
+            $product->relatedProducts()->sync($ids->values()->all());
+        }
     }
 
     /** @return list<int>|null */

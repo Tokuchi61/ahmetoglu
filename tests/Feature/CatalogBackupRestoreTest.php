@@ -4,8 +4,8 @@ use App\Models\CatalogMedia;
 use App\Models\Product;
 use App\Services\BackupInventoryService;
 use App\Services\DataBackupService;
+use Database\Seeders\ProductCatalogSeeder;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
@@ -26,8 +26,14 @@ test('a full SQL and file backup can restore an empty catalog with the same UUID
     Storage::fake('category_images');
     Storage::fake('product_documents');
     config(['backup.backup.temporary_directory' => $disk->path('.backup-temp')]);
-    $product = Product::factory()->create(['product_code' => 'RESTORE']);
-    $media = $product->addMedia(UploadedFile::fake()->image('restore.png'))->toMediaCollection('gallery');
+    config(['media-library.image_generators' => []]);
+    $this->seed(ProductCatalogSeeder::class);
+    $product = Product::query()->firstOrFail();
+    $media = $product->getFirstMedia('gallery');
+    $originalProducts = Product::query()->orderBy('id')->get()->map->getAttributes()->all();
+    $originalMedia = CatalogMedia::query()->orderBy('id')->get()->map->getAttributes()->all();
+    $originalAttributes = DB::table('product_attributes')->orderBy('id')->get()->toJson();
+    $originalRelations = DB::table('related_products')->orderBy('product_id')->orderBy('related_product_id')->get()->toJson();
     $originalPath = $media->getPathRelativeToRoot();
     expect(DB::transactionLevel())->toBe(0);
     expect(DB::table('information_schema.TABLES')->where('TABLE_SCHEMA', DB::getDatabaseName())
@@ -78,8 +84,10 @@ test('a full SQL and file backup can restore an empty catalog with the same UUID
     expect($zip->open($archivePath))->toBeTrue();
     try {
         $sql = $zip->getFromName($sqlEntry);
-        $product->delete();
-        $product->forceDelete();
+        Product::query()->each(function (Product $item): void {
+            $item->delete();
+            $item->forceDelete();
+        });
         $this->assertDatabaseCount('products', 0);
         Storage::disk('product_images')->assertMissing($originalPath);
 
@@ -96,8 +104,10 @@ test('a full SQL and file backup can restore an empty catalog with the same UUID
         }
         DB::purge('mysql');
         foreach ($manifest['files'] as $entry => $checksum) {
-            if (str_starts_with($entry, 'public/images/product/')) {
-                Storage::disk('product_images')->put(substr($entry, strlen('public/images/product/')), $zip->getFromName($entry));
+            foreach (['public/images/product/' => 'product_images', 'public/images/category/' => 'category_images', 'public/documents/product/' => 'product_documents'] as $prefix => $targetDisk) {
+                if (str_starts_with($entry, $prefix)) {
+                    Storage::disk($targetDisk)->put(substr($entry, strlen($prefix)), $zip->getFromName($entry));
+                }
             }
         }
     } finally {
@@ -109,4 +119,14 @@ test('a full SQL and file backup can restore an empty catalog with the same UUID
     expect($restoredMedia->product_uuid)->toBe($restoredProduct->uuid)
         ->and($restoredMedia->getPathRelativeToRoot())->toBe($originalPath);
     $this->artisan('catalog:verify-backup', ['archive' => $archivePath, '--restored' => true])->assertExitCode(0);
+    expect(Product::query()->orderBy('id')->get()->map->getAttributes()->all())->toBe($originalProducts)
+        ->and(CatalogMedia::query()->orderBy('id')->get()->map->getAttributes()->all())->toBe($originalMedia)
+        ->and(DB::table('product_attributes')->orderBy('id')->get()->toJson())->toBe($originalAttributes)
+        ->and(DB::table('related_products')->orderBy('product_id')->orderBy('related_product_id')->get()->toJson())->toBe($originalRelations);
+    $originalTitle = $restoredProduct->meta_title;
+    $restoredProduct->update(['meta_title' => 'Changed SEO']);
+    expect(fn () => $inventory->verifyRestoredCatalog($manifest))->toThrow(RuntimeException::class, 'SEO');
+    $restoredProduct->update(['meta_title' => $originalTitle]);
+    $restoredMedia->setCustomProperty('alt', 'Changed alt')->save();
+    expect(fn () => $inventory->verifyRestoredCatalog($manifest))->toThrow(RuntimeException::class, 'alt metinleri');
 });

@@ -23,6 +23,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- XLSX/CSV aktarımında eksik kalan SEO alanları, kalıcı adres, medya alt metinleri ve sıraları, teknik özellikler ve ilişkili ürün UUID değerleri korundu. Hatalı medya bilgisi olan satırların mevcut görselleri silmesi engellendi. Yedek geri yükleme denetimine ürün alanları ve medya alt metinleri eklendi; 200 ürünle kuyruklu XLSX/CSV dönüşü ve SQL/dosya geri yükleme testleri eklendi.
+
 - Alt bilgi logosu büyütüldü ve şeffaf logo doğrudan alt bilgi zemini üzerinde gösterildi.
 
 - Ürün detayında kısa açıklamanın ayrı gösterimi kaldırıldı. Detaylı açıklama gösterilmeye devam eder.

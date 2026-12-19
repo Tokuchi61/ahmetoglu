@@ -14,10 +14,16 @@ use PhpOffice\PhpSpreadsheet\Cell\StringValueBinder;
 
 class ProductSpreadsheetExport extends StringValueBinder implements FromGenerator, WithCustomCsvSettings, WithCustomValueBinder, WithHeadings, WithStrictNullComparison
 {
+    public const SEO_FIELDS = [
+        'meta_title', 'meta_description', 'focus_keyword', 'og_title', 'og_description',
+        'og_image_alt', 'canonical_url', 'is_indexable', 'is_followable', 'use_title_suffix', 'custom_social',
+    ];
+
     public const HEADINGS = [
         'product_code', 'name', 'short_description', 'description', 'is_active',
         'is_featured', 'sort_order', 'category_slugs', 'image_paths', 'product_id',
         'product_uuid', 'media_uuids', 'image_checksums',
+        ...self::SEO_FIELDS, 'media_metadata', 'specifications', 'related_uuids', 'slug',
     ];
 
     /** @param list<int> $ids */
@@ -39,7 +45,8 @@ class ProductSpreadsheetExport extends StringValueBinder implements FromGenerato
         $lastProductId = null;
         $products = Product::query()->whereIntegerInRaw('id', $this->ids)->with([
             'categories',
-            'media' => fn ($query) => $query->where('collection_name', 'gallery')->orderBy('order_column')->orderBy('id'),
+            'media' => fn ($query) => $query->orderBy('order_column')->orderBy('id'),
+            'specifications', 'relatedProducts',
         ])->lazyById(200);
 
         foreach ($products as $product) {
@@ -59,6 +66,19 @@ class ProductSpreadsheetExport extends StringValueBinder implements FromGenerato
                 $product->uuid,
                 $references->pluck('uuid')->implode("\n"),
                 $references->pluck('checksum')->implode("\n"),
+                ...array_map(fn (string $field): mixed => $product->getRawOriginal($field), self::SEO_FIELDS),
+                json_encode($product->media->map(function ($media) use ($product): array {
+                    $reference = app(CatalogIdentityService::class)->reference($product, $media);
+
+                    return [
+                        'uuid' => $reference['uuid'], 'checksum' => $reference['checksum'],
+                        'collection' => $media->collection_name, 'name' => $media->name,
+                        'alt' => $media->getCustomProperty('alt'), 'order' => $media->order_column,
+                    ];
+                })->values()->all(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+                json_encode($product->specifications->map->only(['name', 'value', 'sort_order'])->all(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+                $product->relatedProducts->pluck('uuid')->implode("\n"),
+                $product->slug,
             ];
             yield $this->transfer->format === 'csv'
                 ? array_map(fn ($value) => is_string($value) && self::needsCsvEscape($value) ? "'".$value : $value, $values)
