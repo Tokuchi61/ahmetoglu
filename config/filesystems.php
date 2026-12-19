@@ -34,6 +34,13 @@ return [
     */
 
     'disks' => [
+        'product_documents' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public/documents/product'),
+            'url' => $catalogBaseUrl.'/storage/documents/product',
+            'visibility' => 'public',
+            'throw' => true,
+        ],
         'product_images' => [
             'driver' => 'local',
             'root' => storage_path('app/public/images/product'),

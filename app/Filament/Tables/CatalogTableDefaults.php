@@ -20,9 +20,10 @@ final class CatalogTableDefaults
 {
     /**
      * @param  list<Column>  $extraColumns
+     * @param  list<Action>  $extraActions
      * @param  list<BaseFilter>  $extraFilters
      */
-    public static function configure(Table $table, array $extraColumns, array $extraFilters): Table
+    public static function configure(Table $table, array $extraColumns, array $extraFilters, array $extraActions = []): Table
     {
         $columns = [
             TextColumn::make('id')->label('Kayıt no')->sortable()->toggleable(isToggledHiddenByDefault: true),
@@ -42,6 +43,6 @@ final class CatalogTableDefaults
             ->columnManagerTriggerAction(fn (Action $action): Action => $action->button()->label('Sütunlar'))
             ->filtersTriggerAction(fn (Action $action): Action => $action->button()->label('Filtreler'))
             ->filtersResetAction(fn (Action $action): Action => $action->label('Filtreleri sıfırla'))
-            ->filters($filters)->recordActions([ViewAction::make(), EditAction::make(), DeleteAction::make(), RestoreAction::make()->label('Geri yükle'), ForceDeleteAction::make()->label('Kalıcı sil')]);
+            ->filters($filters)->recordActions([ViewAction::make(), EditAction::make(), ...$extraActions, DeleteAction::make(), RestoreAction::make()->label('Geri yükle'), ForceDeleteAction::make()->label('Kalıcı sil')]);
     }
 }

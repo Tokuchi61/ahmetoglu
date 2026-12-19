@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Category;
 use App\Models\Slide;
+use App\Settings\ProductSettings;
 
 final class HomeService
 {
@@ -36,6 +37,8 @@ final class HomeService
             ['name' => 'LED Aydınlatma', 'category' => 'Aydınlatma', 'detail' => 'İç mekânlar için verimli aydınlatma', 'type' => 'lighting'],
             ['name' => 'Topraklı Priz', 'category' => 'Anahtar ve priz', 'detail' => 'Günlük kullanıma uygun bağlantı çözümleri', 'type' => 'socket'],
         ];
+
+        $products = array_slice($products, 0, app(ProductSettings::class)->featured_limit);
 
         return compact('slides', 'categories', 'products');
     }

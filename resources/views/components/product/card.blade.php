@@ -13,7 +13,7 @@
         @endif
     </div>
     <div class="flex flex-1 flex-col p-5">
-        @if(filled($product->product_code))
+        @if(app(\App\Settings\ProductSettings::class)->show_code && filled($product->product_code))
             <span class="mb-2 text-xs font-semibold tracking-wide text-slate-500">{{ $product->product_code }}</span>
         @endif
         <span class="text-lg leading-6 font-semibold tracking-tight group-hover:text-electric">{{ $product->name }}</span>

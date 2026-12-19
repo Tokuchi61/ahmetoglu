@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Category;
 use App\Queries\ProductListingQuery;
+use App\Settings\ProductSettings;
 
 final class ProductListingService
 {
@@ -19,12 +20,13 @@ final class ProductListingService
      */
     public function build(CategoryTreeService $categories, array $input, ?Category $category = null): array
     {
+        $settings = app(ProductSettings::class);
         $sorts = self::SORTS;
         $sizes = self::SIZES;
         $sort = $input['sort'];
         $size = $input['per_page'];
         $search = $input['q'];
-        $filters = array_filter(['q' => $search, 'sort' => $sort === 'catalog' ? null : $sort, 'per_page' => $size === 12 ? null : $size], fn (int|string|null $value): bool => filled($value));
+        $filters = array_filter(['q' => $search, 'sort' => $sort === $settings->default_sort ? null : $sort, 'per_page' => $size === $settings->per_page ? null : $size], fn (int|string|null $value): bool => filled($value));
 
         $products = $this->listing->build($categories, $category?->id, $search, $sort)
             ->paginate($size, page: $input['page'] ?? 1, total: $this->listing->total($categories, $category?->id, $search))

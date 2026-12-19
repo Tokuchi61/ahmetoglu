@@ -24,6 +24,9 @@ trait HasCatalogMedia
         if ($this instanceof Page) {
             return;
         }
+        if ($this instanceof Product) {
+            $this->addMediaCollection('documents')->useDisk('product_documents')->acceptsFile(fn (File $file): bool => $file->mimeType === 'application/pdf' && strtolower(pathinfo($file->name, PATHINFO_EXTENSION)) === 'pdf' && $file->size <= 5 * 1024 * 1024);
+        }
         $collection = $this->addMediaCollection($this instanceof Product ? 'gallery' : 'cover')
             ->useDisk($disk)->storeConversionsOnDisk($disk)->acceptsFile($accepts);
         if (! ($this instanceof Product)) {
@@ -33,7 +36,7 @@ trait HasCatalogMedia
 
     public function registerMediaConversions(?Media $media = null): void
     {
-        if ($this instanceof Page || $media?->collection_name === 'social_image') {
+        if ($this instanceof Page || in_array($media?->collection_name, ['social_image', 'documents'], true)) {
             return;
         }
         $product = $this instanceof Product;

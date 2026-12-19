@@ -52,7 +52,7 @@ class PermissionResource extends Resource
 
         if (str_starts_with($name, 'settings.')) {
             [, $group, $action] = array_pad(explode('.', $name, 3), 3, '');
-            $groups = ['general' => 'Genel Ayarlar', 'branding' => 'Kurumsal Kimlik', 'contact' => 'İletişim Ayarları', 'social_media' => 'Sosyal Medya', 'seo' => 'SEO Ayarları'];
+            $groups = ['general' => 'Genel Ayarlar', 'branding' => 'Kurumsal Kimlik', 'contact' => 'İletişim Ayarları', 'social_media' => 'Sosyal Medya', 'product' => 'Ürün Ayarları', 'seo' => 'SEO Ayarları'];
             $actions = ['view' => 'Görüntüleme', 'update' => 'Güncelleme'];
 
             return isset($groups[$group], $actions[$action]) ? "{$groups[$group]}: {$actions[$action]}" : $name;
@@ -60,7 +60,7 @@ class PermissionResource extends Resource
 
         [$resource, $action] = array_pad(explode('.', $name, 2), 2, '');
         $resources = ['users' => 'Kullanıcılar', 'roles' => 'Roller', 'permissions' => 'İzinler', 'products' => 'Ürünler', 'categories' => 'Kategoriler', 'pages' => 'Sayfalar', 'slides' => 'Ana sayfa slaytları'];
-        $actions = ['viewAny' => 'Listeleme', 'view' => 'Görüntüleme', 'create' => 'Oluşturma', 'update' => 'Güncelleme', 'delete' => 'Silme', 'restore' => 'Geri yükleme', 'forceDelete' => 'Kalıcı silme'];
+        $actions = ['bulkUpdate' => 'Toplu güncelleme', 'viewAny' => 'Listeleme', 'view' => 'Görüntüleme', 'create' => 'Oluşturma', 'update' => 'Güncelleme', 'delete' => 'Silme', 'restore' => 'Geri yükleme', 'forceDelete' => 'Kalıcı silme'];
 
         return isset($resources[$resource], $actions[$action]) ? "{$resources[$resource]}: {$actions[$action]}" : $name;
     }

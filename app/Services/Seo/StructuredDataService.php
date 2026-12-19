@@ -6,6 +6,7 @@ use App\Data\SeoData;
 use App\Settings\BrandingSettings;
 use App\Settings\ContactSettings;
 use App\Settings\GeneralSettings;
+use App\Settings\ProductSettings;
 
 final class StructuredDataService
 {
@@ -64,7 +65,7 @@ final class StructuredDataService
             $cover = $product->coverUrl();
             $page['mainEntity'] = array_filter([
                 '@type' => 'Product', '@id' => $url.'#product', 'url' => $url, 'name' => $product->name,
-                'sku' => $product->product_code, 'description' => $seo->description,
+                'sku' => app(ProductSettings::class)->show_code ? $product->product_code : null, 'description' => $seo->description,
                 'image' => $cover ? url($cover) : ($seo->imageSource === 'Sistem görseli' ? null : $seo->image),
                 'additionalProperty' => $product->specifications->map(fn ($row): array => ['@type' => 'PropertyValue', 'name' => $row->name, 'value' => $row->value])->all(),
             ], fn (mixed $value): bool => filled($value));

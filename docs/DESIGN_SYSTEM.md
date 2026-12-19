@@ -102,3 +102,7 @@ Ortak iskelet `components/layouts/app.blade.php` içindedir. Üst ve alt menüle
 Ürün kartları kapak küçük görselini, ana sayfadaki kategori kartları kategori küçük görselini kullanır. Ürün detayındaki ana görselde `srcset` ve `sizes` birlikte güncellenir. Ürün ve kategori listelerinde yalnızca ilk kartın görseli yüksek öncelikli yüklenir. Sonraki kartlar ve galeri küçük görselleri gecikmeli yüklenir. Galeri penceresinde detay dönüşümü, yakınlaştırmada asıl görsel kullanılır. Dönüşüm bulunmadığında özgün görsel kullanılabilir.
 
 İlk slayt yüksek indirme önceliğine sahiptir. Sonraki slaytlar gecikmeli yüklenir. Yeni slaytlarda 640 piksele kadar mobil WebP, daha geniş ekranlarda masaüstü WebP seçilir. Siteye ait varsayılan pano görseli yalnızca gerektiğinde yüklenir.
+
+## Ürün araçları
+
+Detay sayfasında teklif ve teknik özellik bağlantılarının altında metin düğmeleri bulunur. WhatsApp sorusu yalnızca geçerli numara varsa gösterilir. Paylaşım bağlantıları açılır bölümde gruplanır. Kopyalama sonucu ekran okuyuculara bildirilir. Pano erişimi yoksa kullanıcıya seçilebilir metin sunulur. Baskıda gezinme ve etkileşim araçları gizlenir. PDF listesinde belge adı, biçim ve boyut birlikte verilir. Galeri görselinin alternatif metni boşsa ürün adı kullanılır.

@@ -6,11 +6,13 @@ use App\Http\Requests\StoreContactRequest;
 use App\Models\Category;
 use App\Models\Page;
 use App\Rules\GoogleMapsEmbed;
+use App\Services\CategoryTreeService;
 use App\Services\Seo\SeoService;
 use App\Services\Seo\StructuredDataService;
 use App\Settings\BrandingSettings;
 use App\Settings\ContactSettings;
 use App\Settings\GeneralSettings;
+use App\Settings\ProductSettings;
 use App\Settings\SeoSettings;
 use App\Settings\SocialMediaSettings;
 use Illuminate\Database\Eloquent\Builder;
@@ -45,8 +47,9 @@ class PublicSiteComposer
         $schema = $seo->schema_enabled ? app(StructuredDataService::class)->graph($view->name(), $view->getData(), $metadata) : null;
         request()->attributes->set('seo.robots', $metadata->robots);
 
-        $catalogGroups = $view->getData()['catalogGroups'] ?? Category::whereNull('parent_id')
-            ->where('is_active', true)->orderBy('sort_order')->orderBy('name')->orderBy('id')->limit(4)->get(['name', 'slug']);
+        $productSettings = app(ProductSettings::class);
+        $catalogGroups = $view->getData()['catalogGroups'] ?? (! $productSettings->show_empty_categories ? (new CategoryTreeService)->footerGroups() : Category::whereNull('parent_id')
+            ->where('is_active', true)->orderBy('sort_order')->orderBy('name')->orderBy('id')->limit(4)->get(['name', 'slug']));
         $publishedPages = Page::query()->where('is_active', true)
             ->where(fn (Builder $query): Builder => $query->where('show_in_menu', true)->orWhere('show_in_footer', true))
             ->orderBy('title')->get(['title', 'slug', 'show_in_menu', 'show_in_footer']);
@@ -54,7 +57,7 @@ class PublicSiteComposer
         $footerPages = $publishedPages->where('show_in_footer', true);
         $formToken = $view->name() === 'contact.index' ? StoreContactRequest::issueToken() : null;
         $view->with('formToken', $formToken);
-        $defaults = compact('catalogGroups', 'general', 'branding', 'contact', 'seo', 'socialLinks', 'phone', 'alternativePhone', 'whatsappUrl', 'email', 'mapEmbed', 'metadata', 'schema', 'navigationPages', 'footerPages');
+        $defaults = compact('productSettings', 'catalogGroups', 'general', 'branding', 'contact', 'seo', 'socialLinks', 'phone', 'alternativePhone', 'whatsappUrl', 'email', 'mapEmbed', 'metadata', 'schema', 'navigationPages', 'footerPages');
         $view->with([...$defaults, ...$view->getData()]);
     }
 

@@ -85,7 +85,7 @@ class RoleResource extends Resource
             'products' => 'Ürünler', 'categories' => 'Kategoriler', 'pages' => 'Sayfa yönetimi', 'slides' => 'Ana sayfa slaytları',
             'settings_general' => 'Genel Ayarlar', 'settings_branding' => 'Kurumsal Kimlik',
             'settings_contact' => 'İletişim Ayarları', 'settings_social_media' => 'Sosyal Medya',
-            'settings_seo' => 'SEO Ayarları',
+            'settings_product' => 'Ürün Ayarları', 'settings_seo' => 'SEO Ayarları',
         ];
 
         return Permission::query()->where('guard_name', 'web')->orderBy('name')->get()

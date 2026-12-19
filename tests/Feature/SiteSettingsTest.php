@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Settings\BrandingSettings;
 use App\Settings\ContactSettings;
 use App\Settings\GeneralSettings;
+use App\Settings\ProductSettings;
 use App\Settings\SeoSettings;
 use App\Settings\SocialMediaSettings;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -55,6 +56,7 @@ dataset('settings groups', [
     'branding' => [ManageSiteSettings::class, BrandingSettings::class, 'branding', 'Kurumsal Kimlik'],
     'contact' => [ManageSiteSettings::class, ContactSettings::class, 'contact', 'İletişim Ayarları'],
     'social media' => [ManageSiteSettings::class, SocialMediaSettings::class, 'social_media', 'Sosyal Medya'],
+    'product' => [ManageSiteSettings::class, ProductSettings::class, 'product', 'Ürün Ayarları'],
     'seo' => [ManageSiteSettings::class, SeoSettings::class, 'seo', 'SEO Ayarları'],
 ]);
 
@@ -74,7 +76,7 @@ test('settings migrations supply secure defaults and a complete closed week', fu
         expect($day)->toBe(['closing_time' => null, 'is_closed' => true, 'opening_time' => null]);
     }
     expect((new SeoSettings)->templates)->toBe([])->and((new SeoSettings)->profiles)->toBe([]);
-    $this->assertDatabaseCount('settings', 38);
+    $this->assertDatabaseCount('settings', 49);
 });
 
 test('guests cannot open settings pages', function (string $page, string $settings, string $group, string $title) {
@@ -105,7 +107,7 @@ test('update permission does not implicitly grant view permission', function (st
 test('settings permissions stay isolated from other groups', function (string $page, string $settings, string $group) {
     $user = settingsUser(['panel.access', "settings.{$group}.view", "settings.{$group}.update"]);
 
-    foreach (array_diff(['general', 'branding', 'contact', 'social_media', 'seo'], [$group]) as $otherGroup) {
+    foreach (array_diff(['general', 'branding', 'contact', 'social_media', 'product', 'seo'], [$group]) as $otherGroup) {
         expect(Gate::forUser($user)->allows("settings.{$otherGroup}.view"))->toBeFalse();
         expect(Gate::forUser($user)->allows("settings.{$otherGroup}.update"))->toBeFalse();
     }
@@ -128,12 +130,12 @@ test('super admins can save each settings page', function (string $page, string 
     $this->get($page::getUrl(['group' => $group]))->assertOk()->assertSee($title);
 })->with('settings groups');
 
-test('seeding registers ten settings permissions without granting them to default non privileged roles', function () {
+test('seeding registers twelve settings permissions without granting them to default non privileged roles', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
     $this->seed(RolesAndPermissionsSeeder::class);
 
-    $this->assertDatabaseCount('permissions', 60);
-    expect(Permission::where('name', 'like', 'settings.%')->count())->toBe(10);
+    $this->assertDatabaseCount('permissions', 63);
+    expect(Permission::where('name', 'like', 'settings.%')->count())->toBe(12);
     expect(Role::findByName('Admin')->permissions()->where('name', 'like', 'settings.%')->exists())->toBeFalse();
     expect(Role::findByName('Viewer')->permissions()->where('name', 'like', 'settings.%')->exists())->toBeFalse();
 });
@@ -403,14 +405,14 @@ test('only permitted tabs and settings data are available to the user', function
         ->assertDontSee('Sosyal Medya')->assertDontSee('SEO Ayarları');
     $component = Livewire::test(ManageSiteSettings::class)->assertSet('activeGroup', 'contact');
 
-    expect($component->get('data'))->toHaveKeys(['contact'])->not->toHaveKeys(['general', 'branding', 'social_media', 'seo']);
+    expect($component->get('data'))->toHaveKeys(['contact'])->not->toHaveKeys(['general', 'branding', 'social_media', 'product', 'seo']);
 });
 
 test('direct URLs cannot select unauthorized or unknown groups', function (string $group) {
     $this->actingAs(settingsUser(['panel.access', 'settings.general.view']));
 
     $this->get(ManageSiteSettings::getUrl(['group' => $group]))->assertForbidden();
-})->with(['branding', 'contact', 'social_media', 'seo', 'unknown']);
+})->with(['branding', 'contact', 'social_media', 'product', 'seo', 'unknown']);
 
 test('tampering with the active group cannot expose or update an unauthorized group', function () {
     $this->actingAs(settingsUser(['panel.access', 'settings.general.view', 'settings.general.update']));
@@ -476,7 +478,7 @@ test('saving a group cannot overwrite injected drafts from other groups', functi
     expect((new SeoSettings)->indexing_enabled)->toBeFalse();
     expect((new ContactSettings)->email)->toBeNull();
     expect((new SeoSettings)->templates)->toBe([])->and((new SeoSettings)->profiles)->toBe([]);
-    $this->assertDatabaseCount('settings', 38);
+    $this->assertDatabaseCount('settings', 49);
 });
 
 test('revoked inactive groups disappear along with their loaded draft data', function () {

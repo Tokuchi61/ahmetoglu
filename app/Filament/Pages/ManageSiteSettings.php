@@ -5,12 +5,14 @@ namespace App\Filament\Pages;
 use App\Filament\Schemas\Settings\BrandingSettingsSchema;
 use App\Filament\Schemas\Settings\ContactSettingsSchema;
 use App\Filament\Schemas\Settings\GeneralSettingsSchema;
+use App\Filament\Schemas\Settings\ProductSettingsSchema;
 use App\Filament\Schemas\Settings\SeoSettingsSchema;
 use App\Filament\Schemas\Settings\SocialMediaSettingsSchema;
 use App\Services\Seo\TechnicalAuditService;
 use App\Settings\BrandingSettings;
 use App\Settings\ContactSettings;
 use App\Settings\GeneralSettings;
+use App\Settings\ProductSettings;
 use App\Settings\SeoSettings;
 use App\Settings\SocialMediaSettings;
 use BackedEnum;
@@ -61,6 +63,7 @@ class ManageSiteSettings extends SettingsPage
             'branding' => ['label' => 'Kurumsal Kimlik', 'settings' => BrandingSettings::class, 'schema' => BrandingSettingsSchema::class, 'icon' => Heroicon::OutlinedPhoto, 'action' => 'Kurumsal kimliği kaydet'],
             'contact' => ['label' => 'İletişim Ayarları', 'settings' => ContactSettings::class, 'schema' => ContactSettingsSchema::class, 'icon' => Heroicon::OutlinedPhone, 'action' => 'İletişim ayarlarını kaydet'],
             'social_media' => ['label' => 'Sosyal Medya', 'settings' => SocialMediaSettings::class, 'schema' => SocialMediaSettingsSchema::class, 'icon' => Heroicon::OutlinedShare, 'action' => 'Sosyal medya ayarlarını kaydet'],
+            'product' => ['label' => 'Ürün Ayarları', 'settings' => ProductSettings::class, 'schema' => ProductSettingsSchema::class, 'icon' => Heroicon::OutlinedCube, 'action' => 'Ürün ayarlarını kaydet'],
             'seo' => ['label' => 'SEO Ayarları', 'settings' => SeoSettings::class, 'schema' => SeoSettingsSchema::class, 'icon' => Heroicon::OutlinedMagnifyingGlass, 'action' => 'SEO ayarlarını kaydet'],
         ];
     }

@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Models\Category;
+use App\Settings\ProductSettings;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use stdClass;
 
 final class CategoryTreeService
@@ -40,6 +42,21 @@ final class CategoryTreeService
                 $this->visible[$item->id] = $item;
                 $this->children[$parent][] = $item;
                 $queue[] = $item->id;
+            }
+        }
+
+        if (! app(ProductSettings::class)->show_empty_categories) {
+            $filled = [];
+            $ids = DB::table('category_product')->join('products', 'products.id', '=', 'category_product.product_id')->whereNull('products.deleted_at')->where('products.is_active', true)->distinct()->pluck('category_id');
+            foreach ($ids as $id) {
+                while (isset($this->visible[$id]) && ! isset($filled[$id])) {
+                    $filled[$id] = true;
+                    $id = $this->visible[$id]->parent_id;
+                }
+            }
+            $this->visible = array_intersect_key($this->visible, $filled);
+            foreach ($this->children as $parent => $items) {
+                $this->children[$parent] = array_values(array_filter($items, fn (stdClass $item): bool => isset($filled[$item->id])));
             }
         }
     }

@@ -1,5 +1,6 @@
 <form method="get" role="search" aria-label="Ürün arama ve sıralama" action="{{ $category ? route('category.show', $category->slug) : route('product.index') }}"
     class="grid grid-cols-2 items-end gap-3 border-t border-slate-200 bg-slate-50/60 p-4 sm:px-6 sm:py-5 lg:grid-cols-[minmax(12rem,1fr)_12rem_9rem_auto_auto]">
+    @if($productSettings->search_enabled)
     <label class="col-span-2 text-sm font-semibold lg:col-span-1">
         Ürün ara
         <span class="relative mt-2 block">
@@ -7,6 +8,7 @@
             <input type="search" name="q" value="{{ $search }}" maxlength="100" placeholder="Ürün adı veya kodu" class="catalog-input pl-10">
         </span>
     </label>
+    @endif
     <label class="col-span-2 text-sm font-semibold min-[420px]:col-span-1">Sıralama
         <select name="sort" class="catalog-input mt-2">
             @foreach($sorts as $key => $label)<option value="{{ $key }}" @selected($key === $sort)>{{ $label }}</option>@endforeach

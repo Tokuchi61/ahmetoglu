@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Category;
+use App\Settings\ProductSettings;
 use Illuminate\Database\Eloquent\Collection;
 
 final class CategoryService
@@ -12,7 +13,7 @@ final class CategoryService
     /** @return Collection<int,Category> */
     public function getRootCategories(): Collection
     {
-        return Category::where('is_active', true)->whereNull('parent_id')->with('media')->orderBy('sort_order')->orderBy('name')->orderBy('id')->limit(6)->get();
+        return Category::where('is_active', true)->whereNull('parent_id')->when(! app(ProductSettings::class)->show_empty_categories, fn ($query) => $query->whereIntegerInRaw('id', (new CategoryTreeService)->ids()))->with('media')->orderBy('sort_order')->orderBy('name')->orderBy('id')->limit(6)->get();
     }
 
     /**

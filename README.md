@@ -4,6 +4,16 @@ AhmetogluApp, kullanıcıları, rolleri ve izinleri Türkçe bir yönetim paneli
 
 Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır. Tamamlanan değişiklikler ve sürüm tarihleri [değişiklik günlüğünde](CHANGELOG.md) bulunur. Yükseltmeden önce son sürümün **Yükseltme notu** bölümünü inceleyin. Yerel sürüm etiketi ve GitHub sürüm yayını ayrı işlemlerdir.
 
+## 0.8.0 ürün yönetimi
+
+**Yükseltme notu** — Veritabanı ve medya yedeğini aldıktan sonra `php artisan migrate --force`, `php artisan db:seed --class=ProductToolPermissionsSeeder --force`, `php artisan settings:clear-cache` ve `npm run build` işlemlerini tamamlayın. Keşif önbelleğini kullanan kurulumlarda `php artisan settings:discover` çalıştırın. Genel depolama bağlantısı etkin olmalıdır. Eski boş ayar taslağını çalıştırmış kurulumlarda da yeni geçiş 11 değeri ekler.
+
+Site Ayarları içindeki Ürün Ayarları sekmesi varsayılan sıralamayı, sayfa boyutunu, ana sayfa ve ilgili ürün sayılarını belirler. Arama, boş kategori, ürün kodu, teknik özellik, teklif düğmesi, ilgili ürünler ve paylaşım görünürlüğü ayrı ayrı yönetilir. Boş kategori gizlendiğinde alt dallarında da yayımlanmış ürün bulunmayan kategori 404 döner ve site haritasından çıkar.
+
+- `settings.product.view` ve `settings.product.update` ayar erişimini, `products.bulkUpdate` toplu işlemleri yönetir. Mevcut rollere otomatik izin eklenmez. Toplu değişiklikler güncelleme, SEO kontrolü görüntüleme izni de gerektirir. Tek seferde en fazla 100 ürün seçilebilir.
+- Kopyalama için görüntüleme ve oluşturma izinleri gerekir. Kopya pasiftir. Ürün kodu ve özel canonical adres boş bırakılır, yeni bağlantı üretilir. İlişkiler aynı kayıtlara bağlanır. Özellik satırları ve dosyalar bağımsız kopyalanır.
+- Özellik adlarında önceki ürünlerden en fazla 100 öneri gösterilir. Görsel açıklaması ilgili medya kaydında saklanır. Her ürüne en fazla 10 adet, dosya başına 5 MB PDF eklenebilir. `storage/app/public/documents/product` dizinindeki belgeler genel erişime açıktır. Ürünü pasife almak doğrudan dosya bağlantısını geçersiz kılmaz. Gizli belgeler yüklenmemelidir.
+
 ## Teknik denetim ve performans
 
 [Katalog kapasite raporu](docs/performance/CATALOG_CAPACITY.md) Chrome ve eş zamanlı HTTP ölçümlerini içerir. MySQL için yeni katalog indeksi gerektiğinden uygulamayı trafiğe açmadan önce migration işlemini tamamlayın. Geri dönüşte eski kodu etkinleştirdikten sonra indeksi geri alın.

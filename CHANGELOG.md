@@ -4,10 +4,22 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+## [0.8.0] - 2026-12-19
+
 ### Eklenenler
 
+- Ürün Ayarları sekmesinden katalog sıralaması, sayfa boyutu, ürün sayıları, arama ve görünürlük yönetilebilir.
+- Panelde pasif ürün kopyası oluşturma, toplu durum ve kategori değişikliği, öne çıkarma, sıralama ve SEO kontrolü eklendi.
+- Özellik adı önerileri, görsel bazlı alternatif metinler ve sıralanabilir PDF teknik belgeleri eklendi.
+- Ürün sayfasına WhatsApp ile soru sorma, sosyal paylaşım, kod ve bağlantı kopyalama ile yazdırma araçları eklendi.
+- Yükseltme adımları, tasarım kuralları, yönetim testleri ve kapasite karşılaştırması güncellendi.
 - Katalog sıralaması için geri alınabilir bileşik indeks, 50.000 ürünlü ölçek kontrolü, yerel Chrome ölçümü ve 50–100 istemcili kapasite profili eklendi.
 - Katalog için salt okunur medya raporu, ayrı ölçüm verisi üreticisi, yerel yük testi ve sorgu sayısı kontrolleri eklendi.
+
+### Değiştirilenler
+
+- İlgili ürünlerde varsayılan sınır dört oldu. Boş kategorileri gizleme seçildiğinde görünür alt dallar korunur, boş adresler site haritasından çıkar.
+- Ürün kodu ve özelliklerin görünürlüğü yapılandırılmış verilere de uygulanır.
 
 ### İyileştirilenler
 
@@ -16,6 +28,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 - İlgili ürün seçimi arama sırasında sınırlı sayıda sonuç getirir. Katalog ölçümlerine p99, ortalama ve isteğe bağlı EXPLAIN eklendi.
 
 ### Güvenlik
+
+- Ürün ayarları ve toplu işlemler için üç ayrı izin eklendi. Toplu düzenlemede kayıt yetkisi ve son kategori kontrol edilir. PDF dosyaları tür, uzantı ve boyut açısından doğrulanır.
 
 - Geçersiz ve taşmaya neden olabilecek sayfa değerleri ilk sayfaya döner. Ziyaretçi ve bakım yanıtlarına çerçeve, içerik türü ve yönlendiren adres politikaları eklendi.
 

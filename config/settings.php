@@ -3,6 +3,7 @@
 use App\Settings\BrandingSettings;
 use App\Settings\ContactSettings;
 use App\Settings\GeneralSettings;
+use App\Settings\ProductSettings;
 use App\Settings\SeoSettings;
 use App\Settings\SocialMediaSettings;
 use Spatie\LaravelData\Data;
@@ -20,6 +21,7 @@ return [
      */
     'settings' => [
         GeneralSettings::class,
+        ProductSettings::class,
         BrandingSettings::class,
         ContactSettings::class,
         SocialMediaSettings::class,

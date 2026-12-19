@@ -7,7 +7,7 @@
             @endif
             <div class="min-w-0 wrap-anywhere">
                 <a class="font-semibold hover:text-electric" href="{{ route('product.show', $quoteProduct->slug) }}">{{ $quoteProduct->name }}</a>
-                @if(filled($quoteProduct->product_code))<p class="mt-1 text-sm text-slate-600">{{ $quoteProduct->product_code }}</p>@endif
+                @if($productSettings->show_code && filled($quoteProduct->product_code))<p class="mt-1 text-sm text-slate-600">{{ $quoteProduct->product_code }}</p>@endif
             </div>
             <a class="ml-auto grid size-11 shrink-0 place-items-center rounded-full hover:bg-white" aria-label="Ürün seçimini kaldır" href="{{ route('contact.show') }}"><x-ui.icon name="close" /></a>
         </div>

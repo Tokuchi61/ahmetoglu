@@ -1,19 +1,20 @@
 @php
     $slides = $product->getMedia('gallery')->map(fn ($media): array => [
+        'alt' => $media->getCustomProperty('alt') ?: $product->name,
         'thumb' => $media->getAvailableUrl(['thumb']),
         'detail' => $media->getAvailableUrl(['detail']),
         'srcset' => $media->getSrcset('detail'),
         'full' => $media->getUrl(),
     ])->values();
     if ($slides->isEmpty() && $fallback) {
-        $slides->push(['srcset' => '', 'thumb' => $fallback, 'detail' => $fallback, 'full' => $fallback]);
+        $slides->push(['alt' => $product->name, 'srcset' => '', 'thumb' => $fallback, 'detail' => $fallback, 'full' => $fallback]);
     }
 @endphp
 @if($slides->isNotEmpty())
     <section data-gallery aria-label="Ürün galerisi" class="min-w-0">
         <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-mist">
             <a href="{{ $slides[0]['full'] }}" data-gallery-open class="group block cursor-zoom-in focus-visible:-outline-offset-4" aria-label="Ürün görselini büyüt">
-                <img data-gallery-main sizes="(min-width: 1280px) 590px, (min-width: 1024px) 48vw, 100vw" @if($slides[0]['srcset']) srcset="{{ $slides[0]['srcset'] }}" @endif src="{{ $slides[0]['detail'] }}" alt="{{ $product->name }}" width="700" height="550" fetchpriority="high" class="aspect-[14/11] w-full object-contain">
+                <img data-gallery-main sizes="(min-width: 1280px) 590px, (min-width: 1024px) 48vw, 100vw" @if($slides[0]['srcset']) srcset="{{ $slides[0]['srcset'] }}" @endif src="{{ $slides[0]['detail'] }}" alt="{{ $slides[0]['alt'] }}" width="700" height="550" fetchpriority="high" class="aspect-[14/11] w-full object-contain">
                 <span class="absolute right-4 bottom-4 flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold shadow-sm group-hover:text-electric">
                     <x-ui.icon name="expand" class="size-4" /> Büyüt
                 </span>
@@ -27,7 +28,7 @@
             <div data-thumbs class="gallery-strip">
                 @foreach($slides as $slide)
                     <a href="{{ $slide['detail'] }}" data-slide="{{ $loop->index }}" data-full="{{ $slide['full'] }}" data-srcset="{{ $slide['srcset'] }}" class="gallery-thumb" aria-current="{{ $loop->first ? 'true' : 'false' }}">
-                        <img loading="lazy" src="{{ $slide['thumb'] }}" width="88" height="88" alt="{{ $product->name }} · {{ $loop->iteration }}. görsel" class="size-full rounded-md object-contain">
+                        <img loading="lazy" src="{{ $slide['thumb'] }}" width="88" height="88" alt="{{ $slide['alt'] }}" class="size-full rounded-md object-contain">
                     </a>
                 @endforeach
             </div>
@@ -45,7 +46,7 @@
             </div>
             <div @class(['relative', 'sm:px-12' => $slides->count() > 1])>
                 <div data-stage class="overflow-auto">
-                    <img data-large alt="{{ $product->name }}" class="w-full cursor-zoom-in object-contain">
+                    <img data-large alt="{{ $slides[0]['alt'] }}" class="w-full cursor-zoom-in object-contain">
                     <p data-image-error hidden class="py-12 text-center text-sm">Görsel yüklenemedi.</p>
                 </div>
                 @if($slides->count() > 1)

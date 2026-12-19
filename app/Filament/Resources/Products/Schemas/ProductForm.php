@@ -6,18 +6,23 @@ use App\Filament\Schemas\CatalogFields;
 use App\Filament\Schemas\Seo\SeoFields;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductAttribute;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 final class ProductForm
@@ -61,7 +66,7 @@ final class ProductForm
                             ->relationship()->orderColumn('sort_order')->defaultItems(0)
                             ->addActionLabel('Özellik ekle')->reorderableWithButtons()->columns(2)
                             ->schema([
-                                TextInput::make('name')->label('Özellik adı')->placeholder('Örn. Renk')->required()->maxLength(100)->distinct(),
+                                TextInput::make('name')->label('Özellik adı')->placeholder('Örn. Renk')->datalist(fn (): array => once(fn (): array => ProductAttribute::whereHas('product')->distinct()->orderBy('name')->limit(100)->pluck('name')->all()))->required()->maxLength(100)->distinct(),
                                 TextInput::make('value')->label('Değer')->placeholder('Örn. Mavi')->required()->maxLength(500),
                             ]),
                     ]),
@@ -70,8 +75,26 @@ final class ProductForm
                         CatalogFields::image('gallery', 'Ürün görselleri')->live()
                             ->multiple()->appendFiles()->reorderable()->panelLayout('grid')
                             ->hint('İlk görsel kapaktır. Sıralamak için sürükleyin.')
-                            ->reorderUploadedFilesUsing(self::orderGallery(...)),
+                            ->customProperties(function (TemporaryUploadedFile $file, $livewire): array {
+                                $key = array_search($file, $livewire->data['gallery'] ?? [], true);
+
+                                return ['alt' => $key === false ? null : ($livewire->data['gallery_alt'][$key] ?? null)];
+                            })
+                            ->reorderUploadedFilesUsing(self::orderMedia(...)),
+                        Group::make()->schema(function ($livewire): array {
+                            $inputs = [];
+                            foreach (array_keys($livewire->data['gallery'] ?? []) as $key) {
+                                $inputs[] = TextInput::make("gallery_alt.$key")->label((count($inputs) + 1).'. görselin alternatif metni')->maxLength(255)->rules(['nullable', 'string'])->dehydrated(false);
+                            }
+
+                            return $inputs;
+                        }),
                     ]),
+                Tab::make('Teknik belgeler')->schema([
+                    SpatieMediaLibraryFileUpload::make('documents')->collection('documents')->disk('product_documents')->visibility('public')->label('PDF belgeleri')->multiple()->appendFiles()->reorderable()->acceptedFileTypes(['application/pdf'])->rules(['mimes:pdf', 'extensions:pdf'])->maxSize(5120)->maxFiles(10)->helperText('En fazla 10 PDF yükleyebilirsiniz. Her dosya en fazla 5 MB olabilir. Belgeler herkese açıktır.')
+                        ->getUploadedFileNameForStorageUsing(fn (TemporaryUploadedFile $file): string => Str::uuid().'.pdf')
+                        ->reorderUploadedFilesUsing(fn (Product $record, array $rawState): array => self::orderMedia($record, $rawState, 'documents')),
+                ]),
                 Tab::make('SEO ve Paylaşım')->schema(SeoFields::components('product')),
             ]),
         ]);
@@ -83,9 +106,9 @@ final class ProductForm
      * @param  array<string, string>  $rawState
      * @return array<string, string>
      */
-    private static function orderGallery(Product $record, array $rawState): array
+    private static function orderMedia(Product $record, array $rawState, string $collection = 'gallery'): array
     {
-        $ids = $record->media()->where('collection_name', 'gallery')->pluck('id', 'uuid');
+        $ids = $record->media()->where('collection_name', $collection)->pluck('id', 'uuid');
         $ordered = [];
         foreach ($rawState as $uuid) {
             if (is_string($uuid) && isset($ids[$uuid])) {

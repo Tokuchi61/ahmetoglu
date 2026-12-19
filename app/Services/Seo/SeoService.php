@@ -4,6 +4,7 @@ namespace App\Services\Seo;
 
 use App\Data\SeoData;
 use App\Settings\GeneralSettings;
+use App\Settings\ProductSettings;
 use App\Settings\SeoSettings;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -64,7 +65,7 @@ final class SeoService
             '{site_slogan}' => $this->general->site_slogan ?? '',
             '{separator}' => '|',
             '{product_name}' => $name,
-            '{product_code}' => $field('product_code'),
+            '{product_code}' => app(ProductSettings::class)->show_code ? $field('product_code') : '',
             '{page_title}' => $name,
             '{category_name}' => $kind === 'category' ? $name : $field('category_name'),
         ]) : '';

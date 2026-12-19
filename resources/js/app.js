@@ -184,3 +184,19 @@ for (const slider of document.querySelectorAll('[data-home-slider]')) {
         if (event.key === 'ArrowLeft') showSlide(current - 1);
     });
 }
+
+document.querySelector('[data-product-tools]')?.addEventListener('click', async (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.hasAttribute('data-print')) {
+        window.print();
+        return;
+    }
+    const status = event.currentTarget.querySelector('[role="status"]');
+    try {
+        await navigator.clipboard.writeText(button.dataset.copy);
+        status.textContent = 'Kopyalandı.';
+    } catch {
+        status.textContent = 'Elle kopyalayın · ' + button.dataset.copy;
+    }
+});
