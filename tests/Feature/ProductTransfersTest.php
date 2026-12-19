@@ -41,7 +41,8 @@ test('the import tab can select a private CSV and reports rejected rows', functi
     ]));
 
     $screen = Livewire::test(ManageDataFiles::class)->set('activeTab', 'import')
-        ->callAction('startImport', data: ['source' => 'folder', 'file' => 'urunler.csv'])
+        ->assertSeeHtml('wire:submit="startImport"')
+        ->fillForm(['source' => 'folder', 'file' => 'urunler.csv'], 'importForm')->call('startImport')
         ->assertHasNoErrors()->assertSee('Kuyrukta');
     $transfer = ProductTransfer::query()->sole();
     $this->assertDatabaseHas('jobs', ['queue' => 'product-transfers']);
@@ -67,7 +68,7 @@ test('the import tab can select a private CSV and reports rejected rows', functi
 test('uploads a spreadsheet through the import tab', function () {
     $file = UploadedFile::fake()->createWithContent('urunler.csv', "product_code,name\n007,Yüklenen ürün\n");
     Livewire::test(ManageDataFiles::class)->set('activeTab', 'import')
-        ->callAction('startImport', data: ['source' => 'upload', 'upload' => $file])
+        ->fillForm(['source' => 'upload', 'upload' => $file], 'importForm')->call('startImport')
         ->assertHasNoErrors()->assertSee('Kuyrukta');
 
     $transfer = ProductTransfer::query()->sole();
@@ -81,7 +82,8 @@ test('exports and reimports product codes and image references without duplicati
     $media = $product->addMedia(UploadedFile::fake()->image('cover.png'))->toMediaCollection('gallery');
 
     Livewire::test(ManageDataFiles::class)->set('activeTab', 'export')
-        ->callAction('startExport', data: ['format' => $format, 'limit' => 1, 'after_product_id' => 0])
+        ->assertSeeHtml('wire:submit="startExport"')
+        ->fillForm(['format' => $format, 'limit' => 1, 'after_product_id' => 0], 'exportForm')->call('startExport')
         ->assertHasNoErrors()->assertSee('Kuyrukta');
     $export = ProductTransfer::query()->sole();
     runProductTransfer($export);

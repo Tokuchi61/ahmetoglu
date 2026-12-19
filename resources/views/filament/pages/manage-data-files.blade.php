@@ -7,6 +7,24 @@
         @endforeach
     </x-filament::tabs>
 
+    @php
+        [$form, $submit, $label] = match ($tab) {
+            'import' => ['importForm', 'startImport', 'İçe aktarma başlat'],
+            'export' => ['exportForm', 'startExport', 'Dışa aktarma başlat'],
+            default => ['backupForm', 'createBackup', 'Yedek oluştur'],
+        };
+    @endphp
+
+    <x-filament::section :heading="$label" wire:key="data-file-form-{{ $tab }}">
+        <form wire:submit="{{ $submit }}" class="space-y-4">
+            {{ $this->{$form} }}
+
+            <x-filament::button type="submit" wire:target="{{ $submit }}">
+                {{ $label }}
+            </x-filament::button>
+        </form>
+    </x-filament::section>
+
     @if ($tab !== 'backup')
         <x-filament::section heading="Aktarım durumu">
             <div wire:key="transfer-{{ $tab }}" @if ($transfer?->isRunning()) wire:poll.2s.visible @endif class="space-y-4">

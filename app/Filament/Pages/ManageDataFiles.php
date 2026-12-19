@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Services\DataBackupService;
 use App\Services\ProductTransferService;
 use BackedEnum;
-use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -15,6 +14,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
@@ -40,6 +40,12 @@ class ManageDataFiles extends Page
     #[Url(as: 'sekme')]
     public string $activeTab = 'backup';
 
+    public array $backupData = [];
+
+    public array $importData = [];
+
+    public array $exportData = [];
+
     #[Locked]
     public array $selectedTransfers = [];
 
@@ -53,101 +59,115 @@ class ManageDataFiles extends Page
         return $user instanceof User && ! $user->trashed() && $user->hasRole(User::SUPER_ADMIN, 'web');
     }
 
-    protected function getHeaderActions(): array
+    public function mount(): void
     {
-        return [
-            Action::make('createBackup')
-                ->label('Yedek oluştur')
-                ->visible(fn (): bool => $this->currentTab() === 'backup')
-                ->schema([
-                    TextInput::make('name')->label('Yedek adı')->default('Ahmetoğlu')->required()->maxLength(60),
-                    CheckboxList::make('scopes')->label('Yedek içeriği')
-                        ->options(DataBackupService::SCOPES)
-                        ->bulkToggleable()
-                        ->required(),
-                ])
-                ->action(function (array $data, DataBackupService $backup): void {
-                    abort_unless(static::canAccess(), 403);
+        abort_unless(static::canAccess(), 403);
 
-                    try {
-                        $filename = $backup->create($data['scopes'], $data['name']);
-                    } catch (ValidationException $exception) {
-                        Notification::make()->title('Yedek oluşturulamadı')->body($exception->validator->errors()->first())->danger()->send();
+        $this->backupForm->fill();
+        $this->importForm->fill();
+        $this->exportForm->fill();
+    }
 
-                        return;
-                    } catch (Throwable $exception) {
-                        report($exception);
-                        Notification::make()->title('Yedek oluşturulamadı')
-                            ->body('Seçilen dosyaları ve SQL dökümü için veritabanı aracının kurulumunu kontrol edin.')
-                            ->danger()->send();
+    public function backupForm(Schema $schema): Schema
+    {
+        return $schema->statePath('backupData')->components([
+            TextInput::make('name')->label('Yedek adı')->default('Ahmetoğlu')->required()->maxLength(60),
+            CheckboxList::make('scopes')->label('Yedek içeriği')
+                ->options(DataBackupService::SCOPES)
+                ->bulkToggleable()
+                ->required(),
+        ]);
+    }
 
-                        return;
-                    }
+    public function importForm(Schema $schema): Schema
+    {
+        return $schema->statePath('importData')->components([
+            Select::make('source')->label('Dosya kaynağı')->required()->default('upload')->live()
+                ->options(['upload' => 'Dosya yükle', 'folder' => 'İçe aktarma klasöründen seç']),
+            FileUpload::make('upload')->label('Excel veya CSV dosyası')
+                ->storeFiles(false)
+                ->rules(['extensions:xlsx,csv'])
+                ->maxSize(ProductTransferService::MAX_FILE_KILOBYTES)
+                ->helperText('En fazla 10 MB ve 5.000 ürün satırı.')
+                ->required(fn (Get $get): bool => $get('source') === 'upload')
+                ->visible(fn (Get $get): bool => $get('source') === 'upload'),
+            Select::make('file')->label('İçe aktarma dosyası')->searchable()
+                ->options(fn (ProductTransferService $transfers): array => $transfers->files('import'))
+                ->required(fn (Get $get): bool => $get('source') === 'folder')
+                ->visible(fn (Get $get): bool => $get('source') === 'folder'),
+        ]);
+    }
 
-                    Notification::make()->title('Yedek oluşturuldu')->body($filename)->success()->send();
-                }),
-            Action::make('startImport')
-                ->label('İçe aktarma başlat')
-                ->visible(fn (): bool => $this->currentTab() === 'import')
-                ->schema([
-                    Select::make('source')->label('Dosya kaynağı')->required()->default('upload')->live()
-                        ->options(['upload' => 'Dosya yükle', 'folder' => 'İçe aktarma klasöründen seç']),
-                    FileUpload::make('upload')->label('Excel veya CSV dosyası')
-                        ->storeFiles(false)
-                        ->rules(['extensions:xlsx,csv'])
-                        ->maxSize(ProductTransferService::MAX_FILE_KILOBYTES)
-                        ->helperText('En fazla 10 MB ve 5.000 ürün satırı.')
-                        ->required(fn (Get $get): bool => $get('source') === 'upload')
-                        ->visible(fn (Get $get): bool => $get('source') === 'upload'),
-                    Select::make('file')->label('İçe aktarma dosyası')->searchable()
-                        ->options(fn (ProductTransferService $transfers): array => $transfers->files('import'))
-                        ->required(fn (Get $get): bool => $get('source') === 'folder')
-                        ->visible(fn (Get $get): bool => $get('source') === 'folder'),
-                ])
-                ->action(function (array $data, ProductTransferService $transfers): void {
-                    $user = $this->authorizeTransfer();
-                    $upload = $data['upload'] ?? null;
-                    if ($data['source'] === 'upload' && ! $upload instanceof TemporaryUploadedFile) {
-                        Notification::make()->title('Geçerli bir ürün dosyası yükleyin.')->danger()->send();
+    public function exportForm(Schema $schema): Schema
+    {
+        return $schema->statePath('exportData')->components([
+            Select::make('format')->label('Dosya biçimi')->options(ProductTransferService::FORMATS)->required()->default('xlsx'),
+            TextInput::make('limit')->label('En fazla ürün')->integer()->minValue(1)
+                ->maxValue(ProductTransfer::MAX_ROWS)->required()->default(ProductTransfer::MAX_ROWS),
+            TextInput::make('after_product_id')->label('Bu ürün kimliğinden sonra başla')
+                ->integer()->minValue(0)->default(0)
+                ->helperText('İlk dosya için 0 bırakın. Sonraki dosya için önceki aktarımın son ürün kimliğini girin.'),
+        ]);
+    }
 
-                        return;
-                    }
+    public function createBackup(DataBackupService $backup): void
+    {
+        abort_unless(static::canAccess(), 403);
+        $data = $this->backupForm->getState();
 
-                    try {
-                        $transfer = $transfers->queueImport(
-                            $user,
-                            $data['source'] === 'upload' ? $upload : null,
-                            $data['source'] === 'folder' ? $data['file'] : null,
-                        );
-                    } catch (ValidationException $exception) {
-                        Notification::make()->title($exception->validator->errors()->first())->danger()->send();
+        try {
+            $filename = $backup->create($data['scopes'], $data['name']);
+        } catch (ValidationException $exception) {
+            $this->addError('backupData.scopes', $exception->validator->errors()->first());
 
-                        return;
-                    }
+            return;
+        } catch (Throwable $exception) {
+            report($exception);
+            Notification::make()->title('Yedek oluşturulamadı')
+                ->body('Seçilen dosyaları ve SQL dökümü için veritabanı aracının kurulumunu kontrol edin.')
+                ->danger()->send();
 
-                    $this->showQueuedTransfer($transfer);
-                }),
-            Action::make('startExport')
-                ->label('Dışa aktarma başlat')
-                ->visible(fn (): bool => $this->currentTab() === 'export')
-                ->schema([
-                    Select::make('format')->label('Dosya biçimi')->options(ProductTransferService::FORMATS)->required()->default('xlsx'),
-                    TextInput::make('limit')->label('En fazla ürün')->integer()->minValue(1)
-                        ->maxValue(ProductTransfer::MAX_ROWS)->required()->default(ProductTransfer::MAX_ROWS),
-                    TextInput::make('after_product_id')->label('Bu ürün kimliğinden sonra başla')
-                        ->integer()->minValue(0)->default(0)
-                        ->helperText('İlk dosya için 0 bırakın. Sonraki dosya için önceki aktarımın son ürün kimliğini girin.'),
-                ])
-                ->action(function (array $data, ProductTransferService $transfers): void {
-                    $transfer = $transfers->queueExport(
-                        $this->authorizeTransfer(),
-                        $data['format'],
-                        (int) $data['limit'],
-                        (int) ($data['after_product_id'] ?? 0),
-                    );
-                    $this->showQueuedTransfer($transfer);
-                }),
-        ];
+            return;
+        }
+
+        Notification::make()->title('Yedek oluşturuldu')->body($filename)->success()->send();
+    }
+
+    public function startImport(ProductTransferService $transfers): void
+    {
+        $user = $this->authorizeTransfer();
+        $data = $this->importForm->getState();
+        $fromUpload = $data['source'] === 'upload';
+        $upload = $data['upload'] ?? null;
+        if ($fromUpload && ! $upload instanceof TemporaryUploadedFile) {
+            $this->addError('importData.upload', 'Geçerli bir ürün dosyası yükleyin.');
+
+            return;
+        }
+
+        try {
+            $transfer = $transfers->queueImport($user, $fromUpload ? $upload : null, $fromUpload ? null : $data['file']);
+        } catch (ValidationException $exception) {
+            $this->addError($fromUpload ? 'importData.upload' : 'importData.file', $exception->validator->errors()->first());
+
+            return;
+        }
+
+        $this->importForm->fill(['source' => $data['source']]);
+        $this->showQueuedTransfer($transfer);
+    }
+
+    public function startExport(ProductTransferService $transfers): void
+    {
+        $user = $this->authorizeTransfer();
+        $data = $this->exportForm->getState();
+        $transfer = $transfers->queueExport(
+            $user,
+            $data['format'],
+            (int) $data['limit'],
+            (int) ($data['after_product_id'] ?? 0),
+        );
+        $this->showQueuedTransfer($transfer);
     }
 
     public function inspectTransfer(int $id): void

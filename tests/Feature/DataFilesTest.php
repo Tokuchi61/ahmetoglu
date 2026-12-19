@@ -51,10 +51,10 @@ test('a selected backup contains only the requested uploads and stays on the pri
     Storage::disk('local')->put('catalog-pdfs/catalog.pdf', 'document');
     Storage::disk('local')->put('import/products.csv', 'private data');
 
-    Livewire::test(ManageDataFiles::class)->callAction('createBackup', data: [
+    Livewire::test(ManageDataFiles::class)->assertSeeHtml('wire:submit="createBackup"')->fillForm([
         'name' => 'Deneme',
         'scopes' => [$scope],
-    ])->assertHasNoErrors()->assertNotified('Yedek oluşturuldu');
+    ], 'backupForm')->call('createBackup')->assertHasNoErrors()->assertNotified('Yedek oluşturuldu');
 
     $disk = Storage::disk('local');
     $files = $disk->files('backup');

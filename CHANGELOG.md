@@ -4,6 +4,10 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+### Değiştirilenler
+
+- Yedek oluşturma, içe aktarma ve dışa aktarma formları ilgili yönetim sekmelerinde doğrudan gösterilir.
+
 ### Eklenenler
 
 - Yedekleme, içe aktarma ve dışa aktarma tek yönetim sayfasında sekmelere taşındı. XLSX ve CSV ürün dosyaları yüklenebilir veya özel klasörden seçilebilir. Kuyruk işlemleri 5.000 satıra kadar ilerleme ve satır hatalarını gösterir. Dışa aktarılan dosyalar Süper Yönetici panelinden indirilebilir.
