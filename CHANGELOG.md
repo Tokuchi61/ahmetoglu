@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Yedekler ve veri dosyaları ekranı Filament sekmeleri, formları, dosya tablosu ve aktarım durum bileşenleriyle yenilendi.
+
 - Yedek oluşturma, içe aktarma ve dışa aktarma formları ilgili yönetim sekmelerinde doğrudan gösterilir.
 
 ### Eklenenler

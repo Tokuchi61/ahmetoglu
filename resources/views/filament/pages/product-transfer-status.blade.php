@@ -1,0 +1,76 @@
+<div wire:key="transfer-{{ $tab }}" @if ($transfer?->isRunning()) wire:poll.2s.visible @endif class="fi-sc fi-sc-has-gap fi-sc-dense" style="display: grid">
+    @if ($transfer)
+        @if ($history->count() > 1)
+            <label class="fi-sc-text fi-font-medium" for="product-transfer-history">Son 20 işlem</label>
+            <x-filament::input.wrapper>
+                <x-filament::input.select id="product-transfer-history" wire:change="inspectTransfer($event.target.value)">
+                    @foreach ($history as $entry)
+                        <option value="{{ $entry->id }}" @selected($entry->id === $transfer->id)>
+                            #{{ $entry->id }} · {{ $entry->filename }}
+                        </option>
+                    @endforeach
+                </x-filament::input.select>
+            </x-filament::input.wrapper>
+        @endif
+
+        <div class="fi-sc fi-sc-has-gap fi-sc-dense" style="display: grid" aria-live="polite">
+            <p class="fi-sc-text fi-font-medium" style="overflow-wrap: anywhere">{{ $transfer->filename }}</p>
+            <div class="fi-sc fi-inline fi-sc-has-gap fi-sc-dense">
+                <x-filament::badge :color="match ($transfer->status) {
+                    'completed' => $errors->total() > 0 ? 'warning' : 'success',
+                    'failed' => 'danger',
+                    'running' => 'info',
+                    default => 'gray',
+                }">
+                    {{ $transfer->statusLabel() }}
+                </x-filament::badge>
+                <span class="fi-sc-text fi-font-medium">%{{ $transfer->progress() }}</span>
+            </div>
+            <progress aria-label="Aktarım ilerlemesi" style="width: 100%; accent-color: var(--primary-600)" max="100" value="{{ $transfer->progress() }}"></progress>
+            @if ($transfer->status === 'pending')
+                <p class="fi-sc-text">İşlem, kuyruk işleyicisi tarafından alındığında başlayacak.</p>
+            @endif
+            @if ($transfer->total_rows > 0)
+                <p class="fi-sc-text">{{ $transfer->processed_rows }} / {{ $transfer->total_rows }} satır işlendi</p>
+            @endif
+            @if ($transfer->failure_message)
+                <p class="fi-sc-text">{{ $transfer->failure_message }}</p>
+            @endif
+        </div>
+
+        @if ($canDownload)
+            <x-filament::button tag="a" :href="route('admin.data-files.export', $transfer->filename)" icon="heroicon-o-arrow-down-tray">
+                Dosyayı indir
+            </x-filament::button>
+            @if ($transfer->last_product_id)
+                <p class="fi-sc-text">Son ürün kimliği {{ $transfer->last_product_id }}</p>
+            @endif
+        @endif
+
+        @if ($errors->total() > 0)
+            <div class="fi-sc fi-sc-has-gap fi-sc-dense" style="display: grid">
+                <h3 class="fi-sc-text fi-font-medium">Hatalı satırlar ({{ $errors->total() }})</h3>
+                <ul class="fi-sc fi-sc-has-gap fi-sc-dense" style="display: grid">
+                    @foreach ($errors as $error)
+                        <li class="fi-sc fi-inline fi-sc-has-gap fi-sc-dense">
+                            <x-filament::badge color="warning">Satır {{ $error['row'] }}</x-filament::badge>
+                            {{ $error['message'] }}
+                        </li>
+                    @endforeach
+                </ul>
+                @if ($errors->hasPages())
+                    <x-filament::pagination :paginator="$errors" />
+                @endif
+            </div>
+        @endif
+    @else
+        <x-filament::empty-state
+            heading="Henüz aktarım başlatılmadı."
+            heading-tag="h3"
+            icon="heroicon-o-clock"
+            icon-color="gray"
+            :contained="false"
+            compact
+        />
+    @endif
+</div>

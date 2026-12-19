@@ -123,7 +123,7 @@ MySQL veya MariaDB dökümü için ilgili döküm aracı sunucunun `PATH` deği�
 
 ### Ürün aktarımı
 
-Yedekleme, içe aktarma ve dışa aktarma formları kendi sekmelerinde doğrudan açılır.
+Yedekleme, içe aktarma ve dışa aktarma formları kendi Filament sekmelerinde doğrudan açılır. Dosyalar sekmeye ait tabloda listelenir.
 
 - **İçe Aktarma** sekmesinde bir XLSX veya CSV dosyası yükleyin ya da `storage/app/private/import` klasöründen seçin. Dosya tek çalışma sayfası, en fazla 10 MB ve başlık dışında en fazla 5.000 satır içerebilir. XLSX dosyasında ürün kodlarını metin olarak biçimlendirin. CSV için UTF-8 kullanın.
 - `product_code` ve `name` zorunludur. Ürün kodu mevcut bir kayıtla eşleşirse kayıt güncellenir, yeni bir kodsa ürün oluşturulur. Çöp kutusundaki ürün kodları satır hatası olarak gösterilir. İsteğe bağlı sütunlar `short_description`, `description`, `is_active`, `is_featured`, `sort_order`, `category_slugs` ve `image_paths` alanlarıdır. Durum alanlarında 0 veya 1 kullanın. Kategori listesi dolu olduğunda mevcut ilişkileri değiştirir.

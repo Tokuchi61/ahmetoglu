@@ -77,6 +77,20 @@ test('uploads a spreadsheet through the import tab', function () {
     $this->assertDatabaseHas('products', ['product_code' => '007', 'name' => 'Yüklenen ürün']);
 });
 
+test('transfer errors use Filament pagination', function () {
+    ProductTransfer::factory()->create([
+        'direction' => 'import',
+        'status' => 'completed',
+        'row_errors' => array_map(fn (int $row): array => ['row' => $row, 'message' => "Hata mesajı {$row}."], range(2, 27)),
+    ]);
+
+    Livewire::test(ManageDataFiles::class)->set('activeTab', 'import')
+        ->assertSeeHtml('class="fi-pagination')
+        ->assertSee('Hata mesajı 2.')->assertDontSee('Hata mesajı 27.')
+        ->call('gotoPage', 2, 'transferErrors')
+        ->assertSee('Hata mesajı 27.')->assertDontSee('Hata mesajı 2.');
+});
+
 test('exports and reimports product codes and image references without duplicating product media', function (string $format) {
     $product = Product::factory()->create(['product_code' => '00017', 'name' => '=1+2']);
     $media = $product->addMedia(UploadedFile::fake()->image('cover.png'))->toMediaCollection('gallery');

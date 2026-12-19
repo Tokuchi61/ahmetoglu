@@ -37,7 +37,9 @@ test('only a super administrator can list private data files', function () {
     $this->actingAs($editor)->get($url)->assertForbidden();
 
     $editor->assignRole(Role::findOrCreate(User::SUPER_ADMIN, 'web'));
-    $this->get($url)->assertOk()->assertSee('site.zip')->assertDontSee('products.csv');
+    $this->get($url)->assertOk()
+        ->assertSeeHtml('role="tablist"')->assertSeeHtml('fi-sc-tabs-tablist')
+        ->assertSeeHtml('fi-ta-table-stacked-on-mobile')->assertSee('site.zip')->assertDontSee('products.csv');
     $this->get($url.'?sekme=import')->assertOk()->assertSee('products.csv')->assertDontSee('private.txt');
     $this->get($url.'?sekme=export')->assertOk()->assertSee('products.xlsx');
 });
