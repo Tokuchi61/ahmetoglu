@@ -46,6 +46,7 @@ return [
 
         'mysql' => [
             'driver' => 'mysql',
+            'dump' => ['dump_binary_path' => env('DB_DUMP_BINARY_PATH', '')],
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
@@ -66,6 +67,7 @@ return [
 
         'mariadb' => [
             'driver' => 'mariadb',
+            'dump' => ['dump_binary_path' => env('DB_DUMP_BINARY_PATH', '')],
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),

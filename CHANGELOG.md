@@ -4,6 +4,10 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+### Eklenenler
+
+- Süper Yönetici paneline SQL, görsel ve yüklenen belge seçimiyle özel klasöre ZIP yedeği oluşturma ve yedek, içe aktarma, dışa aktarma dosyalarını listeleme eklendi.
+
 ### Düzeltilenler
 
 - Alt bilgi logosu büyütüldü ve şeffaf logo doğrudan alt bilgi zemini üzerinde gösterildi.

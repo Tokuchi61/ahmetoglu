@@ -115,6 +115,12 @@ Mesaj tablosu, yönetim modülü veya kuyruk işi oluşturulmaz. Hata durumunda 
 - Türkçe panel etiketleri ve doğrulama mesajları.
 - Yalnızca ayrılmış yerel MySQL veritabanı `ahmetoglu_app_02` üzerinde çalışan otomatik testler.
 
+## Yedekler ve veri dosyaları
+
+Süper Yönetici, **Yönetim → Yedekler ve Veri Dosyaları** sayfasında SQL dökümünü, görselleri ve diğer yüklenen dosyaları ayrı ayrı veya birlikte seçerek yedek oluşturabilir. ZIP dosyasının adı İstanbul saatine göre `YYYY-MM-DD_SS-dd-ss_yedek-adi_ek.zip` biçiminde üretilir ve dosya `storage/app/private/backup` altında saklanır. Aynı sayfa `storage/app/private/import` ve `storage/app/private/export` klasörlerindeki XLSX ve CSV dosyalarını listeler.
+
+MySQL veya MariaDB dökümü için ilgili döküm aracı sunucunun `PATH` değişkeninde bulunmalıdır. Laragon kullanırken alternatif olarak `DB_DUMP_BINARY_PATH` ile kurulu veritabanı sürümünün `bin` dizinini belirtin. Örneğin MySQL 8.4.3 için `C:/laragon/bin/mysql/mysql-8.4.3-winx64/bin` kullanılabilir.
+
 ## Yerel kurulum
 
 PHP 8.5, Composer, Git ve Vite 8 ile uyumlu Node.js/NPM kurulu olmalıdır. PHP tarafında kullanılan veritabanına uygun PDO sürücüsü ve testler için PDO MySQL desteği gerekir. Web sunucusunun belge kökünü `public` dizinine yönlendirin.
