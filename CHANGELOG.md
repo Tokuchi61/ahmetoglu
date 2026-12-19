@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Büyütülmüş ürün galerisinde pencerenin ve yakınlaştırılan görsel alanının kaydırma çubukları gizlendi.
+
 - Ürün galerisinde ve büyütülmüş görünümde küçük resim şeridinin kaydırma çubuğu gizlendi. İleri ve geri düğmeleri seçili görseli şeritte görünür tutar.
 
 - İletişim sayfasında alternatif telefon, WhatsApp ve faks satırlarına ikon eklendi. Yalnızca bu bilgiler mevcutsa boş durum mesajı gizlenir.
