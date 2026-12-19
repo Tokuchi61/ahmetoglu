@@ -4,6 +4,11 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+### Düzeltilenler
+
+- Katalog PDF doğrulaması servis katmanına taşındı. Site haritasına katalog ve referans dizinleri eklendi. Katalog SEO alanları, sayaç tetikleyici sağlık kontrolü ve işlem sonrası kullanılmayan dosya temizliği eklendi.
+- İletişim gönderimi yapılandırılmış mail sürücüsünü kullanıyor. Ana sayfa referansları 12 kayıtla sınırlandırıldı.
+
 - İletişim sayfasındaki Hemen ara, WhatsApp ve Yol tarifi kısayol grubu kaldırıldı.
 
 - Dinamik sayfa gövdesinin ilk içerik öğesindeki fazladan üst boşluk giderildi.

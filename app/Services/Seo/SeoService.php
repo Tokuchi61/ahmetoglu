@@ -17,11 +17,16 @@ final class SeoService
     public function forView(string $name, array $view): SeoData
     {
         if (in_array($name, ['catalog.index', 'catalog.show', 'reference.index'], true)) {
+            $profile = $this->settings->profiles[$name === 'reference.index' ? 'reference' : 'documents'] ?? [];
+
             return $this->resolve('page', [
+                'meta_title' => $view['catalog']->meta_title ?? $profile['meta_title'] ?? null,
                 'title' => $view['catalog']->name ?? ($name === 'reference.index' ? 'Referanslar' : 'Kataloglar'),
-                'meta_description' => $view['catalog']->description ?? null,
+                'meta_description' => $view['catalog']->meta_description ?? $view['catalog']->description ?? $profile['meta_description'] ?? null,
+                'is_indexable' => $view['catalog']->is_indexable ?? true,
+                'og_image_alt' => $view['catalog']->og_image_alt ?? '',
                 'canonical_url' => request()->url(),
-            ]);
+            ], $view['catalog'] ?? null);
         }
 
         $kind = match ($name) {

@@ -52,6 +52,12 @@ class SeoSettingsSchema
                 self::template('product', 'Ürün'), self::template('category', 'Kategori'), self::template('page', 'Sayfa'),
                 self::template('home', 'Ana sayfa'), self::template('catalog', 'Ürün listesi'), self::template('contact', 'İletişim'),
             ]),
+            Section::make('Katalog ve referans dizinleri')->columns(['default' => 1, 'md' => 2])->schema([
+                TextInput::make('profiles.documents.meta_title')->label('Kataloglar SEO başlığı')->maxLength(160),
+                TextInput::make('profiles.reference.meta_title')->label('Referanslar SEO başlığı')->maxLength(160),
+                Textarea::make('profiles.documents.meta_description')->label('Kataloglar SEO açıklaması')->maxLength(320),
+                Textarea::make('profiles.reference.meta_description')->label('Referanslar SEO açıklaması')->maxLength(320),
+            ]),
             Tabs::make('Sabit sayfalar')->tabs([
                 Tab::make('Ana sayfa')->schema(SeoFields::components('home', true)),
                 Tab::make('Ürün listesi')->schema(SeoFields::components('catalog', true)),

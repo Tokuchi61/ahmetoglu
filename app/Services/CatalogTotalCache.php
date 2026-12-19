@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Closure;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 final class CatalogTotalCache
@@ -20,7 +21,14 @@ final class CatalogTotalCache
             ->selectRaw('CASE WHEN COUNT(*) = 17 THEN CAST(SUM(revision) AS UNSIGNED) END');
         $read = (clone $entry)->select('*')->selectSub($revision, 'current_revision');
         $row = $read->first();
-        if (! $row || $row->current_revision === null) {
+        $healthy = Cache::remember('catalog-trigger-health:'.DB::getDatabaseName(), 30, function (): bool {
+            return DB::table('information_schema.TRIGGERS')->where('TRIGGER_SCHEMA', DB::getDatabaseName())
+                ->whereIn('TRIGGER_NAME', [
+                    'catalog_parallel_category_product_INSERT', 'catalog_parallel_category_product_UPDATE', 'catalog_parallel_category_product_DELETE',
+                    'catalog_parallel_products_UPDATE', 'catalog_parallel_products_DELETE', 'catalog_parallel_categories_DELETE',
+                ])->count() === 6;
+        });
+        if (! $healthy || ! $row || $row->current_revision === null) {
             return $count();
         }
         if ($this->valid($row, $key)) {

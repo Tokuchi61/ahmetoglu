@@ -37,7 +37,7 @@ class ContactController extends Controller
             return response()->view('contact.index', [...$viewData, 'formError' => 'İletişim formu şu anda kullanılamıyor. Lütfen diğer iletişim kanallarımızı kullanın.'], 503);
         }
         try {
-            Mail::mailer('smtp')->to($contact->email)->send(new ContactMessage($data, $request->quoteProduct()));
+            Mail::mailer(config('mail.default'))->to($contact->email)->send(new ContactMessage($data, $request->quoteProduct()));
         } catch (TransportExceptionInterface|\InvalidArgumentException $exception) {
             Log::warning('İletişim e-postası gönderilemedi.', ['exception_type' => $exception::class]);
 

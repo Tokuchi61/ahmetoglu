@@ -15,7 +15,7 @@ final class HomeService
     public function getContent(): array
     {
         $references = Reference::where('show_on_home', true)->where('is_active', true)
-            ->orderBy('sort_order')->orderBy('id')->get();
+            ->orderBy('sort_order')->orderBy('id')->limit(12)->get();
         $slides = Slide::where('is_active', true)->with('media')->orderBy('sort_order')->orderBy('id')->get();
 
         if (Category::withTrashed()->exists()) {

@@ -57,7 +57,7 @@ test('contact messages are sent to settings recipient using smtp and visitor rep
     $this->post(route('contact.store'), [...$data, 'to' => 'attacker@example.test', 'from' => 'attacker@example.test'])
         ->assertRedirect(route('contact.show'))->assertSessionHas('contact_success')->assertSessionMissing('_old_input');
     Mail::assertSent(ContactMessage::class, fn (ContactMessage $mail): bool => $mail->hasTo('office@example.test')
-        && $mail->hasReplyTo('visitor@example.test') && $mail->details['message'] === $data['message'] && $mail->mailer === 'smtp');
+        && $mail->hasReplyTo('visitor@example.test') && $mail->details['message'] === $data['message'] && $mail->mailer === config('mail.default'));
     Mail::assertSentCount(1);
     Mail::assertNothingQueued();
     $this->assertDatabaseCount('jobs', 0);
@@ -75,7 +75,7 @@ test('validation errors are Turkish and preserve input only in the response', fu
 });
 
 test('mail uses configured sender instead of visitor address', function () {
-    config(['mail.mailers.smtp.transport' => 'array', 'mail.from.address' => 'sender@example.test', 'mail.from.name' => 'Ahmetoğlu']);
+    config(['mail.default' => 'smtp', 'mail.mailers.smtp.transport' => 'array', 'mail.from.address' => 'sender@example.test', 'mail.from.name' => 'Ahmetoğlu']);
     Mail::purge('smtp');
     $data = contactFormInput();
 
@@ -131,7 +131,7 @@ test('missing recipient does not send or lose the message in the response', func
 test('smtp failure returns a Turkish error without flashing personal data', function () {
     $data = contactFormInput();
     $pending = Mockery::mock(PendingMail::class);
-    Mail::shouldReceive('mailer')->with('smtp')->once()->andReturnSelf();
+    Mail::shouldReceive('mailer')->with(config('mail.default'))->once()->andReturnSelf();
     Mail::shouldReceive('to')->with('office@example.test')->once()->andReturn($pending);
     $pending->shouldReceive('send')->once()->andThrow(new TransportException('SMTP failure'));
 

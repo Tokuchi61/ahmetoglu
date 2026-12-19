@@ -30,7 +30,7 @@ test('site haritası yalnızca herkese açık ve dizine uygun asıl adresleri i�
     expect(substr_count($robots->getContent(), 'Disallow: /admin'))->toBe(1);
     $xml = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8')->getContent();
     $map = simplexml_load_string($xml);
-    expect($map->getName())->toBe('urlset')->and(array_map('strval', $map->xpath('//*[local-name()="loc"]')))->toEqualCanonicalizing([route('home'), route('product.index'), route('category.show', $open->slug), route('product.show', $product->slug), route('page.show', $page->slug)]);
+    expect($map->getName())->toBe('urlset')->and(array_map('strval', $map->xpath('//*[local-name()="loc"]')))->toEqualCanonicalizing([route('home'), route('catalog.index'), route('reference.index'), route('product.index'), route('category.show', $open->slug), route('product.show', $product->slug), route('page.show', $page->slug)]);
     $this->get('/sitemap-1.xml')->assertNotFound();
     app(SeoSettings::class)->fill(['robots_disallow' => '/'])->save();
     $this->get('/sitemap.xml')->assertNotFound();
@@ -49,7 +49,7 @@ test('site haritası on bin adresi aşınca parçalara ayrılır', function () {
     $this->get('/sitemap.xml')->assertOk()->assertSee('<sitemapindex', false)->assertSee('sitemap-2.xml');
     $first = $this->get('/sitemap-1.xml')->assertOk()->getContent();
     expect(substr_count($first, '<url>'))->toBe(10000);
-    $this->get('/sitemap-2.xml')->assertOk()->assertSee('/sayfa/test-9998')->assertDontSee('/sayfa/test-9997');
+    $this->get('/sitemap-2.xml')->assertOk()->assertSee('/sayfa/test-9998')->assertDontSee('/sayfa/test-9995');
     $this->get('/sitemap-3.xml')->assertNotFound();
 });
 
@@ -86,6 +86,6 @@ test('teknik denetim aynı başlıkları ve tarama engellerini raporlar', functi
     Page::factory()->count(2)->create(['is_active' => true, 'meta_title' => 'Ortak başlık']);
     Page::factory()->create(['is_active' => false, 'meta_title' => 'Ortak başlık']);
     $report = app(TechnicalAuditService::class)->report();
-    expect($report['total'])->toBe(5)->and($report['eligible'])->toBe(4)
+    expect($report['total'])->toBe(7)->and($report['eligible'])->toBe(6)
         ->and($report['issues']['Başlık tekrarı'])->toBe(1)->and($report['issues']['robots.txt engeli'])->toBe(1);
 });

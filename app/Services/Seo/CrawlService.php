@@ -2,6 +2,7 @@
 
 namespace App\Services\Seo;
 
+use App\Models\Catalog;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Product;
@@ -59,6 +60,15 @@ final class CrawlService
     {
         foreach (['home' => 'home', 'catalog' => 'product.index', 'contact' => 'contact.show'] as $kind => $route) {
             yield [$kind, route($route), $this->seo->profiles[$kind] ?? [], null];
+        }
+        foreach (['catalog.index' => 'Kataloglar', 'reference.index' => 'Referanslar'] as $route => $title) {
+            yield ['page', route($route), array_replace($this->seo->profiles[$route === 'reference.index' ? 'reference' : 'documents'] ?? [], ['title' => $title, 'canonical_url' => route($route)]), null];
+        }
+        foreach (Catalog::where('is_active', true)->orderBy('id')->lazyById(500) as $record) {
+            yield ['page', route('catalog.show', $record), [
+                'title' => $record->name, 'meta_title' => $record->meta_title, 'meta_description' => $record->meta_description,
+                'og_image_alt' => $record->og_image_alt, 'description' => $record->description, 'is_indexable' => $record->is_indexable, 'canonical_url' => route('catalog.show', $record),
+            ], $audit ? $record : null];
         }
         $tree = new CategoryTreeService;
         $queries = [

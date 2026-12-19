@@ -3,11 +3,14 @@
 namespace App\Providers;
 
 use App\Http\Requests\StoreContactRequest;
+use App\Models\Catalog;
 use App\Models\Page;
 use App\Models\Permission;
 use App\Models\Product;
+use App\Models\Reference;
 use App\Models\Role;
 use App\Models\User;
+use App\Observers\PublicContentObserver;
 use App\Observers\RoleObserver;
 use App\Policies\PagePolicy;
 use App\Policies\PermissionPolicy;
@@ -58,6 +61,8 @@ class AppServiceProvider extends ServiceProvider
                     : null,
             ], 429, $headers)));
         Role::observe(RoleObserver::class);
+        Catalog::observe(PublicContentObserver::class);
+        Reference::observe(PublicContentObserver::class);
 
         Gate::before(function (User $user, string $ability, array $arguments): ?bool {
             $record = $arguments[0] ?? null;

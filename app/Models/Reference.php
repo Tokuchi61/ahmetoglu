@@ -15,6 +15,6 @@ class Reference extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'show_on_home' => 'boolean'];
+        return ['is_active' => 'boolean', 'show_on_home' => 'boolean', 'sort_order' => 'integer'];
     }
 }
