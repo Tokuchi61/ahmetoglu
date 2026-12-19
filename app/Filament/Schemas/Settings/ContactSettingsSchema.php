@@ -42,31 +42,48 @@ class ContactSettingsSchema
                     ]),
             ]),
             Section::make('Haftalık çalışma saatleri')->icon(Heroicon::OutlinedClock)->compact()
-                ->description('Açık günlerin saatlerini 24 saat biçiminde girin. Kapalı günlerde saatler kaydedilmez.')
+                ->description('Çalışılan günlerde Açık anahtarını etkinleştirin ve saatleri 24 saat biçiminde girin. Kapalı günlerde saatler kaydedilmez.')
                 ->schema(collect(ContactSettings::weekdays())->map(fn (string $label, string $day): Group => Group::make()
                     ->statePath('working_hours.'.$day)->schema([
                         Grid::make(['default' => 2, 'md' => 12])->schema([
                             Text::make($label)->weight(FontWeight::Medium)->columnSpan(['default' => 1, 'md' => 3]),
-                            Toggle::make('is_closed')->label('Kapalı')->required()->live()->inline(false)->columnSpan(['md' => 3])
-                                ->extraAttributes(['aria-label' => $label.' kapalı']),
+                            Toggle::make('is_open')->label('Açık')->required()->live()->inline(false)->columnSpan(['md' => 3])
+                                ->extraAttributes(['aria-label' => $label.' açık']),
                             TimePicker::make('opening_time')->label('Açılış saati')->seconds(false)->format('H:i')
                                 ->columnSpan(['md' => 3])
                                 ->extraInputAttributes(['aria-label' => $label.' açılış saati'])
                                 ->rules(['date_format:H:i'])
-                                ->required(fn (Get $get): bool => ! $get('is_closed'))
-                                ->disabled(fn (Get $get): bool => (bool) $get('is_closed'))->dehydrated()
-                                ->dehydrateStateUsing(fn (?string $state, Get $get): ?string => $get('is_closed') ? null : $state),
+                                ->required(fn (Get $get): bool => (bool) $get('is_open'))
+                                ->disabled(fn (Get $get): bool => ! $get('is_open'))->dehydrated()
+                                ->dehydrateStateUsing(fn (?string $state, Get $get): ?string => ! $get('is_open') ? null : $state),
                             TimePicker::make('closing_time')->label('Kapanış saati')->seconds(false)->format('H:i')
                                 ->columnSpan(['md' => 3])
                                 ->extraInputAttributes(['aria-label' => $label.' kapanış saati'])
-                                ->required(fn (Get $get): bool => ! $get('is_closed'))
-                                ->disabled(fn (Get $get): bool => (bool) $get('is_closed'))->dehydrated()
-                                ->rules(fn (Get $get): array => $get('is_closed') ? ['date_format:H:i'] : ['date_format:H:i', 'after:data.contact.working_hours.'.$day.'.opening_time'])
+                                ->required(fn (Get $get): bool => (bool) $get('is_open'))
+                                ->disabled(fn (Get $get): bool => ! $get('is_open'))->dehydrated()
+                                ->rules(fn (Get $get): array => ! $get('is_open') ? ['date_format:H:i'] : ['date_format:H:i', 'after:data.contact.working_hours.'.$day.'.opening_time'])
                                 ->validationMessages(['after' => 'Kapanış saati açılış saatinden sonra olmalıdır.'])
-                                ->dehydrateStateUsing(fn (?string $state, Get $get): ?string => $get('is_closed') ? null : $state),
+                                ->dehydrateStateUsing(fn (?string $state, Get $get): ?string => ! $get('is_open') ? null : $state),
                         ]),
                     ]))->values()->all()),
         ];
+    }
+
+    /** @param array<string,mixed> $data
+     * @return array<string,mixed> */
+    public static function forForm(array $data): array
+    {
+        $data['working_hours'] = collect(ContactSettings::weekdays())->mapWithKeys(function (string $label, string $day) use ($data): array {
+            $hours = $data['working_hours'][$day] ?? [];
+
+            return [$day => [
+                'is_open' => ! ($hours['is_closed'] ?? true),
+                'opening_time' => $hours['opening_time'] ?? null,
+                'closing_time' => $hours['closing_time'] ?? null,
+            ]];
+        })->all();
+
+        return $data;
     }
 
     protected static function phoneInput(string $field, string $label): TextInput
@@ -86,7 +103,11 @@ class ContactSettingsSchema
             ? GoogleMapsEmbed::sanitize($data['google_maps_embed']) : null;
 
         $data['working_hours'] = collect(ContactSettings::weekdays())->mapWithKeys(fn (string $label, string $day): array => [
-            $day => collect($data['working_hours'][$day])->only(['opening_time', 'closing_time', 'is_closed'])->all(),
+            $day => [
+                'opening_time' => $data['working_hours'][$day]['opening_time'] ?? null,
+                'closing_time' => $data['working_hours'][$day]['closing_time'] ?? null,
+                'is_closed' => ! ($data['working_hours'][$day]['is_open'] ?? false),
+            ],
         ])->all();
 
         return $data;

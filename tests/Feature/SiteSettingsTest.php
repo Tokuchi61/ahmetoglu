@@ -217,7 +217,7 @@ test('contact settings persist sanitized maps and fixed weekday hours', function
         'whatsapp' => '+90 532 555 12 12', 'fax' => '0212 555 12 13',
         'email' => 'iletisim@example.test', 'address' => 'Örnek adres, İstanbul',
         'google_maps_embed' => '<iframe src="https://www.google.com/maps/embed?pb=test" onload="alert(1)"></iframe>',
-        'working_hours.monday.is_closed' => false,
+        'working_hours.monday.is_open' => true,
         'working_hours.monday.opening_time' => '09:00',
         'working_hours.monday.closing_time' => '18:00',
     ])->call('save')->assertHasNoFormErrors()->assertNotified();
@@ -227,6 +227,11 @@ test('contact settings persist sanitized maps and fixed weekday hours', function
     expect($contact->google_maps_embed)->toContain('loading="lazy"')->not->toContain('onload');
     expect($contact->working_hours['monday'])->toEqual(['opening_time' => '09:00', 'closing_time' => '18:00', 'is_closed' => false]);
     expect($contact->working_hours['sunday'])->toEqual(['opening_time' => null, 'closing_time' => null, 'is_closed' => true]);
+
+    settingsPage('contact')->assertSet('data.contact.working_hours.monday.is_open', true)
+        ->assertSet('data.contact.working_hours.sunday.is_open', false)
+        ->set('data.contact.working_hours.monday.is_open', false)->call('save')->assertHasNoFormErrors();
+    expect((new ContactSettings)->working_hours['monday'])->toEqual(['opening_time' => null, 'closing_time' => null, 'is_closed' => true]);
 });
 
 test('contact settings reject invalid phone email map and working hours', function (array $data, array $errors) {
@@ -240,12 +245,12 @@ test('contact settings reject invalid phone email map and working hours', functi
     'too few digits' => [['phone' => '1 ( ) -  '], ['phone' => 'regex']],
     'email' => [['email' => 'invalid'], ['email' => 'email']],
     'map' => [['google_maps_embed' => '<iframe src="https://evil.test"></iframe>'], ['google_maps_embed']],
-    'open day requires times' => [['working_hours.monday.is_closed' => false], ['working_hours.monday.opening_time' => 'required', 'working_hours.monday.closing_time' => 'required']],
+    'open day requires times' => [['working_hours.monday.is_open' => true], ['working_hours.monday.opening_time' => 'required', 'working_hours.monday.closing_time' => 'required']],
     'closing before opening' => [[
-        'working_hours.monday.is_closed' => false, 'working_hours.monday.opening_time' => '18:00', 'working_hours.monday.closing_time' => '09:00',
+        'working_hours.monday.is_open' => true, 'working_hours.monday.opening_time' => '18:00', 'working_hours.monday.closing_time' => '09:00',
     ], ['working_hours.monday.closing_time' => 'after']],
     'equal times' => [[
-        'working_hours.monday.is_closed' => false, 'working_hours.monday.opening_time' => '09:00', 'working_hours.monday.closing_time' => '09:00',
+        'working_hours.monday.is_open' => true, 'working_hours.monday.opening_time' => '09:00', 'working_hours.monday.closing_time' => '09:00',
     ], ['working_hours.monday.closing_time' => 'after']],
 ]);
 
@@ -264,7 +269,7 @@ test('active social platforms require their own HTTPS URL', function (array $dat
 test('invalid clock values are rejected before working hours are saved', function () {
     $this->actingAs(settingsUser(superAdmin: true));
 
-    settingsPage('contact')->set('data.contact.working_hours.monday.is_closed', false)
+    settingsPage('contact')->set('data.contact.working_hours.monday.is_open', true)
         ->set('data.contact.working_hours.monday.opening_time', '25:00')
         ->set('data.contact.working_hours.monday.closing_time', '18:00')->call('save')
         ->assertHasFormErrors(['working_hours.monday.opening_time' => 'date_format'])->assertNotNotified();

@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- İletişim ayarlarında çalışma günü anahtarı açıldığında saat alanları etkinleşir. Kayıtlı açık ve kapalı günler panelde doğru gösterilir.
+
 - Ürün kartlarından kullanılmayan açıklama sorguları kaldırıldı; derin MySQL sayfalamasında indeks üzerinden kimlik seçimi eklendi. Ana sayfa kategori ağacı paylaşıldı ve aktif slayt sayısı 10 ile sınırlandı.
 - Admin ve hata yanıtları ortak güvenlik başlıkları kapsamına alındı. Sayaç desteği kontrolünde hata olursa gerçek sayıma dönülüyor.
 - Başarısız dosya silmeleri için kalıcı tekrar deneme ve ortak dosya koruması eklendi. Kurumsal/SEO görselleri ve medya raporu kapsamı genişletildi.

@@ -156,7 +156,8 @@ class ManageSiteSettings extends SettingsPage
             return;
         }
 
-        $this->form->fill($this->activeSettings()->toArray());
+        $data = $this->activeSettings()->toArray();
+        $this->form->fill($this->activeGroup === 'contact' ? ContactSettingsSchema::forForm($data) : $data);
         $this->loadedGroups[] = $this->activeGroup;
     }
 
