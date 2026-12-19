@@ -4,6 +4,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+- Masaüstü katalog araç çubuğunda arama, sıralama ve sayfa boyutu aynı satıra hizalandı.
+
 - Etkin filtre ve kategori bilgileri görünür hâle getirildi. Galeriye yükleniyor durumu ve tekrar deneme eklendi. PDF büyütme odak yönetimi, form geri dönüşü ve Türkçe dosya istek sınırı sayfası düzenlendi.
 
 - Ziyaretçi arayüzü 320, 390 ve 1440 piksel genişlikte kontrol edildi. Mobil ve masaüstü PDF tam ekranında yeniden indirme oluşmadığı doğrulandı.

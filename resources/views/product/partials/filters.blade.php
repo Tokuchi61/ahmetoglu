@@ -1,7 +1,7 @@
 @php($filtersActive = $sort !== $productSettings->default_sort || $size !== $productSettings->per_page || filled($search))
 @php($resetUrl = $category ? route('category.show', $category->slug) : route('product.index'))
 <form method="get" role="search" aria-label="Ürün arama ve sıralama" action="{{ $resetUrl }}"
-    class="grid gap-3 border-t border-slate-200 bg-slate-50/60 p-3 sm:px-6 sm:py-4 lg:grid-cols-[minmax(12rem,1fr)_auto]">
+    class="grid gap-3 border-t border-slate-200 bg-slate-50/60 p-3 sm:px-6 sm:py-4 lg:grid-cols-[minmax(12rem,1fr)_minmax(8rem,10rem)_minmax(7rem,9rem)_auto_auto] lg:items-end">
     @if($productSettings->search_enabled)
         <div class="flex min-w-0 items-end gap-2">
             <label class="min-w-0 flex-1 text-sm font-semibold">Ürün ara
@@ -13,24 +13,24 @@
             <button class="min-h-11 cursor-pointer rounded-lg bg-electric px-4 text-sm font-semibold text-white hover:bg-blue-800">Ara</button>
         </div>
     @endif
-    <details data-catalog-filters data-active="{{ $filtersActive ? 'true' : 'false' }}" @if($filtersActive) open @endif class="rounded-lg border border-slate-200 bg-white lg:min-w-96">
-        <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+    <details data-catalog-filters data-active="{{ $filtersActive ? 'true' : 'false' }}" @if($filtersActive) open @endif class="rounded-lg border border-slate-200 bg-white lg:contents">
+        <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 text-sm font-semibold lg:hidden [&::-webkit-details-marker]:hidden">
             <span>Sıralama ve filtreler<span class="mt-0.5 block text-xs font-normal text-slate-600">{{ $sorts[$sort] }} · {{ $size }} ürün{{ $filtersActive ? ' · Filtre etkin' : '' }}</span></span> <x-ui.icon name="chevron" class="size-4 rotate-90" />
         </summary>
-        <div class="grid gap-3 border-t border-slate-200 p-3 sm:grid-cols-2">
-            <label class="text-sm font-semibold">Sıralama
+        <div class="grid gap-3 border-t border-slate-200 p-3 sm:grid-cols-2 lg:contents">
+            <label class="text-sm font-semibold lg:min-w-0">Sıralama
                 <select name="sort" class="catalog-input mt-1">
                     @foreach($sorts as $key => $label)<option value="{{ $key }}" @selected($key === $sort)>{{ $label }}</option>@endforeach
                 </select>
             </label>
-            <label class="text-sm font-semibold">Sayfa başına
+            <label class="text-sm font-semibold lg:min-w-0">Sayfa başına
                 <select name="per_page" class="catalog-input mt-1">
                     @foreach($sizes as $option)<option value="{{ $option }}" @selected($option === $size)>{{ $option }} ürün</option>@endforeach
                 </select>
             </label>
             <button class="min-h-11 cursor-pointer rounded-lg bg-electric px-3 text-sm font-semibold text-white hover:bg-blue-800">Uygula</button>
             <a href="{{ $resetUrl }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-medium hover:text-electric"><x-ui.icon name="reset" class="size-4" /> Filtreleri temizle</a>
-            @if($category)<a href="{{ route('product.index') }}" class="inline-flex min-h-11 items-center text-sm font-semibold text-electric sm:col-span-2">Tüm kategoriler</a>@endif
+            @if($category)<a href="{{ route('product.index') }}" class="inline-flex min-h-11 items-center text-sm font-semibold text-electric sm:col-span-2 lg:col-span-full">Tüm kategoriler</a>@endif
         </div>
     </details>
 </form>
