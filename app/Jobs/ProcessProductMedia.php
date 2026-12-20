@@ -42,7 +42,7 @@ class ProcessProductMedia implements ShouldQueue
      */
     public function handle(ProductImportPipeline $pipeline, CatalogIdentityService $identity): void
     {
-        $lock = Cache::store('file')->lock('product-media:'.$this->entryId, 150);
+        $lock = Cache::store(config('queue.catalog_lock_store'))->lock('product-media:'.$this->entryId, 150);
         if (! $lock->get()) {
             $this->release(15);
 

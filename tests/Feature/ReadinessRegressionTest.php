@@ -5,8 +5,8 @@ use App\Models\Category;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\Slide;
-use App\Services\CatalogTotalCache;
 use App\Services\ManagedFileService;
+use App\Services\ProductTotalCache;
 use App\Services\Seo\SeoService;
 use App\Services\Seo\TechnicalAuditService;
 use App\Settings\BrandingSettings;
@@ -56,7 +56,7 @@ test('eski slug güncel adrese tek adımda yönlenir ve pasif hedef gizlenir', f
 
 test('önbellek desteği hata verdiğinde gerçek ürün toplamı hesaplanır', function () {
     Cache::shouldReceive('get')->once()->andThrow(new RuntimeException('Geçici önbellek hatası'));
-    expect(app(CatalogTotalCache::class)->remember([], '', fn (): int => 17))->toBe(17);
+    expect(app(ProductTotalCache::class)->remember([], '', fn (): int => 17))->toBe(17);
 });
 
 test('site haritasının tekrarlanan istekleri ürünleri yeniden taramaz', function () {

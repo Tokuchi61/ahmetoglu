@@ -15,6 +15,10 @@ return [
 
     'default' => env('QUEUE_CONNECTION', 'database'),
 
+    'hosted_workers' => (bool) env('QUEUE_HOSTED_WORKERS', false),
+
+    'catalog_lock_store' => env('QUEUE_CATALOG_LOCK_STORE', 'file'),
+
     'product_media_workers' => (int) env('PRODUCT_MEDIA_WORKERS', 4),
 
     /*

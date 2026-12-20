@@ -2,7 +2,7 @@
 
 use App\Models\Catalog;
 use App\Services\CatalogService;
-use App\Services\CatalogTotalCache;
+use App\Services\ProductTotalCache;
 use App\Services\Seo\SeoService;
 use App\Settings\SeoSettings;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -32,8 +32,8 @@ test('yayımlanan katalog ve dizinler site haritasına dahil edilir', function (
 
 test('önbellek aynı toplamın yeniden sayılmasını önler', function () {
 
-    expect(app(CatalogTotalCache::class)->remember([], '', fn (): int => 37))->toBe(37);
-    expect(app(CatalogTotalCache::class)->remember([], '', fn (): int => 99))->toBe(37);
+    expect(app(ProductTotalCache::class)->remember([], '', fn (): int => 37))->toBe(37);
+    expect(app(ProductTotalCache::class)->remember([], '', fn (): int => 99))->toBe(37);
 });
 
 test('katalog SEO başlığı kapak ve dizin tercihleri çıktıya yansır', function () {

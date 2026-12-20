@@ -49,7 +49,7 @@ class ResetDemoCatalog extends Command
         if ($this->option('backup')) {
             $this->info('Koruma yedeği · '.$backup->create(['database', 'images', 'files'], 'Katalog yenileme öncesi'));
         }
-        Cache::store('file')->lock('catalog-data-integrity', 3600)->block(15, function (): void {
+        Cache::store(config('queue.catalog_lock_store'))->lock('catalog-data-integrity', 3600)->block(15, function (): void {
             foreach (Product::withTrashed()->lazyById(100) as $product) {
                 $product->forceDelete();
             }

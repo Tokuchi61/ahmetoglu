@@ -10,14 +10,22 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Backup\Events\BackupZipWasCreated;
+use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 
 uses(DatabaseMigrations::class);
 
 test('a full SQL and file backup can restore an empty catalog with the same UUID ownership', function () {
-    $binary = config('database.connections.mysql.dump.dump_binary_path');
-    if (! is_file($binary.'/mysql.exe')) {
-        $this->markTestSkipped('DB_DUMP_BINARY_PATH must include the mysql client for the restore integration test.');
+    $directory = config('database.connections.mysql.dump.dump_binary_path');
+    $finder = new ExecutableFinder;
+    $mysql = $directory ? $directory.DIRECTORY_SEPARATOR.(PHP_OS_FAMILY === 'Windows' ? 'mysql.exe' : 'mysql') : $finder->find('mysql');
+    $dump = $directory ? $directory.DIRECTORY_SEPARATOR.(PHP_OS_FAMILY === 'Windows' ? 'mysqldump.exe' : 'mysqldump') : $finder->find('mysqldump');
+    if (! $mysql || ! $dump || ! is_file($mysql) || ! is_file($dump)) {
+        $message = 'SQL geri yükleme testi için mysql ve mysqldump istemcileri gerekiyor.';
+        if (getenv('REQUIRE_CATALOG_RESTORE_TEST') === '1') {
+            $this->fail($message);
+        }
+        $this->markTestSkipped($message);
     }
 
     $disk = Storage::fake('local');
@@ -95,7 +103,7 @@ test('a full SQL and file backup can restore an empty catalog with the same UUID
         $credentials = $disk->path('restore-client.cnf');
         file_put_contents($credentials, "[client]\nhost=127.0.0.1\nport=3306\nuser=\"".$escape($config['username'])."\"\npassword=\"".$escape($config['password'] ?? '')."\"\n");
         try {
-            $client = new Process([$binary.'/mysql.exe', '--defaults-extra-file='.$credentials, '--database=ahmetoglu_app_02', '--binary-mode']);
+            $client = new Process([$mysql, '--defaults-extra-file='.$credentials, '--database=ahmetoglu_app_02', '--binary-mode']);
             $client->setInput($sql)->setTimeout(120)->mustRun();
         } finally {
             unlink($credentials);

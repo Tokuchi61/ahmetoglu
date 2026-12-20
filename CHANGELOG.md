@@ -33,6 +33,10 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- İlk kurulum mevcut uygulama anahtarını korur ve MySQL/PHP 8.5 profiliyle hazırlanır. GitHub CI varlıkları HTTP testlerinden önce derler ve Linux üzerinde SQL geri yükleme kontrolünü zorunlu çalıştırır.
+- Paylaşımlı hostingde ürün, medya ve SEO kuyrukları için süre sınırı ve çakışma kilidi olan cron profili eklendi. Aktarım çalışma dosyası ancak tamamlanma işlemi commit edildikten sonra silinir.
+- Dışa aktarmada medya sahipliği ve dosya özeti her medya için bir kez doğrulanır. SEO önbelleği başarılı işlemden sonra geçersiz kılınır. Panelde izin etiketleri ve dosya listeleme sorguları ortaklaştırıldı.
+
 - Büyük ürün aktarımları sonunda döngüsel referanslar ve PHP bellek önbelleği temizlenir. 5.000 ürünlük dışa aktarma sonrasında kalan bellek XLSX için 158 MiB'den 100 MiB'ye, CSV için 152 MiB'den 98 MiB'ye indirildi.
 
 - XLSX/CSV aktarımında eksik kalan SEO alanları, kalıcı adres, medya alt metinleri ve sıraları, teknik özellikler ve ilişkili ürün UUID değerleri korundu. Hatalı medya bilgisi olan satırların mevcut görselleri silmesi engellendi. Yedek geri yükleme denetimine ürün alanları ve medya alt metinleri eklendi; 200 ürünle kuyruklu XLSX/CSV dönüşü ve SQL/dosya geri yükleme testleri eklendi.

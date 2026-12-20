@@ -30,7 +30,7 @@ class DataBackupService
             ['scopes' => ['required', 'array'], 'scopes.*' => ['in:database,images,files'], 'name' => ['required', 'string', 'max:60']],
         )->validate();
 
-        $lock = Cache::store('file')->lock('catalog-data-integrity', 3600);
+        $lock = Cache::store(config('queue.catalog_lock_store'))->lock('catalog-data-integrity', 3600);
         if (! $lock->get()) {
             throw ValidationException::withMessages(['scopes' => 'Bir yedekleme sürüyor. Tamamlandıktan sonra yeniden deneyin.']);
         }

@@ -12,7 +12,7 @@ use App\Models\Product;
 use App\Models\Reference;
 use App\Models\Role;
 use App\Models\User;
-use App\Observers\CrawlCacheObserver;
+use App\Observers\PublicContentCacheObserver;
 use App\Observers\PublicContentObserver;
 use App\Observers\RoleObserver;
 use App\Observers\SlugHistoryObserver;
@@ -74,7 +74,7 @@ class AppServiceProvider extends ServiceProvider
             $model::observe(SlugHistoryObserver::class);
         }
         foreach ([Product::class, Category::class, Page::class, Catalog::class, Reference::class, Media::class] as $model) {
-            $model::observe(CrawlCacheObserver::class);
+            $model::observe(PublicContentCacheObserver::class);
         }
         Role::observe(RoleObserver::class);
         Catalog::observe(PublicContentObserver::class);

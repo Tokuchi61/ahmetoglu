@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
 
-final class CatalogTotalCache
+final class ProductTotalCache
 {
     /** @param list<int> $ids */
     public function remember(array $ids, string $search, callable $count): int

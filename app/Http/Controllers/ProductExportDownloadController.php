@@ -7,7 +7,7 @@ use App\Models\ProductTransfer;
 use App\Services\ProductTransferService;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
-class DownloadProductExport extends Controller
+class ProductExportDownloadController extends Controller
 {
     public function __invoke(string $file, ProductTransferService $transfers): BinaryFileResponse
     {

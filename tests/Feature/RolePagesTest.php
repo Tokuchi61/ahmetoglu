@@ -35,7 +35,7 @@ test('categorized permissions load and save independently', function () {
     $seo = Permission::findOrCreate('settings.seo.view');
     $role = Role::factory()->create()->givePermissionTo([$users, $seo]);
     Livewire::test(EditRole::class, ['record' => $role->id])
-        ->assertSee('Kullanıcı yönetimi')->assertSee('SEO Ayarları')
+        ->assertSee('Kullanıcılar')->assertSee('SEO Ayarları')
         ->assertFormSet(['permission_groups.users' => [$users->id], 'permission_groups.settings_seo' => [$seo->id]])
         ->fillForm(['permission_groups.users' => []])->call('save')->assertHasNoFormErrors()->assertNotified();
     expect($role->fresh()->hasPermissionTo($users))->toBeFalse();

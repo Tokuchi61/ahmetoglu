@@ -26,12 +26,12 @@ final class RefreshSeoCache implements ShouldQueue
 
     public function handle(TechnicalAuditService $audit, CrawlService $crawl): void
     {
-        URL::forceRootUrl($this->root);
+        URL::useOrigin($this->root);
         try {
             $crawl->sitemap();
             $audit->report();
         } finally {
-            URL::forceRootUrl(null);
+            URL::useOrigin(null);
         }
     }
 }

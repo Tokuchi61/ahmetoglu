@@ -4,6 +4,8 @@ Bu rapor önceki çoklu kategori, ayrı özellik ve SQL sayaç yapısının tari
 
 ## 20 Aralık · sadeleştirilmiş şema kontrolü
 
+Aynı 5.000 ürün ve 300 kategori senaryosu yapılandırma ve isim düzenlemelerinden sonra yeniden çalıştırıldı. Hiyerarşik 12 kartlı liste medyanı 18,5 ms’den 19,3 ms’ye, 410. sayfa 24,7 ms’den 24,4 ms’ye geldi. İki senaryo da dört SQL sorgusunda kaldı. On istekli yerel örnek, hosting kapasitesini ölçmez.
+
 Yeni yapıda ayrılmış `ahmetoglu_app_02` veritabanında 5.000 ürün ve 300 kategoriyle iki ısınma, ardından senaryo başına 10 istek çalıştırıldı. PHP 8.5.5 / MySQL 8.4.3 / Windows kullanıldı. Genel toplam Laravel önbelleğinde, kategori ve arama toplamları doğrudan sayıldı. Test önbelleği `array` sürücüsüdür; üretimdeki veritabanı önbelleğinin ek maliyetini ölçmez.
 
 | Senaryo | p50 | p95 | SQL sorgusu |

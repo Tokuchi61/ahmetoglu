@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Permissions;
 
+use App\Filament\Components\PermissionLabels;
 use App\Filament\Resources\Permissions\Pages\ManagePermissions;
 use App\Models\Permission;
 use BackedEnum;
@@ -52,14 +53,14 @@ class PermissionResource extends Resource
 
         if (str_starts_with($name, 'settings.')) {
             [, $group, $action] = array_pad(explode('.', $name, 3), 3, '');
-            $groups = ['general' => 'Genel Ayarlar', 'branding' => 'Kurumsal Kimlik', 'contact' => 'İletişim Ayarları', 'social_media' => 'Sosyal Medya', 'product' => 'Ürün Ayarları', 'seo' => 'SEO Ayarları'];
+            $groups = PermissionLabels::SETTINGS;
             $actions = ['view' => 'Görüntüleme', 'update' => 'Güncelleme'];
 
             return isset($groups[$group], $actions[$action]) ? "{$groups[$group]}: {$actions[$action]}" : $name;
         }
 
         [$resource, $action] = array_pad(explode('.', $name, 2), 2, '');
-        $resources = ['users' => 'Kullanıcılar', 'roles' => 'Roller', 'permissions' => 'İzinler', 'catalogs' => 'Kataloglar', 'references' => 'Referanslar', 'products' => 'Ürünler', 'categories' => 'Kategoriler', 'pages' => 'Sayfalar', 'slides' => 'Ana sayfa slaytları'];
+        $resources = PermissionLabels::RESOURCES;
         $actions = ['bulkUpdate' => 'Toplu güncelleme', 'viewAny' => 'Listeleme', 'view' => 'Görüntüleme', 'create' => 'Oluşturma', 'update' => 'Güncelleme', 'delete' => 'Silme', 'restore' => 'Geri yükleme', 'forceDelete' => 'Kalıcı silme'];
 
         return isset($resources[$resource], $actions[$action]) ? "{$resources[$resource]}: {$actions[$action]}" : $name;
@@ -93,9 +94,7 @@ class PermissionResource extends Resource
             ->filtersResetAction(fn (Action $action): Action => $action->label('Filtreleri sıfırla'))
             ->filters([
                 TrashedFilter::make()->label('Çöp kutusu')->placeholder('Silinmemiş kayıtlar')->trueLabel('Tüm kayıtlar')->falseLabel('Yalnızca silinen kayıtlar'),
-                SelectFilter::make('resource')->label('İzin grubu')->options([
-                    'users' => 'Kullanıcılar', 'roles' => 'Roller', 'permissions' => 'İzinler', 'catalogs' => 'Kataloglar', 'references' => 'Referanslar', 'products' => 'Ürünler', 'categories' => 'Kategoriler', 'pages' => 'Sayfalar', 'slides' => 'Ana sayfa slaytları', 'settings' => 'Site ayarları', 'panel' => 'Yönetim paneli',
-                ])->query(fn (Builder $query, array $data): Builder => $query->when(
+                SelectFilter::make('resource')->label('İzin grubu')->options(PermissionLabels::RESOURCES)->query(fn (Builder $query, array $data): Builder => $query->when(
                     filled($data['value'] ?? null), fn (Builder $query): Builder => $query->where('name', 'like', $data['value'].'.%'),
                 )),
                 TernaryFilter::make('has_roles')->label('Rol ataması')->placeholder('Tümü')

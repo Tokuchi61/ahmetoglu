@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Models\ProductTransfer;
 use App\Models\User;
 use App\Services\DataBackupService;
+use App\Services\DataFileBrowser;
 use App\Services\ProductImportPipeline;
 use App\Services\ProductTransferService;
 use BackedEnum;
@@ -32,7 +33,6 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Cache\LockTimeoutException;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -133,20 +133,10 @@ class ManageDataFiles extends Page implements HasTable
     {
         return $table
             ->heading(self::TABS[$this->currentTab()][3])
-            ->records(function (ProductTransferService $transfers): array {
+            ->records(function (DataFileBrowser $files): array {
                 abort_unless(static::canAccess(), 403);
-                $tab = $this->currentTab();
-                $files = $transfers->files($tab);
-                $downloadable = $tab === 'export'
-                    ? ProductTransfer::query()->where('direction', 'export')->where('status', 'completed')
-                        ->whereIn('filename', array_keys($files))->pluck('filename')->flip()->all()
-                    : [];
 
-                return array_map(fn (string $file): array => [
-                    'filename' => $file,
-                    'format' => strtoupper(pathinfo($file, PATHINFO_EXTENSION)),
-                    'downloadable' => isset($downloadable[$file]),
-                ], $files);
+                return $files->records($this->currentTab());
             })
             ->columns([
                 TextColumn::make('filename')->label('Dosya adı')->icon(Heroicon::OutlinedDocument)
@@ -305,22 +295,8 @@ class ManageDataFiles extends Page implements HasTable
         abort_unless(static::canAccess(), 403);
 
         $tab = $this->currentTab();
-        $query = ProductTransfer::query()->where('direction', $tab)->latest('id');
-        $history = (clone $query)->limit(20)->get(['id', 'filename', 'created_at']);
-        $selected = $this->selectedTransfers[$tab] ?? $history->first()?->id;
-        $transfer = $selected ? $query->whereKey($selected)->first() : null;
-        $errors = array_merge($transfer?->row_errors ?? [], $transfer?->media_errors ?? []);
-        $pageCount = max(1, (int) ceil(count($errors) / 25));
-        $page = max(1, min($this->getPage('transferErrors'), $pageCount));
 
-        return [
-            'tab' => $tab,
-            'history' => $history,
-            'transfer' => $transfer,
-            'errors' => new LengthAwarePaginator(array_slice($errors, ($page - 1) * 25, 25), count($errors), 25, $page, ['pageName' => 'transferErrors']),
-            'canDownload' => $tab === 'export' && $transfer?->status === 'completed'
-                && app(ProductTransferService::class)->privateFile('export', $transfer->filename) !== null,
-        ];
+        return app(DataFileBrowser::class)->history($tab, $this->selectedTransfers[$tab] ?? null, $this->getPage('transferErrors'));
     }
 
     private function currentTab(): string

@@ -48,9 +48,12 @@ class ProductSpreadsheetExport extends StringValueBinder implements FromGenerato
             'media' => fn ($query) => $query->orderBy('order_column')->orderBy('id'),
         ])->lazyById(200);
 
+        $identity = app(CatalogIdentityService::class);
         foreach ($products as $product) {
-            $references = $product->getMedia('gallery')
-                ->map(fn ($media): array => app(CatalogIdentityService::class)->reference($product, $media));
+            $mediaReferences = $product->media->mapWithKeys(
+                fn ($media): array => [$media->id => $identity->reference($product, $media)],
+            );
+            $references = $product->getMedia('gallery')->map(fn ($media): array => $mediaReferences[$media->id]);
             $values = [
                 $product->product_code,
                 $product->name,
@@ -66,8 +69,8 @@ class ProductSpreadsheetExport extends StringValueBinder implements FromGenerato
                 $references->pluck('uuid')->implode("\n"),
                 $references->pluck('checksum')->implode("\n"),
                 ...array_map(fn (string $field): mixed => $product->getRawOriginal($field), self::SEO_FIELDS),
-                json_encode($product->media->map(function ($media) use ($product): array {
-                    $reference = app(CatalogIdentityService::class)->reference($product, $media);
+                json_encode($product->media->map(function ($media) use ($mediaReferences): array {
+                    $reference = $mediaReferences[$media->id];
 
                     return [
                         'uuid' => $reference['uuid'], 'checksum' => $reference['checksum'],

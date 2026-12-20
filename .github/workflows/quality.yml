@@ -29,6 +29,7 @@ jobs:
       DB_DATABASE: ahmetoglu_app_02
       DB_USERNAME: root
       DB_PASSWORD: ""
+      REQUIRE_CATALOG_RESTORE_TEST: "1"
       CACHE_STORE: array
       SESSION_DRIVER: array
       MAIL_MAILER: array
@@ -65,10 +66,15 @@ jobs:
           composer audit --no-interaction
           npm ci --ignore-scripts
           npm audit
-      - name: Testler ve kapsam raporu
-        run: php vendor/bin/pest --compact --coverage-clover coverage/clover.xml
       - name: Arayüzü derle
         run: npm run build
+      - name: MySQL istemci araçlarını doğrula
+        run: |
+          command -v mysql >/dev/null && command -v mysqldump >/dev/null || { sudo apt-get update && sudo apt-get install -y mysql-client; }
+          mysql --version
+          mysqldump --version
+      - name: Testler ve kapsam raporu
+        run: php vendor/bin/pest --no-tia --compact --coverage-clover coverage/clover.xml
       - uses: actions/upload-artifact@v4
         with:
           name: test-kapsami

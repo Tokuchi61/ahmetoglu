@@ -9,6 +9,7 @@ use DomainException;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 use ZipArchive;
@@ -95,7 +96,7 @@ class ProductImportPipeline
 
     public function resume(ProductTransfer $transfer): void
     {
-        Cache::store('file')->lock('catalog-data-integrity', 180)->block(15, fn () => DB::transaction(function () use ($transfer): void {
+        Cache::store(config('queue.catalog_lock_store'))->lock('catalog-data-integrity', 180)->block(15, fn () => DB::transaction(function () use ($transfer): void {
             $locked = ProductTransfer::query()->lockForUpdate()->findOrFail($transfer->id);
             if ($locked->direction !== 'import' || $locked->status === 'completed') {
                 return;
@@ -118,7 +119,16 @@ class ProductImportPipeline
             $transfer->update(['status' => $transfer->media_failed > 0 ? 'failed' : 'completed',
                 'failure_message' => $transfer->media_failed > 0 ? 'Bazı görseller dönüştürülemedi. Kaldığı yerden sürdür düğmesiyle yeniden deneyin.' : null]);
             if ($transfer->status === 'completed') {
-                Storage::disk('local')->delete($transfer->path);
+                $path = $transfer->path;
+                DB::afterCommit(function () use ($path): void {
+                    try {
+                        if (! Storage::disk('local')->delete($path)) {
+                            Log::warning('Tamamlanan aktarımın çalışma dosyası silinemedi.', ['path' => $path]);
+                        }
+                    } catch (\Throwable $error) {
+                        report($error);
+                    }
+                });
             }
         });
     }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Roles;
 
+use App\Filament\Components\PermissionLabels;
 use App\Filament\Resources\Permissions\PermissionResource;
 use App\Filament\Resources\Roles\Pages\CreateRole;
 use App\Filament\Resources\Roles\Pages\EditRole;
@@ -82,18 +83,9 @@ class RoleResource extends Resource
     /** @return array<Section> */
     public static function permissionSections(): array
     {
-        $labels = [
-            'panel' => 'Yönetim paneli', 'users' => 'Kullanıcı yönetimi',
-            'roles' => 'Rol yönetimi', 'permissions' => 'İzin yönetimi',
-            'catalogs' => 'Kataloglar', 'references' => 'Referanslar', 'products' => 'Ürünler', 'categories' => 'Kategoriler', 'pages' => 'Sayfa yönetimi', 'slides' => 'Ana sayfa slaytları',
-            'settings_general' => 'Genel Ayarlar', 'settings_branding' => 'Kurumsal Kimlik',
-            'settings_contact' => 'İletişim Ayarları', 'settings_social_media' => 'Sosyal Medya',
-            'settings_product' => 'Ürün Ayarları', 'settings_seo' => 'SEO Ayarları',
-        ];
-
         return Permission::query()->where('guard_name', 'web')->orderBy('name')->get()
             ->groupBy(fn (Permission $permission): string => static::permissionCategory($permission->name))
-            ->map(fn (Collection $permissions, string $category): Section => Section::make($labels[$category] ?? 'Diğer izinler: '.$category)
+            ->map(fn (Collection $permissions, string $category): Section => Section::make(PermissionLabels::section($category))
                 ->description($permissions->count().' izin')
                 ->compact()
                 ->schema([

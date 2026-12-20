@@ -4,6 +4,7 @@ use App\Filament\Pages\ManageDataFiles;
 use App\Jobs\ProcessProductMedia;
 use App\Models\CatalogMedia;
 use App\Models\Product;
+use App\Models\ProductTransfer;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\DataBackupService;
@@ -21,6 +22,30 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
+
+test('aktarım çalışma dosyası sadece tamamlanma işlemi commit edilince silinir', function () {
+    $transfer = ProductTransfer::factory()->create([
+        'direction' => 'import', 'status' => 'running', 'prepared_at' => now(),
+        'path' => 'import/.processing/commit-test.csv',
+    ]);
+    $disk = Storage::disk('local');
+    $disk->put($transfer->path, 'çalışma kopyası');
+    $pipeline = app(ProductImportPipeline::class);
+
+    DB::beginTransaction();
+    try {
+        $pipeline->finish($transfer->id);
+        $disk->assertExists($transfer->path);
+    } finally {
+        DB::rollBack();
+    }
+
+    expect($transfer->fresh()->status)->toBe('running');
+    $disk->assertExists($transfer->path);
+    $pipeline->finish($transfer->id);
+    expect($transfer->fresh()->status)->toBe('completed');
+    $disk->assertMissing($transfer->path);
+});
 
 beforeEach(function () {
     Storage::fake('local');

@@ -3,15 +3,15 @@
 namespace App\Queries;
 
 use App\Models\Product;
-use App\Services\CatalogTotalCache;
 use App\Services\CategoryTreeService;
+use App\Services\ProductTotalCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 final class ProductListingQuery
 {
-    public function __construct(private readonly CatalogTotalCache $totals) {}
+    public function __construct(private readonly ProductTotalCache $totals) {}
 
     /** Görünür kategoriye bağlı ürünlerin toplamını hesaplar. */
     public function total(CategoryTreeService $tree, ?int $branch, string $search): ?int

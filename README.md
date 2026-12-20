@@ -137,6 +137,8 @@ Mevcut eski şema `simplify_product_catalog_storage` geçişiyle kategori ve öz
 
 ### Ürün aktarımı
 
+Sürekli kuyruk işleyicisi çalıştırılamayan hostinglerde ürün, medya ve SEO kuyrukları cron profiliyle çalıştırılabilir. Gereksinimler ve zaman sınırları [hosting belgesinde](docs/deployment/NATRO_DEPLOYMENT.md) açıklanıyor.
+
 Yeni dosyalarda `category_slug` tek bir kategori adresi içerir. Eski `category_slugs` başlığı da okunur; birden fazla kategori içeren satır hata verir. `related_uuids` artık kullanılmaz. Kategori sütunu olmayan güncelleme mevcut kategoriyi korur; kategorisiz yeni kayıt ziyaretçi kataloğunda görünmez. Yönetim formunda kategori zorunludur.
 
 Yedekleme, içe aktarma ve dışa aktarma formları kendi Filament sekmelerinde doğrudan açılır. Dosyalar sekmeye ait tabloda listelenir.
@@ -246,7 +248,7 @@ php artisan db:seed --class=RolesAndPermissionsSeeder --no-interaction
 npm run build
 ```
 
-Geliştirme sunucusu için ayrı terminallerde `php artisan serve` ve `npm run dev` çalıştırılabilir. Kuyruk işlenecekse ayrıca `php artisan queue:work` çalıştırın. Üretimde `APP_DEBUG=false` kullanın ve ortamın erişim bilgilerini repoya koymayın.
+Geliştirme sunucusu için ayrı terminallerde `php artisan serve` ve `npm run dev` çalıştırılabilir. Aktarım için yukarıdaki ürün ve medya kuyruklarını başlatın. Teknik SEO işleri `database` bağlantısındaki `seo` kuyruğunda çalışır. Üretimde `APP_DEBUG=false` kullanın ve ortamın erişim bilgilerini repoya koymayın.
 
 ## İlk yönetici hesabı
 
@@ -632,6 +634,6 @@ Katalog SEO başlığı ve açıklaması katalog formunda yönetilir. Katalog ve
 
 Katalog/referans tablolarında sütun tercihleri, sıralama ve filtreler oturumda korunur. Katalog kaynak filtresi, referans ana sayfa filtresi ve tarih sütunları eklendi. Mobil menü aktif sayfayı gösterir; katalog kartları açıklamayı üç satırla sınırlar. Yeni katalog kapağı, kaydetmeden önce SEO önizlemesinde gösterilir.
 
-Dosya temizliği başarısız olduğunda görev veritabanında saklanır ve giderek uzayan aralıklarla yeniden denenir. Logo ve sabit sayfa SEO görselleri de kapsanır; diğer kayıtta/ayarda kullanılan dosyalar ve klasörden bağlanan PDF’ler korunur. catalog:media-report bu dizinleri de silmeden inceler. Kurulum ve komutlar [yayın belgesindedir](docs/deployment/NATRO_DEPLOYMENT.md).
+Dosya temizliği başarısız olduğunda hata loga yazılır. Logo ve sabit sayfa SEO görselleri de kapsanır. Başka kayıtta veya ayarda kullanılan dosyalar ve klasörden bağlanan PDF’ler korunur. `catalog:media-report` bu dizinleri silmeden inceler. Kurulum ve komutlar [yayın belgesindedir](docs/deployment/NATRO_DEPLOYMENT.md).
 
 GitHub kalite akışı MySQL 8.4, PHP 8.5 ve PCOV ile test/kapsam raporu, değişen PHP dosyalarında Pint, Composer/npm güvenlik denetimi ve Vite derlemesi çalıştırır. Kapsam yüzdesi ancak GitHub çalışması tamamlanınca doğrulanabilir; yeni uygulama paketi eklenmedi.

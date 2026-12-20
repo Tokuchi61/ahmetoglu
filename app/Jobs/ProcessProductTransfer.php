@@ -32,25 +32,23 @@ class ProcessProductTransfer implements ShouldQueue
 
     public function handle(ProductTransferService $transfers): void
     {
-        $executionLock = Cache::store('file')->lock('product-transfer:'.$this->transferId, 150);
+        $executionLock = Cache::store(config('queue.catalog_lock_store'))->lock('product-transfer:'.$this->transferId, 150);
         if (! $executionLock->get()) {
             $this->release(15);
 
             return;
         }
-        $transfer = ProductTransfer::query()->find($this->transferId);
-        if (! $transfer?->isRunning()) {
-            $executionLock->release();
-
-            return;
-        }
-        $transfer->update(['status' => 'running']);
-        $user = User::query()->find($transfer->user_id);
         $guard = Auth::guard('web');
         $previousUser = $guard->user();
         $previousLocale = app()->getLocale();
 
         try {
+            $transfer = ProductTransfer::query()->find($this->transferId);
+            if (! $transfer?->isRunning()) {
+                return;
+            }
+            $transfer->update(['status' => 'running']);
+            $user = User::query()->find($transfer->user_id);
             if (! $user?->hasRole(User::SUPER_ADMIN, 'web')) {
                 throw new DomainException('Bu işlem için Süper Yönetici yetkisi gerekiyor.');
             }
@@ -58,7 +56,7 @@ class ProcessProductTransfer implements ShouldQueue
             $guard->setUser($user);
             app()->setLocale('tr');
             if ($transfer->direction === 'import') {
-                Cache::store('file')->lock('catalog-data-integrity', 180)->block(15, function () use ($transfer, $transfers): void {
+                Cache::store(config('queue.catalog_lock_store'))->lock('catalog-data-integrity', 180)->block(15, function () use ($transfer, $transfers): void {
                     $transfer->refresh();
                     if ($transfer->isRunning()) {
                         $transfers->import($transfer);
@@ -77,7 +75,6 @@ class ProcessProductTransfer implements ShouldQueue
             } else {
                 $guard->forgetUser();
             }
-            $this->cleanWorkingFile($transfer);
             $executionLock->release();
             gc_collect_cycles();
             gc_mem_caches();
@@ -101,8 +98,6 @@ class ProcessProductTransfer implements ShouldQueue
         if ($transfer->direction === 'import') {
             return;
         }
-        Storage::disk('local')->delete($transfer->direction === 'import'
-            ? $transfer->path
-            : 'export/.processing/'.$transfer->filename);
+        Storage::disk('local')->delete('export/.processing/'.$transfer->filename);
     }
 }

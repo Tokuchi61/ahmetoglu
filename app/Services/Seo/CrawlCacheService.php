@@ -30,10 +30,7 @@ final class CrawlCacheService
 
     public function invalidate(int $slot = 0): void
     {
-        $this->setRevision($slot);
-        if (DB::transactionLevel() > 0) {
-            DB::afterCommit(fn () => $this->setRevision($slot));
-        }
+        DB::afterCommit(fn () => $this->setRevision($slot));
     }
 
     private function revisionKey(int $slot): string
