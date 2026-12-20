@@ -4,6 +4,10 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+### İyileştirilenler
+
+- Katalog araması ilk sayfayı doldurmadığında toplamı aynı sorgu sonucundan alır. Tekrarlanan arama toplamları kategori görünürlüğü ve ürün revizyonu dikkate alınarak 32 sabit Laravel önbellek yuvasında en fazla 30 saniye saklanır. Genel toplam ve revizyon tek önbellek okumasıyla alınır. Son sayfayı aşan isteklerde ürün ve kapak sorguları atlanır.
+
 ### Değiştirilenler
 
 - Ürünler tek kategoriye `products.category_id` ile bağlandı; kategori ağacı `categories.parent_id` üzerinde korundu. Teknik özellikler ad, değer ve sıralarıyla `products.specifications` JSON alanına taşındı. Filament formları, kategori filtresi/sıralaması, toplu kategori değiştirme, kopyalama, görünürlük ve yapılandırılmış SEO verileri yeni yapıya uyarlandı.

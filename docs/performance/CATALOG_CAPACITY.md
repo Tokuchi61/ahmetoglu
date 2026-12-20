@@ -4,6 +4,19 @@ Bu rapor önceki çoklu kategori, ayrı özellik ve SQL sayaç yapısının tari
 
 ## 20 Aralık · sadeleştirilmiş şema kontrolü
 
+### Laravel önbelleği ve arama sayfalaması
+
+Docker üzerinde PHP 8.5.14 ve MySQL 8.4.13 ile 50.000 ürün, 300 kategori ve Laravel `database` önbelleği kullanıldı. Aynı sorgu için iki ısınma ve 20 ölçüm yapıldı. Soğuk koşuda her istekten önce önbellek temizlendi. Aşağıdaki değerler yanıt süresi medyanıdır.
+
+| Arama | Önce, tekrar | Sonra, tekrar | Önce, soğuk | Sonra, soğuk |
+| --- | ---: | ---: | ---: | ---: |
+| Sonuçsuz | 16,0 ms | 6,4 ms | 16,1 ms | 23,3 ms |
+| Geniş eşleşme (`Kablo`) | 48,1 ms | 12,8 ms | 47,6 ms | 54,2 ms |
+| Ürün kodu parçası (`PK-497`) | 32,7 ms | 23,1 ms | 33,0 ms | 38,7 ms |
+| Ürün adı parçası (`ablo 497`) | 34,0 ms | 23,4 ms | 33,6 ms | 39,2 ms |
+
+Tekrarlanan geniş aramada SQL medyanı 37,6 ms’den 2,1 ms’ye indi. Soğuk aramada toplamı okuma ve önbelleğe yazma maliyeti devam ediyor. Benzersiz aramaların baskın olduğu trafikte yarar bu tekrar senaryosundaki kadar yüksek olmayabilir. Migration, yeni veritabanı tablosu veya arama paketi eklenmedi.
+
 Aynı 5.000 ürün ve 300 kategori senaryosu yapılandırma ve isim düzenlemelerinden sonra yeniden çalıştırıldı. Hiyerarşik 12 kartlı liste medyanı 18,5 ms’den 19,3 ms’ye, 410. sayfa 24,7 ms’den 24,4 ms’ye geldi. İki senaryo da dört SQL sorgusunda kaldı. On istekli yerel örnek, hosting kapasitesini ölçmez.
 
 Yeni yapıda ayrılmış `ahmetoglu_app_02` veritabanında 5.000 ürün ve 300 kategoriyle iki ısınma, ardından senaryo başına 10 istek çalıştırıldı. PHP 8.5.5 / MySQL 8.4.3 / Windows kullanıldı. Genel toplam Laravel önbelleğinde, kategori ve arama toplamları doğrudan sayıldı. Test önbelleği `array` sürücüsüdür; üretimdeki veritabanı önbelleğinin ek maliyetini ölçmez.

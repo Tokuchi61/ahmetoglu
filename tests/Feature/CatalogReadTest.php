@@ -2,6 +2,7 @@
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\ProductTotalCache;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -53,6 +54,54 @@ test('arama toplamı ad ve kod değişikliklerine uyar, joker karakterler düz m
     $product->update(['product_code' => 'PK-123', 'name' => 'Yeni ürün']);
     expect($count('elik'))->toBe(0)->and($count('_12'))->toBe(0)->and($count('%'))->toBe(0)->and($count('yeni'))->toBe(1);
     expect(Schema::hasTable('catalog_totals'))->toBeFalse();
+});
+
+test('boş arama sonucu tekrar ürün sorgusu yapmaz ve yayımlanan eşleşmeyle güncellenir', function () {
+    $category = Category::factory()->create(['is_active' => true]);
+    $product = Product::factory()->for($category)->create(['name' => 'Kırmızı kontaktör', 'is_active' => false]);
+    $url = route('product.index', ['q' => 'kontaktör']);
+    $this->get($url)->assertOk()->assertViewHas('products', fn ($items): bool => $items->total() === 0);
+
+    DB::enableQueryLog();
+    DB::flushQueryLog();
+    try {
+        $this->get($url)->assertOk()->assertViewHas('products', fn ($items): bool => $items->total() === 0);
+        expect(collect(DB::getQueryLog())->contains(fn (array $query): bool => str_contains($query['query'], 'from `products`')))->toBeFalse();
+    } finally {
+        DB::disableQueryLog();
+    }
+
+    $product->update(['is_active' => true]);
+    $this->get($url)->assertOk()->assertViewHas('products', fn ($items): bool => $items->total() === 1 && $items->first()->is($product));
+});
+
+test('arama toplamı kategori kapsamını ve sonraki sayfanın toplamını korur', function () {
+    $first = Category::factory()->create(['is_active' => true]);
+    $second = Category::factory()->create(['is_active' => true]);
+    Product::factory()->count(12)->for($first)->create(['name' => 'Klemens A']);
+    $other = Product::factory()->for($second)->create(['name' => 'Klemens Z']);
+
+    $this->get(route('category.show', ['slug' => $first->slug, 'q' => 'Klemens']))->assertOk()
+        ->assertViewHas('products', fn ($items): bool => $items->total() === 12 && $items->count() === 12 && ! $items->hasMorePages());
+    $this->get(route('product.index', ['q' => 'Klemens', 'sort' => 'az', 'page' => 2]))->assertOk()
+        ->assertViewHas('products', fn ($items): bool => $items->total() === 13 && $items->count() === 1 && $items->first()->is($other));
+    $this->get(route('product.index', ['q' => 'Klemens', 'page' => 500]))->assertOk()
+        ->assertViewHas('products', fn ($items): bool => $items->total() === 13 && $items->isEmpty());
+});
+
+test('çok sayıda arama sabit sayıda önbellek kaydı tutar ve çakışan toplamları karıştırmaz', function () {
+    config(['cache.default' => 'database']);
+    $totals = app(ProductTotalCache::class);
+
+    foreach (range(1, 80) as $number) {
+        expect($totals->remember([1], 'terim-'.$number, fn (): int => $number))->toBe($number);
+    }
+    foreach (range(1, 80) as $number) {
+        expect($totals->remember([1], 'terim-'.$number, fn (): int => $number))->toBe($number);
+    }
+
+    expect(DB::table('cache')->where('key', 'like', '%product-total:%:search:%')->count())
+        ->toBeGreaterThan(0)->toBeLessThanOrEqual(32);
 });
 
 test('doğrudan SQL değişiklikleri kısa önbellek süresi dolunca canlı sayılır', function () {

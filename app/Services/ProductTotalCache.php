@@ -9,26 +9,42 @@ use Throwable;
 
 final class ProductTotalCache
 {
+    private const SEARCH_SLOTS = 32;
+
     /** @param list<int> $ids */
     public function remember(array $ids, string $search, callable $count): int
     {
-        if ($search !== '' || DB::transactionLevel() > 0) {
+        if (DB::transactionLevel() > 0) {
             return $count();
         }
-        try {
-            $revision = Cache::get($this->revisionKey(), 'initial');
-            $signature = hash('sha256', $revision.'|'.json_encode($ids));
-            $key = 'product-total:'.DB::getDatabaseName();
-            $entry = Cache::remember($key, 60, fn (): array => ['signature' => $signature, 'total' => $count()]);
-            if ($entry['signature'] !== $signature) {
-                $entry = ['signature' => $signature, 'total' => $count()];
-                Cache::put($key, $entry, 60);
-            }
 
-            return (int) $entry['total'];
+        $database = DB::getDatabaseName();
+        $scope = hash('sha256', serialize([$ids, $search]));
+        $key = 'product-total:'.$database;
+        if ($search !== '') {
+            $key .= ':search:'.(hexdec(substr($scope, 0, 2)) % self::SEARCH_SLOTS);
+        }
+        $revisionKey = $this->revisionKey();
+        try {
+            $state = Cache::many([$revisionKey, $key]);
         } catch (Throwable) {
             return $count();
         }
+
+        $signature = hash('sha256', ($state[$revisionKey] ?? 'initial').'|'.$scope);
+        $entry = $state[$key] ?? null;
+        if (($entry['signature'] ?? null) === $signature) {
+            return (int) $entry['total'];
+        }
+
+        $total = $count();
+        try {
+            Cache::put($key, ['signature' => $signature, 'total' => $total], $search === '' ? 60 : 30);
+        } catch (Throwable) {
+            return $total;
+        }
+
+        return $total;
     }
 
     public function invalidate(): void

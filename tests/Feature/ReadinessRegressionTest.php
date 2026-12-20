@@ -55,7 +55,7 @@ test('eski slug güncel adrese tek adımda yönlenir ve pasif hedef gizlenir', f
 })->with(['product', 'category', 'page']);
 
 test('önbellek desteği hata verdiğinde gerçek ürün toplamı hesaplanır', function () {
-    Cache::shouldReceive('get')->once()->andThrow(new RuntimeException('Geçici önbellek hatası'));
+    Cache::shouldReceive('many')->once()->andThrow(new RuntimeException('Geçici önbellek hatası'));
     expect(app(ProductTotalCache::class)->remember([], '', fn (): int => 17))->toBe(17);
 });
 
