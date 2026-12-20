@@ -33,6 +33,7 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- XLSX/CSV dosyasında başlık eki ve özel paylaşım bayrakları boş bırakıldığında yeni ürün varsayılanları, mevcut üründe ise kayıtlı seçimler korunur. Boş hücreler kuyruk işini durdurmaz.
 - İlk kurulum mevcut uygulama anahtarını korur ve MySQL/PHP 8.5 profiliyle hazırlanır. GitHub CI varlıkları HTTP testlerinden önce derler ve Linux üzerinde SQL geri yükleme kontrolünü zorunlu çalıştırır.
 - Paylaşımlı hostingde ürün, medya ve SEO kuyrukları için süre sınırı ve çakışma kilidi olan cron profili eklendi. Aktarım çalışma dosyası ancak tamamlanma işlemi commit edildikten sonra silinir.
 - Dışa aktarmada medya sahipliği ve dosya özeti her medya için bir kez doğrulanır. SEO önbelleği başarılı işlemden sonra geçersiz kılınır. Panelde izin etiketleri ve dosya listeleme sorguları ortaklaştırıldı.

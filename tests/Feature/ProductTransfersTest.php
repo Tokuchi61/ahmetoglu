@@ -84,6 +84,21 @@ test('uploads a spreadsheet through the import tab', function () {
     $this->assertDatabaseHas('products', ['product_code' => '007', 'name' => 'Yüklenen ürün']);
 });
 
+test('boş SEO bayrakları yeni ürünün varsayılanlarını ve mevcut ürünün seçimlerini korur', function () {
+    $existing = Product::factory()->create(['product_code' => 'SEO-OLD', 'use_title_suffix' => false, 'custom_social' => true]);
+    Storage::disk('local')->put('import/seo-defaults.csv', "product_code,name,use_title_suffix,custom_social\nSEO-NEW,Yeni ürün,,\nSEO-OLD,Güncellenen ürün,,\n");
+    $transfer = app(ProductTransferService::class)->queueImport(auth()->user(), null, 'seo-defaults.csv');
+
+    runProductTransfer($transfer);
+
+    $created = Product::where('product_code', 'SEO-NEW')->sole();
+    expect($transfer->fresh()->row_errors ?? [])->toBe([]);
+    expect($created->use_title_suffix)->toBeTrue()->and($created->custom_social)->toBeFalse();
+    expect($existing->fresh()->name)->toBe('Güncellenen ürün')
+        ->and($existing->fresh()->use_title_suffix)->toBeFalse()
+        ->and($existing->fresh()->custom_social)->toBeTrue();
+});
+
 test('transfer errors use Filament pagination', function () {
     ProductTransfer::factory()->create([
         'direction' => 'import',

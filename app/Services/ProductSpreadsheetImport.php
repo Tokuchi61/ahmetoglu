@@ -247,7 +247,7 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
             }
 
             $fields = Arr::except($values, ['product_uuid', 'category_slug', 'category_slugs', 'image_paths', 'media_uuids', 'image_checksums', 'media_metadata', 'specifications', 'related_uuids']);
-            foreach (['is_active', 'is_featured', 'sort_order'] as $key) {
+            foreach (['is_active', 'is_featured', 'sort_order', 'use_title_suffix', 'custom_social'] as $key) {
                 if (($fields[$key] ?? null) === null) {
                     unset($fields[$key]);
                 }
