@@ -6,6 +6,9 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- İletişim formunda boş alanların sınır kontrastı artırıldı ve klavye odağı korundu. Natro Sınırsız Pro için cron uyumluluğu, panelden tam yedek alma ve indirilen ZIP’in SHA-256 doğrulama adımları yayın belgesine eklendi.
+- Docker’da 5.000 ürün ve 10.000 gerçek boyutlu JPEG ile görsel dönüşümü, XLSX/CSV gidiş-dönüşü ve dosya bütünlüğü ölçüldü. Süre, bellek ve test sınırları kapasite raporuna kaydedildi.
+
 - Genel sayfalarda menü/alt bağlantıları Eloquent nesneleri oluşturmadan okunur; harita HTML'i yalnızca anasayfa ve iletişimde temizlenir. Anasayfa görünür kategori ağacını yeniden kullanarak normal katalogda bir SQL sorgusunu atlar. Filament ürün kategori filtresi seçenekleri aramayla yükler.
 - Ortak SEO çözümleyicisi özel açıklama veya kısa açıklama varken uzun içeriği metne dönüştürmez. Teknik denetim ürün başına yalnızca ilk galeri görselini ve özel paylaşım görselini yükler; kategori başlığını mevcut ağaçtan alır. Kapak ve özel paylaşım eşleşmeleri regresyon testiyle doğrulandı. 5.305 adresli çok görselli Docker ölçümünde ek bellek 10,93 → 5,15 MiB, süre 454,4 → 399,9 ms oldu; ek kapak sorguları nedeniyle sorgu sayısı 26 → 36 yükseldi.
 - Katalog araması ilk sayfayı doldurmadığında toplamı aynı sorgu sonucundan alır. Tekrarlanan arama toplamları kategori görünürlüğü ve ürün revizyonu dikkate alınarak 32 sabit Laravel önbellek yuvasında en fazla 30 saniye saklanır. Genel toplam ve revizyon tek önbellek okumasıyla alınır. Son sayfayı aşan isteklerde ürün ve kapak sorguları atlanır.

@@ -4,6 +4,22 @@ Yayın yapılmadı. Panelde kullanılabilir PHP sürümü, XMLWriter, PDO MySQL,
 
 Medya etkinleştirilirken GD’nin JPEG, PNG ve WebP desteğini hem web hem CLI PHP’de doğrulayın. Özel `storage/app/private/media-lifecycle` dizinini dağıtımlar arasında koruyun ve web/CLI kullanıcılarının yazma izinlerini denetleyin. Laravel zamanlayıcısı medya uzlaştırmasını beş dakikada bir çalıştırır. Ayrıntılar [medya yaşam döngüsü belgesindedir](../MEDIA_LIFECYCLE.md).
 
+## Sınırsız Pro hesabında yayın provası
+
+Natro’nun yayımladığı paylaşımlı hosting sözleşmesinin 4.4.8 maddesi cron girişleri için en az 15 dakika aralık belirtir. 4.4.5 maddesi bağımsız, gözetimsiz süreçleri kısıtlar. Aşağıdaki bir dakikalık uygulama profilini ancak Natro seçilen hesapta hem bu aralığa hem de kuyruk alt süreçlerine izin verdiğini doğrularsa kullanın. Aksi durumda sağlayıcının desteklediği ayrı bir süreç yöneticisi veya işleyici çalıştırabilen hosting planı gerekir. [Natro paylaşımlı hosting sözleşmesi](https://www.natro.com/sozlesmeler/tum-sozlesmeler?command=pdf&id=82#page=8)
+
+Prova için yalnızca geçici katalog verisi bulunan bir kurulum kullanın.
+
+1. Panelde web PHP sürümünü kontrol edin. SSH veya cron ortamında kullanılacak PHP çalıştırılabilir dosyasını `php -v`, `php --ini` ve `php -m` ile doğrulayın. Aynı CLI ile `composer check-platform-reqs --no-dev` çalıştırın. ZIP, PDO MySQL, XML ailesi, mbstring, fileinfo, görsel sürücüsü ve GD biçim desteğini kontrol edin. Sürekli işleyici kullanılacaksa CLI PCNTL desteğini de kontrol edin.
+2. CLI üzerinden `proc_open` ile zararsız bir alt süreç başlatıp sıfır çıkış kodu aldığınızı görün. `mysqldump --version` veya `mariadb-dump --version` ile istemci yolunu doğrulayın ve uygulama hesabının prova veritabanında SQL dökümü üretebildiğini kontrol edin. Sağlayıcıdan cron ve arka plan süreçlerinin gerçek süre, CPU ve bellek sınırlarını öğrenin.
+3. Web ve CLI kullanıcısının `storage` ve `bootstrap/cache` alanına yazabildiğini, `storage/app/private/backup` dizininin web üzerinden doğrudan açılamadığını ve iki sürecin aynı dosyaları gördüğünü doğrulayın. Panelde disk ve inode kullanımını kaydedin. SQL dökümü, geçici ZIP ve tamamlanan ZIP için eşzamanlı boş alan bulunmalıdır.
+4. Bir ürün görseli ve teknik belge içeren prova verisiyle yönetim panelinde **Yedekler ve veri dosyaları → Yedekleme** bölümünden SQL, görseller ve belgeler seçiliyken elle yedek isteği açın. İşleyicinin kuyruğu aldığını ve geçmiş kaydının başarılı duruma geçtiğini izleyin. Süre, dosya boyutu ve işlem günlüğünü kaydedin.
+5. ZIP’i yetkili yönetim panelinden indirin. İndirilen dosya üzerinde `php artisan catalog:verify-backup /tam/yol/yedek.zip --no-interaction` çalıştırın. Sıfır çıkış kodunu ve yedek UUID’sini kaydedin. Arşivde SQL, görseller, belgeler ve envanter bulunduğunu kontrol edin. Komut, envanterdeki dosya özetlerini doğrular. İndirme aktarımını ayrıca karşılaştırmak için kaynak ve indirilen ZIP’in SHA-256 değerini Linux’ta `sha256sum`, Windows’ta `Get-FileHash -Algorithm SHA256` ile ölçün.
+
+Gönderim provasında yapılandırılmış SMTP üzerinden bir iletişim formu mesajını onaylı test posta kutusuna gönderin. Gelen veya spam kutusunda teslimi, göndereni ve yanıt adresini doğrulayın. SMTP bağlantı hatasında panel veya sunucu günlüğünü ve kullanıcıya gösterilen hata yanıtını kontrol edin.
+
+Hesaba özgü CLI, uzantı, cron, izin, kota ve panelden indirme kontrolleri gerçek Natro hesabında tamamlanmalıdır.
+
 ## Yayın komutları
 
 İlk kurulumda `config/environment.example` şablonundan `.env` oluşturun. MySQL hesabını, gerçek HTTPS adresini, `APP_ENV=production` ve `APP_DEBUG=false` ayarlarını girin. `php artisan app:ensure-key --no-interaction` yalnızca boş anahtarı üretir. Sonraki dağıtımlarda mevcut anahtarı taşıyın. Web ve CLI PHP sürümü 8.5 olmalıdır. Hostingde Node yoksa `public/build` çıktısını derleme ortamından dağıtın.

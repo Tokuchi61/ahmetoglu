@@ -40,6 +40,25 @@ PHP 8.5.14, GD ve MySQL 8.4 ile Linux Docker üzerinde, ayrı ve 256 MiB PHP sı
 
 En uzun aşama WebP detay ve responsive dönüşümüdür. Aynı sahibin yazımları sıralanırken farklı ürünler paralel işlenebilir. Sonuçlar laboratuvar ölçümüdür. Natro ve tarayıcıdan yükleme süreleri ayrıca ölçülmelidir. [Medya yaşam döngüsü](../MEDIA_LIFECYCLE.md).
 
+## D10 — 5.000 ürün ve 10.000 yeni görsel · 20 Aralık 2026
+
+PHP 8.5.14, GD ve MySQL 8.4.13 ile yeni Linux Docker test konteynerleri kullanıldı. Projedeki iki temsili fotoğraftan 2048 × 1536 piksel JPEG dosyalar üretildi ve her ürüne farklı dosya özetine sahip iki özgün dosya atandı. Dosyalar testin özel içe aktarma alanından okundu. Üretim verisi, mevcut yerel katalog ve tarayıcı üzerinden toplu yükleme bu ölçüme dahil değildi.
+
+İlk içe aktarmada 200 satır işi 737,17 saniye, sekiz eşzamanlı işleyicide 10.000 görsel dönüşüm işi 764,74 saniye sürdü. Kuyruk aşamalarının toplamı 1.501,91 saniyeydi. 10.200 işin en uzunu 4,89 saniye ve tek PHP işleyicisindeki en yüksek ayrılmış bellek 82,1 MiB oldu. 10.000 küçük ve 10.000 detay görseli oluşturuldu. İlk aktarım sonunda başarısız iş, ürün-medya UUID uyuşmazlığı ve bekleyen medya yaşam döngüsü günlüğü sayısı sıfırdı. Yük setinden örnek bir JPEG, küçük WebP ve detay WebP test ağı içinden HTTP 200 döndürdü.
+
+Dönüşüm sırasında Docker örneklerinde uygulamanın CPU kullanımı %651’e ulaştı. Bu yaklaşık 6,5 mantıksal çekirdek yükünü gösterir. Aynı örnekte uygulamanın Docker bellek kullanımı 11,39 GiB, MySQL’in bellek kullanımı 520 MiB civarındaydı. Konteyner belleği dosya önbelleğini de içerir. Ayrı bir dönüşüm örneğinde uygulama için yaklaşık 0,75 GiB anonim bellek ve 10,24 GiB dosya belleği kaydedildi. Tam Pest koşusu ayrı bir veritabanıyla aynı Docker makinesinde çalıştığından sonuçlar tek ölçüm koşusunu temsil eder.
+
+| Gidiş-dönüş aşaması | Kuyruk süresi | PHP tepe belleği | Çıktı |
+| --- | ---: | ---: | ---: |
+| XLSX dışa aktarma | 7,88 sn | 203,77 MiB | 1.740.258 bayt |
+| XLSX yeniden içe aktarma | 170,00 sn | 81,71 MiB | |
+| CSV dışa aktarma | 5,71 sn | 58,50 MiB | 5.598.242 bayt |
+| CSV yeniden içe aktarma | 157,50 sn | 60,50 MiB | |
+
+Tam koşu 1.901,50 saniye sürdü. Kaynak JPEG’ler toplam 5.236.165.000 bayttı ve test diskleri sonunda yaklaşık 12 GiB yer kullandı. Her dosya biçiminden yeniden içe aktarma tamamlandığında ürün verileri, SEO alanları, ürün ve medya UUID’leri, alt metinler, yollar ve özgün, küçük ve detay dosyalarının SHA-256 özetleri aynı kaldı. Yeni bir görsel dönüşümü tetiklenmedi. 170.046 doğrulama yürütüldü ve test işlemi sıfır çıkış koduyla tamamlandı. Pest, test konteynerinde `.env` dosyası bulunmadığı için bir uyarı kaydetti. Uyarı 16 görsellik ayrı koşuda yeniden üretildi. Bu konteynerde boş bir `.env` oluşturulduktan sonra aynı senaryo 318 doğrulamayla geçti.
+
+Aynı Docker makinesinde ayrı bir veritabanı ve test diskleriyle çalışan D02 regresyonunda 200 dosyanın toplu temizliği 636,99 ms sürdü. 1.011 medya kaydıyla katalog listeleme 18,58 ms ve 11 sorgu aldı. Süreç kesintileri ayrı D02 regresyonlarıyla sınandı. 10.000 görsel koşusunun içinde kasıtlı bir kesinti uygulanmadı.
+
 ## Proje geneli optimizasyon kontrolü
 
 İnceleme sırası ortak sayfa hazırlığı, SEO/sitemap ve yönetim paneli olarak belirlendi. Ardından kuyruk yapılandırması, dosya sunumu, önbellek ve üretim derlemesi kontrol edildi. Laravel 13.47.0, Filament 5.12.6 ve PHP 8.5.14 Docker ortamı kullanıldı. Laravel Boost belge araması kurulu ana sürümlere göre yapıldı.
