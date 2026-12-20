@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Media\CatalogPathGenerator;
 use App\Models\CatalogMedia;
 use App\Models\Category;
 use App\Models\Product;
@@ -215,7 +216,8 @@ final class CatalogPackageService
         }
         $owners = [(new Product)->getMorphClass() => ['product', $products], (new Category)->getMorphClass() => ['category', $categories]];
         foreach (in_array('media', $scopes, true) ? CatalogMedia::query()->whereIn('model_type', array_keys($owners))->lazyById() : [] as $media) {
-            if ($zip === null && $media->collection_name === 'documents') {
+            if ($zip === null && ($media->collection_name === 'documents'
+                || ($media->model_type === (new Category)->getMorphClass() && in_array('products', $scopes, true) && ! in_array('categories', $scopes, true)))) {
                 continue;
             }
             [$type, $identities] = $owners[$media->model_type];
@@ -230,15 +232,14 @@ final class CatalogPackageService
             if ($type === 'product' && $media->product_uuid !== $owner) {
                 throw new RuntimeException('Kaynak medyanın ürün UUID değeri uyuşmuyor · '.$media->uuid);
             }
+            $directory = (new CatalogPathGenerator)->getPath($media);
             if ($zip === null) {
-                $record['source_model_id'] = $media->model_id;
-                $record['source_media_id'] = $media->id;
+                [$record['source_model_id'], $record['source_media_id']] = explode('/', rtrim($directory, '/'));
                 $manifest['media'][$media->uuid] = $record;
 
                 continue;
             }
 
-            $directory = $media->model_id.'/'.$media->id.'/';
             foreach (Storage::disk($media->disk)->allFiles($directory) as $file) {
                 $relative = substr($file, strlen($directory));
                 $this->validateFileName($relative, true);
@@ -342,6 +343,29 @@ final class CatalogPackageService
         $attributes['model_id'] = $owner->id;
         $attributes['product_uuid'] = $owner instanceof Product ? $owner->uuid : null;
         $existing = DB::table('media')->where('uuid', $uuid)->lockForUpdate()->first();
+        $properties = json_decode($attributes['custom_properties'] ?? '{}', true, 512, JSON_THROW_ON_ERROR);
+        $storedProperties = json_decode($existing->custom_properties ?? '{}', true, 512, JSON_THROW_ON_ERROR);
+        $storedDirectory = $storedProperties[CatalogPathGenerator::DIRECTORY_PROPERTY] ?? null;
+        unset($properties[CatalogPathGenerator::DIRECTORY_PROPERTY]);
+        if ($zip === null) {
+            $directory = $record['source_model_id'].'/'.$record['source_media_id'];
+            if (($storedDirectory !== null && $storedDirectory !== $directory)
+                || CatalogMedia::query()->inCatalogDirectory($record['disk'], $directory)->where('uuid', '!=', $uuid)->lockForUpdate()->first()) {
+                throw new RuntimeException('Görselin ilk depolama klasörü başka bir medya kaydıyla çakışıyor · '.$directory);
+            }
+            $file = $directory.'/'.$record['file_name'];
+            if (! Storage::disk($record['disk'])->exists($file)) {
+                throw new RuntimeException('Görseli yedekten ilk konumuna geri yükleyin · '.$record['disk'].'/'.$file);
+            }
+            if ($this->identity->checksum($record['disk'], $file) !== $record['original_checksum']) {
+                throw new RuntimeException('Yedekteki görselin dosya özeti uyuşmuyor · '.$file);
+            }
+            $storedDirectory = $directory;
+        }
+        if ($storedDirectory !== null) {
+            $properties[CatalogPathGenerator::DIRECTORY_PROPERTY] = $storedDirectory;
+        }
+        $attributes['custom_properties'] = json_encode($properties, JSON_THROW_ON_ERROR);
         if ($existing) {
             $sameOwner = (int) $existing->model_id === $owner->id;
             // A preloaded SQL row may still have the source numeric ID, even when its permanent owner is correct.
@@ -365,49 +389,14 @@ final class CatalogPackageService
         }
 
         if ($zip === null) {
-            $this->restoreBackedUpMedia($record, $owner->id.'/'.$id.'/', $created);
-
             return;
         }
 
         $prefix = 'media/'.$uuid.'/';
+        $directory = $storedDirectory ?? $owner->id.'/'.$id;
         foreach ($record['entries'] as $relative) {
             $entry = $prefix.$relative;
-            $this->copyFile($zip, $record['disk'], $owner->id.'/'.$id.'/'.$relative, $entry, $files[$entry], $created);
-        }
-    }
-
-    private function restoreBackedUpMedia(array $record, string $destination, array &$created): void
-    {
-        $disk = $record['disk'];
-        $storage = Storage::disk($disk);
-        $source = $record['source_model_id'].'/'.$record['source_media_id'].'/';
-        $original = $record['file_name'];
-        if (! $storage->exists($source.$original) && $storage->exists($destination.$original)) {
-            $source = $destination;
-        }
-        if (! $storage->exists($source.$original)) {
-            throw new RuntimeException('Yedekten geri yüklenen görsel bulunamadı · '.$disk.'/'.$source.$original);
-        }
-        if ($this->identity->checksum($disk, $source.$original) !== $record['original_checksum']) {
-            throw new RuntimeException('Yedekteki görselin dosya özeti uyuşmuyor · '.$source.$original);
-        }
-        foreach ($storage->allFiles($source) as $file) {
-            $relative = substr($file, strlen($source));
-            $this->validateFileName($relative, true);
-            $target = $destination.$relative;
-            $checksum = $this->identity->checksum($disk, $file);
-            if ($storage->exists($target)) {
-                if ($this->identity->checksum($disk, $target) !== $checksum) {
-                    throw new RuntimeException('Hedefte farklı içerikli görsel var · '.$target);
-                }
-
-                continue;
-            }
-            $created[] = [$disk, $target];
-            if (! $storage->copy($file, $target) || $this->identity->checksum($disk, $target) !== $checksum) {
-                throw new RuntimeException('Görsel hedef konuma taşınamadı · '.$target);
-            }
+            $this->copyFile($zip, $record['disk'], $directory.'/'.$relative, $entry, $files[$entry], $created);
         }
     }
 

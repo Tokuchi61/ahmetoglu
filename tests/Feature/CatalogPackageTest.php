@@ -105,7 +105,7 @@ test('panel seçilen kapsamı üç biçimde dışa aktarır ve tek tablo dosyas�
     $worker = ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--sleep' => 0];
 
     $exportScreen = Livewire::test(ManageDataFiles::class)->set('activeTab', 'export')
-        ->fillForm(['format' => $format, 'scopes' => ['categories']], 'exportForm')
+        ->fillForm(['format' => $format, 'productMode' => null, 'scopes' => ['categories']], 'exportForm')
         ->call('startExport')->assertHasNoErrors();
     $export = ProductTransfer::where('direction', 'export')->sole();
     Artisan::call('queue:work', $worker);
@@ -155,6 +155,7 @@ test('tek tablo dosyası yedekten gelen görseli hedef ürün kimliğine bağlar
     $path = Storage::disk('local')->path('katalog.'.$format);
     $tables = app(CatalogSpreadsheet::class);
     $parts = $tables->export($path, $format, ['categories', 'products', 'media', 'settings']);
+    expect(array_column($parts, 'rows'))->toBe([1, 2, 49]);
     DB::table('media')->delete();
     DB::table('products')->where('id', $oldId)->delete();
 
@@ -173,8 +174,44 @@ test('tek tablo dosyası yedekten gelen görseli hedef ürün kimliğine bağlar
         ->and($restored->specifications)->toBe($product->specifications)
         ->and($media->uuid)->toBe($image->uuid)
         ->and($media->model_id)->toBe($restored->id)
+        ->and($media->getPathRelativeToRoot())->toBe($image->getPathRelativeToRoot())
         ->and(app(CatalogIdentityService::class)->reference($restored, $media)['checksum'])->toBe($image->original_checksum);
+    Storage::disk('product_images')->assertMissing($restored->id.'/'.$media->id.'/'.$media->file_name);
 })->with(['xlsx', 'csv']);
+
+test('panel ürün ve medya dosyasından yalnızca ürünleri görsel yedeği olmadan içe alır', function () {
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    $this->actingAs(User::factory()->create()->assignRole(Role::findOrCreate(User::SUPER_ADMIN, 'web')));
+    $product = Product::factory()->create(['category_id' => null]);
+    $image = $product->addMedia(UploadedFile::fake()->image('resim.png'))->toMediaCollection('gallery');
+    $disk = Storage::disk('local');
+    $disk->makeDirectory('import');
+    $parts = app(CatalogSpreadsheet::class)->export($disk->path('import/katalog.csv'), 'csv', ['products', 'media']);
+    expect($parts)->toHaveCount(1)->and($parts[0]['rows'])->toBe(2);
+    DB::table('media')->where('id', $image->id)->delete();
+    DB::table('products')->where('id', $product->id)->delete();
+    Storage::disk('product_images')->delete($image->getPathRelativeToRoot());
+
+    Livewire::test(ManageDataFiles::class)->set('activeTab', 'import')
+        ->fillForm(['source' => 'folder', 'file' => $parts[0]['filename'], 'productMode' => 'products'], 'importForm')
+        ->call('startImport')->assertHasNoErrors();
+    Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--sleep' => 0]);
+
+    expect(ProductTransfer::query()->sole()->status)->toBe('completed')
+        ->and(Product::query()->sole()->uuid)->toBe($product->uuid)
+        ->and(CatalogMedia::count())->toBe(0);
+});
+
+test('eski Excel veya CSV biçiminde ürün modu medya alanlarını işlemez', function () {
+    $user = User::factory()->create()->assignRole(Role::findOrCreate(User::SUPER_ADMIN, 'web'));
+    Storage::disk('local')->put('import/eski.csv', "product_code,name,image_paths\nRES-1,Birinci,1/2/eksik.png\n");
+    $transfer = app(ProductTransferService::class)->queueImport($user, null, 'eski.csv', withProductMedia: false);
+    Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--sleep' => 0]);
+
+    expect($transfer->fresh()->status)->toBe('completed')
+        ->and(Product::query()->sole()->product_code)->toBe('RES-1')
+        ->and(CatalogMedia::count())->toBe(0);
+});
 
 test('1000 kaydı aşan tablolar tarih ve saatle adlandırılan iki biçimli parçalara bölünür', function () {
     $records = [];

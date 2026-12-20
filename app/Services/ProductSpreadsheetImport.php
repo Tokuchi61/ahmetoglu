@@ -135,7 +135,7 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
     }
 
     /** @param array<int, mixed> $values */
-    public function consumeRow(array $values, int $index): void
+    public function consumeRow(array $values, int $index, bool $withProductMedia = true): void
     {
         if ($index === 1 && ($values[0] ?? null) === ProductSpreadsheetFormat::MARKER) {
             if (($values[1] ?? null) !== ProductSpreadsheetFormat::VERSION || ($values[2] ?? null) !== $this->transfer->format) {
@@ -176,6 +176,9 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
         }
 
         if ($this->staging) {
+            if (! $withProductMedia) {
+                $data = Arr::except($data, ['image_paths', 'media_uuids', 'image_checksums', 'media_metadata']);
+            }
             DB::table('product_transfer_rows')->insertOrIgnore([
                 'transfer_id' => $this->transfer->id, 'row_number' => $index,
                 'payload' => json_encode($data, JSON_THROW_ON_ERROR),

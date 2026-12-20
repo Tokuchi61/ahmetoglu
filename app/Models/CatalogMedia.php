@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Media\CatalogPathGenerator;
 use App\Models\Concerns\DeletesMediaTransactionally;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -11,9 +13,25 @@ class CatalogMedia extends Media
 {
     use DeletesMediaTransactionally;
 
+    public function scopeInCatalogDirectory(Builder $query, string $disk, string $directory): Builder
+    {
+        [$ownerId, $mediaId] = explode('/', rtrim($directory, '/'));
+        $property = 'custom_properties->'.CatalogPathGenerator::DIRECTORY_PROPERTY;
+
+        return $query->where('disk', $disk)->where(fn (Builder $media): Builder => $media
+            ->where($property, rtrim($directory, '/'))
+            ->orWhere(fn (Builder $default): Builder => $default
+                ->whereKey($mediaId)->where('model_id', $ownerId)->whereNull($property)));
+    }
+
     protected static function booted(): void
     {
         static::saving(function (CatalogMedia $media): void {
+            $properties = json_decode($media->getRawOriginal('custom_properties') ?? 'null', true);
+            if ($media->getCustomProperty(CatalogPathGenerator::DIRECTORY_PROPERTY)
+                !== ($properties[CatalogPathGenerator::DIRECTORY_PROPERTY] ?? null)) {
+                throw ValidationException::withMessages(['media' => 'Medyanın kayıtlı depolama klasörü değiştirilemez.']);
+            }
             if ($media->exists && $media->isDirty(['model_type', 'model_id', 'disk', 'conversions_disk', 'file_name'])) {
                 throw ValidationException::withMessages(['media' => 'Medyanın sahibi ve dosya konumu değiştirilemez. Yeni medya olarak yükleyin.']);
             }

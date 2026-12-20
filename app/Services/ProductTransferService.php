@@ -53,7 +53,7 @@ class ProductTransferService
             && dirname($resolved) === $root && is_file($resolved) ? $resolved : null;
     }
 
-    public function queueImport(User $user, ?UploadedFile $upload, ?string $filename): ProductTransfer
+    public function queueImport(User $user, ?UploadedFile $upload, ?string $filename, bool $withProductMedia = true): ProductTransfer
     {
         $disk = Storage::disk('local');
         $name = $upload ? $upload->getClientOriginalName() : ($filename ?? '');
@@ -83,10 +83,21 @@ class ProductTransferService
             }
 
             if (app(CatalogSpreadsheet::class)->recognizes($disk->path($snapshot), $format)) {
-                return $this->queueCatalogSpreadsheet($user, 'import', $format, $name, $snapshot);
+                return $this->queueCatalogSpreadsheet($user, 'import', $format, $name, $snapshot, withProductMedia: $withProductMedia);
             }
 
-            return $this->queue($user, 'import', $format, $name, $snapshot);
+            return DB::transaction(function () use ($user, $format, $name, $snapshot, $withProductMedia): ProductTransfer {
+                $transfer = $this->queue($user, 'import', $format, $name, $snapshot);
+                if (! $withProductMedia) {
+                    DB::table('product_transfer_rows')->insert([
+                        'transfer_id' => $transfer->id, 'row_number' => 0, 'status' => 'preparing',
+                        'payload' => json_encode(['index' => 0, 'offset' => 0, 'with_product_media' => false], JSON_THROW_ON_ERROR),
+                        'created_at' => now(), 'updated_at' => now(),
+                    ]);
+                }
+
+                return $transfer;
+            });
         } catch (Throwable $exception) {
             $disk->delete(array_filter([$snapshot, $uploadedPath]));
 
@@ -198,18 +209,18 @@ class ProductTransferService
 
     private function catalogExportName(array $scopes, string $format): string
     {
-        $prefix = $scopes === ['products'] ? 'products' : 'katalog';
+        $prefix = in_array('products', $scopes, true) && array_diff($scopes, ['products', 'media']) === [] ? 'products' : 'katalog';
 
         return $prefix.'_'.now('Europe/Istanbul')->format('Y-m-d_H-i-s-u').'.'.$format;
     }
 
-    private function queueCatalogSpreadsheet(User $user, string $direction, string $format, string $filename, string $path, array $scopes = []): ProductTransfer
+    private function queueCatalogSpreadsheet(User $user, string $direction, string $format, string $filename, string $path, array $scopes = [], bool $withProductMedia = true): ProductTransfer
     {
-        return DB::transaction(function () use ($user, $direction, $format, $filename, $path, $scopes): ProductTransfer {
+        return DB::transaction(function () use ($user, $direction, $format, $filename, $path, $scopes, $withProductMedia): ProductTransfer {
             $transfer = $this->queue($user, $direction, 'data', $filename, $path);
             DB::table('product_transfer_rows')->insert([
                 'transfer_id' => $transfer->id, 'row_number' => 0, 'status' => 'metadata',
-                'payload' => json_encode(['format' => $format, 'scopes' => $scopes], JSON_THROW_ON_ERROR),
+                'payload' => json_encode(['format' => $format, 'scopes' => $scopes, 'with_product_media' => $withProductMedia], JSON_THROW_ON_ERROR),
                 'created_at' => now(), 'updated_at' => now(),
             ]);
 
@@ -251,7 +262,7 @@ class ProductTransferService
             DB::table('product_transfer_rows')->where('id', $metadata->id)
                 ->update(['payload' => json_encode($payload, JSON_THROW_ON_ERROR), 'updated_at' => now()]);
         } elseif ($spreadsheet) {
-            $spreadsheet->import($path, $payload['format']);
+            $spreadsheet->import($path, $payload['format'], $payload['with_product_media'] ?? true);
         } else {
             $packages->import($path, $payload['scopes']);
         }

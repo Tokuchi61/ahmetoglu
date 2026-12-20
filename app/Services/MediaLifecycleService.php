@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Media\CatalogPathGenerator;
 use App\Models\CatalogMedia;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
@@ -30,6 +31,10 @@ final class MediaLifecycleService
         $path = $this->intentPath($media, $operation);
         $data = ['operation' => $operation, 'connection' => $media->getConnection()->getName(),
             'media' => $media->only(['id', 'uuid', 'model_type', 'model_id', 'disk', 'conversions_disk', 'file_name'])];
+        $directory = $media->getCustomProperty(CatalogPathGenerator::DIRECTORY_PROPERTY);
+        if ($directory !== null) {
+            $data['media']['custom_properties'] = json_encode([CatalogPathGenerator::DIRECTORY_PROPERTY => $directory], JSON_THROW_ON_ERROR);
+        }
         $this->writeIntent($path, $data);
 
         return $path;
@@ -167,6 +172,10 @@ final class MediaLifecycleService
             if (! in_array($name, ['product_images', 'category_images', 'product_documents', 'public'], true)
                 || config('filesystems.disks.'.$name.'.driver') !== 'local') {
                 throw new RuntimeException('Medya diski güvenli yerel temizleme için desteklenmiyor.');
+            }
+            if (in_array($name, ['product_images', 'category_images', 'product_documents'], true)
+                && CatalogMedia::query()->inCatalogDirectory($name, $directory)->exists()) {
+                continue;
             }
             $disk = Storage::disk($name);
             $root = realpath($disk->path(''));

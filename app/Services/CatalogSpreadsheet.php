@@ -58,13 +58,11 @@ final class CatalogSpreadsheet
                     throw new DomainException('Aktarım ZIP dosyası oluşturulamadı.');
                 }
             }
-            foreach (array_intersect(array_keys(self::TABLE_FILENAMES), $manifest['scopes']) as $table) {
-                $records = $table === 'categories' ? $this->orderCategories($manifest[$table]) : $manifest[$table];
-                $chunks = array_chunk($records, ProductTransfer::EXPORT_PART_ROWS, true) ?: [[]];
-                foreach ($chunks as $index => $chunk) {
+            foreach ($this->partition($manifest) as $table => $chunks) {
+                foreach ($chunks as $index => $data) {
                     $part = count($chunks) > 1 ? sprintf('_%03d', $index + 1) : '';
                     $stem = self::TABLE_FILENAMES[$table].'_'.$stamp.$part;
-                    $data = ['scopes' => [$table], $table => $chunk];
+                    $rows = array_sum(array_map(fn (string $scope): int => count($data[$scope]), $data['scopes']));
                     foreach ($formats as $partFormat) {
                         $filename = $stem.'.'.$partFormat;
                         $file = $zipPath.'.'.$filename;
@@ -75,7 +73,7 @@ final class CatalogSpreadsheet
                         }
                         $parts[] = [
                             'filename' => $filename,
-                            'rows' => count($chunk),
+                            'rows' => $rows,
                             'bytes' => filesize($file),
                             'sha256' => hash_file('sha256', $file),
                         ];
@@ -103,6 +101,59 @@ final class CatalogSpreadsheet
         return $parts;
     }
 
+    private function partition(array $manifest): Generator
+    {
+        $combined = in_array('products', $manifest['scopes'], true) && in_array('media', $manifest['scopes'], true);
+        if ($combined) {
+            $productMedia = [];
+            foreach ($manifest['media'] as $uuid => $media) {
+                if ($media['owner_type'] === 'product') {
+                    $productMedia[$media['owner']][$uuid] = $media;
+                    unset($manifest['media'][$uuid]);
+                }
+            }
+        }
+        foreach (array_intersect(array_keys(self::TABLE_FILENAMES), $manifest['scopes']) as $table) {
+            if ($combined && $table === 'products') {
+                yield $table => $this->partitionProducts($manifest['products'], $productMedia);
+
+                continue;
+            }
+            if ($combined && $table === 'media' && $manifest['media'] === []) {
+                continue;
+            }
+            $records = $table === 'categories' ? $this->orderCategories($manifest[$table]) : $manifest[$table];
+            $chunks = array_chunk($records, ProductTransfer::EXPORT_PART_ROWS, true) ?: [[]];
+            yield $table => array_map(fn (array $rows): array => ['scopes' => [$table], $table => $rows], $chunks);
+        }
+    }
+
+    private function partitionProducts(array $products, array $media): array
+    {
+        $parts = [];
+        $empty = ['scopes' => ['products', 'media'], 'products' => [], 'media' => []];
+        $part = $empty;
+        $rows = 0;
+        foreach ($products as $uuid => $product) {
+            foreach (array_chunk($media[$uuid] ?? [], ProductTransfer::EXPORT_PART_ROWS - 1, true) ?: [[]] as $images) {
+                $size = count($images) + 1;
+                if ($rows + $size > ProductTransfer::EXPORT_PART_ROWS) {
+                    $parts[] = $part;
+                    $part = $empty;
+                    $rows = 0;
+                }
+                $part['products'][$uuid] = $product;
+                $part['media'] += $images;
+                $rows += $size;
+            }
+        }
+        if ($rows > 0 || $parts === []) {
+            $parts[] = $part;
+        }
+
+        return $parts;
+    }
+
     private function orderCategories(array $records): array
     {
         $children = [];
@@ -125,7 +176,7 @@ final class CatalogSpreadsheet
         return $ordered;
     }
 
-    public function import(string $path, string $format): void
+    public function import(string $path, string $format, bool $withProductMedia = true): void
     {
         ProductSpreadsheetFormat::validateFile($path, $format);
         $manifest = [
@@ -189,7 +240,9 @@ final class CatalogSpreadsheet
             if (isset($record['specifications'])) {
                 $record['specifications'] = json_decode($record['specifications'], true, 512, JSON_THROW_ON_ERROR);
             }
-            $manifest[$table][$key] = $record;
+            if ($withProductMedia || $table !== 'media' || ($record['owner_type'] ?? null) !== 'product') {
+                $manifest[$table][$key] = $record;
+            }
         }
         if ($headings === []) {
             throw new DomainException('Katalog tablosunun başlıkları bulunamadı.');

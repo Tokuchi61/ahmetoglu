@@ -30,6 +30,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Ürün aktarımına **Ürünler** ve **Ürünler + medya bilgileri** seçenekleri eklendi. Medyalı çıktıda ürün ve görsel kayıtları aynı Excel veya CSV parçasında yer alır. İçe aktarma görselleri yedekten geri yüklenen ilk klasöründe doğrulayıp hedef ürüne bağlar.
+
 - Aktarım çıktıları tablo adı ve tarih-saatle adlandırılır. Her tablo en fazla 1.000 satırlık numaralı parçalara ayrılır. ZIP her parçanın Excel ve CSV sürümünü içerir.
 
 - Kategori, ürün, medya kaydı ve site ayarı kapsamı panelde Excel, CSV veya iki tabloyu içeren ZIP ile dışa aktarılır. Tekil Excel veya CSV içe aktarılır. Görsel dosyaları yedekten sağlanır ve teknik belgeler tablo aktarımına dahil edilmez.

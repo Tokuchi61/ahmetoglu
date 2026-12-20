@@ -86,7 +86,7 @@ class ProductImportPreparation
                 if ($state['index'] === 1) {
                     $values[0] = preg_replace('/^\xEF\xBB\xBF/', '', $values[0] ?? '');
                 }
-                $importer->consumeRow($values, $state['index']);
+                $importer->consumeRow($values, $state['index'], $state['with_product_media'] ?? true);
             }
             $state['offset'] = ftell($stream);
 
@@ -125,7 +125,7 @@ class ProductImportPreparation
             $sheet = $book->getActiveSheet();
             for ($row = $start; $row <= $end; $row++) {
                 $values = $sheet->rangeToArray('A'.$row.':'.$sheet->getHighestDataColumn().$row, null, false, false)[0];
-                $importer->consumeRow($values, $row);
+                $importer->consumeRow($values, $row, $state['with_product_media'] ?? true);
                 $state['index'] = $row;
             }
         } finally {

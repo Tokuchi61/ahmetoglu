@@ -4,7 +4,6 @@ namespace App\Filament\Pages;
 
 use App\Models\ProductTransfer;
 use App\Models\User;
-use App\Services\CatalogPackageService;
 use App\Services\DataBackupService;
 use App\Services\DataFileBrowser;
 use App\Services\ProductImportPipeline;
@@ -51,6 +50,8 @@ class ManageDataFiles extends Page implements HasTable
         'import' => ['İçe Aktarma', Heroicon::OutlinedArrowUpTray, 'importForm', 'İçe Aktarma Dosyaları'],
         'export' => ['Dışa Aktarma', Heroicon::OutlinedArrowDownTray, 'exportForm', 'Dışa Aktarma Dosyaları'],
     ];
+
+    private const PRODUCT_MODES = ['products' => 'Ürünler', 'products_media' => 'Ürünler + medya bilgileri'];
 
     protected static ?string $title = 'Yedekler ve Veri Dosyaları';
 
@@ -196,6 +197,8 @@ class ManageDataFiles extends Page implements HasTable
     public function importForm(Schema $schema): Schema
     {
         return $this->operationForm($schema->statePath('importData'), 'İçe aktarma başlat', 'startImport', Heroicon::OutlinedArrowUpTray, [
+            Select::make('productMode')->label('Ürün aktarımı')->options(self::PRODUCT_MODES)
+                ->default('products_media')->required(),
             Select::make('source')->label('Dosya kaynağı')->required()->default('upload')->live()
                 ->options(['upload' => 'Excel veya CSV yükle', 'folder' => 'Klasörden Excel veya CSV seç']),
             FileUpload::make('upload')->label('Excel veya CSV dosyası')
@@ -217,8 +220,10 @@ class ManageDataFiles extends Page implements HasTable
         return $this->operationForm($schema->statePath('exportData'), 'Dışa aktarma başlat', 'startExport', Heroicon::OutlinedArrowDownTray, [
             Select::make('format')->label('Dosya biçimi')->options([...ProductTransferService::FORMATS, 'zip' => 'ZIP (Excel + CSV)'])
                 ->required()->default('xlsx'),
-            CheckboxList::make('scopes')->label('Dışa aktarılacak bölümler')
-                ->options(CatalogPackageService::TABLE_SCOPES)->default(array_keys(CatalogPackageService::TABLE_SCOPES))->required(),
+            Select::make('productMode')->label('Ürün aktarımı')->options(self::PRODUCT_MODES)
+                ->placeholder('Ürünleri dahil etme')->default('products'),
+            CheckboxList::make('scopes')->label('Ek tablolar')
+                ->options(['categories' => 'Kategoriler', 'settings' => 'Site ayarları'])->default([]),
         ], 'Seçili tablolar aktarılır. Görsel dosyaları Yedekleme sekmesinden taşınır.');
     }
 
@@ -268,7 +273,7 @@ class ManageDataFiles extends Page implements HasTable
         }
 
         try {
-            $transfer = $transfers->queueImport($user, $fromUpload ? $upload : null, $fromUpload ? null : $data['file']);
+            $transfer = $transfers->queueImport($user, $fromUpload ? $upload : null, $fromUpload ? null : $data['file'], $data['productMode'] === 'products_media');
         } catch (ValidationException $exception) {
             $this->addError($fromUpload ? 'importData.upload' : 'importData.file', $exception->validator->errors()->first());
 
@@ -283,8 +288,20 @@ class ManageDataFiles extends Page implements HasTable
     {
         $user = $this->authorizeTransfer();
         $data = $this->exportForm->getState();
+        $scopes = $data['scopes'] ?? [];
+        if (($data['productMode'] ?? null) !== null) {
+            $scopes[] = 'products';
+            if ($data['productMode'] === 'products_media') {
+                $scopes[] = 'media';
+            }
+        }
+        if ($scopes === []) {
+            $this->addError('exportData.productMode', 'Aktarılacak bir bölüm seçin.');
+
+            return;
+        }
         try {
-            $transfer = $transfers->queueCatalogExport($user, $data['format'], $data['scopes']);
+            $transfer = $transfers->queueCatalogExport($user, $data['format'], $scopes);
         } catch (ValidationException $exception) {
             $this->addError('exportData.format', $exception->validator->errors()->first());
 

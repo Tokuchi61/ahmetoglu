@@ -95,7 +95,7 @@ class CatalogIdentityService
 
             $existing = $uuid ? CatalogMedia::query()->where('uuid', $uuid)->first() : null;
             if ($uuid === null && preg_match('~^([0-9]+)/([0-9]+)/[^/]+$~', $path, $matches)) {
-                $existing = CatalogMedia::query()->whereKey($matches[2])->where('disk', 'product_images')->first();
+                $existing = CatalogMedia::query()->inCatalogDirectory('product_images', $matches[1].'/'.$matches[2])->first();
                 if ($existing && $existing->getPathRelativeToRoot() !== $path) {
                     $this->reject('Görsel yolu medya kaydıyla uyuşmuyor.');
                 }
