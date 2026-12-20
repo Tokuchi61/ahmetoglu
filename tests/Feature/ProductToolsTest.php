@@ -27,15 +27,15 @@ beforeEach(function () {
 test('kopya ürünün kodu ve adresi sıfırlanır, belge ve özellikleri bağımsız kalır', function () {
     Storage::fake('product_documents');
     $source = Product::factory()->create(['canonical_url' => 'https://example.org/source']);
-    $source->categories()->attach(Category::factory()->create());
-    $source->specifications()->create(['name' => 'Boy', 'value' => '5 m', 'sort_order' => 1]);
+    $source->update(['category_id' => (Category::factory()->create())->id]);
+    $source->update(['specifications' => [['name' => 'Boy', 'value' => '5 m', 'sort_order' => 1]]]);
     $pdf = $source->addMediaFromString("%PDF-1.4\n%%EOF")->usingFileName('test.pdf')->toMediaCollection('documents');
     $this->actingAs(User::factory()->create()->assignRole('Viewer'));
     expect(fn () => app(CopyProduct::class)->handle($source))->toThrow(AuthorizationException::class);
     $this->actingAs(User::factory()->create()->assignRole(User::SUPER_ADMIN));
     Livewire::test(ListProducts::class)->callAction(TestAction::make('copy')->table($source))->assertHasNoErrors();
     $copy = Product::whereKeyNot($source->id)->sole();
-    expect($copy->is_active)->toBeFalse()->and($copy->slug)->not->toBe($source->slug)->and($copy->product_code)->toBeNull()->and($copy->canonical_url)->toBeNull()->and($copy->categories)->toHaveCount(1)->and($copy->specifications->sole()->id)->not->toBe($source->specifications->sole()->id)->and($copy->getFirstMedia('documents')->getPath())->not->toBe($pdf->getPath());
+    expect($copy->is_active)->toBeFalse()->and($copy->slug)->not->toBe($source->slug)->and($copy->product_code)->toBeNull()->and($copy->canonical_url)->toBeNull()->and($copy->category_id)->toBe($source->category_id)->and($copy->specifications)->toBe($source->specifications)->and($copy->getFirstMedia('documents')->getPath())->not->toBe($pdf->getPath());
     $copy->forceDelete();
     expect(file_exists($pdf->getPath()))->toBeTrue();
 });
@@ -58,8 +58,8 @@ test('boş dallar gizlenirken üst kategori korunur ve ürün tercihleri uygulan
     $root = Category::factory()->create(['is_active' => true]);
     $child = Category::factory()->for($root, 'parent')->create(['is_active' => true]);
     $product = Product::factory()->create();
-    $product->categories()->attach($child);
-    $product->specifications()->create(['name' => 'Gizlenen özellik', 'value' => '5', 'sort_order' => 1]);
+    $product->update(['category_id' => ($child)->id]);
+    $product->update(['specifications' => [['name' => 'Gizlenen özellik', 'value' => '5', 'sort_order' => 1]]]);
     $this->get(route('product.index', ['q' => 'yok']))->assertOk()->assertViewHas('size', 24)->assertViewHas('sort', 'az')->assertSee($root->name)->assertSee($product->name)->assertDontSee($empty->name)->assertDontSee('name="q"', false);
     $this->get(route('category.show', $empty->slug))->assertNotFound();
     $this->get(route('product.show', $product->slug))->assertOk()->assertDontSee($product->product_code)->assertDontSee('Gizlenen özellik')->assertDontSee('Teklif al')->assertDontSee('Ürünü paylaş');
@@ -69,7 +69,7 @@ test('galeri açıklaması medya kimliğine bağlı kaydedilir', function () {
     Storage::fake('product_images');
     $this->actingAs(User::factory()->create()->assignRole(User::SUPER_ADMIN));
     $product = Product::factory()->create();
-    $product->categories()->attach(Category::factory()->create(['is_active' => true]));
+    $product->update(['category_id' => (Category::factory()->create(['is_active' => true]))->id]);
     $media = $product->addMedia(UploadedFile::fake()->image('a.jpg'))->toMediaCollection('gallery');
     Livewire::test(EditProduct::class, ['record' => $product->id])->set('data.gallery_alt.'.$media->uuid, 'Kablo kesiti')->call('save')->assertHasNoFormErrors();
     expect($media->refresh()->getCustomProperty('alt'))->toBe('Kablo kesiti');
@@ -81,7 +81,7 @@ test('yeni görselin açıklaması ve PDF yüklenir, sahte belge reddedilir', fu
     Storage::fake('product_documents');
     $this->actingAs(User::factory()->create()->assignRole(User::SUPER_ADMIN));
     $category = Category::factory()->create();
-    $fields = ['name' => 'Kesici', 'categories' => [$category->id]];
+    $fields = ['name' => 'Kesici', 'category_id' => $category->id];
     Livewire::test(CreateProduct::class)->fillForm($fields + ['documents' => [UploadedFile::fake()->image('test.jpg')]])->call('create')->assertHasFormErrors(['documents']);
     $page = Livewire::test(CreateProduct::class)->fillForm($fields + ['gallery' => [UploadedFile::fake()->image('a.jpg')], 'documents' => [UploadedFile::fake()->createWithContent('bilgi.pdf', "%PDF-1.4\n%%EOF")]]);
     $key = array_key_first($page->get('data.gallery'));
@@ -98,16 +98,15 @@ test('ürün ayarları panelden kaydedilir ve izin verilen sayfa boyutlarıyla s
     expect(app(ProductSettings::class)->per_page)->toBe(48)->and(app(ProductSettings::class)->show_code)->toBeFalse();
 });
 
-test('toplu kategori işlemi son kategoriyi korur ve SEO kontrolü ürünü değiştirmez', function () {
+test('toplu kategori işlemi tek kategoriyi değiştirir ve SEO kontrolü ürünü değiştirmez', function () {
     $this->actingAs(User::factory()->create()->assignRole(User::SUPER_ADMIN));
     $products = Product::factory(2)->create();
     $category = Category::factory()->create(['is_active' => true]);
     $second = Category::factory()->create(['is_active' => true]);
-    $products->first()->categories()->attach($second);
+    $products->first()->update(['category_id' => ($second)->id]);
     $run = fn (string $action, array $fields = []) => Livewire::test(ListProducts::class)->selectTableRecords($products)->callAction(TestAction::make($action)->table()->bulk(), $fields);
     $run('attach', ['category' => $category->id])->assertHasNoErrors();
-    $run('detach', ['category' => $category->id])->assertHasErrors();
-    expect($products->first()->categories()->count())->toBe(2)->and($products->last()->categories()->count())->toBe(1);
+    expect($products->first()->fresh()->category_id)->toBe($category->id)->and($products->last()->fresh()->category_id)->toBe($category->id);
     $run('feature')->assertHasNoErrors();
     $run('deactivate')->assertHasNoErrors();
     $run('seo')->assertHasNoErrors()->assertNotified('SEO kontrolü · 2 ürün');

@@ -12,7 +12,7 @@ test('örnek katalog görsellerinin dönüşümleri sınırlı sayıda üretilir
     $categories = Storage::fake('category_images');
     $product = Product::factory()->create();
     $category = Category::factory()->create(['is_active' => true]);
-    $product->categories()->attach($category);
+    $product->update(['category_id' => ($category)->id]);
     $start = hrtime(true);
     foreach (['catalog-sample.webp', 'electrical-panel.webp'] as $name) {
         $product->addMedia(public_path('images/home/'.$name))->preservingOriginal()->toMediaCollection('gallery');
@@ -53,7 +53,7 @@ test('liste birden fazla ürünün yalnızca ilk görselini yükler ve detay tü
     $root = Category::factory()->create(['is_active' => true]);
     $products = Product::factory()->count(3)->create();
     foreach ($products as $product) {
-        $product->categories()->attach($root);
+        $product->update(['category_id' => ($root)->id]);
         foreach (['catalog-sample.webp', 'electrical-panel.webp'] as $file) {
             $product->addMedia(public_path('images/home/'.$file))->preservingOriginal()->toMediaCollection('gallery');
         }

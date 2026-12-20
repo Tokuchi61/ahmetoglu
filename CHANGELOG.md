@@ -6,6 +6,11 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Ürünler tek kategoriye `products.category_id` ile bağlandı; kategori ağacı `categories.parent_id` üzerinde korundu. Teknik özellikler ad, değer ve sıralarıyla `products.specifications` JSON alanına taşındı. Filament formları, kategori filtresi/sıralaması, toplu kategori değiştirme, kopyalama, görünürlük ve yapılandırılmış SEO verileri yeni yapıya uyarlandı.
+- Benzer ürünler artık aynı kategorideki görünür ürünlerden otomatik seçilir. XLSX/CSV dosyaları tek `category_slug` ve JSON özellikleri taşır; eski `category_slugs` başlığı desteklenir, çok kategorili satırlar reddedilir. Yedek envanteri ürünün kategori ve JSON özelliklerini kapsar. Slug geçmişi ve aktarım kontrol noktaları korundu.
+- SQL sayaçlarının yerine Laravel'in varsayılan önbelleğinde 60 saniyelik genel toplam getirildi. İki sabit anahtar kullanılır; arama/kategori sayımları doğrudan yapılır. Ürün/kategori işlemleri tamamlanınca toplam geçersiz kılınır; işlem içindeki sayımlar önbelleği kirletmez. Önbellek erişimi başarısızsa doğrudan sayım sürer. Yeni paket veya Redis eklenmedi.
+- Başlangıç migration ve seed dosyaları sadeleştirildi. Eski şemadaki tek kategori ve sıralı özellikleri koruyan, çok kategorili kayıtta duran geçiş eklendi. Koruma yedekleri alınarak yerel katalog yeniden 20 kategori, 200 ürün, 800 JSON özellik ve 800 ürün medyasıyla oluşturuldu; medya denetimi sıfır bulgu verdi. Natro geçiş ve geri dönüş belgeleri güncellendi.
+
 - Şema değişiklikleri ilgili tablo oluşturma migration dosyalarında birleştirildi. Kullanılmayan özellik şablonu tabloları başlangıç şemasından çıkarıldı. Yerel örnek katalog 5 ana ve 15 alt kategori, 200 ürün, görseller, alt metinler, teknik belgeler ve SEO alanlarıyla yenilendi.
 
 - Yedekler ve veri dosyaları ekranı Filament sekmeleri, formları, dosya tablosu ve aktarım durum bileşenleriyle yenilendi.
@@ -117,6 +122,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 - Genel site zeminleri, iletişim panelleri ve form geri bildirimleri güncellendi. İletişim haritası uzatıldı, sosyal bağlantılara erişilebilir simgeler eklendi ve İletişim ana menüye taşındı.
 
 ### Kaldırılanlar
+
+- `category_product`, `product_attributes`, `related_products`, `catalog_totals`, `content_file_cleanups` tabloları ve altı `catalog_parallel_*` SQL trigger kaldırıldı. Eski özellik modeli/factory'si, manuel ürün eşleştirme alanı ve saatlik dosya temizliği komutu çıkarıldı. Dosyalar başarılı işlem sonrasında ortak kullanım kontrolüyle silinir; silme hataları loglanır.
 
 - Ana sayfanın iletişim bölümü ve dinamik sayfaların kurumsal yan menüsü kaldırıldı.
 

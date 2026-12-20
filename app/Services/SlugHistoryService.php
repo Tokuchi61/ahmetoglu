@@ -23,7 +23,7 @@ final class SlugHistoryService
             return null;
         }
         $query = match ($kind) {
-            'product' => Product::publiclyVisible(probeByProduct: true),
+            'product' => Product::publiclyVisible(),
             'category' => Category::publiclyVisible(),
             'page' => Page::where('is_active', true),
         };

@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
@@ -41,9 +40,9 @@ class Category extends Model implements HasMedia
         return $this->hasMany(self::class, 'parent_id');
     }
 
-    public function products(): BelongsToMany
+    public function products(): HasMany
     {
-        return $this->belongsToMany(Product::class);
+        return $this->hasMany(Product::class);
     }
 
     /** Serialize hierarchy writes so concurrent parent changes cannot create a cycle. */
@@ -72,6 +71,9 @@ class Category extends Model implements HasMedia
     protected static function booted(): void
     {
         static::deleting(function (Category $category): void {
+            if ($category->isForceDeleting() && $category->products()->withTrashed()->exists()) {
+                throw ValidationException::withMessages(['category' => 'Ürünleri bulunan kategori kalıcı olarak silinemez. Önce ürünleri başka kategoriye taşıyın.']);
+            }
             if ($category->isForceDeleting() && $category->children()->withTrashed()->exists()) {
                 throw ValidationException::withMessages(['category' => 'Alt kategorileri bulunan kategori kalıcı olarak silinemez. Önce alt kategorileri taşıyın veya kaldırın.']);
             }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\CatalogMedia;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductTransfer;
 use App\Models\Role;
@@ -24,6 +25,7 @@ test('new full size product images are imported converted and preserved through 
     $user = User::factory()->create();
     $user->assignRole(Role::findOrCreate(User::SUPER_ADMIN, 'web'));
     $this->actingAs($user);
+    $category = Category::factory()->create(['is_active' => true]);
     $templates = [];
     foreach (['catalog-sample.webp', 'electrical-panel.webp'] as $filename) {
         $source = imagecreatefromwebp(public_path('images/home/'.$filename));
@@ -52,6 +54,7 @@ test('new full size product images are imported converted and preserved through 
                 'alt' => "Ürün {$index} gerçek boyutlu görsel {$position}", 'order' => $position + 1];
         }
         $row = [
+            'category_slug' => $category->slug,
             'product_uuid' => $uuid, 'product_code' => sprintf('PHOTO-%05d', $index), 'name' => "Fotoğraf ürünü {$index}",
             'short_description' => "Ürün {$index} kısa açıklama", 'description' => "<p>Ürün {$index} detaylı açıklama.</p>",
             'is_active' => 1, 'is_featured' => 0, 'sort_order' => $index,
@@ -86,6 +89,7 @@ test('new full size product images are imported converted and preserved through 
         foreach (['product_code', 'name', 'slug', ...ProductSpreadsheetExport::SEO_FIELDS] as $field) {
             expect((string) $product->getRawOriginal($field))->toBe((string) $entry['row'][$field]);
         }
+        expect($product->category_id)->toBe($category->id);
         expect($product->media)->toHaveCount(2);
         foreach ($entry['media'] as $reference) {
             $media = $product->media->firstWhere('uuid', $reference['uuid']);

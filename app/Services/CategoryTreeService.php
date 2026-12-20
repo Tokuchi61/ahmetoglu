@@ -47,7 +47,7 @@ final class CategoryTreeService
 
         if (! app(ProductSettings::class)->show_empty_categories) {
             $filled = [];
-            $ids = DB::table('category_product')->join('products', 'products.id', '=', 'category_product.product_id')->whereNull('products.deleted_at')->where('products.is_active', true)->distinct()->pluck('category_id');
+            $ids = DB::table('products')->whereNull('deleted_at')->where('is_active', true)->whereNotNull('category_id')->distinct()->pluck('category_id');
             foreach ($ids as $id) {
                 while (isset($this->visible[$id]) && ! isset($filled[$id])) {
                     $filled[$id] = true;

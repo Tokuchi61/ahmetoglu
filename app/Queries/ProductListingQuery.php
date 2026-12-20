@@ -13,7 +13,7 @@ final class ProductListingQuery
 {
     public function __construct(private readonly CatalogTotalCache $totals) {}
 
-    /** Birden fazla görünür kategoriye bağlı ürünler toplamda yalnızca bir kez sayılır. */
+    /** Görünür kategoriye bağlı ürünlerin toplamını hesaplar. */
     public function total(CategoryTreeService $tree, ?int $branch, string $search): ?int
     {
         if ($branch !== null) {
@@ -28,15 +28,7 @@ final class ProductListingQuery
     /** @param list<int> $ids */
     private function countVisible(array $ids): int
     {
-        // MySQL güncel olmayan istatistiklerle her ürün için ayrı kategori araması seçebiliyor.
-        $count = Product::query()
-            ->join('category_product', 'products.id', '=', 'category_product.product_id')
-            ->where('products.is_active', true)
-            ->whereIntegerInRaw('category_product.category_id', $ids)
-            ->selectRaw('/*+ JOIN_ORDER(category_product, products) */ COUNT(DISTINCT products.id) AS total')
-            ->toBase()->first();
-
-        return (int) $count->total;
+        return Product::query()->where('is_active', true)->whereIntegerInRaw('category_id', $ids)->count();
     }
 
     /** @return LengthAwarePaginator<int,Product> */
@@ -71,7 +63,7 @@ final class ProductListingQuery
             $pattern = '%'.addcslashes($search, '\\%_').'%';
             $query->where(fn (Builder $query): Builder => $query->whereLike('name', $pattern)->orWhereLike('product_code', $pattern));
         }
-        $query->publiclyVisible($tree, $branch, probeByProduct: $orderedScan || ($branch === null && $search !== ''));
+        $query->publiclyVisible($tree, $branch);
         match ($sort) {
             'newest' => $query->latest()->orderByDesc('id'),
             'oldest' => $query->oldest()->orderBy('id'),

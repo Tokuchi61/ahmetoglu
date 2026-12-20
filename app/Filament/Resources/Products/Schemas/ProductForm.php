@@ -6,7 +6,6 @@ use App\Filament\Schemas\CatalogFields;
 use App\Filament\Schemas\Seo\SeoFields;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\ProductAttribute;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -43,9 +42,8 @@ final class ProductForm
             $name,
             CatalogFields::slug()->live(onBlur: true),
             TextInput::make('product_code')->live(onBlur: true)->label('Ürün kodu')->nullable()->maxLength(100)->unique(ignoreRecord: true),
-            Select::make('categories')->live(onBlur: true)->label('Kategoriler')->multiple()->relationship('categories', 'name')
+            Select::make('category_id')->live(onBlur: true)->label('Kategori')->relationship('category', 'name')
                 ->options(fn (): array => Category::parentOptions())->searchable()->preload()->required(),
-            Select::make('relatedProducts')->label('İlgili ürünler')->multiple()->relationship('relatedProducts', 'name', ignoreRecord: true)->searchable()->optionsLimit(30)->columnSpanFull(),
         ];
         $general = Section::make('Genel bilgiler')->columns(['default' => 1, 'sm' => 2])->schema($fields);
 
@@ -70,10 +68,11 @@ final class ProductForm
                 Tab::make('Özellikler')
                     ->schema([
                         Repeater::make('specifications')->label('Ürün özellikleri')
-                            ->relationship()->orderColumn('sort_order')->defaultItems(0)
+                            ->defaultItems(0)->maxItems(100)
+                            ->mutateDehydratedStateUsing(fn (?array $state): array => array_map(fn (array $entry, int $index): array => [...$entry, 'sort_order' => $index + 1], array_values($state ?? []), array_keys(array_values($state ?? []))))
                             ->addActionLabel('Özellik ekle')->reorderableWithButtons()->columns(['default' => 1, 'sm' => 2])
                             ->schema([
-                                TextInput::make('name')->label('Özellik adı')->placeholder('Örn. Renk')->datalist(fn (): array => once(fn (): array => ProductAttribute::whereHas('product')->distinct()->orderBy('name')->limit(100)->pluck('name')->all()))->required()->maxLength(100)->distinct(),
+                                TextInput::make('name')->label('Özellik adı')->placeholder('Örn. Renk')->datalist(fn (): array => once(fn (): array => Product::query()->select('specifications')->latest('id')->limit(100)->get()->flatMap(fn (Product $product): array => array_column($product->specifications ?? [], 'name'))->unique()->sort()->take(100)->values()->all()))->required()->maxLength(100)->distinct(),
                                 TextInput::make('value')->label('Değer')->placeholder('Örn. Mavi')->required()->maxLength(500),
                             ]),
                     ]),

@@ -23,7 +23,7 @@ class ContactController extends Controller
         if ($request->filled('product_id')) {
             $id = filter_var($request->query('product_id'), FILTER_VALIDATE_INT);
             abort_unless($id && $id > 0, 404);
-            $product = Product::publiclyVisible(probeByProduct: true)->with('coverMedia')->findOrFail($id);
+            $product = Product::publiclyVisible()->with('coverMedia')->findOrFail($id);
         }
 
         return view('contact.index', ['quoteProduct' => $product, 'title' => 'İletişim | '.$general->site_name, 'description' => $general->site_name.' iletişim bilgileri, çalışma saatleri ve iletişim formu.']);

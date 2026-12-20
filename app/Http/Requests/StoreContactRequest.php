@@ -40,7 +40,7 @@ class StoreContactRequest extends FormRequest
     {
         return [
             'product_id' => ['bail', 'nullable', 'integer', 'min:1', function (string $attribute, mixed $value, Closure $fail): void {
-                $this->product = Product::publiclyVisible(probeByProduct: true)->find($value);
+                $this->product = Product::publiclyVisible()->find($value);
                 if (! $this->product) {
                     $fail('Seçtiğiniz ürün artık yayında değil. Lütfen ürünü yeniden seçin.');
                 }

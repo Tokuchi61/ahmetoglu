@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\User;
 use App\Services\Seo\SeoAnalysisService;
 use App\Services\Seo\SeoService;
+use App\Settings\ProductSettings;
 use App\Settings\SeoSettings;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
@@ -35,7 +36,7 @@ test('ürün taslağı ve yayımlanan paylaşım aynı özel görseli ve metni k
     $this->seed(RolesAndPermissionsSeeder::class);
     $this->actingAs(User::factory()->create()->assignRole(User::SUPER_ADMIN));
     $product = Product::factory()->create(['description' => '<p>Yalıtımlı kablo</p>']);
-    $product->categories()->attach(Category::factory()->create(['is_active' => true]));
+    $product->update(['category_id' => (Category::factory()->create(['is_active' => true]))->id]);
     $edit = Livewire::test(EditProduct::class, ['record' => $product->id])->assertSee('Google · Mobil')->assertSee('WhatsApp');
     $edit->fillForm(['meta_title' => 'Kablo taslağı', 'custom_social' => true, 'og_title' => 'Paylaşım denemesi', 'social_image' => [UploadedFile::fake()->image('kablo.png')]])->assertSee('Kablo taslağı')->assertSee('Özel paylaşım görseli');
     expect($product->fresh()->meta_title)->toBeNull();
@@ -77,8 +78,8 @@ test('ürün şablonu görünür kategoriyi ve paylaşım görseli ilk galeri ka
     Storage::fake('product_images');
     app(SeoSettings::class)->fill(['templates' => ['product' => '{product_name} {product_code} {separator} {category_name}']])->save();
     $product = Product::factory()->create(['name' => 'Pano', 'product_code' => 'P-01']);
-    $product->categories()->attach(Category::factory()->create(['is_active' => false]));
-    $product->categories()->attach(Category::factory()->create(['is_active' => true, 'name' => 'Dağıtım']));
+    $product->update(['category_id' => (Category::factory()->create(['is_active' => false]))->id]);
+    $product->update(['category_id' => (Category::factory()->create(['is_active' => true, 'name' => 'Dağıtım']))->id]);
     $first = $product->addMedia(UploadedFile::fake()->image('kapak.png'))->toMediaCollection('gallery');
     $second = $product->addMedia(UploadedFile::fake()->image('diger.png'))->toMediaCollection('gallery');
     $url = route('product.show', $product->slug);
@@ -111,20 +112,22 @@ test('kayıt özelindeki takip tercihi korunur ve paylaşım metinleri kapatıla
     app(SeoSettings::class)->fill(['indexing_enabled' => true, 'title_suffix' => '| Firma'])->save();
     $category = Category::factory()->create(['is_active' => true]);
     $product = Product::factory()->create(['name' => 'Lamba', 'is_followable' => false, 'use_title_suffix' => false, 'custom_social' => true, 'og_title' => 'Kampanya']);
-    $product->categories()->attach($category);
+    $product->update(['category_id' => ($category)->id]);
     Livewire::test(EditProduct::class, ['record' => $product->id])->set('data.custom_social', false)->call('save')->assertHasNoFormErrors();
     expect($product->fresh()->og_title)->toBe('Kampanya');
     $this->get(route('product.show', $product->slug))->assertHeader('X-Robots-Tag', 'index, nofollow')->assertSee('<title>Lamba</title>', false)->assertDontSee('Kampanya');
 });
 
-test('ilişkili ürün kartları yalnızca görünür ürünlerden oluşur', function () {
+test('benzer ürün kartları yalnızca aynı kategorideki görünür ürünlerden oluşur', function () {
     $category = Category::factory()->create(['is_active' => true]);
     $product = Product::factory()->create();
     $related = Product::factory()->create(['name' => 'Açık bağlantı']);
     $inactive = Product::factory()->create(['is_active' => false]);
-    $unlisted = Product::factory()->create();
-    $category->products()->attach([$product->id, $related->id, $inactive->id]);
-    $product->relatedProducts()->attach([$related->id, $inactive->id, $unlisted->id]);
+    $unlisted = Product::factory()->for(Category::factory()->create(['is_active' => true]), 'category')->create();
+    Product::whereKey([$product->id, $related->id, $inactive->id])->update(['category_id' => $category->id]);
     $this->get(route('product.show', $product->slug))->assertOk()
-        ->assertSee('Açık bağlantı')->assertDontSee($inactive->name)->assertDontSee($unlisted->name);
+        ->assertSee('Açık bağlantı')->assertDontSee($inactive->name)->assertDontSee($unlisted->name)
+        ->assertViewHas('products', fn ($products): bool => $products->modelKeys() === [$related->id]);
+    app(ProductSettings::class)->fill(['show_related' => false])->save();
+    $this->get(route('product.show', $product->slug))->assertOk()->assertDontSee('Açık bağlantı');
 });

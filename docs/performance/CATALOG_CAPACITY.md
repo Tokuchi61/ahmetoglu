@@ -1,5 +1,25 @@
 # Ürün listeleme ve kapasite · 19 Aralık 2026
 
+Bu rapor önceki çoklu kategori, ayrı özellik ve SQL sayaç yapısının tarihsel ölçümüdür. Güncel yapı tek kategori, JSON özellikler ve Laravel önbelleği kullanır; aşağıdaki trigger/ilişki sorguları güncel kurulum talimatı değildir.
+
+## 20 Aralık · sadeleştirilmiş şema kontrolü
+
+Yeni yapıda ayrılmış `ahmetoglu_app_02` veritabanında 5.000 ürün ve 300 kategoriyle iki ısınma, ardından senaryo başına 10 istek çalıştırıldı. PHP 8.5.5 / MySQL 8.4.3 / Windows kullanıldı. Genel toplam Laravel önbelleğinde, kategori ve arama toplamları doğrudan sayıldı. Test önbelleği `array` sürücüsüdür; üretimdeki veritabanı önbelleğinin ek maliyetini ölçmez.
+
+| Senaryo | p50 | p95 | SQL sorgusu |
+| --- | ---: | ---: | ---: |
+| Düz liste, 12 kart | 20,4 ms | 22,2 ms | 4 |
+| Hiyerarşik liste, 12 kart | 18,5 ms | 19,2 ms | 4 |
+| Hiyerarşik liste, 48 kart | 41,2 ms | 45,4 ms | 4 |
+| 410. sayfa | 24,7 ms | 27,9 ms | 4 |
+| Kategori | 21,3 ms | 22,6 ms | 6 |
+| Sonuçsuz arama | 11,1 ms | 11,8 ms | 3 |
+| Ürün detayı ve benzer ürünler | 17,5 ms | 18,7 ms | 6 |
+
+5.000 ürünün XLSX dışa/içe aktarımı 6,1 / 88,6 saniye, CSV aktarımı 5,3 / 78,1 saniye sürdü. Dışa aktarma tepe belleği XLSX için 218 MiB, CSV için 164 MiB; içe aktarmada sırasıyla 84 / 68 MiB ölçüldü. UUID, tek kategori, JSON özellikler, görsel sahipliği/alt metinleri ve SEO alanları korundu. Bu aktarım mevcut küçük görsellere referans verir; yeni görsel dönüştürme süresi değildir.
+
+Bu sonuçlar yerel regresyon kontrolüdür. Eski şema aynı oturumda yeniden ölçülmediği için bağımsız bir önce/sonra hız kazanımı veya Natro kapasite garantisi çıkarılamaz. Aşağıdaki eski ölçümler tarihsel kayıt olarak korunmuştur.
+
 Karşılaştırma kaydı 3c2887d. Windows, PHP 8.5.5, MySQL 8.4.3 ve Nginx 1.28.2 kullanıldı. Süreler ms cinsindendir. Ok işaretinin solu önceki, sağı son ölçümdür. Denemeler yerel ve kısa sürelidir.
 
 ## Eş zamanlı HTTP istekleri

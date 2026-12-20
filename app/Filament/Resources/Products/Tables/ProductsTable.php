@@ -21,10 +21,10 @@ final class ProductsTable
     {
         return CatalogTableDefaults::configure($table, [
             TextColumn::make('product_code')->label('Ürün kodu')->searchable()->sortable()->toggleable(),
-            TextColumn::make('categories.name')->label('Kategoriler')->badge()->toggleable(),
+            TextColumn::make('category.name')->label('Kategori')->badge()->sortable()->toggleable(),
             IconColumn::make('is_featured')->label('Öne çıkan')->boolean()->sortable()->toggleable(),
         ], [
-            SelectFilter::make('categories')->label('Kategori')->relationship('categories', 'name')->searchable()->preload(),
+            SelectFilter::make('category')->label('Kategori')->relationship('category', 'name')->searchable()->preload(),
             TernaryFilter::make('is_featured')->label('Öne çıkan')->placeholder('Tümü')->trueLabel('Evet')->falseLabel('Hayır'),
         ], [Action::make('copy')->label('Kopyala')->requiresConfirmation()->modalDescription('Ürün, belgeleri ve görselleriyle birlikte pasif olarak kopyalanır.')->visible(fn (Product $record): bool => ! $record->trashed() && Gate::allows('view', $record) && Gate::allows('create', Product::class))->action(function (Product $record, CopyProduct $copy): void {
             $new = $copy->handle($record);

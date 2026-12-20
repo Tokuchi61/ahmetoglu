@@ -7,7 +7,6 @@ use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\ProductAttribute;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Actions\Testing\TestAction;
@@ -23,19 +22,18 @@ beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 });
 
-test('ürün formu birden fazla özelliği ayrı satırlara kaydeder', function () {
+test('ürün formu tek kategoriyi ve sıralı JSON özelliklerini kaydeder', function () {
     $this->actingAs(User::factory()->create()->assignRole(User::SUPER_ADMIN));
     $categories = Category::factory()->count(2)->create();
-    $other = Product::factory()->create();
-    Livewire::test(CreateProduct::class)->fillForm(['name' => 'Saha Kablosu', 'product_code' => 'SK-1', 'categories' => $categories->modelKeys(), 'relatedProducts' => [$other->id], 'specifications' => [['name' => 'Renk', 'value' => 'Mavi'], ['name' => 'Boy', 'value' => '2 Metre']]])->assertFormFieldDoesNotExist('template_id')->call('create')->assertHasNoFormErrors();
+    Livewire::test(CreateProduct::class)->fillForm(['name' => 'Saha Kablosu', 'product_code' => 'SK-1', 'category_id' => $categories->first()->id, 'specifications' => [['name' => 'Renk', 'value' => 'Mavi'], ['name' => 'Boy', 'value' => '2 Metre']]])->assertFormFieldDoesNotExist('template_id')->call('create')->assertHasNoFormErrors();
     $product = Product::where('product_code', 'SK-1')->sole();
-    expect($product->categories)->toHaveCount(2)->and($product->relatedProducts->sole()->id)->toBe($other->id)->and($product->specifications->pluck('value')->all())->toBe(['Mavi', '2 Metre']);
+    expect($product->category_id)->toBe($categories->first()->id)->and(array_column($product->specifications, 'value'))->toBe(['Mavi', '2 Metre']);
     $edit = Livewire::test(EditProduct::class, ['record' => $product->id]);
     $edit->set('data.specifications', array_reverse($edit->get('data.specifications'), true))->call('save')->assertHasNoFormErrors();
-    expect($product->specifications()->pluck('name')->all())->toBe(['Boy', 'Renk']);
+    expect(array_column($product->fresh()->specifications, 'name'))->toBe(['Boy', 'Renk']);
     $edit = Livewire::test(EditProduct::class, ['record' => $product->id]);
     $edit->set('data.specifications', array_slice($edit->get('data.specifications'), 0, 1, true))->call('save')->assertHasNoFormErrors();
-    expect($product->specifications()->sole()->value)->toBe('2 Metre');
+    expect($product->fresh()->specifications[0]['value'])->toBe('2 Metre');
 });
 
 test('katalog listelerinde filtre ve çöp kutusu izinleri korunur', function (string $model, string $list, string $prefix) {
@@ -67,8 +65,8 @@ test('katalog listelerinde filtre ve çöp kutusu izinleri korunur', function (s
 test('ürün özellik olmadan kaydedilebilir', function () {
     $this->actingAs(User::factory()->create()->assignRole(User::SUPER_ADMIN));
     $category = Category::factory()->create(['is_active' => true]);
-    Livewire::test(CreateProduct::class)->fillForm(['name' => 'Priz', 'product_code' => 'P01', 'is_active' => true, 'categories' => [$category->id]])->call('create')->assertHasNoFormErrors();
-    $this->assertDatabaseCount('product_attributes', 0);
+    Livewire::test(CreateProduct::class)->fillForm(['name' => 'Priz', 'product_code' => 'P01', 'is_active' => true, 'category_id' => $category->id])->call('create')->assertHasNoFormErrors();
+    expect(Product::where('product_code', 'P01')->sole()->specifications)->toBeEmpty();
     $this->get(route('product.show', 'priz'))->assertOk()->assertDontSee('Teknik özellikler');
 });
 
@@ -76,10 +74,10 @@ test('ürün formu görselleri doğrular ve güvenli dosya adıyla kaydeder', fu
     $disk = Storage::fake('product_images');
     $this->actingAs(User::factory()->create()->assignRole(User::SUPER_ADMIN));
     $category = Category::factory()->create();
-    $page = Livewire::test(CreateProduct::class)->fillForm(['name' => 'Kablo', 'product_code' => 'K-1', 'categories' => [$category->id], 'gallery' => [UploadedFile::fake()->create('test.pdf', 10, 'application/pdf')]]);
+    $page = Livewire::test(CreateProduct::class)->fillForm(['name' => 'Kablo', 'product_code' => 'K-1', 'category_id' => $category->id, 'gallery' => [UploadedFile::fake()->create('test.pdf', 10, 'application/pdf')]]);
     $page->call('create')->assertHasFormErrors(['gallery']);
-    Livewire::test(CreateProduct::class)->fillForm(['name' => 'Kablo', 'product_code' => 'K-1', 'categories' => [$category->id], 'gallery' => [UploadedFile::fake()->image('kapak.jpg')->size(5121)]])->call('create')->assertHasFormErrors(['gallery']);
-    Livewire::test(CreateProduct::class)->fillForm(['name' => 'Kablo', 'product_code' => 'K-1', 'categories' => [$category->id], 'specifications' => [['name' => 'Boy', 'value' => '2 metre'], ['name' => 'Renk', 'value' => 'Mavi']], 'gallery' => [UploadedFile::fake()->image('a.png'), UploadedFile::fake()->image('b.jpg')]])->call('create')->assertHasNoFormErrors();
+    Livewire::test(CreateProduct::class)->fillForm(['name' => 'Kablo', 'product_code' => 'K-1', 'category_id' => $category->id, 'gallery' => [UploadedFile::fake()->image('kapak.jpg')->size(5121)]])->call('create')->assertHasFormErrors(['gallery']);
+    Livewire::test(CreateProduct::class)->fillForm(['name' => 'Kablo', 'product_code' => 'K-1', 'category_id' => $category->id, 'specifications' => [['name' => 'Boy', 'value' => '2 metre'], ['name' => 'Renk', 'value' => 'Mavi']], 'gallery' => [UploadedFile::fake()->image('a.png'), UploadedFile::fake()->image('b.jpg')]])->call('create')->assertHasNoFormErrors();
     $product = Product::sole();
     expect($product->specifications)->toHaveCount(2);
     $cover = $product->getFirstMedia('gallery');
@@ -113,7 +111,7 @@ test('yeni ürün kodsuz ve aktif oluşturulur, adı değişince otomatik bağla
         ->assertFormSet(['is_active' => true])
         ->set('data.name', 'Bakır Kablo')->assertSet('data.slug', 'bakir-kablo')
         ->set('data.name', 'Bakır Tel')->assertSet('data.slug', 'bakir-tel')
-        ->fillForm(['categories' => [$category->id], 'description' => '<p>İlk <strong>satır</strong></p><p>Bakır &amp; çelik</p>'])
+        ->fillForm(['category_id' => $category->id, 'description' => '<p>İlk <strong>satır</strong></p><p>Bakır &amp; çelik</p>'])
         ->call('create')->assertHasNoFormErrors();
     $product = Product::sole();
     expect($product->product_code)->toBeNull()->and($product->is_active)->toBeTrue()
@@ -133,7 +131,7 @@ test('elle girilen bağlantı ve özet korunur, birden fazla ürün kodsuz kayde
     Livewire::test(CreateProduct::class)
         ->set('data.name', 'Kablo')->assertSet('data.slug', 'kablo-1')
         ->set('data.slug', 'ozel-baglanti')->set('data.name', 'Yeni kablo')->assertSet('data.slug', 'ozel-baglanti')
-        ->fillForm(['categories' => [$category->id], 'is_active' => false, 'product_code' => '', 'short_description' => 'Özel özet', 'description' => '<p>Uzun içerik</p>'])
+        ->fillForm(['category_id' => $category->id, 'is_active' => false, 'product_code' => '', 'short_description' => 'Özel özet', 'description' => '<p>Uzun içerik</p>'])
         ->call('create')->assertHasNoFormErrors();
     expect(Product::whereNull('product_code')->count())->toBe(2);
     $product = Product::whereSlug('ozel-baglanti')->sole();
@@ -143,24 +141,23 @@ test('elle girilen bağlantı ve özet korunur, birden fazla ürün kodsuz kayde
 test('girilmiş ürün kodu benzersiz kalır', function () {
     $this->actingAs(User::factory()->create()->assignRole(User::SUPER_ADMIN));
     Product::factory()->create(['product_code' => 'ABC']);
-    Livewire::test(CreateProduct::class)->fillForm(['name' => 'Yeni', 'categories' => [Category::factory()->create()->id], 'product_code' => 'ABC'])
+    Livewire::test(CreateProduct::class)->fillForm(['name' => 'Yeni', 'category_id' => Category::factory()->create()->id, 'product_code' => 'ABC'])
         ->call('create')->assertHasFormErrors(['product_code' => 'unique']);
 });
 
 test('özellik kaydı başarısız olursa ürün ve kategori bağlantısı geri alınır', function () {
     $this->actingAs(User::factory()->create()->assignRole(User::SUPER_ADMIN));
     $category = Category::factory()->create();
-    ProductAttribute::creating(function (ProductAttribute $attribute): void {
+    Product::created(function (Product $product): void {
         throw new RuntimeException('Özellik kaydı kesildi.');
     });
 
     $form = Livewire::test(CreateProduct::class)->fillForm([
         'name' => 'Geri alınan ürün',
-        'categories' => [$category->id],
+        'category_id' => $category->id,
         'specifications' => [['name' => 'Boy', 'value' => '10 cm']],
     ]);
     expect(fn () => $form->call('create'))->toThrow(RuntimeException::class, 'Özellik kaydı kesildi.');
     $this->assertDatabaseMissing('products', ['name' => 'Geri alınan ürün']);
-    $this->assertDatabaseMissing('category_product', ['category_id' => $category->id]);
-    $this->assertDatabaseCount('product_attributes', 0);
+    expect(Product::where('category_id', $category->id)->count())->toBe(0);
 });

@@ -13,8 +13,8 @@ test('üst kategori kapanınca alt dal ve ürün bağlantıları gizlenir', func
     $child = Category::factory()->for($root, 'parent')->create(['is_active' => true]);
     $leaf = Category::factory()->for($child, 'parent')->create(['is_active' => true]);
     $product = Product::factory()->create(['is_active' => true, 'description' => '<script>bad()</script><p>Açıklama</p>', 'meta_title' => 'Özel başlık']);
-    $product->categories()->attach($leaf);
-    $product->specifications()->create(['name' => 'Boy', 'value' => '2 Metre']);
+    $product->update(['category_id' => ($leaf)->id]);
+    $product->update(['specifications' => [['name' => 'Boy', 'value' => '2 Metre']]]);
     $url = route('product.show', $product->slug);
     $this->get($url)->assertOk()->assertSee('2 Metre')->assertSee('Özel başlık')->assertDontSee('bad()');
     $this->get(route('category.show', $root->slug))->assertOk()->assertSee($product->name);
@@ -28,16 +28,18 @@ test('üst kategori kapanınca alt dal ve ürün bağlantıları gizlenir', func
     $root->update(['is_active' => true]);
     $child->delete();
     $this->get($url)->assertNotFound();
-    $product->categories()->attach($root);
+    $product->update(['category_id' => ($root)->id]);
     $this->get($url)->assertOk()->assertDontSee($leaf->name);
     $child->restore();
+    $this->get($url)->assertOk()->assertDontSee($leaf->name);
+    $product->update(['category_id' => $leaf->id]);
     $this->get($url)->assertOk()->assertSee($leaf->name);
 });
 test('ürün işlem sahipleri ve bağımsız özellikleri silme ve geri alma boyunca korunur', function () {
     $author = User::factory()->create();
     $this->actingAs($author);
     $product = Product::factory()->create(['name' => 'Bakır Kablo']);
-    $product->specifications()->create(['name' => 'Boy', 'value' => '3 Metre']);
+    $product->update(['specifications' => [['name' => 'Boy', 'value' => '3 Metre']]]);
     $editor = User::factory()->create();
     $this->actingAs($editor);
     $product->update(['name' => 'Yeni ad']);
@@ -46,20 +48,20 @@ test('ürün işlem sahipleri ve bağımsız özellikleri silme ve geri alma boy
     $copy = Product::factory()->create(['name' => 'Bakır Kablo']);
     expect($copy->slug)->not->toBe($product->slug)->and($copy->specifications)->toBeEmpty();
     $product->restore();
-    expect($product->refresh()->deleted_by)->toBeNull()->and($product->specifications->sole()->value)->toBe('3 Metre');
+    expect($product->refresh()->deleted_by)->toBeNull()->and($product->specifications[0]['value'])->toBe('3 Metre');
     $product->delete();
     $product->forceDelete();
-    $this->assertDatabaseCount('product_attributes', 0);
+    $this->assertDatabaseMissing('products', ['id' => $product->id]);
 });
 
 test('katalog filtreleri kategori dalını, kodu ve sayfalamayı birlikte uygular', function () {
     $root = Category::factory()->create(['is_active' => true]);
     $child = Category::factory()->for($root, 'parent')->create(['is_active' => true]);
     $other = Category::factory()->create(['is_active' => true]);
-    Product::factory()->count(25)->hasAttached($child)->create(['name' => 'Bakır kablo']);
-    $target = Product::factory()->hasAttached($child)->create(['name' => 'Adaptör', 'product_code' => 'KABLO-99']);
-    Product::factory()->hasAttached($other)->create(['name' => 'Başka kablo']);
-    Product::factory()->hasAttached($child)->create(['name' => 'Gizli kablo', 'is_active' => false]);
+    Product::factory()->count(25)->for($child, 'category')->create(['name' => 'Bakır kablo']);
+    $target = Product::factory()->for($child, 'category')->create(['name' => 'Adaptör', 'product_code' => 'KABLO-99']);
+    Product::factory()->for($other, 'category')->create(['name' => 'Başka kablo']);
+    Product::factory()->for($child, 'category')->create(['name' => 'Gizli kablo', 'is_active' => false]);
     $url = route('category.show', $root->slug);
     $this->get($url.'?q=kablo&sort=az&per_page=24')->assertOk()->assertViewHas('products', fn (LengthAwarePaginator $list): bool => $list->total() === 26 && $list->count() === 24 && $list->first()->is($target) && str_contains($list->nextPageUrl(), 'per_page=24'))->assertSee('Filtreleri temizle')->assertSee('Sonraki sayfa')->assertDontSee('26 üründen 1–24 arası gösteriliyor');
     $this->get($url.'?q=kablo&sort=za&per_page=24&page=2')->assertOk()->assertViewHas('products', fn (LengthAwarePaginator $list): bool => $list->count() === 2 && $list->last()->is($target));
@@ -71,7 +73,7 @@ test('katalog filtreleri kategori dalını, kodu ve sayfalamayı birlikte uygula
 test('katalog başlığı filtreleri ve görünür kategori yolunu bir arada gösterir', function () {
     $root = Category::factory()->create(['is_active' => true, 'name' => 'Tesisat']);
     $child = Category::factory()->for($root, 'parent')->create(['is_active' => true, 'name' => 'İletkenler']);
-    $product = Product::factory()->hasAttached($child)->create(['name' => 'Bakır tel']);
+    $product = Product::factory()->for($child, 'category')->create(['name' => 'Bakır tel']);
     $this->get(route('home'))->assertOk()->assertDontSee('data-page-heading', false);
     $this->get(route('category.show', $child->slug))->assertOk()->assertSeeInOrder(['data-page-heading', route('category.show', $root->slug), 'İletkenler', 'role="search"', '</header>', 'Ürünü incele'], false);
     $this->get(route('product.show', $product->slug))->assertOk()->assertSeeInOrder(['data-page-heading', route('category.show', $root->slug), route('category.show', $child->slug), 'Bakır tel', '</header>', 'id="product-info-title"', 'Bakır tel', 'Ürün grubu'], false);

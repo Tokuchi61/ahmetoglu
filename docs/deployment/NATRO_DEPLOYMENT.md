@@ -20,21 +20,15 @@ php artisan view:cache
 php artisan filament:optimize
 ~~~
 
-Bağlantı zaten varsa yeniden oluşturmayın. Filament bileşenleri değişirse önce filament:optimize-clear çalıştırın. Geri dönüşte önceki sürümü ve onun derlenmiş varlıklarını etkinleştirin, sürüme ait önbellekleri yeniden üretin. Güncel sürüm katalog SEO alanları, dosya temizliği bekleyenleri ve slug geçmişi için yeni migration içerir; kodu açmadan önce tüm geçişleri tamamlayın. Veritabanını otomatik geri sarmayın.
+Bağlantı zaten varsa yeniden oluşturmayın. Filament bileşenleri değişirse önce filament:optimize-clear çalıştırın. Geri dönüşte önceki sürümü ve onun derlenmiş varlıklarını etkinleştirin, sürüme ait önbellekleri yeniden üretin. Güncel sürüm tek kategori ve JSON özellik yapısına geçiş içerir; kodu açmadan önce tüm geçişleri tamamlayın. Veritabanını otomatik geri sarmayın.
 
-## Katalog sayacı ve arama
+## Katalog sayımı ve arama
 
-Yeni kodu etkinleştirmeden önce migration çalıştırılmalıdır. MySQL 8.4 üzerinde products_search_cover indeksi ürün durumu, silinme tarihi, katalog sırası, ürün adı ve kodunu içerir. İndeks kurulumu için boş disk alanı ve yazma yoğunluğunu kontrol edin. Dizin ve tetikleyiciler her yazma işlemine ek maliyet getirir. Yoğun içe aktarımları kısa işlemlere bölün.
+Ürün tek kategoriye products.category_id ile bağlıdır; products.specifications teknik özelliklerin JSON listesidir. Yeni kurulumlar category_product, product_attributes, related_products, catalog_totals ve content_file_cleanups tablolarını oluşturmaz. SQL trigger kullanılmaz; CREATE TRIGGER yetkisi, Redis veya yeni paket gerekmez. Mevcut eski kurulumda geçiş, eski altı catalog_parallel_* trigger'ını bir kez kaldırır; bu işlem eski trigger'ları silme yetkisine sahip veritabanı hesabıyla yapılmalıdır.
 
-Katalog toplamları aynı MySQL veritabanında tutulur. Genel toplam için tek satır, arama toplamları için 64 satır ve 17 sürüm satırı vardır. Bir arama aynı yuvaya denk gelen diğer aramanın yerini alabilir. Anahtarın tamamı ve görünür kategori kimlikleri kontrol edilir. Arama metni saklanmaz. Kategoriye özel sayfalarda doğrudan sayım yapılır.
+Genel toplam varsayılan Laravel önbelleğinde 60 saniye saklanır. Sınırsız arama anahtarı üretmemek için arama toplamları doğrudan sayılır; genel toplam ve geçersizleştirme sürümü yalnızca iki sabit önbellek anahtarı kullanır. Ürün/kategori model değişiklikleri başarılı işlem sonrasında önbelleği geçersiz kılar. Ham SQL veya dışarıdan geri yükleme sonrasında trafik açılmadan önce php artisan cache:clear --no-interaction çalıştırın. Kategoriye özel toplamlar doğrudan sayılır. Önbellek erişimi başarısız olursa doğrudan sayım yapılır.
 
-Tetikleyici oluşturma yetkisi yoksa sayaç tablosu boş kalır, uygulama doğrudan sayım yapar. Kurulumda ve geri yüklemede altı tetikleyici ile 82 satırı birlikte doğrulayın. Eksik tetikleyicilerle eski sayaçları taşımayın. Veritabanı yedeğine tetikleyicileri ekleyin. TRUNCATE, elle veri aktarımı veya tetikleyicisiz geri yükleme sonrasında trafik açılmadan önce aşağıdaki komutla mevcut toplamları geçersiz kılın. Normal panel işlemlerinde buna gerek yoktur.
-
-~~~sql
-UPDATE catalog_totals SET revision = revision + 1 WHERE id = 0;
-~~~
-
-Geri dönüşte önce önceki uygulama sürümünü etkinleştirin. Ardından bu geçişin down işlemi tetikleyicileri, sayaç tablosunu ve arama indeksini kaldırır.
+Geçiş öncesinde SQL ve dosya yedeğini doğrulayın ve katalog yazmalarını/kuyrukları duraklatın. Mevcut tek kategori bağlantıları ve sıralı özellikler korunarak taşınır. Çok kategorili ürün varsa geçiş durur; önce her ürün için tek kategori belirleyin. Kaldırılan manuel ilgili ürün bağlantıları geri üretilmez. Geri dönüşte eski uygulama koduyla birlikte geçiş öncesi tam yedeği geri yükleyin; migrate:rollback bu verileri kurtarmaz. catalog:reset-demo yalnızca yerel/test ortamı içindir, üretimde çalıştırılmaz.
 
 ## PHP-FPM kapasitesi
 
@@ -46,11 +40,9 @@ Yönetilen sunucularda havuz ayarları sağlayıcının denetimindedir. [Örnek 
 - Elde edilen sınırı CPU ve kullanılabilir MySQL bağlantı kapasitesiyle karşılaştırın. En düşük güvenli sınırı kullanın. Dört ve sekiz süreçle aynı yükü karşılaştırın. Yük altında bekleme, bellek baskısı ve 5xx yanıtlarını izleyin.
 - Windows ölçümleri PHP-CGI ile yapıldı. PHP-FPM havuz dosyası canlı sunucuya kurulmadı. Windows çalışma kümesi ve özel bellek ölçümlerini Linux kapasite sınırı olarak kullanmayın.
 
-0.9.0 geçişi ürün değişikliklerini bağlantı kimliğine göre 16 sayaç satırına dağıtır. Satır 0 el ile geçersiz kılma için kullanılır. Geçiş sırasında katalog yazmalarını duraklatın ve uygulamayı geçiş tamamlandıktan sonra etkinleştirin. İzole Nginx aracı en az bağlantı ilkesini ve Laravel yapılandırma ve rota önbelleğini kullanır. Önceki sunucu profili için -Baseline seçeneği bulunur.
-
 ## Uygulama düzeltmelerinin kurulumu
 
-Yeni geçişler yalnızca tablo/alan ekler; mevcut ürünleri, görselleri veya test kayıtlarını dönüştürmez. content_file_cleanups başarısız dosya silmelerini saklar; content:cleanup-files kullanılan dosyaları koruyarak yeniden dener. Komut saatlik zamanlayıcıya bağlıdır. Mevcut dosyalar için toplu temizlik çalıştırılmaz.
+Eski içerik dosyaları yalnızca kayıt işlemi başarıyla tamamlanınca ve başka kayıt/ayar tarafından kullanılmıyorsa silinir. Silme hataları loglanır; otomatik kalıcı tekrar deneme ve saatlik temizlik komutu kaldırılmıştır. Slug geçmişi ve görünürlük kontrollü 301 yönlendirmeleri korunmuştur.
 
 Site haritası parçaları ve teknik SEO sonuçları varsayılan Laravel önbellek sürücüsünde beş dakika saklanır. İçerik ve panel ayar değişiklikleri önbelleği geçersiz kılar. Ham SQL veya dış aktarım sonrasında php artisan seo:refresh-cache --no-interaction kullanılabilir. Büyük teknik denetim admin isteğinde çalışmaz; database bağlantısının seo kuyruğuna gönderilir. İşleyici: php artisan queue:work database --queue=seo --timeout=60 --tries=3. Zamanlayıcı da beş dakikada bir önbelleği hazırlayabilir. Redis gerekmez. Kanonik alan adı yayın ayarlarıyla uyumlu olmalıdır.
 

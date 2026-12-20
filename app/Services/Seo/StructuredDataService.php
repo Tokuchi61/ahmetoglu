@@ -70,7 +70,7 @@ final class StructuredDataService
                 '@type' => 'Product', '@id' => $url.'#product', 'url' => $url, 'name' => $product->name,
                 'sku' => app(ProductSettings::class)->show_code ? $product->product_code : null, 'description' => $seo->description,
                 'image' => $cover ? url($cover) : ($seo->imageSource === 'Sistem görseli' ? null : $seo->image),
-                'additionalProperty' => $product->specifications->map(fn ($row): array => ['@type' => 'PropertyValue', 'name' => $row->name, 'value' => $row->value])->all(),
+                'additionalProperty' => array_map(fn (array $row): array => ['@type' => 'PropertyValue', 'name' => $row['name'], 'value' => $row['value']], $product->specifications ?? []),
             ], fn (mixed $value): bool => filled($value));
         } elseif (isset($data['products']) && in_array($view, ['product.index', 'category.show'], true) && $data['products']->isNotEmpty()) {
             $items = [];

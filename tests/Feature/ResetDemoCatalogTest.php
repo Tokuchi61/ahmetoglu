@@ -17,7 +17,7 @@ test('reset removes old products and media and builds the demo catalog without c
     $user = User::factory()->create();
     $category = Category::factory()->create();
     $old = Product::factory()->create();
-    $old->categories()->attach($category);
+    $old->update(['category_id' => ($category)->id]);
     $media = $old->addMedia(UploadedFile::fake()->image('old.png'))->toMediaCollection('gallery');
     $oldPath = $media->getPathRelativeToRoot();
     $uuid = $old->uuid;

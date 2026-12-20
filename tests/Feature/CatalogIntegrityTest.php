@@ -5,13 +5,11 @@ use App\Services\CatalogService;
 use App\Services\CatalogTotalCache;
 use App\Services\Seo\SeoService;
 use App\Settings\SeoSettings;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 test('kullanılamayan PDF yayına hazırlanamaz', function () {
     Storage::fake('local');
     $catalog = Catalog::factory()->make(['source' => 'upload', 'upload_path' => 'catalog-pdfs/missing.pdf']);
@@ -32,9 +30,10 @@ test('yayımlanan katalog ve dizinler site haritasına dahil edilir', function (
     $this->get('/sitemap.xml')->assertOk()->assertSee(route('catalog.index'), false)->assertSee(route('reference.index'), false)->assertSee(route('catalog.show', $catalog), false)->assertDontSee(route('catalog.show', $hidden), false);
 });
 
-test('tetikleyici sağlıksızken sayaç yerine gerçek toplam kullanılır', function () {
-    Cache::put('catalog-trigger-health:'.DB::getDatabaseName(), false, 30);
+test('önbellek aynı toplamın yeniden sayılmasını önler', function () {
+
     expect(app(CatalogTotalCache::class)->remember([], '', fn (): int => 37))->toBe(37);
+    expect(app(CatalogTotalCache::class)->remember([], '', fn (): int => 99))->toBe(37);
 });
 
 test('katalog SEO başlığı kapak ve dizin tercihleri çıktıya yansır', function () {

@@ -16,18 +16,17 @@ use Illuminate\Database\Eloquent\Collection as Products;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\ValidationException;
 
 final class ProductBulkActions
 {
     public static function group(): BulkActionGroup
     {
         $actions = [];
-        foreach (['activate' => 'Aktifleştir', 'deactivate' => 'Pasifleştir', 'feature' => 'Öne çıkar', 'unfeature' => 'Öne çıkarmayı kaldır', 'attach' => 'Kategori ekle', 'detach' => 'Kategori kaldır', 'sort' => 'Sıralamayı düzenle', 'seo' => 'SEO kontrolü'] as $key => $label) {
+        foreach (['activate' => 'Aktifleştir', 'deactivate' => 'Pasifleştir', 'feature' => 'Öne çıkar', 'unfeature' => 'Öne çıkarmayı kaldır', 'attach' => 'Kategoriyi değiştir', 'sort' => 'Sıralamayı düzenle', 'seo' => 'SEO kontrolü'] as $key => $label) {
             $permission = $key === 'seo' ? 'products.view' : 'products.update';
             $actions[] = BulkAction::make($key)->label($label)->visible(fn (): bool => Gate::allows('products.bulkUpdate') && Gate::allows($permission))->requiresConfirmation()
                 ->schema(match ($key) {
-                    'attach','detach' => [Select::make('category')->label('Kategori')->options(fn (): array => Category::parentOptions())->searchable()->required()],
+                    'attach' => [Select::make('category')->label('Kategori')->options(fn (): array => Category::parentOptions())->searchable()->required()],
                     'sort' => [TextInput::make('start')->label('Başlangıç sırası')->helperText('Ürünlere kayıt numarasına göre artan sıra verilir.')->integer()->minValue(0)->maxValue(999999)->required()],
                     default => [],
                 })->action(fn (Collection $records, array $data) => self::execute($key, $records, $data))->deselectRecordsAfterCompletion();
@@ -48,22 +47,14 @@ final class ProductBulkActions
         }
         DB::transaction(function () use ($key, $records, $data): void {
             $products = Product::withTrashed()->whereKey($records->pluck('id')->all())->orderBy('id')->lockForUpdate()->get();
-            $category = in_array($key, ['attach', 'detach'], true) ? Category::findOrFail($data['category']) : null;
+            $category = $key === 'attach' ? Category::findOrFail($data['category']) : null;
             foreach ($products as $index => $product) {
                 Gate::authorize('update', $product);
                 if ($product->trashed()) {
                     abort(403);
                 }
                 if ($category) {
-                    if ($key === 'attach') {
-                        $product->categories()->syncWithoutDetaching([$category->id]);
-                    } else {
-                        if (! $product->categories()->where('categories.id', '!=', $category->id)->exists()) {
-                            throw ValidationException::withMessages(['category' => 'Her üründe en az bir kategori kalmalıdır.']);
-                        }
-                        $product->categories()->detach($category->id);
-                    }
-                    $product->touch();
+                    $product->update(['category_id' => $category->id]);
                 } else {
                     $product->update(match ($key) {
                         'activate','deactivate' => ['is_active' => $key === 'activate'],
@@ -85,12 +76,12 @@ final class ProductBulkActions
         $visible = (new CategoryTreeService)->ids();
         (new Products($records->all()))->load([
             'media',
-            'categories' => fn ($query) => $query->whereIntegerInRaw('categories.id', $visible)->orderBy('categories.id')->select('categories.id', 'categories.name'),
+            'category' => fn ($query) => $query->whereIntegerInRaw('categories.id', $visible)->orderBy('categories.id')->select('categories.id', 'categories.name'),
         ]);
         foreach ($records as $product) {
             Gate::authorize('view', $product);
             $data = $product->getAttributes();
-            $data['category_name'] = $product->categories->first()?->name;
+            $data['category_name'] = $product->category?->name;
             $result = $analysis->analyze($seo->resolve('product', $data, $product), $data);
             $results[] = $product->name.' ('.$result['score'].'/100) '.implode(' ', $result['warnings']);
         }

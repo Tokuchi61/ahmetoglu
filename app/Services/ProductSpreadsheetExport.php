@@ -21,9 +21,9 @@ class ProductSpreadsheetExport extends StringValueBinder implements FromGenerato
 
     public const HEADINGS = [
         'product_code', 'name', 'short_description', 'description', 'is_active',
-        'is_featured', 'sort_order', 'category_slugs', 'image_paths', 'product_id',
+        'is_featured', 'sort_order', 'category_slug', 'image_paths', 'product_id',
         'product_uuid', 'media_uuids', 'image_checksums',
-        ...self::SEO_FIELDS, 'media_metadata', 'specifications', 'related_uuids', 'slug',
+        ...self::SEO_FIELDS, 'media_metadata', 'specifications', 'slug',
     ];
 
     /** @param list<int> $ids */
@@ -44,9 +44,8 @@ class ProductSpreadsheetExport extends StringValueBinder implements FromGenerato
         $processed = 0;
         $lastProductId = null;
         $products = Product::query()->whereIntegerInRaw('id', $this->ids)->with([
-            'categories',
+            'category',
             'media' => fn ($query) => $query->orderBy('order_column')->orderBy('id'),
-            'specifications', 'relatedProducts',
         ])->lazyById(200);
 
         foreach ($products as $product) {
@@ -60,7 +59,7 @@ class ProductSpreadsheetExport extends StringValueBinder implements FromGenerato
                 (int) $product->is_active,
                 (int) $product->is_featured,
                 $product->sort_order,
-                $product->categories->pluck('slug')->sort()->implode("\n"),
+                $product->category?->slug,
                 $references->pluck('path')->implode("\n"),
                 $product->id,
                 $product->uuid,
@@ -76,8 +75,7 @@ class ProductSpreadsheetExport extends StringValueBinder implements FromGenerato
                         'alt' => $media->getCustomProperty('alt'), 'order' => $media->order_column,
                     ];
                 })->values()->all(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
-                json_encode($product->specifications->map->only(['name', 'value', 'sort_order'])->all(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
-                $product->relatedProducts->pluck('uuid')->implode("\n"),
+                json_encode($product->specifications ?? [], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
                 $product->slug,
             ];
             yield $this->transfer->format === 'csv'

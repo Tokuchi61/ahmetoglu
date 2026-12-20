@@ -20,7 +20,7 @@ final class SeoPreview
             $data = $profile ? ($draft['profiles'][$kind] ?? []) : ($livewire->data ?? []);
             if ($kind === 'product' && str_contains(app(SeoSettings::class)->templates['product'] ?? '', '{category_name}')) {
                 $tree = new CategoryTreeService;
-                $ids = array_intersect($tree->ids(), $data['categories'] ?? []);
+                $ids = array_intersect($tree->ids(), array_filter([$data['category_id'] ?? null]));
                 if ($ids) {
                     $data['category_name'] = $tree->find(min($ids))?->name;
                 }

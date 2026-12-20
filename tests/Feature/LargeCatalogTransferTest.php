@@ -24,7 +24,6 @@ test('5000 products preserve UUIDs images alt texts and SEO within the isolated 
     $category = Category::factory()->create();
     DB::transaction(function () use ($category): void {
         $image = imagecreatetruecolor(16, 16);
-        $previous = null;
         for ($index = 1; $index <= 5000; $index++) {
             $product = Product::factory()->create([
                 'product_code' => sprintf('LOAD-%05d', $index), 'name' => "Yük testi ürünü {$index}",
@@ -37,12 +36,8 @@ test('5000 products preserve UUIDs images alt texts and SEO within the isolated 
                 'canonical_url' => "https://example.test/urun/{$index}", 'is_indexable' => $index % 2,
                 'is_followable' => $index % 2, 'use_title_suffix' => $index % 2 === 0, 'custom_social' => true,
             ]);
-            $product->categories()->attach($category);
-            $product->specifications()->create(['name' => 'Model', 'value' => "Model {$index}", 'sort_order' => 1]);
-            if ($previous !== null) {
-                $product->relatedProducts()->attach($previous);
-            }
-            $previous = $product->id;
+            $product->update(['category_id' => ($category)->id]);
+            $product->update(['specifications' => [['name' => 'Model', 'value' => "Model {$index}", 'sort_order' => 1]]]);
             imagefill($image, 0, 0, imagecolorallocate($image, $index % 256, intdiv($index, 256), 80));
             ob_start();
             imagepng($image);
@@ -66,8 +61,7 @@ test('5000 products preserve UUIDs images alt texts and SEO within the isolated 
         'use_title_suffix' => false, 'custom_social' => false,
     ]);
     DB::table('media')->update(['custom_properties' => json_encode(['alt' => 'Changed'], JSON_THROW_ON_ERROR)]);
-    DB::table('product_attributes')->delete();
-    DB::table('related_products')->delete();
+    DB::table('products')->update(['specifications' => '[]']);
     expect(largeCatalogDigest())->not->toBe($expected);
     $import = $service->queueImport($user, null, "large.{$format}");
 
@@ -170,11 +164,10 @@ function runMeasuredCatalogWorker(ProductTransfer $transfer): array
 function largeCatalogDigest(): string
 {
     $digest = hash_init('sha256');
-    foreach (Product::with(['media', 'categories', 'specifications', 'relatedProducts'])->lazyById(200) as $product) {
+    foreach (Product::with(['media', 'category'])->lazyById(200) as $product) {
         $entry = ['uuid' => $product->uuid, 'fields' => $product->only($product->getFillable()),
-            'categories' => $product->categories->pluck('id')->sort()->values()->all(),
-            'specifications' => $product->specifications->map->only(['name', 'value', 'sort_order'])->all(),
-            'related' => $product->relatedProducts->pluck('uuid')->sort()->values()->all(),
+            'categories' => [$product->category_id],
+            'specifications' => $product->specifications,
             'media' => $product->media->sortBy('uuid')->map(fn ($media): array => [
                 'uuid' => $media->uuid, 'owner' => $media->product_uuid, 'path' => $media->getPathRelativeToRoot(),
                 'collection' => $media->collection_name, 'name' => $media->name, 'order' => $media->order_column,

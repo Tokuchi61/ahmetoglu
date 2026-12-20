@@ -64,8 +64,6 @@ class ResetDemoCatalog extends Command
                 throw new RuntimeException('Örnek katalog oluşturulamadı. Koruma yedeğini ve hata kaydını kontrol edin.');
             }
             DB::table('migrations')->whereIn('migration', self::MERGED_MIGRATIONS)->delete();
-            DB::table('migrations')->where('migration', '2026_12_19_070929_optimize_catalog_reads')
-                ->update(['migration' => '2026_12_19_070929_create_catalog_totals_table']);
         });
         $this->info('Örnek katalog oluşturuldu · '.Category::count().' kategori, '.Product::count().' ürün.');
 

@@ -146,6 +146,9 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
     {
         foreach ($values as $index => $value) {
             $heading = Str::lower(trim((string) $value));
+            if ($heading === 'category_slugs') {
+                $heading = 'category_slug';
+            }
             if (! in_array($heading, ProductSpreadsheetExport::HEADINGS, true)) {
                 continue;
             }
@@ -192,6 +195,7 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
             'is_active' => ['nullable', 'boolean'],
             'is_featured' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:4294967295'],
+            'category_slug' => ['nullable', 'string', 'max:180'],
             'category_slugs' => ['nullable', 'string', 'max:10000'],
             'image_paths' => ['nullable', 'string', 'max:10000'],
             'media_uuids' => ['nullable', 'string', 'max:10000'],
@@ -242,21 +246,21 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
                 throw ValidationException::withMessages(['product_code' => 'Bu ürün kodu çöp kutusundaki bir ürüne ait.']);
             }
 
-            $fields = Arr::except($values, ['product_uuid', 'category_slugs', 'image_paths', 'media_uuids', 'image_checksums', 'media_metadata', 'specifications', 'related_uuids']);
+            $fields = Arr::except($values, ['product_uuid', 'category_slug', 'category_slugs', 'image_paths', 'media_uuids', 'image_checksums', 'media_metadata', 'specifications', 'related_uuids']);
             foreach (['is_active', 'is_featured', 'sort_order'] as $key) {
                 if (($fields[$key] ?? null) === null) {
                     unset($fields[$key]);
                 }
             }
 
-            $categoryIds = $this->categoryIds($values['category_slugs'] ?? null);
+            $categoryIds = $this->categoryIds($values['category_slug'] ?? $values['category_slugs'] ?? null);
+            if ($categoryIds !== null) {
+                $fields['category_id'] = $categoryIds[0] ?? null;
+            }
             $images = app(CatalogIdentityService::class)->imageSources($product, $values);
             $originalMediaIds = $product->getMedia('gallery')->modelKeys();
 
             $product->fill($fields)->save();
-            if ($categoryIds !== null) {
-                $product->categories()->sync($categoryIds);
-            }
 
             try {
                 foreach ($images as $image) {
@@ -327,16 +331,7 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
                 'specifications.*.value' => ['required', 'string', 'max:500'],
                 'specifications.*.sort_order' => ['required', 'integer', 'min:0'],
             ])->validate();
-            $product->specifications()->delete();
-            $product->specifications()->createMany(array_map(fn (array $entry): array => Arr::only($entry, ['name', 'value', 'sort_order']), $specifications));
-        }
-        if (isset($values['related_uuids'])) {
-            $uuids = $this->split($values['related_uuids']);
-            $ids = Product::query()->whereIn('uuid', $uuids)->whereKeyNot($product->id)->pluck('id', 'uuid');
-            if (count($uuids) !== $ids->count()) {
-                throw ValidationException::withMessages(['related_uuids' => 'İlişkili ürün UUID bulunamadı veya ürün kendisiyle eşleştirilmiş.']);
-            }
-            $product->relatedProducts()->sync($ids->values()->all());
+            $product->update(['specifications' => array_map(fn (array $entry): array => Arr::only($entry, ['name', 'value', 'sort_order']), $specifications)]);
         }
     }
 
@@ -348,6 +343,9 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
         }
 
         $slugs = $this->split($value);
+        if (count($slugs) !== 1) {
+            throw ValidationException::withMessages(['category_slug' => 'Her ürün için tam olarak bir kategori belirtilmelidir.']);
+        }
         $categories = Category::query()->whereIn('slug', $slugs)->pluck('id', 'slug');
         if (array_diff($slugs, $categories->keys()->all()) !== []) {
             throw ValidationException::withMessages(['category_slugs' => 'Kategori adreslerinden biri bulunamadı.']);

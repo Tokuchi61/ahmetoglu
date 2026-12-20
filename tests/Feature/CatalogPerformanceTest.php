@@ -15,7 +15,7 @@ test('katalog seçili yolu açar ve görünürlük verisini istekte bir kez okur
     $other = Category::factory()->create(['is_active' => true]);
     $hidden = Category::factory()->for($other, 'parent')->create(['is_active' => true]);
     $product = Product::factory()->create(['is_active' => true]);
-    $product->categories()->attach([$branch->id, $leaf->id]);
+    $product->update(['category_id' => $leaf->id]);
     $this->get('/urunler')->assertSee($root->name)->assertDontSee($branch->name);
     $this->get('/urunler/'.$root->slug)->assertSee($branch->name)->assertDontSee($leaf->name)->assertViewHas('products', fn ($list): bool => $list->total() === 1);
     foreach (['/urunler/'.$branch->slug, '/urun/'.$product->slug] as $url) {
@@ -58,11 +58,11 @@ test('ürün detayı ve genel toplam yalnızca görünür bağlantıları kullan
     $parent = Category::factory()->create(['is_active' => false]);
     $hidden = Category::factory()->for($parent, 'parent')->create(['is_active' => true]);
     $product = Product::factory()->create();
-    $product->categories()->attach([...$visible->modelKeys(), $hidden->id]);
+    $product->update(['category_id' => $visible->first()->id]);
     $inactive = Product::factory()->create(['is_active' => false]);
-    $inactive->categories()->attach($visible);
+    $inactive->update(['category_id' => $visible->first()->id]);
     $deleted = Product::factory()->create();
-    $deleted->categories()->attach($visible);
+    $deleted->update(['category_id' => $visible->first()->id]);
     $deleted->delete();
     $url = route('product.show', $product->slug);
     $this->get(route('product.index'))->assertViewHas('products', fn ($items): bool => $items->total() === 1);
@@ -72,8 +72,8 @@ test('ürün detayı ve genel toplam yalnızca görünür bağlantıları kullan
     DB::disableQueryLog();
     $reads = collect(DB::getQueryLog())->pluck('query');
     expect($reads->filter(fn (string $sql): bool => str_contains($sql, 'from `categories`')))->toHaveCount(1);
-    expect($reads->filter(fn (string $sql): bool => str_contains($sql, 'category_product')))->toHaveCount(1);
-    $product->categories()->sync([$hidden->id]);
+    expect($reads->filter(fn (string $sql): bool => str_contains($sql, 'category_product')))->toHaveCount(0);
+    $product->update(['category_id' => $hidden->id]);
     $this->get($url)->assertNotFound();
     $this->get(route('product.index'))->assertViewHas('products', fn ($items): bool => $items->total() === 0);
     $parent->update(['is_active' => true]);

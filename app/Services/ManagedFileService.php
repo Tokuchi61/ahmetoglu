@@ -17,16 +17,16 @@ final class ManagedFileService
         if (! in_array($disk, ['local', 'public'], true) || ! preg_match('~^'.$prefix.'/[^/\\\\\x00-\x1F]+$~D', $path) || str_contains($path, '..')) {
             return;
         }
-        $fingerprint = hash('sha256', $disk.'|'.$path);
-        DB::table('content_file_cleanups')->insertOrIgnore([
-            'disk' => $disk, 'path' => $path, 'fingerprint' => $fingerprint,
-            'available_at' => now(), 'created_at' => now(), 'updated_at' => now(),
-        ]);
-        DB::afterCommit(function () use ($fingerprint): void {
+        DB::afterCommit(function () use ($disk, $path): void {
             try {
-                $this->process($fingerprint);
+                if (! $this->isReferenced($disk, $path)) {
+                    $storage = Storage::disk($disk);
+                    if ($storage->exists($path) && ! $storage->delete($path)) {
+                        throw new RuntimeException('Dosya silme işlemi başarısız.');
+                    }
+                }
             } catch (Throwable $error) {
-                Log::warning('İçerik dosyası temizliği beklemeye alındı.', ['fingerprint' => $fingerprint, 'exception_type' => $error::class]);
+                Log::warning('Kullanılmayan içerik dosyası silinemedi.', ['disk' => $disk, 'path' => $path, 'exception_type' => $error::class]);
             }
         });
     }
@@ -40,31 +40,6 @@ final class ManagedFileService
                 $this->defer('public', $path);
             }
         }
-    }
-
-    public function process(string $fingerprint): void
-    {
-        DB::transaction(function () use ($fingerprint): void {
-            $task = DB::table('content_file_cleanups')->where('fingerprint', $fingerprint)->lockForUpdate()->first();
-            if (! $task || $task->available_at > now()->toDateTimeString()) {
-                return;
-            }
-            try {
-                if (! $this->isReferenced($task->disk, $task->path)) {
-                    $disk = Storage::disk($task->disk);
-                    if ($disk->exists($task->path) && ! $disk->delete($task->path)) {
-                        throw new RuntimeException('Dosya silme işlemi başarısız.');
-                    }
-                }
-                DB::table('content_file_cleanups')->where('id', $task->id)->delete();
-            } catch (Throwable $error) {
-                DB::table('content_file_cleanups')->where('id', $task->id)->update([
-                    'attempts' => $task->attempts + 1, 'available_at' => now()->addMinutes(min(1440, 5 * (2 ** min(8, $task->attempts)))),
-                    'updated_at' => now(),
-                ]);
-                Log::warning('İçerik dosyası temizliği yeniden denenecek.', ['fingerprint' => $fingerprint, 'exception_type' => $error::class]);
-            }
-        });
     }
 
     public function isReferenced(string $disk, string $path): bool
@@ -83,15 +58,5 @@ final class ManagedFileService
         }
 
         return false;
-    }
-
-    public function retry(int $limit = 100): int
-    {
-        $keys = DB::table('content_file_cleanups')->where('available_at', '<=', now())->orderBy('id')->limit($limit)->pluck('fingerprint');
-        foreach ($keys as $key) {
-            $this->process($key);
-        }
-
-        return $keys->count();
     }
 }

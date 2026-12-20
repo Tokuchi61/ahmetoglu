@@ -508,7 +508,7 @@ test('the panel exposes one site settings navigation item', function () {
     $labels = $groups->map(fn ($group): array => collect($group->getItems())->map(fn ($item): string => $item->getLabel())->values()->all());
     expect($labels[1])->toContain('Sayfalar');
     expect($labels[2])->toContain('Kullanıcılar', 'Roller', 'İzinler');
-    expect($labels[3])->toBe(['Site Ayarları']);
+    expect($labels[3])->toBe(['Yedekler ve Veri Dosyaları', 'Site Ayarları']);
     $items = $groups->flatMap(fn ($group): iterable => $group->getItems());
 
     expect($items->filter(fn ($item): bool => $item->getLabel() === 'Site Ayarları'))->toHaveCount(1);

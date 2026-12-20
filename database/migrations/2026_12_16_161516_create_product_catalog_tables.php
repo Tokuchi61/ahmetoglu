@@ -33,6 +33,9 @@ return new class extends Migration
         });
         Schema::create('products', function (Blueprint $table): void {
             $table->id();
+            $table->foreignId('category_id')->nullable()->constrained()->restrictOnDelete();
+            $table->json('specifications')->nullable();
+            $table->index(['category_id', 'is_active', 'deleted_at'], 'products_category_visibility');
             $table->string('name');
             $table->string('slug', 180)->unique();
             $table->string('product_code', 100)->nullable()->unique();
@@ -62,30 +65,11 @@ return new class extends Migration
             $table->boolean('custom_social')->default(false);
         });
 
-        Schema::create('product_attributes', function (Blueprint $table): void {
-            $table->id();
-            $table->foreignId('product_id')->constrained()->cascadeOnDelete();
-            $table->string('name', 100);
-            $table->string('value', 500);
-            $table->unsignedInteger('sort_order')->default(0);
-            $table->index(['product_id', 'sort_order']);
-            $table->timestamps();
-        });
-        Schema::create('category_product', function (Blueprint $table): void {
-            $table->foreignId('category_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('product_id')->constrained()->cascadeOnDelete();
-            $table->primary(['category_id', 'product_id']);
-        });
-        Schema::create('related_products', function (Blueprint $table): void {
-            $table->foreignId('product_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('related_product_id')->constrained('products')->cascadeOnDelete();
-            $table->primary(['product_id', 'related_product_id']);
-        });
     }
 
     public function down(): void
     {
-        foreach (['related_products', 'category_product', 'product_attributes', 'products', 'categories'] as $table) {
+        foreach (['products', 'categories'] as $table) {
             Schema::dropIfExists($table);
         }
     }

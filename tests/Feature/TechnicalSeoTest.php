@@ -20,8 +20,8 @@ test('site haritası yalnızca herkese açık ve dizine uygun asıl adresleri i�
     $child = Category::factory()->for($hidden, 'parent')->create(['is_active' => true]);
     $product = Product::factory()->create();
     $other = Product::factory()->create();
-    $child->products()->attach([$product->id, $other->id]);
-    $open->products()->attach($product);
+    Product::whereKey([$product->id, $other->id])->update(['category_id' => $child->id]);
+    $product->update(['category_id' => $open->id]);
     $page = Page::factory()->create(['is_active' => true]);
     foreach ([['is_indexable' => false], ['canonical_url' => 'https://example.org/test'], ['slug' => 'engelli'], ['is_active' => false], ['deleted_at' => now()]] as $data) {
         Page::factory()->create($data + ['is_active' => true]);
@@ -56,8 +56,8 @@ test('site haritası on bin adresi aşınca parçalara ayrılır', function () {
 test('yapılandırılmış veriler görünür ürün özelliklerini güvenli biçimde aktarır', function () {
     $category = Category::factory()->create(['is_active' => true]);
     $product = Product::factory()->create(['name' => 'Pano </script><script>zarar()</script>']);
-    $product->categories()->attach($category);
-    $product->specifications()->create(['name' => 'Renk', 'value' => 'Mavi']);
+    $product->update(['category_id' => ($category)->id]);
+    $product->update(['specifications' => [['name' => 'Renk', 'value' => 'Mavi']]]);
     $page = Page::factory()->create(['is_active' => true]);
     foreach (['home' => 'WebSite', 'contact.show' => 'ContactPage', 'page.show' => 'WebPage', 'product.index' => 'CollectionPage', 'category.show' => 'CollectionPage', 'product.show' => 'Product'] as $route => $type) {
         $slug = match ($route) {

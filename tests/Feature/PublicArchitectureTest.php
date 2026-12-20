@@ -13,7 +13,7 @@ test('ziyaretçi adresleri alanın kendi görünümünü açar', function () {
     $root = Category::factory()->create(['is_active' => true]);
     $child = Category::factory()->for($root, 'parent')->create(['is_active' => true]);
     $product = Product::factory()->create();
-    $product->categories()->attach($child);
+    $product->update(['category_id' => ($child)->id]);
     $page = Page::factory()->create(['is_active' => true]);
 
     $this->get('/')->assertOk()->assertViewIs('home.index');
@@ -35,7 +35,7 @@ test('geçersiz liste parametreleri yönlendirme olmadan varsayılana döner', f
 test('ürün ve kategori servisleri yalnızca yayındaki sonuçları paylaşır', function () {
     $category = Category::factory()->create(['is_active' => true]);
     $product = Product::factory()->create();
-    $product->categories()->attach($category);
+    $product->update(['category_id' => ($category)->id]);
     $filters = ['q' => '', 'per_page' => 12, 'sort' => 'catalog', 'category_page' => 0];
     $products = app(ProductService::class);
     $categories = app(CategoryService::class);

@@ -2,13 +2,11 @@
 
 namespace App\Services;
 
-use App\Models\Category;
 use App\Models\Page;
 use App\Models\Product;
 use App\Queries\ProductListingQuery;
 use App\Settings\ProductSettings;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
 
 final class ProductService
 {
@@ -35,24 +33,20 @@ final class ProductService
         $tree = new CategoryTreeService;
         $settings = app(ProductSettings::class);
         $query = Product::where('slug', $slug)->where('is_active', true);
-        if ($settings->show_related) {
-            $query->addSelect(['has_related_links' => DB::table('related_products')
-                ->selectRaw('1')->whereColumn('product_id', 'products.id')->limit(1)]);
-        }
         $product = $query->firstOrFail();
 
         // Ağaç yalnızca etkin ve tüm üst kategorileri görünür kayıtları içerir.
-        $categories = $product->categories()->allRelatedIds()
-            ->map(fn (int $id): ?Category => $tree->find($id))->filter()->values();
-        abort_if($categories->isEmpty(), 404);
-
-        $product->load($settings->show_attributes ? ['media', 'specifications'] : ['media']);
+        $category = $tree->find($product->category_id);
+        abort_if($category === null, 404);
+        $categories = collect([$category]);
+        $product->load('media');
         if (! $settings->show_attributes) {
-            $product->setRelation('specifications', new Collection);
+            $product->specifications = [];
         }
-        $products = $settings->show_related && $product->has_related_links
-            ? $product->relatedProducts()->publiclyVisible($tree, probeByProduct: true)->with('coverMedia')->orderBy('sort_order')
-                ->orderBy('products.id')->limit($settings->related_limit)->get(['products.id', 'products.slug', 'products.name', 'products.product_code', 'products.is_featured'])
+        $products = $settings->show_related
+            ? Product::query()->where('category_id', $product->category_id)->whereKeyNot($product->id)
+                ->publiclyVisible($tree)->with('coverMedia')->orderBy('sort_order')->orderBy('id')
+                ->limit($settings->related_limit)->get(['id', 'slug', 'name', 'product_code', 'is_featured'])
             : new Collection;
 
         $breadcrumbs = $tree->breadcrumbs($tree->find($categories->first()?->id));

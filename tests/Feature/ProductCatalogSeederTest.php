@@ -24,9 +24,8 @@ test('örnek katalog tekrar yüklendiğinde 20 kategori ve 200 ürünün kimlikl
     $this->seed(ProductCatalogSeeder::class);
     expect($first->fresh()->name)->toBe('Düzenlenen ürün')->and($first->fresh()->uuid)->toBe($uuid);
     $this->assertDatabaseCount('products', 200);
-    $this->assertDatabaseCount('category_product', 200);
-    $this->assertDatabaseCount('product_attributes', 800);
-    $this->assertDatabaseCount('related_products', 400);
+    expect(Product::whereNotNull('category_id')->count())->toBe(200);
+    expect(Product::all()->sum(fn (Product $product): int => count($product->specifications)))->toBe(800);
     $this->assertDatabaseCount('media', 840);
     foreach (Product::with('media')->get() as $product) {
         expect($product->meta_title)->not->toBeEmpty()

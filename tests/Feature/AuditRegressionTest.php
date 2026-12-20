@@ -13,7 +13,7 @@ uses(RefreshDatabase::class);
 test('kart sayısı büyüdüğünde sorgu sayısı sabit ve kartlar açıklama yüklemez', function () {
     $category = Category::factory()->create(['is_active' => true, 'description' => 'Seçili açıklama']);
     $items = Product::factory()->count(50)->create(['short_description' => 'Özet', 'description' => 'Uzun metin']);
-    $category->products()->attach($items);
+    Product::whereKey($items->modelKeys())->update(['category_id' => $category->id]);
     $items[0]->update(['short_description' => null]);
     $this->get('/urunler')->assertOk();
     foreach ([12, 48] as $size) {
@@ -56,7 +56,7 @@ test('indeks sırası ve toplam, çakışan kategorilerde aynı ürün kümesini
     $categories = Category::factory()->count(2)->create(['is_active' => true]);
     $items = Product::factory()->count(16)->create(['is_active' => true, 'sort_order' => 5, 'is_featured' => false]);
     foreach ($categories as $category) {
-        $category->products()->attach($items);
+        Product::whereKey($items->modelKeys())->update(['category_id' => $category->id]);
     }
 
     $items[15]->update(['is_featured' => true, 'sort_order' => 100]);
@@ -84,7 +84,7 @@ test('ürün kartı başlığı gösterir ve açıklamayı ürün detayına bır
         'short_description' => null,
         'description' => '<h2>Saha bağlantı kablosu</h2><p>Dış mekân kullanımına uygun.</p>',
     ]);
-    $product->categories()->attach($category);
+    $product->update(['category_id' => ($category)->id]);
 
     $this->get(route('product.index'))->assertOk()
         ->assertSee('aria-label="Ürün kataloğu"', false)

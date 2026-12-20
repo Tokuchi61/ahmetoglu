@@ -3,10 +3,12 @@
 use App\Models\Product;
 use App\Services\Seo\TechnicalAuditService;
 use App\Settings\SeoSettings;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 
 test('katalog performans senaryoları', function () {
     config(['app.debug' => false]);
@@ -17,17 +19,19 @@ test('katalog performans senaryoları', function () {
         $categories[] = DB::table('categories')->insertGetId(['name' => "Grup $i", 'slug' => "grup-$i", 'is_active' => true]);
     }
     foreach (array_chunk(range(1, $productCount), 250) as $positions) {
-        $products = $links = $images = [];
+        $products = $images = [];
         foreach ($positions as $i) {
-            $products[] = ['name' => "Kablo $i", 'slug' => "item-$i", 'product_code' => "PK-$i", 'is_active' => true, 'sort_order' => $i, 'short_description' => str_repeat('test ', 18)];
+            $products[] = ['uuid' => (string) Str::uuid(), 'category_id' => $categories[($i - 1) % 300], 'name' => "Kablo $i", 'slug' => "item-$i", 'product_code' => "PK-$i", 'is_active' => true, 'sort_order' => $i, 'short_description' => str_repeat('test ', 18)];
         }
         DB::table('products')->insert($products);
-        $ids = DB::table('products')->whereIn('sort_order', $positions)->pluck('id', 'sort_order');
-        foreach ($ids as $position => $id) {
-            $links[] = ['product_id' => $id, 'category_id' => $categories[($position - 1) % 300]];
+        $ids = DB::table('products')->whereIn('sort_order', $positions)->get(['id', 'sort_order', 'uuid']);
+        foreach ($ids as $product) {
+            $position = $product->sort_order;
+            $id = $product->id;
             if ($position <= 60 || $position > $productCount - 200) {
                 foreach ([1, 2] as $order) {
                     $images[] = [
+                        'uuid' => (string) Str::uuid(), 'product_uuid' => $product->uuid,
                         'model_type' => Product::class, 'model_id' => $id, 'collection_name' => 'gallery',
                         'name' => 'test', 'file_name' => 'test.webp', 'disk' => 'product_images',
                         'conversions_disk' => 'product_images', 'size' => 72000, 'manipulations' => '[]',
@@ -37,7 +41,6 @@ test('katalog performans senaryoları', function () {
                 }
             }
         }
-        DB::table('category_product')->insert($links);
         if ($images !== []) {
             DB::table('media')->insert($images);
         }
@@ -57,6 +60,7 @@ test('katalog performans senaryoları', function () {
                 $data = (array) $image;
                 unset($data['id']);
                 foreach (range(3, 12) as $order) {
+                    $data['uuid'] = (string) Str::uuid();
                     $data['order_column'] = $order;
                     $rows[] = $data;
                 }
@@ -79,7 +83,7 @@ test('katalog performans senaryoları', function () {
             $times = $sql = $memory = [];
             for ($i = ($samples > 1 ? -2 : 0); $i < $samples; $i++) {
                 if (getenv('CATALOG_COLD') === '1') {
-                    DB::table('catalog_totals')->where('id', '>', 0)->update(['total' => null]);
+                    Cache::flush();
                 }
                 DB::flushQueryLog();
                 DB::enableQueryLog();

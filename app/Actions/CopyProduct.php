@@ -20,10 +20,8 @@ final class CopyProduct
 
         return DB::transaction(function () use ($source): Product {
             $copy = new Product(array_intersect_key($source->getAttributes(), array_flip($source->getFillable())));
+            $copy->specifications = $source->specifications;
             $copy->fill(['name' => Str::substr($source->name, 0, 245).' (Kopya)', 'is_active' => false, 'slug' => null, 'product_code' => null, 'canonical_url' => null])->save();
-            $copy->categories()->sync($source->categories()->allRelatedIds());
-            $copy->relatedProducts()->sync($source->relatedProducts()->allRelatedIds());
-            $copy->specifications()->createMany($source->specifications->map(fn ($item): array => $item->only(['name', 'value', 'sort_order'])));
             try {
                 foreach ($source->media as $media) {
                     $media->copy($copy, $media->collection_name, $media->disk, fileAdderCallback: fn (FileAdder $adder): FileAdder => $adder

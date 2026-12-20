@@ -171,7 +171,7 @@ function runProductTransfer(ProductTransfer $transfer): void
     expect(Artisan::call('queue:work', [
         'connection' => 'product-transfers',
         '--queue' => 'product-transfers,product-media',
-        '--stop-when-empty' => true,
+        '--stop-when-empty' => true, '--memory' => 512,
         '--sleep' => 0,
     ]))->toBe(0);
 }

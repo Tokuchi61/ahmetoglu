@@ -47,7 +47,7 @@ test('a lost queue resumes after the committed 25 row checkpoint without recreat
 
     Filament::setCurrentPanel(Filament::getPanel('admin'));
     Livewire::test(ManageDataFiles::class)->set('activeTab', 'import')->call('resumeImport', $transfer->id)->assertHasNoErrors();
-    Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--sleep' => 0]);
+    Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--memory' => 512, '--sleep' => 0]);
 
     expect($transfer->fresh()->status)->toBe('completed');
     expect($transfer->fresh()->processed_rows)->toBe(81);
@@ -71,7 +71,7 @@ test('separate media workers finish imports once and backups wait for conversion
     Storage::disk('product_images')->put($path, file_get_contents($source->getRealPath()));
     Storage::disk('local')->put('import/images.csv', "product_code,name,product_uuid,image_paths\nIMG,Fotoğraf,{$uuid},{$path}\n");
     $transfer = app(ProductTransferService::class)->queueImport(auth()->user(), null, 'images.csv');
-    Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--sleep' => 0]);
+    Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--memory' => 512, '--sleep' => 0]);
     expect($transfer->fresh()->processed_rows)->toBe(1);
     expect($transfer->fresh()->media_total)->toBe(1);
     expect($transfer->fresh()->status)->toBe('running');
@@ -93,7 +93,7 @@ test('separate media workers finish imports once and backups wait for conversion
         $heldLock->release();
     }
 
-    Artisan::call('queue:work', ['connection' => 'product-media', '--queue' => 'product-media', '--stop-when-empty' => true, '--sleep' => 0]);
+    Artisan::call('queue:work', ['connection' => 'product-media', '--queue' => 'product-media', '--stop-when-empty' => true, '--memory' => 512, '--sleep' => 0]);
 
     expect($transfer->fresh()->status)->toBe('completed');
     expect($transfer->fresh()->media_processed)->toBe(1);
@@ -113,7 +113,7 @@ test('a changed source fails safely and resumes the same media UUID after repair
     Storage::disk('product_images')->put("incoming/{$uuid}/source.png", $source);
     Storage::disk('local')->put('import/repair.csv', "product_code,name,product_uuid,image_paths\nREPAIR,Onarım,{$uuid},incoming/{$uuid}/source.png\n");
     $transfer = app(ProductTransferService::class)->queueImport(auth()->user(), null, 'repair.csv');
-    Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--sleep' => 0]);
+    Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--memory' => 512, '--sleep' => 0]);
     $media = CatalogMedia::query()->sole();
     Storage::disk('product_images')->put($media->getPathRelativeToRoot(), 'changed');
     $job = new ProcessProductMedia(DB::table('product_transfer_media')->value('id'));
@@ -123,7 +123,7 @@ test('a changed source fails safely and resumes the same media UUID after repair
     Storage::disk('product_images')->put($media->getPathRelativeToRoot(), $source);
 
     app(ProductImportPipeline::class)->resume($transfer);
-    Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers,product-media', '--stop-when-empty' => true, '--sleep' => 0]);
+    Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers,product-media', '--stop-when-empty' => true, '--memory' => 512, '--sleep' => 0]);
 
     expect($transfer->fresh()->status)->toBe('completed');
     expect(CatalogMedia::query()->sole()->uuid)->toBe($media->uuid);
@@ -137,7 +137,7 @@ test('a pending conversion resolves its stable media UUID after numeric IDs are 
     Storage::disk('product_images')->put("incoming/{$uuid}/restored.png", file_get_contents($upload->getRealPath()));
     Storage::disk('local')->put('import/restored.csv', "product_code,name,product_uuid,image_paths\nRESTORED,Taşınan,{$uuid},incoming/{$uuid}/restored.png\n");
     $transfer = app(ProductTransferService::class)->queueImport(auth()->user(), null, 'restored.csv');
-    Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--sleep' => 0]);
+    Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--memory' => 512, '--sleep' => 0]);
     $media = CatalogMedia::query()->sole();
     $oldFolder = dirname($media->getPathRelativeToRoot());
     $attributes = $media->getAttributes();
@@ -146,7 +146,7 @@ test('a pending conversion resolves its stable media UUID after numeric IDs are 
     $newId = DB::table('media')->insertGetId($attributes);
     Storage::disk('product_images')->move($oldFolder, $media->model_id.'/'.$newId);
 
-    Artisan::call('queue:work', ['connection' => 'product-media', '--queue' => 'product-media', '--stop-when-empty' => true, '--sleep' => 0]);
+    Artisan::call('queue:work', ['connection' => 'product-media', '--queue' => 'product-media', '--stop-when-empty' => true, '--memory' => 512, '--sleep' => 0]);
 
     expect($transfer->fresh()->status)->toBe('completed');
     expect(CatalogMedia::query()->sole()->uuid)->toBe($media->uuid);

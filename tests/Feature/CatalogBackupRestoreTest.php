@@ -32,8 +32,6 @@ test('a full SQL and file backup can restore an empty catalog with the same UUID
     $media = $product->getFirstMedia('gallery');
     $originalProducts = Product::query()->orderBy('id')->get()->map->getAttributes()->all();
     $originalMedia = CatalogMedia::query()->orderBy('id')->get()->map->getAttributes()->all();
-    $originalAttributes = DB::table('product_attributes')->orderBy('id')->get()->toJson();
-    $originalRelations = DB::table('related_products')->orderBy('product_id')->orderBy('related_product_id')->get()->toJson();
     $originalPath = $media->getPathRelativeToRoot();
     expect(DB::transactionLevel())->toBe(0);
     expect(DB::table('information_schema.TABLES')->where('TABLE_SCHEMA', DB::getDatabaseName())
@@ -120,9 +118,7 @@ test('a full SQL and file backup can restore an empty catalog with the same UUID
         ->and($restoredMedia->getPathRelativeToRoot())->toBe($originalPath);
     $this->artisan('catalog:verify-backup', ['archive' => $archivePath, '--restored' => true])->assertExitCode(0);
     expect(Product::query()->orderBy('id')->get()->map->getAttributes()->all())->toBe($originalProducts)
-        ->and(CatalogMedia::query()->orderBy('id')->get()->map->getAttributes()->all())->toBe($originalMedia)
-        ->and(DB::table('product_attributes')->orderBy('id')->get()->toJson())->toBe($originalAttributes)
-        ->and(DB::table('related_products')->orderBy('product_id')->orderBy('related_product_id')->get()->toJson())->toBe($originalRelations);
+        ->and(CatalogMedia::query()->orderBy('id')->get()->map->getAttributes()->all())->toBe($originalMedia);
     $originalTitle = $restoredProduct->meta_title;
     $restoredProduct->update(['meta_title' => 'Changed SEO']);
     expect(fn () => $inventory->verifyRestoredCatalog($manifest))->toThrow(RuntimeException::class, 'SEO');

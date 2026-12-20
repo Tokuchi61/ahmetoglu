@@ -110,7 +110,7 @@ test('contact endpoint limits submissions per ip with Turkish feedback', functio
     foreach (range(1, 3) as $attempt) {
         $this->post(route('contact.store'), [...$data, 'email' => 'invalid'])->assertUnprocessable();
     }
-    $product = Product::factory()->hasAttached(Category::factory()->create(['is_active' => true]))->create();
+    $product = Product::factory()->for(Category::factory()->create(['is_active' => true]), 'category')->create();
     $this->post(route('contact.store'), [...$data, 'product_id' => $product->id])->assertSee($product->name)->assertTooManyRequests()->assertHeader('Retry-After')
         ->assertSee('Çok fazla deneme yaptınız.')->assertSessionMissing('_old_input');
     Mail::assertNothingSent();
@@ -166,7 +166,7 @@ test('csrf middleware rejects submissions without a valid csrf token', function 
 test('teklif için seçilen ürün form hatasında korunur ve doğrulanmış bilgilerle e-postaya eklenir', function () {
     Mail::fake();
     $category = Category::factory()->create(['is_active' => true]);
-    $product = Product::factory()->hasAttached($category)->create(['name' => 'Pano tipi lamba', 'product_code' => 'P-123']);
+    $product = Product::factory()->for($category, 'category')->create(['name' => 'Pano tipi lamba', 'product_code' => 'P-123']);
     $url = route('contact.show', ['product_id' => $product->id]);
     $this->get(route('product.show', $product->slug))->assertOk()->assertSee($url)->assertSee('Teklif al');
     $data = [...contactFormInput(), 'product_id' => $product->id, 'product_name' => 'Sahte ürün'];
@@ -182,7 +182,7 @@ test('teklif için seçilen ürün form hatasında korunur ve doğrulanmış bil
 
 test('gizli ürün için teklif gönderilmez', function () {
     Mail::fake();
-    $product = Product::factory()->hasAttached(Category::factory()->create(['is_active' => false]))->create();
+    $product = Product::factory()->for(Category::factory()->create(['is_active' => false]), 'category')->create();
     $this->get(route('contact.show', ['product_id' => $product->id]))->assertNotFound();
     $this->post(route('contact.store'), [...contactFormInput(), 'product_id' => $product->id])->assertUnprocessable()->assertDontSee($product->name);
     Mail::assertNothingSent();

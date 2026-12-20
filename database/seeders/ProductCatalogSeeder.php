@@ -31,7 +31,6 @@ class ProductCatalogSeeder extends Seeder
                 throw new RuntimeException('Örnek görsel bulunamadı · '.$image);
             }
         }
-        $products = [];
         foreach (self::GROUPS as $prefix => $names) {
             $parent = null;
             foreach ($names as $groupIndex => $name) {
@@ -56,6 +55,13 @@ class ProductCatalogSeeder extends Seeder
                     $code = sprintf('DEMO-%s-%02d', $prefix, $number);
                     $title = $name.' Model '.str_pad((string) $index, 2, '0', STR_PAD_LEFT);
                     $product = Product::withTrashed()->firstOrCreate(['product_code' => $code], [
+                        'category_id' => $category->id,
+                        'specifications' => [
+                            ['name' => 'Ürün serisi', 'value' => $prefix, 'sort_order' => 1],
+                            ['name' => 'Model', 'value' => 'Model '.$index, 'sort_order' => 2],
+                            ['name' => 'Anma gerilimi', 'value' => '230 V', 'sort_order' => 3],
+                            ['name' => 'Koruma sınıfı', 'value' => $index % 2 === 0 ? 'IP44' : 'IP20', 'sort_order' => 4],
+                        ],
                         'name' => $title,
                         'short_description' => $title.' için örnek teknik ürün bilgisi.',
                         'description' => '<h2>'.$title.'</h2><p>Bu kayıt katalog ve aktarım özelliklerini denemek için hazırlanmış temsili bir üründür. Görseller temsilidir.</p><h3>Kullanım alanları</h3><p>Konut, ticari yapı ve pano uygulamalarında örnek kullanım.</p>',
@@ -67,15 +73,6 @@ class ProductCatalogSeeder extends Seeder
                     if ($product->trashed()) {
                         continue;
                     }
-                    if ($product->wasRecentlyCreated) {
-                        $product->categories()->sync([$category->id]);
-                        $product->specifications()->createMany([
-                            ['name' => 'Ürün serisi', 'value' => $prefix, 'sort_order' => 1],
-                            ['name' => 'Model', 'value' => 'Model '.$index, 'sort_order' => 2],
-                            ['name' => 'Anma gerilimi', 'value' => '230 V', 'sort_order' => 3],
-                            ['name' => 'Koruma sınıfı', 'value' => $index % 2 === 0 ? 'IP44' : 'IP20', 'sort_order' => 4],
-                        ]);
-                    }
                     $this->images($product, 'gallery', $title);
                     $this->images($product, 'social_image', $title);
                     if (! $product->hasMedia('documents')) {
@@ -84,16 +81,7 @@ class ProductCatalogSeeder extends Seeder
                             ->toMediaCollection('documents');
                         $product->unsetRelation('media');
                     }
-                    $products[] = $product;
                 }
-            }
-        }
-        foreach ($products as $index => $product) {
-            if (! $product->relatedProducts()->exists()) {
-                $product->relatedProducts()->sync([
-                    $products[($index + 1) % count($products)]->id,
-                    $products[($index + 2) % count($products)]->id,
-                ]);
             }
         }
     }

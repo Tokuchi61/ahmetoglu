@@ -13,16 +13,18 @@ use App\Settings\BrandingSettings;
 use App\Settings\ProductSettings;
 use App\Settings\SeoSettings;
 use Illuminate\Filesystem\FilesystemAdapter;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
-uses(RefreshDatabase::class);
+uses(DatabaseMigrations::class);
 
 test('admin ve hata yanıtlarında güvenlik başlıkları uygulanır', function () {
     foreach (['/admin/login', '/olmayan-adres'] as $path) {
@@ -41,7 +43,7 @@ test('eski slug güncel adrese tek adımda yönlenir ve pasif hedef gizlenir', f
         'page' => Page::factory()->create(['is_active' => true, 'slug' => 'ilk-sayfa']),
     };
     if ($kind === 'product') {
-        $record->categories()->attach($category);
+        $record->update(['category_id' => ($category)->id]);
     }
     $old = route($kind.'.show', $record->slug);
     $record->update(['slug' => 'ikinci-adres']);
@@ -53,7 +55,7 @@ test('eski slug güncel adrese tek adımda yönlenir ve pasif hedef gizlenir', f
 })->with(['product', 'category', 'page']);
 
 test('önbellek desteği hata verdiğinde gerçek ürün toplamı hesaplanır', function () {
-    Cache::shouldReceive('remember')->once()->andThrow(new RuntimeException('Geçici önbellek hatası'));
+    Cache::shouldReceive('get')->once()->andThrow(new RuntimeException('Geçici önbellek hatası'));
     expect(app(CatalogTotalCache::class)->remember([], '', fn (): int => 17))->toBe(17);
 });
 
@@ -81,7 +83,7 @@ test('teknik SEO isteği tek bir veritabanı işi oluşturur', function () {
     Bus::assertDispatchedTimes(RefreshSeoCache::class, 1);
 });
 
-test('başarısız dosya temizliği saklanır ve tekrar denemede tamamlanır', function () {
+test('başarısız dosya temizliği loglanır ve sonraki silme denemesi tamamlanır', function () {
     $disk = Mockery::mock(FilesystemAdapter::class);
     $disk->shouldReceive('exists')->twice()->with('site-branding/old.png')->andReturn(true);
     $disk->shouldReceive('delete')->twice()->with('site-branding/old.png')->andReturn(false, true);
@@ -89,13 +91,10 @@ test('başarısız dosya temizliği saklanır ve tekrar denemede tamamlanır', f
     Log::spy();
     $files = app(ManagedFileService::class);
     $files->defer('public', 'site-branding/old.png');
-    $key = hash('sha256', 'public|site-branding/old.png');
-    $files->process($key);
-    $this->assertDatabaseHas('content_file_cleanups', ['fingerprint' => $key, 'attempts' => 1]);
+
     Log::shouldHaveReceived('warning')->once();
-    $this->travel(6)->minutes();
-    $this->artisan('content:cleanup-files')->assertSuccessful();
-    $this->assertDatabaseCount('content_file_cleanups', 0);
+    $files->defer('public', 'site-branding/old.png');
+    expect(Schema::hasTable('content_file_cleanups'))->toBeFalse();
 });
 
 test('kurumsal dosya başka ayarda kullanılıyorsa korunur', function () {
@@ -108,29 +107,43 @@ test('kurumsal dosya başka ayarda kullanılıyorsa korunur', function () {
     $settings->save();
     $files = app(ManagedFileService::class);
     $files->changedSettings($before, $settings->toArray());
-    $key = hash('sha256', 'public|site-branding/shared.png');
-    $files->process($key);
     Storage::disk('public')->assertExists('site-branding/shared.png');
     $before = $settings->toArray();
     $settings->footer_logo = null;
     $settings->save();
     $files->changedSettings($before, $settings->toArray());
-    $files->process($key);
     Storage::disk('public')->assertMissing('site-branding/shared.png');
     foreach (['site-branding/../x', 'site-branding/a/b', 'site-branding/a\\b', 'pdf/user.pdf'] as $path) {
         $files->defer('public', $path);
     }
-    $this->assertDatabaseCount('content_file_cleanups', 0);
+    expect(Schema::hasTable('content_file_cleanups'))->toBeFalse();
+});
+
+test('geri alınan işlem dosyayı korur başarılı işlem dosyayı sonradan siler', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('site-branding/unused.png', 'test');
+    $files = app(ManagedFileService::class);
+    DB::beginTransaction();
+    $files->defer('public', 'site-branding/unused.png');
+    Storage::disk('public')->assertExists('site-branding/unused.png');
+    DB::rollBack();
+    Storage::disk('public')->assertExists('site-branding/unused.png');
+
+    DB::transaction(function () use ($files): void {
+        $files->defer('public', 'site-branding/unused.png');
+        Storage::disk('public')->assertExists('site-branding/unused.png');
+    });
+
+    Storage::disk('public')->assertMissing('site-branding/unused.png');
 });
 
 test('derin sayfalama beklenen ürün sırasını korur', function () {
     $category = Category::factory()->create(['is_active' => true]);
     $rows = [];
     foreach (range(1, 1220) as $index) {
-        $rows[] = ['name' => 'Ürün '.$index, 'slug' => 'derin-'.$index, 'sort_order' => $index, 'is_active' => true];
+        $rows[] = ['uuid' => (string) Str::uuid(), 'category_id' => $category->id, 'name' => 'Ürün '.$index, 'slug' => 'derin-'.$index, 'sort_order' => $index, 'is_active' => true];
     }
     DB::table('products')->insert($rows);
-    DB::table('category_product')->insert(Product::orderBy('id')->pluck('id')->map(fn ($id): array => ['category_id' => $category->id, 'product_id' => $id])->all());
     $response = $this->get('/urunler?page=101')->assertOk();
     expect($response->viewData('products')->pluck('slug')->all())->toBe(array_map(fn ($index) => 'derin-'.$index, range(1201, 1212)));
 });
@@ -152,7 +165,7 @@ test('yeni katalog kapağı kaydetmeden önce paylaşım önizlemesinde gösteri
 test('ana sayfa slaytları sınırlıdır ve kategori ağacı bir kez yüklenir', function () {
     $category = Category::factory()->create(['is_active' => true]);
     $product = Product::factory()->create();
-    $product->categories()->attach($category);
+    $product->update(['category_id' => ($category)->id]);
     app(ProductSettings::class)->fill(['show_empty_categories' => false])->save();
     Slide::factory()->count(12)->sequence(fn ($sequence): array => ['sort_order' => $sequence->index, 'is_active' => true])->create();
     DB::enableQueryLog();

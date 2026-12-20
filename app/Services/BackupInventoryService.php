@@ -17,8 +17,6 @@ class BackupInventoryService
 
     private const TABLE_KEYS = [
         'products' => ['id'], 'media' => ['id'], 'categories' => ['id'],
-        'category_product' => ['category_id', 'product_id'],
-        'product_attributes' => ['id'], 'related_products' => ['product_id', 'related_product_id'],
     ];
 
     public function lockCatalog(): void

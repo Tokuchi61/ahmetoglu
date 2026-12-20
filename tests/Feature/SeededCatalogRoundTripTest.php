@@ -40,8 +40,7 @@ test('all 200 seeded products preserve UUIDs media alt texts SEO and specificati
             'canonical_url' => 'https://example.test/changed', 'is_indexable' => 0,
             'is_followable' => 0, 'use_title_suffix' => false, 'custom_social' => false,
         ]);
-        $product->specifications()->delete();
-        $product->relatedProducts()->detach();
+        $product->update(['specifications' => []]);
         foreach ($product->media as $media) {
             $media->setCustomProperty('alt', 'Changed')->save();
         }
@@ -91,12 +90,11 @@ function runSeededTransfer(): void
 /** @return array<string, mixed> */
 function seededCatalogSnapshot(): array
 {
-    return Product::with(['media', 'specifications', 'relatedProducts', 'categories'])->orderBy('id')->get()
+    return Product::with(['media', 'category'])->orderBy('id')->get()
         ->mapWithKeys(fn (Product $product): array => [$product->uuid => [
             'fields' => $product->only([...ProductSpreadsheetExport::SEO_FIELDS, 'product_code', 'name', 'slug', 'description', 'short_description']),
-            'categories' => $product->categories->pluck('slug')->sort()->values()->all(),
-            'specifications' => $product->specifications->map->only(['name', 'value', 'sort_order'])->all(),
-            'related' => $product->relatedProducts->pluck('uuid')->sort()->values()->all(),
+            'categories' => [$product->category?->slug],
+            'specifications' => $product->specifications,
             'media' => $product->media->sortBy('uuid')->map(fn ($media): array => [
                 'uuid' => $media->uuid, 'product_uuid' => $media->product_uuid,
                 'collection' => $media->collection_name, 'name' => $media->name,

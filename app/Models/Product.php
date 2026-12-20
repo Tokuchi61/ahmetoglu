@@ -11,11 +11,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Spatie\MediaLibrary\HasMedia;
@@ -27,13 +24,13 @@ class Product extends Model implements HasMedia
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
 
-    protected $attributes = ['is_active' => true, 'short_description' => null];
+    protected $attributes = ['is_active' => true, 'short_description' => null, 'specifications' => '[]'];
 
-    protected $fillable = ['name', 'slug', 'product_code', 'short_description', 'description', 'is_featured', 'is_active', 'sort_order', 'meta_title', 'meta_description', 'focus_keyword', 'og_title', 'og_description', 'og_image_alt', 'canonical_url', 'is_indexable', 'is_followable', 'use_title_suffix', 'custom_social'];
+    protected $fillable = ['category_id', 'specifications', 'name', 'slug', 'product_code', 'short_description', 'description', 'is_featured', 'is_active', 'sort_order', 'meta_title', 'meta_description', 'focus_keyword', 'og_title', 'og_description', 'og_image_alt', 'canonical_url', 'is_indexable', 'is_followable', 'use_title_suffix', 'custom_social'];
 
     protected function casts(): array
     {
-        return ['is_indexable' => 'integer', 'is_followable' => 'integer', 'use_title_suffix' => 'boolean', 'custom_social' => 'boolean', 'is_featured' => 'boolean', 'is_active' => 'boolean', 'sort_order' => 'integer'];
+        return ['specifications' => 'array', 'category_id' => 'integer', 'is_indexable' => 'integer', 'is_followable' => 'integer', 'use_title_suffix' => 'boolean', 'custom_social' => 'boolean', 'is_featured' => 'boolean', 'is_active' => 'boolean', 'sort_order' => 'integer'];
     }
 
     public static function suggestSlug(?string $name): ?string
@@ -69,19 +66,9 @@ class Product extends Model implements HasMedia
             ->orderBy('order_column')->orderBy('id')->limit(1);
     }
 
-    public function specifications(): HasMany
+    public function category(): BelongsTo
     {
-        return $this->hasMany(ProductAttribute::class)->orderBy('sort_order');
-    }
-
-    public function categories(): BelongsToMany
-    {
-        return $this->belongsToMany(Category::class);
-    }
-
-    public function relatedProducts(): BelongsToMany
-    {
-        return $this->belongsToMany(self::class, 'related_products', 'product_id', 'related_product_id');
+        return $this->belongsTo(Category::class);
     }
 
     public function creator(): BelongsTo
@@ -102,6 +89,14 @@ class Product extends Model implements HasMedia
     protected static function booted(): void
     {
         static::saving(function (Product $product): void {
+            if ($product->isDirty('specifications')) {
+                validator(['specifications' => $product->specifications], [
+                    'specifications' => ['nullable', 'array', 'list', 'max:100'],
+                    'specifications.*.name' => ['required', 'string', 'max:100'],
+                    'specifications.*.value' => ['required', 'string', 'max:500'],
+                    'specifications.*.sort_order' => ['sometimes', 'integer', 'min:0'],
+                ])->validate();
+            }
             if (! $product->exists && blank($product->uuid)) {
                 $product->uuid = (string) Str::uuid();
             }
@@ -130,23 +125,10 @@ class Product extends Model implements HasMedia
         });
     }
 
-    public function scopePubliclyVisible(Builder $query, ?CategoryTreeService $tree = null, ?int $branch = null, bool $probeByProduct = false): Builder
+    public function scopePubliclyVisible(Builder $query, ?CategoryTreeService $tree = null, ?int $branch = null): Builder
     {
         $ids = ($tree ?? app(CategoryTreeService::class))->ids($branch);
 
-        $links = DB::table('category_product')
-            ->select('product_id')->whereIntegerInRaw('category_id', $ids);
-
-        $query->where('products.is_active', true);
-
-        if ($probeByProduct) {
-            return $query->where(
-                $links->select(DB::raw('1'))->whereColumn('product_id', 'products.id')->limit(1),
-                '=',
-                1
-            );
-        }
-
-        return $query->whereIn('products.id', $links);
+        return $query->where('products.is_active', true)->whereIntegerInRaw('products.category_id', $ids);
     }
 }

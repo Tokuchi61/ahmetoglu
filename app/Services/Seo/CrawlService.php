@@ -81,7 +81,7 @@ final class CrawlService
             if ($audit) {
                 $query->with('media');
                 if ($kind === 'product' && str_contains($this->seo->templates['product'] ?? '', '{category_name}')) {
-                    $query->with(['categories' => fn ($relation) => $relation->whereIntegerInRaw('categories.id', $tree->ids())->orderBy('categories.id')->select('categories.id', 'categories.name')]);
+                    $query->with(['category' => fn ($relation) => $relation->whereIntegerInRaw('categories.id', $tree->ids())->orderBy('categories.id')->select('categories.id', 'categories.name')]);
                 }
             } else {
                 $query->select(['id', 'slug', 'canonical_url', 'is_indexable']);
@@ -94,8 +94,8 @@ final class CrawlService
 
             foreach ($query->lazyById(500) as $record) {
                 $data = $record->getAttributes();
-                if ($kind === 'product' && $record->relationLoaded('categories')) {
-                    $data['category_name'] = $record->categories->first()?->name;
+                if ($kind === 'product' && $record->relationLoaded('category')) {
+                    $data['category_name'] = $record->category?->name;
                 }
                 yield [$kind, route($kind.'.show', $record->slug), $data, $record];
             }
