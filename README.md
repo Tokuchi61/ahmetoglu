@@ -159,6 +159,8 @@ Mevcut eski şema `simplify_product_catalog_storage` geçişiyle kategori ve öz
 
 Yönetim → Önbellek Yönetimi ekranında Süper Yönetici ayar, uygulama/katalog, yetki, yapılandırma, rota, görünüm, olay, panel bileşeni ve ikon önbelleklerini temizleyebilir. Tümünü temizleme dahil her eylem onay ister. İşlemden sonra sayfayı yenileyin.
 
+İçe ve dışa aktarma ekranlarında tek bir bölüm seçilir. Seçenekler **Ürünler**, **Ürünler ve medya bilgileri**, **Kategoriler** ve **Site ayarları** şeklindedir. İçe aktarmada dosyanın seçilen bölümü içermesi gerekir.
+
 #### Katalog ve site ayarlarını hosting’e taşıma
 
 Panelde **Dışa Aktarma** sekmesinde Excel, CSV veya **ZIP (Excel + CSV)** seçilir. Ürünler **Ürünler** ya da **Ürünler + medya bilgileri** seçeneğiyle çıkarılır. İkinci seçenek ürün satırlarıyla onlara ait görsel kayıtlarını aynı `products` dosyasında birleştirir. Kategoriler ve site ayarları ayrıca seçilebilir. 1.000 satırı aşan çıktılar `_001`, `_002` biçiminde numaralandırılır. ZIP, her parçanın Excel ile CSV sürümünü içerir.

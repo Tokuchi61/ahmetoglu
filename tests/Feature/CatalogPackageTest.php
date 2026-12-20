@@ -128,7 +128,7 @@ test('panel seçilen kapsamı üç biçimde dışa aktarır ve tek tablo dosyas�
     $worker = ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--sleep' => 0];
 
     $exportScreen = Livewire::test(ManageDataFiles::class)->set('activeTab', 'export')
-        ->fillForm(['format' => $format, 'productMode' => null, 'scopes' => ['categories']], 'exportForm')
+        ->fillForm(['format' => $format, 'productMode' => 'categories'], 'exportForm')
         ->call('startExport')->assertHasNoErrors();
     $export = ProductTransfer::where('direction', 'export')->sole();
     Artisan::call('queue:work', $worker);
@@ -149,7 +149,7 @@ test('panel seçilen kapsamı üç biçimde dışa aktarır ve tek tablo dosyas�
     $product->update(['name' => 'Hedef ürün']);
     Category::where('slug', 'kaynak-kategori')->firstOrFail()->update(['name' => 'Hedef kategori']);
     Livewire::test(ManageDataFiles::class)->set('activeTab', 'import')
-        ->fillForm(['source' => 'folder', 'file' => 'paket.'.($format === 'zip' ? 'xlsx' : $format)], 'importForm')
+        ->fillForm(['source' => 'folder', 'file' => 'paket.'.($format === 'zip' ? 'xlsx' : $format), 'productMode' => 'categories'], 'importForm')
         ->call('startImport')->assertHasNoErrors();
     Artisan::call('queue:work', $worker);
     expect(ProductTransfer::where('direction', 'import')->sole()->status)->toBe('completed')

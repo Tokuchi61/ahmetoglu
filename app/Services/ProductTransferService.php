@@ -53,7 +53,7 @@ class ProductTransferService
             && dirname($resolved) === $root && is_file($resolved) ? $resolved : null;
     }
 
-    public function queueImport(User $user, ?UploadedFile $upload, ?string $filename, bool $withProductMedia = true): ProductTransfer
+    public function queueImport(User $user, ?UploadedFile $upload, ?string $filename, bool $withProductMedia = true, array $scopes = []): ProductTransfer
     {
         $disk = Storage::disk('local');
         $name = $upload ? $upload->getClientOriginalName() : ($filename ?? '');
@@ -83,7 +83,10 @@ class ProductTransferService
             }
 
             if (app(CatalogSpreadsheet::class)->recognizes($disk->path($snapshot), $format)) {
-                return $this->queueCatalogSpreadsheet($user, 'import', $format, $name, $snapshot, withProductMedia: $withProductMedia);
+                return $this->queueCatalogSpreadsheet($user, 'import', $format, $name, $snapshot, $scopes, $withProductMedia);
+            }
+            if ($scopes !== [] && ! in_array('products', $scopes, true)) {
+                throw ValidationException::withMessages(['file' => 'Bu dosya ürün aktarımına ait. Seçilen bölüme uygun bir dosya yükleyin.']);
             }
 
             return DB::transaction(function () use ($user, $format, $name, $snapshot, $withProductMedia): ProductTransfer {
@@ -262,7 +265,7 @@ class ProductTransferService
             DB::table('product_transfer_rows')->where('id', $metadata->id)
                 ->update(['payload' => json_encode($payload, JSON_THROW_ON_ERROR), 'updated_at' => now()]);
         } elseif ($spreadsheet) {
-            $spreadsheet->import($path, $payload['format'], $payload['with_product_media'] ?? true);
+            $spreadsheet->import($path, $payload['format'], $payload['with_product_media'] ?? true, $payload['scopes'] ?? []);
         } else {
             $packages->import($path, $payload['scopes']);
         }

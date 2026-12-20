@@ -176,7 +176,7 @@ final class CatalogSpreadsheet
         return $ordered;
     }
 
-    public function import(string $path, string $format, bool $withProductMedia = true): void
+    public function import(string $path, string $format, bool $withProductMedia = true, array $scopes = []): void
     {
         ProductSpreadsheetFormat::validateFile($path, $format);
         $manifest = [
@@ -246,6 +246,14 @@ final class CatalogSpreadsheet
         }
         if ($headings === []) {
             throw new DomainException('Katalog tablosunun başlıkları bulunamadı.');
+        }
+        if ($scopes !== []) {
+            if (array_intersect($tables, $scopes) === []) {
+                throw new DomainException('Dosya seçilen aktarım bölümünü içermiyor.');
+            }
+            foreach (array_diff(array_keys(CatalogPackageService::TABLE_SCOPES), $scopes) as $table) {
+                $manifest[$table] = [];
+            }
         }
         $this->packages->importTables($manifest);
     }
