@@ -170,6 +170,7 @@ class ManageDataFiles extends Page implements HasTable
                     ? 'Yalnızca görsel dönüşümü gerektiren işler için ekleyin. PHP yolu hosting hesabınızda farklıysa komutun başını değiştirin.'
                     : 'PHP yolu /usr/local/bin/php olarak hazırlanır. Hosting hesabınız farklı bir yol veriyorsa komutun başını değiştirin. Sonuçlar storage/logs klasörüne yazılır.';
             $entries[] = View::make('filament.pages.cron-command')
+                ->columnSpanFull()
                 ->viewData(['command' => $command, 'label' => $label, 'note' => $note]);
         }
 

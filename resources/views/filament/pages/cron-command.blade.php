@@ -26,9 +26,9 @@
             this.message = 'Komut seçildi. Ctrl+C veya cihazınızın Kopyala seçeneğini kullanın.';
         }
     }"
-    class="fi-sc fi-sc-has-gap"
+    style="display:flex;flex-direction:column;gap:0.75rem;width:100%;min-width:0;"
 >
-    <label class="fi-sc-text fi-font-medium">
+    <label class="fi-sc-text fi-font-medium" style="display:block;width:100%;min-width:0;">
         {{ $label }}
         <textarea
             x-ref="command"
@@ -40,9 +40,11 @@
             @focus="$el.select()"
         >{{ $command }}</textarea>
     </label>
-    <x-filament::button type="button" icon="heroicon-o-clipboard-document" x-on:click="copyCommand()">
-        Komutu kopyala
-    </x-filament::button>
-    <p x-text="message" aria-live="polite" class="fi-sc-text"></p>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem;">
+        <x-filament::button type="button" icon="heroicon-o-clipboard-document" x-on:click="copyCommand()">
+            Komutu kopyala
+        </x-filament::button>
+        <p x-text="message" aria-live="polite" class="fi-sc-text"></p>
+    </div>
     <p class="fi-sc-text">{{ $note }}</p>
 </div>
