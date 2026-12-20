@@ -39,6 +39,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- D01: CSV içe/dışa aktarma native PHP akışına taşındı; Excel hücre sınırından kaynaklanan sessiz kırpılma giderildi. Sürüm 2 XLSX çıktıları uzun ve normalleştirmeye duyarlı alanları doğrulanan Base64 parça sütunlarında taşır; eski CSV/XLSX başlıkları okunmaya devam eder. NULL/boş/sıfır, Unicode, satır sonları, büyük özellik JSON'u ve UUID ile kodsuz ürün eşleşmesi korunur. Açıklama/form doğrulamaları hizalandı; yinelenen UUID ve bozuk parçalar reddedilir. Dosya boyutu sınırını aşan çıktı yayımlanmaz. Şema, paketler, D02 medya yaşam döngüsü ve D03 yedekleme değiştirilmedi. Yeni çıktı biçimi eski uygulama okuyucusuyla uyumsuz olduğundan 0.x sürümlemesinde sonraki sürüm MINOR olmalıdır; `VERSION` yayın hazırlığına kadar değiştirilmedi.
+
 - XLSX/CSV dosyasında başlık eki ve özel paylaşım bayrakları boş bırakıldığında yeni ürün varsayılanları, mevcut üründe ise kayıtlı seçimler korunur. Boş hücreler kuyruk işini durdurmaz.
 - İlk kurulum mevcut uygulama anahtarını korur ve MySQL/PHP 8.5 profiliyle hazırlanır. GitHub CI varlıkları HTTP testlerinden önce derler ve Linux üzerinde SQL geri yükleme kontrolünü zorunlu çalıştırır.
 - Paylaşımlı hostingde ürün, medya ve SEO kuyrukları için süre sınırı ve çakışma kilidi olan cron profili eklendi. Aktarım çalışma dosyası ancak tamamlanma işlemi commit edildikten sonra silinir.

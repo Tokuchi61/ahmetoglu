@@ -2,6 +2,29 @@
 
 Bu rapor önceki çoklu kategori, ayrı özellik ve SQL sayaç yapısının tarihsel ölçümüdür. Güncel yapı tek kategori, JSON özellikler ve Laravel önbelleği kullanır; aşağıdaki trigger/ilişki sorguları güncel kurulum talimatı değildir.
 
+## D01: Hesap tablosunda veri bütünlüğü
+
+CSV yolu PhpSpreadsheet yerine native `fgetcsv()`/`fputcsv()` kullanır. Satırlar akışla okunup mevcut aktarım kontrol noktalarına yazılır; ürünler yine 25 satırlık kuyruk işlerinde kaydedilir. XLSX sürüm 2, normal hücreleri korur; uzun veya XML/satır sonu normalleştirmesinden etkilenebilen metinleri ek sütunlarda doğrulanan Base64 parçalarına ayırır. Parça başına 32.760 ASCII karakter, uzunluk ve SHA-256 kontrolü kullanılır. Ek sütunları belirleyen geçici satır akışı 1 MiB'den sonra diske taşar; PhpSpreadsheet çalışma kitabının belleği ayrıca kullanılır.
+
+Dosya giriş ve çıkışı 10 MB, XLSX açılmış arşivi 100 MB sınırındadır. Sınırı aşan çıktı tamamlanmış dosya olarak yayımlanmaz ve geçici çıktı temizlenir. Parça çözümleyicisi PHP bellek bütçesini önceden denetler. Bu kontroller, sıkıştırılmış dosya boyutunun tek başına PHP nesne belleğini garanti ettiği anlamına gelmez; çok geniş çalışma kitapları için daha küçük seçimler veya CSV tercih edilmelidir.
+
+`tests/Feature/SpreadsheetIntegrityTest.php` seed verisinden bağımsız sınır durumlarını kapsar: 32.766/32.767/32.768/100.000 karakter, çok baytlı Unicode ve emoji, CR/LF/CRLF, boşluklar, formül kaçışları, NULL/boş/sıfır, büyük JSON, sırasız özellikler, kodsuz UUID, kuyruk parçaları arasında UUID tekrarı, mevcut silinmiş kategori ilişkisi, bozuk/eksik/yanlış sıralı parçalar, eski dosyalar, dosya ve bellek bütçeleri. Normal boş SEO hücresinin dışa aktarma sonrası doldurulması da doğrulanır.
+
+PHP 8.5.14, Laravel 13.47.0, Laravel Excel 4.0.8 ile Docker/MySQL üzerinde 5.000 ürün ve 5.000 farklı küçük görsel referansı ayrı PHP işleyicilerinde ölçüldü. Her işleyicinin `memory_limit=256M` sınırı ve işlem sonu 128 MiB bütçesi doğrulandı. Ürün/medya UUID, yol, dosya özeti, alt metin, kategori, SEO ve özellik verilerinin dönüşü; ilerleme yüzdesi ve hatasız tamamlanma karşılaştırıldı.
+
+| İşlem | Süre | PHP tepe belleği | İşlem sonu PHP belleği |
+| --- | ---: | ---: | ---: |
+| CSV dışa aktarma | 1,42 sn | 58,5 MiB | 58,5 MiB |
+| CSV içe aktarma | 80,72 sn | 60,5 MiB | 60,5 MiB |
+| XLSX dışa aktarma | 3,38 sn | 199,9 MiB | 90,6 MiB |
+| XLSX içe aktarma | 97,62 sn | 81,3 MiB | 74,5 MiB |
+
+Süreler kuyruk işleyişini kapsar; veri hazırlığı ve uygulama başlangıcı hariçtir. Bellek PHP ayırımıdır, işletim sistemi RSS/çalışma kümesi değildir. Yeni görsel dönüştürme, 10.000 gerçek boyutlu görsel veya Natro üzerinde çalışma bu D01 ölçümüne dahil değildir. Bu sonuçlar farklı işletim sistemiyle alınmış tarihsel ölçümlerle doğrudan hız kıyası oluşturmaz. Ölçüm dosyaları `storage/framework/testing/large-catalog-*.json` altında kalır ve Git'e eklenmez.
+
+Genel Pest koşusu `REQUIRE_CATALOG_RESTORE_TEST=1` ile SQL geri yükleme denetimi dahil 425 başarılı test, 7.426 doğrulama ve bir atlanan testle 607,13 saniyede tamamlandı. Atlanan senaryo ayrıca etkinleştirilen gerçek boyutlu görsel yük testidir. Son boş SEO hücresi düzenlemesinden sonra `SpreadsheetIntegrityTest`, `ProductTransfersTest` ve `ResumableProductImportTest` birlikte yeniden çalıştırıldı: 45 test ve 326 doğrulama, 34,46 saniyede başarılı. Bunların 32 adedi yeni D01 sınır/bütünlük senaryosudur. Laravel Pint ve `git diff --check` başarılı.
+
+Yalnızca `ahmetoglu_app_02` veritabanı ve sahte disklerle Docker üzerinde doğrulama yapılır. Yerel katalog veya gerçek kullanıcı kayıtlarına yazılmaz. D02 medya yaşam döngüsü, D03 yedekleme, migration'lar ve paket sürümleri değiştirilmedi. Eski dosyalar okunur; yeni sürüm 2 dosyalar eski uygulama koduyla okunamaz. Dağıtım/geri dönüşte kuyruk işleyicileri ve bekleyen dosyalar birlikte değerlendirilmelidir.
+
 ## Proje geneli optimizasyon kontrolü
 
 İnceleme sırası ortak sayfa hazırlığı, SEO/sitemap ve yönetim paneli olarak belirlendi. Ardından kuyruk yapılandırması, dosya sunumu, önbellek ve üretim derlemesi kontrol edildi. Laravel 13.47.0, Filament 5.12.6 ve PHP 8.5.14 Docker ortamı kullanıldı. Laravel Boost belge araması kurulu ana sürümlere göre yapıldı.

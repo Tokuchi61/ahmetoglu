@@ -110,8 +110,8 @@ class Product extends Model implements HasMedia
             if (blank($product->product_code)) {
                 $product->product_code = null;
             }
-            if ($product->isDirty('description')) {
-                $product->description = Page::sanitizeContent($product->description ?? '');
+            if ($product->isDirty('description') && $product->description !== null) {
+                $product->description = Page::sanitizeContent($product->description);
             }
         });
         static::deleting(function (Product $product): void {

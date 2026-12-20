@@ -54,7 +54,7 @@ final class ProductForm
                         Grid::make(['default' => 1, 'lg' => 3])->schema([
                             Group::make()->columnSpan(['default' => 1, 'lg' => 2])->schema([
                                 $general,
-                                Textarea::make('short_description')->live(onBlur: true)->label('Kısa açıklama')->maxLength(1000)
+                                Textarea::make('short_description')->live(onBlur: true)->label('Kısa açıklama')->maxLength(16000)
                                     ->helperText('Boş bırakırsanız detaylı açıklamadan otomatik bir özet gösterilir.'),
                                 RichEditor::make('description')->live(onBlur: true)->label('Detaylı açıklama')->fileAttachments(false)->maxLength(100000)->toolbarButtons([['bold', 'italic', 'underline', 'link'], ['h2', 'h3', 'bulletList', 'orderedList'], ['undo', 'redo']]),
                             ]),

@@ -135,8 +135,15 @@ class ProductTransferService
         $staging = 'export/.processing/'.$transfer->filename;
 
         try {
-            if (! Excel::store(new ProductSpreadsheetExport($transfer, $ids), $staging, 'local', $transfer->format === 'csv' ? 'Csv' : 'Xlsx')
-                || ! $disk->move($staging, $transfer->path)) {
+            $export = new ProductSpreadsheetExport($transfer, $ids);
+            if ($transfer->format === 'csv') {
+                $disk->makeDirectory('export/.processing');
+                $export->writeCsv($disk->path($staging));
+            } elseif (! Excel::store($export, $staging, 'local', 'Xlsx')) {
+                throw new RuntimeException('Dışa aktarma dosyası kaydedilemedi.');
+            }
+            ProductSpreadsheetFormat::validateFile($disk->path($staging), $transfer->format);
+            if (! $disk->move($staging, $transfer->path)) {
                 throw new RuntimeException('Dışa aktarma dosyası kaydedilemedi.');
             }
         } finally {

@@ -131,9 +131,9 @@ test('exports and reimports product codes and image references without duplicati
     if ($format === 'xlsx') {
         $workbook = IOFactory::load($path);
         $sheet = $workbook->getActiveSheet();
-        expect($sheet->getCell('A2')->getValue())->toBe('00017')
-            ->and($sheet->getCell('B2')->getDataType())->toBe('s')
-            ->and($sheet->getCell('I2')->getValue())->toBe($media->getPathRelativeToRoot());
+        expect($sheet->getCell('A3')->getValue())->toBe('00017')
+            ->and($sheet->getCell('B3')->getDataType())->toBe('s')
+            ->and($sheet->getCell('I3')->getValue())->toBe($media->getPathRelativeToRoot());
         $workbook->disconnectWorksheets();
     } else {
         expect($disk->get($export->path))->toContain("'=1+2", $media->getPathRelativeToRoot());

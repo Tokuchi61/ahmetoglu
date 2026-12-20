@@ -5,14 +5,12 @@ namespace App\Services;
 use App\Jobs\ProcessProductMedia;
 use App\Jobs\ProcessProductTransfer;
 use App\Models\ProductTransfer;
-use DomainException;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
-use ZipArchive;
 
 class ProductImportPipeline
 {
@@ -29,20 +27,26 @@ class ProductImportPipeline
             ->orderBy('row_number')->limit(self::CHUNK_ROWS)->get();
         $codes = DB::table('product_transfer_rows')->where('transfer_id', $transfer->id)->where('status', 'processed')
             ->whereNotNull('normalized_code')->pluck('normalized_code')->all();
+        $uuids = DB::table('product_transfer_rows')->where('transfer_id', $transfer->id)->where('status', 'processed')
+            ->whereNotNull('payload->product_uuid')->select('payload->product_uuid as product_uuid')->pluck('product_uuid')->all();
         foreach ($rows as $row) {
-            DB::transaction(function () use ($transfer, $row, &$codes): void {
+            DB::transaction(function () use ($transfer, $row, &$codes, &$uuids): void {
                 $locked = ProductTransfer::query()->lockForUpdate()->findOrFail($transfer->id);
                 if (DB::table('product_transfer_rows')->where('id', $row->id)->value('status') !== 'pending') {
                     return;
                 }
-                $importer = new ProductSpreadsheetImport($locked, rowId: $row->id, seenCodes: $codes);
-                $error = $importer->processData(json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR));
+                $importer = new ProductSpreadsheetImport($locked, rowId: $row->id, seenCodes: $codes, seenUuids: $uuids);
+                $data = json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR);
+                $error = $importer->processData($data);
                 DB::table('product_transfer_rows')->where('id', $row->id)->update(['status' => $error === null ? 'processed' : 'error', 'updated_at' => now()]);
                 $errors = $locked->row_errors ?? [];
                 if ($error !== null) {
                     $errors[] = ['row' => $row->row_number, 'message' => $error];
                 } elseif ($row->normalized_code !== null) {
                     $codes[] = $row->normalized_code;
+                }
+                if ($error === null && isset($data['product_uuid'])) {
+                    $uuids[] = $data['product_uuid'];
                 }
                 $locked->update(['processed_rows' => $locked->processed_rows + 1, 'row_errors' => $errors]);
             });
@@ -62,27 +66,13 @@ class ProductImportPipeline
     private function prepare(ProductTransfer $transfer): void
     {
         $path = Storage::disk('local')->path($transfer->path);
-        if (! is_file($path) || filesize($path) > ProductTransfer::MAX_FILE_KILOBYTES * 1024) {
-            throw new DomainException('İçe aktarma dosyası bulunamadı veya 10 MB sınırını aşıyor.');
+        ProductSpreadsheetFormat::validateFile($path, $transfer->format);
+        $importer = new ProductSpreadsheetImport($transfer, staging: true);
+        if ($transfer->format === 'csv') {
+            $importer->importCsv($path);
+        } else {
+            Excel::import($importer, $transfer->path, 'local', 'Xlsx');
         }
-        if ($transfer->format === 'xlsx') {
-            $zip = new ZipArchive;
-            if ($zip->open($path, ZipArchive::RDONLY) !== true) {
-                throw new DomainException('Geçerli bir XLSX dosyası seçin.');
-            }
-            try {
-                $bytes = 0;
-                for ($index = 0; $index < $zip->numFiles; $index++) {
-                    $bytes += $zip->statIndex($index)['size'] ?? 0;
-                    if ($bytes > 100 * 1024 * 1024) {
-                        throw new DomainException('Excel dosyasının açılmış boyutu 100 MB sınırını aşıyor.');
-                    }
-                }
-            } finally {
-                $zip->close();
-            }
-        }
-        Excel::import(new ProductSpreadsheetImport($transfer, staging: true), $transfer->path, 'local', $transfer->format === 'csv' ? 'Csv' : 'Xlsx');
     }
 
     public function dispatchMedia(int $transferId): void
