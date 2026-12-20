@@ -21,8 +21,10 @@ class BackupInventoryService
 
     public function lockCatalog(): void
     {
-        foreach (self::TABLE_KEYS as $table => $columns) {
-            DB::table($table)->forceIndex('PRIMARY')->select($columns)->sharedLock()->get();
+        foreach (['categories', 'products', 'pages', 'slides', 'media', 'catalogs', 'references', 'settings'] as $table) {
+            foreach (DB::table($table)->forceIndex('PRIMARY')->select('id')->sharedLock()->lazyById(500) as $row) {
+                // Exhaust every range, including the final gap, before copying linked files.
+            }
         }
     }
 
@@ -131,7 +133,7 @@ class BackupInventoryService
     public function verifyArchive(string $path): array
     {
         $zip = new ZipArchive;
-        if ($zip->open($path, ZipArchive::RDONLY) !== true) {
+        if ($zip->open($path, ZipArchive::RDONLY | ZipArchive::CHECKCONS) !== true) {
             throw new RuntimeException('Yedek ZIP dosyası açılamadı.');
         }
 
@@ -141,10 +143,17 @@ class BackupInventoryService
                 throw new RuntimeException('Yedek envanteri bulunamadı.');
             }
             $manifest = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
-            if (($manifest['version'] ?? null) !== 1 || ! Str::isUuid($manifest['backup_uuid'] ?? '')) {
+            if (! in_array($manifest['version'] ?? null, [1, 2], true)
+                || ! Str::isUuid($manifest['backup_uuid'] ?? '')
+                || ! is_array($manifest['files'] ?? null) || ! is_array($manifest['scopes'] ?? null)
+                || ! is_array($manifest['products'] ?? null) || ! is_array($manifest['media'] ?? null)) {
                 throw new RuntimeException('Yedek envanterinin biçimi geçersiz.');
             }
+            $this->verifyEntries($zip, $manifest);
             foreach ($manifest['files'] as $entry => $checksum) {
+                if (! is_string($checksum) || preg_match('/^[a-f0-9]{64}$/D', $checksum) !== 1) {
+                    throw new RuntimeException('Yedek envanterinde geçersiz dosya özeti var.');
+                }
                 $stream = $zip->getStream($entry);
                 if ($stream === false) {
                     throw new RuntimeException("Yedekte eksik dosya · {$entry}");
@@ -180,6 +189,35 @@ class BackupInventoryService
             return $manifest;
         } finally {
             $zip->close();
+        }
+    }
+
+    /** @param array<string, mixed> $manifest */
+    private function verifyEntries(ZipArchive $zip, array $manifest): void
+    {
+        $entries = [];
+        $sql = 0;
+        for ($index = 0; $index < $zip->numFiles; $index++) {
+            $entry = $zip->getNameIndex($index);
+            if (! is_string($entry) || preg_match('~^(?!/)(?!.*(?:^|/)\.{1,2}(?:/|$))[^:\\\\\x00-\x1f]+$~D', $entry) !== 1) {
+                throw new RuntimeException('ZIP içinde güvenli olmayan dosya yolu var.');
+            }
+            if ($entry === self::MANIFEST || str_ends_with($entry, '/')) {
+                continue;
+            }
+            $entries[] = $entry;
+            if (str_starts_with($entry, 'db-dumps/') && str_ends_with($entry, '.sql')) {
+                if (($zip->statIndex($index)['size'] ?? 0) < 1) {
+                    throw new RuntimeException('SQL dökümü boş.');
+                }
+                $sql++;
+            }
+        }
+        $expected = array_keys($manifest['files']);
+        sort($entries);
+        sort($expected);
+        if ($entries !== $expected || $sql !== (int) in_array('database', $manifest['scopes'], true)) {
+            throw new RuntimeException('ZIP içeriği envanterle uyuşmuyor veya SQL dökümü eksik.');
         }
     }
 

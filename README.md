@@ -119,7 +119,7 @@ Mesaj tablosu, yönetim modülü veya kuyruk işi oluşturulmaz. Hata durumunda 
 
 ## Yedekler ve veri dosyaları
 
-Süper Yönetici, **Yönetim → Yedekler ve Veri Dosyaları** sayfasında SQL dökümünü, görselleri ve diğer yüklenen dosyaları ayrı ayrı veya birlikte seçerek yedek oluşturabilir. ZIP dosyasının adı İstanbul saatine göre `YYYY-MM-DD_SS-dd-ss_yedek-adi_ek.zip` biçiminde üretilir ve dosya `storage/app/private/backup` altında saklanır. Aynı sayfa `storage/app/private/import` ve `storage/app/private/export` klasörlerindeki XLSX ve CSV dosyalarını listeler.
+Süper Yönetici, **Yönetim → Yedekler ve Veri Dosyaları → Yedekleme** sekmesinde ad ve kapsam seçip **Yedek oluştur** düğmesine basar. Varsayılan tam kapsam SQL, görseller ve belgeleri içerir. İstek `manual-backups` kuyruğuna gider. Geçmiş tablosunda istek ve bitiş zamanı, durum, arşiv boyutu ve işlem kaydı görünür. Doğrulanmış yeni yedekler buradan indirilebilir. ZIP adı İstanbul saatine göre `YYYY-MM-DD_SS-dd-ss_yedek-adi_ek.zip` biçimindedir. Dosyalar `storage/app/private/backup`, geçmiş kayıtları bu dizinin `.history` alt klasöründedir. Aynı sayfa içe ve dışa aktarma klasörlerindeki XLSX ve CSV dosyalarını listeler.
 
 MySQL veya MariaDB dökümü için ilgili döküm aracı sunucunun `PATH` değişkeninde bulunmalıdır. Laragon kullanırken alternatif olarak `DB_DUMP_BINARY_PATH` ile kurulu veritabanı sürümünün `bin` dizinini belirtin. Örneğin MySQL 8.4.3 için `C:/laragon/bin/mysql/mysql-8.4.3-winx64/bin` kullanılabilir.
 
@@ -217,7 +217,13 @@ php artisan catalog:identity-backfill --no-interaction
 php artisan catalog:media-report --no-interaction
 ```
 
-Yeni ZIP yedekleri kökte `backup-manifest.json` içerir. Bu envanter yedek UUID, ürün ve medya UUID ilişkilerini, dosya yollarını ve özetlerini taşır. Dosyalar geçici alanda hazırlanır, SQL ile aynı envantere bağlanır ve doğrulamadan sonra yedek klasörüne taşınır. Katalog tabloları işlem boyunca paylaşımlı okuma kilidiyle korunur. Yönetim yazmaları yedek bitene kadar bekleyebilir. SQL dökümü tek işlem ve tablo kilidi almayan seçeneklerle çalışır. İşlem sırasında katalog veya seçili dosyalar değişirse yedek reddedilir. Eksik veya özeti uyuşmayan medya da yedeği durdurur. Geçici alan için seçilen dosyalar kadar ek disk alanı gerekir.
+Yeni ZIP yedekleri kökte `backup-manifest.json` içerir. Envanter yedek UUID’sini, ürün ve medya UUID ilişkilerini, dosya yollarını ve SHA-256 özetlerini taşır. Dosya bağlantılarını taşıyan katalog tabloları, SQL dökümü ve geçici dosya kopyası hazırlanırken korunur. MySQL/MariaDB dökümü tek işlemde alınır. Katalog kilitleri bırakıldıktan sonra ZIP sıkıştırılır ve envanterle karşılaştırılır. Çekim sırasında dosyalar değişirse yedek reddedilir.
+
+Devam eden içe aktarma, dönüşüm veya tamamlanmamış medya yüklemesi varsa ilgili işlem tamamlandıktan sonra yeni yedek isteği verin. Tam yedek, çekim boyunca değişmeyen bekleyen medya silme günlüklerini de arşivler. İşleyici bu günlükleri uygulamaz. Kapsam veritabanı ve yönetilen yüklemelerdir. Kaynak kod, `.env`, bağımlılıklar, önbellekler ve diğer yedekler arşiv dışında kalır.
+
+Kesilen iş başarılı görünmez ve indirilemez. Bir sonraki elle başlatılan iş, önceki yarım çalışmanın özel geçici dizinini temizler. Eski ZIP’ler önceki arşiv olarak görünür ve doğrulama komutuyla denetlenebilir.
+
+Sürekli CLI işleyicisi için `php artisan queue:work manual-backups --queue=manual-backups --timeout=900 --no-interaction` çalıştırın. Sürekli işleyici kullanamayan sunucuda panelden istek verdikten sonra `php artisan queue:hosted manual-backups --no-interaction` komutunu elle çalıştırabilirsiniz. İki işleyici de yalnızca önceden elle oluşturulan istekleri işler. Seçilen dosyaların, SQL dökümünün ve ZIP’in geçici kopyalarına yetecek özel disk alanı bırakın.
 
 Bir ZIP'i doğrulamak için `php artisan catalog:verify-backup "YEDEK.zip" --no-interaction` kullanın. Geri yüklemeyi önce izole ortamda yapın. SQL ve dosyalar yüklendikten sonra `php artisan catalog:verify-backup "YEDEK.zip" --restored --no-interaction` ürün ve medya UUID ilişkilerini, kayıt sayılarını ve asıl dosyaların özetlerini karşılaştırır. Tam SQL yedeği eski sayısal ID yollarını da içerir. Farklı ID'lerle yapılan ürün aktarımında kalıcı UUID eşleştirmesi kullanılır.
 

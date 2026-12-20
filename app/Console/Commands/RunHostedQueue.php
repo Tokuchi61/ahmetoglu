@@ -9,7 +9,7 @@ use Symfony\Component\Process\Process;
 
 final class RunHostedQueue extends Command
 {
-    protected $signature = 'queue:hosted {queue : product-transfers, product-media veya seo}';
+    protected $signature = 'queue:hosted {queue : product-transfers, product-media, manual-backups veya seo}';
 
     protected $description = 'Paylaşımlı sunucuda bir kuyruğu dış süreç zaman sınırıyla işler.';
 
@@ -18,6 +18,7 @@ final class RunHostedQueue extends Command
         $queue = $this->argument('queue');
         $profile = match ($queue) {
             'product-transfers', 'product-media' => [$queue, 120],
+            'manual-backups' => [$queue, 900],
             'seo' => ['database', 60],
             default => null,
         };
@@ -43,7 +44,7 @@ final class RunHostedQueue extends Command
         try {
             $worker = new Process([
                 PHP_BINARY, '-d', 'memory_limit=256M', base_path('artisan'), 'queue:work', $connection,
-                '--queue='.$queue, '--timeout='.$jobTimeout, '--memory=224', '--tries=3',
+                '--queue='.$queue, '--timeout='.$jobTimeout, '--memory=224', '--tries='.($queue === 'manual-backups' ? 0 : 3),
                 '--stop-when-empty', '--max-time=25', '--no-interaction',
             ], base_path(), timeout: $processTimeout);
 

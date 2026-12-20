@@ -50,6 +50,15 @@ return [
             'after_commit' => false,
         ],
 
+        'manual-backups' => [
+            'driver' => 'database',
+            'connection' => env('DB_QUEUE_CONNECTION'),
+            'table' => env('DB_QUEUE_TABLE', 'jobs'),
+            'queue' => 'manual-backups',
+            'retry_after' => 960,
+            'after_commit' => false,
+        ],
+
         'product-transfers' => [
             'driver' => 'database',
             'connection' => env('DB_QUEUE_CONNECTION'),

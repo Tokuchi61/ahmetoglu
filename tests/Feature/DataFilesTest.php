@@ -4,6 +4,7 @@ use App\Filament\Pages\ManageDataFiles;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\BackupHistory;
 use App\Services\DataBackupService;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -59,12 +60,25 @@ test('a selected backup contains only the requested uploads and stays on the pri
     Livewire::test(ManageDataFiles::class)->assertSeeHtml('wire:submit="createBackup"')->fillForm([
         'name' => 'Deneme',
         'scopes' => [$scope],
-    ], 'backupForm')->call('createBackup')->assertHasNoErrors()->assertNotified('Yedek oluşturuldu');
+    ], 'backupForm')->call('createBackup')->assertHasNoErrors()->assertNotified('Yedek kuyruğa alındı');
 
     $disk = Storage::disk('local');
+    expect($disk->files('backup'))->toBeEmpty();
+    expect(array_values(app(BackupHistory::class)->all())[0]['status'])->toBe('pending');
+    $this->artisan('queue:work', [
+        'connection' => 'manual-backups', '--queue' => 'manual-backups',
+        '--memory' => 512, '--stop-when-empty' => true,
+    ])->assertSuccessful();
     $files = $disk->files('backup');
     expect($files)->toHaveCount(1)
         ->and($files[0])->toMatch('/^backup\/\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}_deneme_[a-z0-9]{8}\.zip$/');
+    $filename = basename($files[0]);
+    $record = app(BackupHistory::class)->all()[$filename];
+    expect($record['status'])->toBe('completed')->and($record['bytes'])->toBe($disk->size($files[0]))
+        ->and($record['checksum'])->toBe(hash_file('sha256', $disk->path($files[0])));
+    $url = route('admin.data-files.backup', $filename);
+    $this->get($url)->assertDownload($filename);
+    $this->actingAs(User::factory()->create())->get($url)->assertForbidden();
 
     $archive = new ZipArchive;
     expect($archive->open($disk->path($files[0])))->toBeTrue();

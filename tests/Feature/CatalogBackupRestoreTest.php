@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Backup\Events\BackupZipWasCreated;
+use Spatie\Backup\Events\DumpingDatabase;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 
@@ -75,12 +76,17 @@ test('a full SQL and file backup can restore an empty catalog with the same UUID
         return $process->getOutput();
     };
     $writeDuringBackup = null;
-    Event::listen(BackupZipWasCreated::class, function () use ($concurrentWrite, &$writeDuringBackup): void {
+    Event::listen(DumpingDatabase::class, function () use ($concurrentWrite, &$writeDuringBackup): void {
         $writeDuringBackup = $concurrentWrite();
+    });
+    $writeDuringCompression = null;
+    Event::listen(BackupZipWasCreated::class, function () use ($concurrentWrite, &$writeDuringCompression): void {
+        $writeDuringCompression = $concurrentWrite();
     });
 
     $filename = app(DataBackupService::class)->create(['database', 'images', 'files'], 'Geri yükleme testi');
     expect($writeDuringBackup)->toBe('blocked');
+    expect($writeDuringCompression)->toBe('writable:1');
     expect($concurrentWrite())->toBe('writable:1');
     $archivePath = $disk->path('backup/'.$filename);
     $inventory = app(BackupInventoryService::class);

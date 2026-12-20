@@ -33,6 +33,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Number;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -133,6 +134,7 @@ class ManageDataFiles extends Page implements HasTable
     {
         return $table
             ->heading(self::TABS[$this->currentTab()][3])
+            ->poll($this->currentTab() === 'backup' ? '5s' : null)
             ->records(function (DataFileBrowser $files): array {
                 abort_unless(static::canAccess(), 403);
 
@@ -142,11 +144,30 @@ class ManageDataFiles extends Page implements HasTable
                 TextColumn::make('filename')->label('Dosya adı')->icon(Heroicon::OutlinedDocument)
                     ->wrap()->limit(70)->tooltip(fn (array $record): string => $record['filename']),
                 TextColumn::make('format')->label('Biçim')->badge()->color('gray'),
+                TextColumn::make('status')->label('Durum')->badge()->visible($this->currentTab() === 'backup')
+                    ->color(fn (string $state): string => match ($state) {
+                        'Doğrulandı' => 'success',
+                        'Başarısız', 'Kesildi', 'Dosya eksik veya boyutu farklı' => 'danger',
+                        'Bekliyor', 'Çalışıyor' => 'warning',
+                        default => 'gray',
+                    }),
+                TextColumn::make('requested_at')->label('İstek zamanı')->dateTime('d.m.Y H:i:s', 'Europe/Istanbul')
+                    ->visible($this->currentTab() === 'backup')->placeholder('—'),
+                TextColumn::make('finished_at')->label('Bitiş zamanı')->dateTime('d.m.Y H:i:s', 'Europe/Istanbul')
+                    ->visible($this->currentTab() === 'backup')->placeholder('—'),
+                TextColumn::make('bytes')->label('Boyut')->formatStateUsing(fn (int $state): string => Number::fileSize($state))
+                    ->visible($this->currentTab() === 'backup')->placeholder('—'),
+                TextColumn::make('message')->label('İşlem kaydı')->limit(55)
+                    ->tooltip(fn (array $record): ?string => $record['details'] ?? null)
+                    ->visible($this->currentTab() === 'backup')->placeholder('—'),
             ])
             ->recordActions([
                 Action::make('download')->label('İndir')->icon(Heroicon::OutlinedArrowDownTray)
                     ->visible(fn (array $record): bool => $record['downloadable'])
-                    ->url(fn (array $record): string => route('admin.data-files.export', $record['filename'])),
+                    ->url(fn (array $record): string => route(
+                        $this->currentTab() === 'backup' ? 'admin.data-files.backup' : 'admin.data-files.export',
+                        $record['filename'],
+                    )),
             ])
             ->stackedOnMobile()
             ->paginated(false)
@@ -160,9 +181,10 @@ class ManageDataFiles extends Page implements HasTable
             TextInput::make('name')->label('Yedek adı')->default('Ahmetoğlu')->required()->maxLength(60),
             CheckboxList::make('scopes')->label('Yedek içeriği')
                 ->options(DataBackupService::SCOPES)
+                ->default(array_keys(DataBackupService::SCOPES))
                 ->bulkToggleable()
                 ->required(),
-        ], 'ZIP arşivine eklenecek içerikleri seçin.');
+        ], 'İçeriği seçin ve elle yedek isteği oluşturun. Durumu işlem geçmişinden takip edebilirsiniz.');
     }
 
     public function importForm(Schema $schema): Schema
@@ -212,21 +234,21 @@ class ManageDataFiles extends Page implements HasTable
         $data = $this->backupForm->getState();
 
         try {
-            $filename = $backup->create($data['scopes'], $data['name']);
+            $filename = $backup->queue($this->authorizeTransfer(), $data['scopes'], $data['name']);
         } catch (ValidationException $exception) {
             $this->addError('backupData.scopes', $exception->validator->errors()->first());
 
             return;
         } catch (Throwable $exception) {
             report($exception);
-            Notification::make()->title('Yedek oluşturulamadı')
-                ->body('Seçilen dosyaları ve SQL dökümü için veritabanı aracının kurulumunu kontrol edin.')
+            Notification::make()->title('Yedek isteği oluşturulamadı')
+                ->body('Yedek kuyruğunu ve özel depolama yazma izinlerini kontrol edin.')
                 ->danger()->send();
 
             return;
         }
 
-        Notification::make()->title('Yedek oluşturuldu')->body($filename)->success()->send();
+        Notification::make()->title('Yedek kuyruğa alındı')->body($filename)->success()->send();
     }
 
     public function startImport(ProductTransferService $transfers): void

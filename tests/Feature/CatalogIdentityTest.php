@@ -176,7 +176,7 @@ test('backup inventory checks UUID ownership and all archived file checksums', f
     expect(fn () => $inventory->verifyArchive($path))->toThrow(RuntimeException::class);
 });
 
-test('a backup changed while archiving is refused and leaves no published ZIP', function (string $change) {
+test('an immutable snapshot keeps its original contents when live data changes during compression', function (string $change) {
     $product = Product::factory()->create();
     $media = $product->addMedia(UploadedFile::fake()->image('cover.png'))->toMediaCollection('gallery');
     Event::listen(BackupZipWasCreated::class, function () use ($change, $product, $media): void {
@@ -186,9 +186,12 @@ test('a backup changed while archiving is refused and leaves no published ZIP', 
             'delete' => $media->delete(),
         };
     });
-    expect(fn () => app(DataBackupService::class)->create(['images'], 'Çakışan yedek'))->toThrow(RuntimeException::class);
-    expect(Storage::disk('local')->files('backup'))->toBeEmpty()
-        ->and(Storage::disk('local')->allFiles('.backup-staging'))->toBeEmpty();
+    $originalName = $product->name;
+    $filename = app(DataBackupService::class)->create(['images'], 'Çakışan yedek');
+    $manifest = app(BackupInventoryService::class)->verifyArchive(Storage::disk('local')->path('backup/'.$filename));
+    expect($manifest['products'][0]['attributes']['name'])->toBe($originalName)
+        ->and($manifest['media'][0]['checksum'])->toBe($media->original_checksum);
+    expect(Storage::disk('local')->allFiles('.backup-staging'))->toBeEmpty();
 })->with(['product', 'file', 'delete']);
 
 /** @param list<list<string>> $rows */

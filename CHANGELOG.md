@@ -25,6 +25,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- D03 ile Süper Yönetici panelindeki elle yedek istekleri ayrı bir arka plan kuyruğunda işlenir. Zaman, sonuç, dosya boyutu ve işlem adımları özel yedek geçmişinde tutulur. SQL ve seçilen dosyalar korumalı bir aralıkta alınır, ZIP sıkıştırması kilitler bırakıldıktan sonra yapılır. Tamamlanmamış veya bütünlük denetiminden geçmemiş çıktılar başarılı gösterilmez.
+
 - Ürün importu 25 satırlık, kalıcı kontrol noktalarıyla devam eden kuyruk işlerine bölündü. Görsel dönüşümleri ayrı kuyruğa taşındı; panelde dönüşüm sayaçları, hatalar ve kaldığı yerden sürdürme eklendi. Çalışan aktarım/dönüşüm sırasında tutarsız yedek alınması engellendi.
 - 5.000 ürün ve 10.000 adet 2048×1536 yeni görsel, sekiz ayrı dönüşüm işleyicisiyle uçtan uca doğrulandı. Küçük/detay/responsive çıktılar üretildi; XLSX/CSV dönüşlerinde UUID, alt metin, SEO ve dosya özetleri korundu. Kesilen kuyruk, tekrarlanan iş, kaynak onarımı ve sayısal medya kimliği değişimi için regresyon testleri eklendi.
 

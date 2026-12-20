@@ -38,6 +38,15 @@ php artisan queue:work product-media --queue=product-media --timeout=120 --memor
 php artisan queue:work database --queue=seo --timeout=60 --memory=224 --tries=3 --no-interaction
 ~~~
 
+Elle başlatılan yedekler için aşağıdaki komutlardan birini kullanın. İlk komut sürekli bir işleyici açar. İkinci komut, panelde verilen istekleri elle başlatılan sınırlı bir CLI oturumunda işler.
+
+~~~sh
+php artisan queue:work manual-backups --queue=manual-backups --timeout=900 --no-interaction
+php artisan queue:hosted manual-backups --no-interaction
+~~~
+
+Yedek isteği zamanlayıcıdan oluşturulmaz. Web ve CLI süreçleri aynı özel dosya alanını görmelidir. Yedek işleyicisini, medya ve özel depolamaya erişen sunucuda çalıştırın. Birden fazla işleyici aynı dizini kullanıyorsa dosya sistemi süreçler arası kilitlemeyi desteklemelidir. SQL dökümü için PHP CLI `proc_open`, ZIP uzantısı ve MySQL/MariaDB istemcisi gerekir. Yedek işinin PHP sınırı 900, dış süreç sınırı 915 ve kuyruk rezervasyonu 960 saniyedir. Medya çok büyükse mevcut kapsam seçimleriyle işi bölün. Natro hesabında bu sürelerin ve disk kotasının desteklendiğini ölçün.
+
 Ürün ve medyanın rezervasyon süresi 180 saniyedir. SEO rezervasyonu cron profilinde 75 saniyeden uzun olmalıdır. Kuyruk PHP bellek sınırını iş yüküne göre belirleyin. Yerel 5.000 ürünlük XLSX ölçümünde dışa aktarma yaklaşık 218 MiB tepe belleğe ulaştı. Sürekli işleyicileri dağıtımdan sonra `php artisan queue:restart --no-interaction` ile yeniden başlatın. Cron profilinde yeni tur güncel sürüm dizininden açılmalıdır.
 
 Tek sunucuda `QUEUE_CATALOG_LOCK_STORE=file` kullanın. Birden fazla web veya kuyruk sunucusunda `QUEUE_CATALOG_LOCK_STORE=database` kullanarak aynı `cache_locks` tablosunu ve önbellek önekini paylaşın. Medya ve özel aktarım dizinleri de ortak olmalıdır. Cron ve sürekli işleyici profillerinden birini seçin. `php artisan schedule:list --no-interaction` ile cron kayıtlarını doğrulayın.

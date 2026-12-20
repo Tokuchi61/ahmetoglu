@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
 DevCommands::artisan('queue:work product-transfers --queue=product-transfers --timeout=120 --tries=3', 'product-transfers');
+DevCommands::artisan('queue:work manual-backups --queue=manual-backups --timeout=900', 'manual-backups');
 foreach (range(1, max(1, min(8, config('queue.product_media_workers')))) as $worker) {
     DevCommands::artisan('queue:work product-media --queue=product-media --timeout=120 --tries=3', 'product-media-'.$worker);
 }
