@@ -94,6 +94,9 @@ test('UUID references survive numeric product and media ID changes', function ()
     DB::table('products')->where('id', $product->id)->update(['id' => $newProductId]);
     DB::table('media')->where('id', $media->id)->update(['id' => $newMediaId, 'model_id' => $newProductId]);
     Storage::disk('product_images')->move($oldFolder, "{$newProductId}/{$newMediaId}");
+    $other = Product::factory()->create();
+    $otherMedia = $other->addMedia(UploadedFile::fake()->image('other.png'))->toMediaCollection('gallery');
+    DB::table('media')->where('id', $otherMedia->id)->update(['id' => $media->id]);
 
     $transfer = importIdentityRows([
         ['product_code', 'name', 'product_uuid', 'image_paths', 'media_uuids', 'image_checksums'],
@@ -101,7 +104,7 @@ test('UUID references survive numeric product and media ID changes', function ()
     ]);
     expect($transfer->fresh()->row_errors)->toBe([])
         ->and(Product::findOrFail($newProductId)->name)->toBe('Taşınan ürün')
-        ->and(CatalogMedia::query()->count())->toBe(1);
+        ->and(CatalogMedia::query()->count())->toBe(2);
 });
 
 test('repeated imports keep media UUIDs stable and do not duplicate images', function () {

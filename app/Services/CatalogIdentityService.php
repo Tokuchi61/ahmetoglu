@@ -93,22 +93,14 @@ class CatalogIdentityService
                 $this->reject('Görsel UUID veya dosya özeti geçersiz.');
             }
 
-            $byPath = null;
-            if (preg_match('~^([0-9]+)/([0-9]+)/[^/]+$~', $path, $matches)) {
-                $byPath = CatalogMedia::query()->whereKey($matches[2])->where('disk', 'product_images')->first();
-                if ($byPath && $byPath->getPathRelativeToRoot() !== $path) {
+            $existing = $uuid ? CatalogMedia::query()->where('uuid', $uuid)->first() : null;
+            if ($uuid === null && preg_match('~^([0-9]+)/([0-9]+)/[^/]+$~', $path, $matches)) {
+                $existing = CatalogMedia::query()->whereKey($matches[2])->where('disk', 'product_images')->first();
+                if ($existing && $existing->getPathRelativeToRoot() !== $path) {
                     $this->reject('Görsel yolu medya kaydıyla uyuşmuyor.');
                 }
             }
-            $byUuid = $uuid ? CatalogMedia::query()->where('uuid', $uuid)->first() : null;
-            if ($byPath && $byUuid && $byPath->uuid !== $byUuid->uuid) {
-                $this->reject('Görsel yolu ile medya UUID farklı kayıtlara ait.');
-            }
-            $existing = $byUuid ?? $byPath;
             if ($existing) {
-                if ($uuid && $existing->uuid !== $uuid) {
-                    $this->reject('Medya UUID ile görsel yolu çakışıyor.');
-                }
                 if ($existing->disk !== 'product_images' || $existing->collection_name !== 'gallery') {
                     $this->reject('Görsel bir ürün galerisi kaydı olmalıdır.');
                 }

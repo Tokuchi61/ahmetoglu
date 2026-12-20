@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Kategori ağacı, ürünler, ürün ve kategori medyası, teknik belgeler ve site ayarları için doğrulamalı katalog ZIP aktarımı eklendi. Hedefte medya yolları yeniden kurulur ve ürün sahipliği UUID ile doğrulanır.
+
 - Ürün dışa aktarma tüm kataloğu otomatik olarak en fazla 1.000 ürünlük numaralı XLSX/CSV parçalarına böler; büyük içeriklerde parça boyutu küçültülür. Parçalar ve envanterli ZIP yalnızca doğrulanmış işlem tamamlanınca indirilebilir. Sabit ürün/UUID listesi, parça kontrol noktaları, SHA-256 denetimi ve kaldığı yerden sürdürme eklendi.
 - İçe aktarma hazırlığı 200 dosya satırlık devam edilebilir kuyruk işlerine ayrıldı; mevcut 25 ürünlük işleme ve ayrı görsel kuyruğu korundu. Dosya başına satır güvenlik sınırı 50.000 oldu; 10 MB ve XLSX açılmış boyut korumaları sürer. Panelden en fazla 50 dosya birlikte yüklenebilir veya özel klasörden seçilebilir. Mevcut veri ve tablo yapısı değiştirilmedi.
 
@@ -54,6 +56,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 - Süper Yönetici paneline SQL, görsel ve yüklenen belge seçimiyle özel klasöre ZIP yedeği oluşturma ve yedek, içe aktarma, dışa aktarma dosyalarını listeleme eklendi.
 
 ### Düzeltilenler
+
+- Excel ile ürün aktarımında medya UUID'si mevcutsa eski sunucunun sayısal medya yolu yerine UUID eşleşmesi kullanılır.
 
 - Hatalı satır içeren ürün aktarımı başarısız olarak işaretlenir. Hata giderildikten sonra aktarım geçmişinden yalnızca reddedilen satırlar tekrar kuyruğa alınabilir.
 

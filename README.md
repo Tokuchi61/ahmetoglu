@@ -157,6 +157,16 @@ Mevcut eski şema `simplify_product_catalog_storage` geçişiyle kategori ve öz
 
 ### Ürün aktarımı
 
+#### Katalog ve site ayarlarını hosting’e taşıma
+
+Katalog ZIP paketi kategori ağacını, ürünleri, ürün ve kategori medyasını, görsel dönüşümlerini, teknik belgeleri ve veritabanındaki site ayarlarını birlikte taşır. Hosting'in `.env` dosyası, kullanıcıları ve rolleri korunur. Çöp kutusundaki kayıtlar pakete alınmaz.
+
+Kaynakta `php artisan catalog:package export katalog.zip --no-interaction` komutunu çalıştırın. Oluşan `storage/app/private/export/katalog.zip` dosyasını hedefte `storage/app/private/import/katalog.zip` konumuna yükleyin. Migration'ları tamamladıktan sonra hedefte PHP 8.5 CLI ile `php artisan catalog:package import katalog.zip --no-interaction` çalıştırın. Paylaşımlı hosting’de komut cron’dan doğrudan çağrılabilir ve `proc_open` gerektirmez. Web üzerinden medya erişimi için hosting’in `public/storage` bağlantısı etkin olmalıdır.
+
+Aktarım kategorileri slug, ürünleri ve medyayı UUID ile eşleştirir. Medya dizinleri hedefteki sayısal kimliklere göre oluşturulur. Aynı UUID ve dosya özetine sahip ürün medyasının önceki SQL aktarımından kalmış sayısal sahiplik hatası düzeltilebilir. Çakışan dosya, ürün kodu veya medya sahipliği aktarımı durdurur. İşlem öncesinde hedefin veritabanı ve dosya yedeğini alın. Başarılı aktarımın ardından cron girdisini kaldırabilirsiniz.
+
+#### Excel ve CSV ile ürün aktarımı
+
 Sürekli kuyruk işleyicisi çalıştırılamayan hostinglerde ürün, medya ve SEO kuyrukları cron profiliyle çalıştırılabilir. Gereksinimler ve zaman sınırları [hosting belgesinde](docs/deployment/NATRO_DEPLOYMENT.md) açıklanıyor.
 
 Yeni dosyalarda `category_slug` tek bir kategori adresi içerir. Eski `category_slugs` başlığı da okunur; birden fazla kategori içeren satır hata verir. `related_uuids` artık kullanılmaz. Kategori sütunu olmayan güncelleme mevcut kategoriyi korur; kategorisiz yeni kayıt ziyaretçi kataloğunda görünmez. Yönetim formunda kategori zorunludur.
