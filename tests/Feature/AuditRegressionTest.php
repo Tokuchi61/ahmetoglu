@@ -21,7 +21,10 @@ test('kart sayısı büyüdüğünde sorgu sayısı sabit ve kartlar açıklama 
         DB::enableQueryLog();
         $response = $this->get('/urunler?per_page='.$size)->assertOk();
         DB::disableQueryLog();
-        expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(5);
+        $queries = collect(DB::getQueryLog());
+        $visitWrites = $queries->filter(fn (array $query): bool => str_starts_with($query['query'], 'insert into `view_counts`'));
+        expect($visitWrites)->toHaveCount(1)
+            ->and($queries->count() - $visitWrites->count())->toBeLessThanOrEqual(5);
         $products = $response->viewData('products');
         expect($products->count())->toBe($size)->and($products[0]->getAttributes())->not->toHaveKeys(['description', 'short_description']);
     }

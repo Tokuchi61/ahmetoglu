@@ -16,6 +16,16 @@ Mevcut kurulumu güncellerken `php artisan migrate --force --no-interaction`, `p
 
 Mevcut özellikler için onay bekleyen öneriler [geliştirme ve özelleştirme planında](docs/FEATURE_DEVELOPMENT_PLAN.md) yer alır.
 
+## Ziyaret istatistikleri
+
+Dashboard’da 7, 30 ve 90 günlük görüntülenme ve tekil oturum eğilimi, en çok ziyaret edilen ürün/kategori/sayfalar, cihaz ve tarayıcı dağılımı, ortalama sunucu yanıt süresi gösterilir. Grafikler dakikada bir yenilenir. Ürün, kategori ve sayfa listelerindeki **Görüntülenme** sütunu tüm zamanların sayısını gösterir ve sıralanabilir.
+
+Ziyaret kayıtları Laravel 13 / PHP 8.5 uyumlu `shetabit/visitor 5.2.1` paketiyle tek `view_counts` tablosunda tutulur. Her başarılı anonim HTML GET isteği bir görüntülenmedir. Ürün, kategori ve sayfa bağlantıları paketin polimorfik ilişkisini kullanır. Tekil oturum, mevcut tarayıcı oturumunun anahtarlı özetiyle hesaplanır. Oturum çerezi yenilenirse yeni oturum sayılır. Kurulumdan sonraki trafik ölçülür.
+
+Yönetici trafiği, tanınabilen botlar, HEAD/AJAX istekleri, ön yükleme ve DNT/GPC tercihli istekler dışlanır. IP, ham user-agent, istek içeriği, çerez/istek başlıkları ve URL sorgu parametreleri kayıt sırasında temizlenir. GeoIP kapalıdır. Sunucu yanıtı, uygulamadaki sayfa hazırlama süresini ölçer. Tarayıcı render ve ağ süreleri bu ölçümün dışındadır.
+
+Kurulumda `composer install --no-interaction`, `php artisan migrate --force --no-interaction` ve `php artisan db:seed --class=AnalyticsPermissionsSeeder --force --no-interaction` çalıştırın. Dağıtım profilinin config/route/Filament önbelleklerini güncel kodla yenileyin. Süper Yönetici grafikleri görür. Diğer roller için panel erişimiyle birlikte `analytics.view` izni atanır. `VISITOR_ANALYTICS_ENABLED=false` yeni ziyaret kaydını kapatır.
+
 ## Katalog performansı ve kurulum
 
 Yeni katalog sürümünü açmadan önce MySQL geçişini çalıştırın. Genel ürün toplamı Laravel önbelleğinde 60 saniye, tekrarlanan arama toplamları 32 sabit yuvada 30 saniye saklanır. Ürün veya kategori görünürlüğü değiştiğinde ilgili toplamlar geçersiz kılınır. Ayrıntılar [kurulum ve PHP-FPM kapasitesi](docs/deployment/NATRO_DEPLOYMENT.md) ve [ölçüm raporu](docs/performance/CATALOG_CAPACITY.md) belgelerindedir.

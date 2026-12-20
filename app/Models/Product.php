@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Shetabit\Visitor\Traits\Visitable;
 use Spatie\MediaLibrary\HasMedia;
 
 class Product extends Model implements HasMedia
@@ -23,6 +24,8 @@ class Product extends Model implements HasMedia
 
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
+
+    use Visitable;
 
     protected $attributes = ['is_active' => true, 'short_description' => null, 'specifications' => '[]'];
 

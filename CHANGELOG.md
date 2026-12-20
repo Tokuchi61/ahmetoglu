@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Filament dashboard’a dönem filtreli ziyaret ve tekil oturum eğilimi, popüler ürün/kategori/sayfa grafiği, cihaz/tarayıcı dağılımı ve sunucu yanıt süresi eklendi. Laravel 13 uyumlu shetabit/visitor 5.2.1 ziyaretleri tek view_counts tablosunda tutar. Ürün, kategori ve sayfa listelerinde izin kontrollü, sıralanabilir görüntülenme sütunu bulunur.
+- İstatistikler için analytics.view izni ve ayrı izin seed’i eklendi. Ziyaret kaydında ham istek/başlık/IP verileri temizlenir; yönetici, bot, ön yükleme ve gizlilik tercihi bildiren trafik dışlanır.
 - Ana sayfa için ikon, başlık, açıklama ve isteğe bağlı bağlantı içeren duyurular eklendi. Filament içerik yönetiminde oluşturma, düzenleme, silme, yayın durumu, sıralama, arama, filtreler ve kalıcı sütun tercihleri bulunur. Beş ayrı yönetim izni ve yeni tablo migration dosyası eklendi.
 - Mevcut özellikler için onay bekleyen 12 maddelik geliştirme ve özelleştirme planı hazırlandı.
 

@@ -11,6 +11,7 @@ use App\Http\Controllers\ProductExportDownloadController;
 use App\Http\Controllers\ReferenceController;
 use App\Http\Controllers\SeoController;
 use App\Http\Middleware\HandlePublicSiteSettings;
+use App\Http\Middleware\RecordVisit;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
@@ -21,7 +22,7 @@ Route::get('/admin/data-files/export/{file}', ProductExportDownloadController::c
 Route::get('/admin/data-files/backup/{file}', ManualBackupDownloadController::class)
     ->where('file', '[a-z0-9_-]+\.zip')->name('admin.data-files.backup');
 
-Route::middleware(HandlePublicSiteSettings::class)->group(function (): void {
+Route::middleware([HandlePublicSiteSettings::class, RecordVisit::class])->group(function (): void {
     Route::get('/', HomeController::class)->name('home');
 
     Route::get('/urunler', [ProductController::class, 'index'])->name('product.index');

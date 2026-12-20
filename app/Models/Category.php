@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Shetabit\Visitor\Traits\Visitable;
 use Spatie\MediaLibrary\HasMedia;
 
 class Category extends Model implements HasMedia
@@ -22,6 +23,8 @@ class Category extends Model implements HasMedia
 
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
+
+    use Visitable;
 
     protected $fillable = ['parent_id', 'name', 'slug', 'description', 'is_active', 'sort_order', 'meta_title', 'meta_description', 'focus_keyword', 'og_title', 'og_description', 'og_image_alt', 'canonical_url', 'is_indexable', 'is_followable', 'use_title_suffix', 'custom_social'];
 

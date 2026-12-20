@@ -21,6 +21,7 @@ final class ProductsTable
     {
         return CatalogTableDefaults::configure($table, [
             TextColumn::make('product_code')->label('Ürün kodu')->searchable()->sortable()->toggleable(),
+            TextColumn::make('visit_logs_count')->counts('visitLogs')->label('Görüntülenme')->numeric()->sortable()->toggleable()->visible(fn (): bool => Gate::allows('analytics.view')),
             TextColumn::make('category.name')->label('Kategori')->badge()->sortable()->toggleable(),
             IconColumn::make('is_featured')->label('Öne çıkan')->boolean()->sortable()->toggleable(),
         ], [

@@ -23,6 +23,7 @@ final class PagesTable
         return $table->defaultSort('title')->columns([
             TextColumn::make('id')->label('Kayıt no')->sortable()->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('title')->label('Başlık')->searchable()->sortable()->toggleable(),
+            TextColumn::make('visit_logs_count')->counts('visitLogs')->label('Görüntülenme')->numeric()->sortable()->toggleable()->visible(fn (): bool => Gate::allows('analytics.view')),
             TextColumn::make('slug')->label('Kalıcı bağlantı')->searchable()->sortable()->toggleable(),
             IconColumn::make('is_active')->label('Yayında')->boolean()->sortable()->toggleable(),
             IconColumn::make('show_in_menu')->label('Menüde')->boolean()->sortable()->toggleable(),
