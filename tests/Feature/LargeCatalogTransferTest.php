@@ -53,7 +53,12 @@ test('5000 products preserve UUIDs images alt texts and SEO within the isolated 
 
     Storage::disk('local')->assertExists($export->path);
     $fileBytes = Storage::disk('local')->size($export->path);
-    Storage::disk('local')->copy($export->path, "import/large.{$format}");
+    $filenames = [];
+    foreach ($service->exportParts($export) as $index => $part) {
+        $filename = "large-{$index}.{$format}";
+        Storage::disk('local')->copy('export/'.$part['filename'], 'import/'.$filename);
+        $filenames[] = $filename;
+    }
     DB::table('products')->update([
         'meta_title' => 'Changed', 'meta_description' => 'Changed', 'focus_keyword' => 'Changed',
         'og_title' => 'Changed', 'og_description' => 'Changed', 'og_image_alt' => 'Changed',
@@ -63,7 +68,8 @@ test('5000 products preserve UUIDs images alt texts and SEO within the isolated 
     DB::table('media')->update(['custom_properties' => json_encode(['alt' => 'Changed'], JSON_THROW_ON_ERROR)]);
     DB::table('products')->update(['specifications' => '[]']);
     expect(largeCatalogDigest())->not->toBe($expected);
-    $import = $service->queueImport($user, null, "large.{$format}");
+    $imports = $service->queueImports($user, filenames: $filenames);
+    $import = $imports[array_key_last($imports)];
 
     $importMetrics = runMeasuredCatalogWorker($import);
 

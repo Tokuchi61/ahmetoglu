@@ -33,6 +33,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Number;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
@@ -192,30 +193,26 @@ class ManageDataFiles extends Page implements HasTable
         return $this->operationForm($schema->statePath('importData'), 'İçe aktarma başlat', 'startImport', Heroicon::OutlinedArrowUpTray, [
             Select::make('source')->label('Dosya kaynağı')->required()->default('upload')->live()
                 ->options(['upload' => 'Dosya yükle', 'folder' => 'İçe aktarma klasöründen seç']),
-            FileUpload::make('upload')->label('Excel veya CSV dosyası')
+            FileUpload::make('upload')->label('Excel veya CSV dosyaları')
+                ->multiple()->maxFiles(50)
                 ->storeFiles(false)
                 ->rules(['extensions:xlsx,csv'])
                 ->maxSize(ProductTransferService::MAX_FILE_KILOBYTES)
-                ->helperText('En fazla 10 MB ve 5.000 ürün satırı.')
+                ->helperText('En fazla 10 MB ve 50.000 ürün satırı. Hazırlık ve ürünler küçük kuyruk işleriyle işlenir.')
                 ->required(fn (Get $get): bool => $get('source') === 'upload')
                 ->visible(fn (Get $get): bool => $get('source') === 'upload'),
-            Select::make('file')->label('İçe aktarma dosyası')->searchable()
+            Select::make('file')->label('İçe aktarma dosyaları')->searchable()->multiple()->maxItems(50)
                 ->options(fn (ProductTransferService $transfers): array => $transfers->files('import'))
                 ->required(fn (Get $get): bool => $get('source') === 'folder')
                 ->visible(fn (Get $get): bool => $get('source') === 'folder'),
-        ], 'product_code ve name zorunludur. Dışa aktarılan UUID sütunlarını koruyun. Yeni görseller incoming/ürün-UUID/ klasöründen eklenir.');
+        ], 'name ile product_code veya product_uuid gerekir. En fazla 50 dosya seçilebilir; her dosyanın ilerlemesi ve hataları ayrı izlenir. Dışa aktarılan UUID sütunlarını koruyun. Yeni görseller incoming/ürün-UUID/ klasöründen eklenir.');
     }
 
     public function exportForm(Schema $schema): Schema
     {
         return $this->operationForm($schema->statePath('exportData'), 'Dışa aktarma başlat', 'startExport', Heroicon::OutlinedArrowDownTray, [
             Select::make('format')->label('Dosya biçimi')->options(ProductTransferService::FORMATS)->required()->default('xlsx'),
-            TextInput::make('limit')->label('En fazla ürün')->integer()->minValue(1)
-                ->maxValue(ProductTransfer::MAX_ROWS)->required()->default(ProductTransfer::MAX_ROWS),
-            TextInput::make('after_product_id')->label('Bu ürün kimliğinden sonra başla')
-                ->integer()->minValue(0)->default(0)
-                ->helperText('İlk dosya için 0 bırakın. Sonraki dosya için önceki aktarımın son ürün kimliğini girin.'),
-        ], 'Ürün dosyasının biçimini ve aktarılacak kayıt sayısını seçin.');
+        ], 'Tüm ürünler otomatik olarak en fazla 1.000 ürünlük numaralı dosyalara bölünür. Büyük içeriklerde dosya boyutuna göre daha küçük parçalar oluşturulur. Parçalar tek tek veya ZIP olarak indirilir. İşlem başına güvenlik sınırı 50.000 üründür.');
     }
 
     private function operationForm(Schema $schema, string $label, string $submit, Heroicon $icon, array $fields, string $description): Schema
@@ -256,15 +253,15 @@ class ManageDataFiles extends Page implements HasTable
         $user = $this->authorizeTransfer();
         $data = $this->importForm->getState();
         $fromUpload = $data['source'] === 'upload';
-        $upload = $data['upload'] ?? null;
-        if ($fromUpload && ! $upload instanceof TemporaryUploadedFile) {
+        $uploads = Arr::wrap($data['upload'] ?? []);
+        if ($fromUpload && ($uploads === [] || collect($uploads)->contains(fn ($upload): bool => ! $upload instanceof TemporaryUploadedFile))) {
             $this->addError('importData.upload', 'Geçerli bir ürün dosyası yükleyin.');
 
             return;
         }
 
         try {
-            $transfer = $transfers->queueImport($user, $fromUpload ? $upload : null, $fromUpload ? null : $data['file']);
+            $queued = $transfers->queueImports($user, $fromUpload ? $uploads : [], $fromUpload ? [] : Arr::wrap($data['file']));
         } catch (ValidationException $exception) {
             $this->addError($fromUpload ? 'importData.upload' : 'importData.file', $exception->validator->errors()->first());
 
@@ -272,19 +269,20 @@ class ManageDataFiles extends Page implements HasTable
         }
 
         $this->importForm->fill(['source' => $data['source']]);
-        $this->showQueuedTransfer($transfer);
+        $this->showQueuedTransfer($queued[array_key_last($queued)]);
     }
 
     public function startExport(ProductTransferService $transfers): void
     {
         $user = $this->authorizeTransfer();
         $data = $this->exportForm->getState();
-        $transfer = $transfers->queueExport(
-            $user,
-            $data['format'],
-            (int) $data['limit'],
-            (int) ($data['after_product_id'] ?? 0),
-        );
+        try {
+            $transfer = $transfers->queueExport($user, $data['format']);
+        } catch (ValidationException $exception) {
+            $this->addError('exportData.format', $exception->validator->errors()->first());
+
+            return;
+        }
         $this->showQueuedTransfer($transfer);
     }
 
@@ -296,6 +294,20 @@ class ManageDataFiles extends Page implements HasTable
             app(ProductImportPipeline::class)->resume($transfer);
         } catch (LockTimeoutException) {
             Notification::make()->title('Devam eden yedekleme veya import parçası bitince yeniden deneyin.')->warning()->send();
+
+            return;
+        }
+        $this->showQueuedTransfer($transfer);
+    }
+
+    public function resumeExport(int $id): void
+    {
+        $this->authorizeTransfer();
+        $transfer = ProductTransfer::query()->where('direction', 'export')->whereKey($id)->firstOrFail();
+        try {
+            app(ProductTransferService::class)->resumeExport($transfer);
+        } catch (LockTimeoutException) {
+            Notification::make()->title('Çalışan dışa aktarma parçası bitince yeniden deneyin.')->warning()->send();
 
             return;
         }

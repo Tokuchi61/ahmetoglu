@@ -6,6 +6,9 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Ürün dışa aktarma tüm kataloğu otomatik olarak en fazla 1.000 ürünlük numaralı XLSX/CSV parçalarına böler; büyük içeriklerde parça boyutu küçültülür. Parçalar ve envanterli ZIP yalnızca doğrulanmış işlem tamamlanınca indirilebilir. Sabit ürün/UUID listesi, parça kontrol noktaları, SHA-256 denetimi ve kaldığı yerden sürdürme eklendi.
+- İçe aktarma hazırlığı 200 dosya satırlık devam edilebilir kuyruk işlerine ayrıldı; mevcut 25 ürünlük işleme ve ayrı görsel kuyruğu korundu. Dosya başına satır güvenlik sınırı 50.000 oldu; 10 MB ve XLSX açılmış boyut korumaları sürer. Panelden en fazla 50 dosya birlikte yüklenebilir veya özel klasörden seçilebilir. Mevcut veri ve tablo yapısı değiştirilmedi.
+
 - Filament dashboard’a dönem filtreli ziyaret ve tekil oturum eğilimi, popüler ürün/kategori/sayfa grafiği, cihaz/tarayıcı dağılımı ve sunucu yanıt süresi eklendi. Laravel 13 uyumlu shetabit/visitor 5.2.1 ziyaretleri tek view_counts tablosunda tutar. Ürün, kategori ve sayfa listelerinde izin kontrollü, sıralanabilir görüntülenme sütunu bulunur.
 - İstatistikler için analytics.view izni ve ayrı izin seed’i eklendi. Ziyaret kaydında ham istek/başlık/IP verileri temizlenir; yönetici, bot, ön yükleme ve gizlilik tercihi bildiren trafik dışlanır.
 - Ana sayfa için ikon, başlık, açıklama ve isteğe bağlı bağlantı içeren duyurular eklendi. Filament içerik yönetiminde oluşturma, düzenleme, silme, yayın durumu, sıralama, arama, filtreler ve kalıcı sütun tercihleri bulunur. Beş ayrı yönetim izni ve yeni tablo migration dosyası eklendi.

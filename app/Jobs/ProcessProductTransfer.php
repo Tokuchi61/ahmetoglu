@@ -63,8 +63,10 @@ class ProcessProductTransfer implements ShouldQueue
                     }
                 });
             } else {
-                $transfers->export($transfer);
-                $transfer->update(['status' => 'completed']);
+                if ($transfers->export($transfer)) {
+                    $transfer->update(['status' => 'completed']);
+                    Storage::disk('local')->deleteDirectory('export/.processing/transfer-'.$transfer->id);
+                }
             }
         } catch (DomainException $exception) {
             $transfer->update(['status' => 'failed', 'failure_message' => $exception->getMessage()]);

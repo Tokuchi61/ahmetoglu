@@ -11,7 +11,9 @@ class ProductTransfer extends Model
     /** @use HasFactory<ProductTransferFactory> */
     use HasFactory;
 
-    public const MAX_ROWS = 5000;
+    public const MAX_ROWS = 50000;
+
+    public const EXPORT_PART_ROWS = 1000;
 
     public const MAX_FILE_KILOBYTES = 10240;
 

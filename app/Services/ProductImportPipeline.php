@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Maatwebsite\Excel\Facades\Excel;
 
 class ProductImportPipeline
 {
@@ -19,15 +18,21 @@ class ProductImportPipeline
     public function advance(ProductTransfer $transfer): void
     {
         if (! $transfer->prepared_at) {
-            $this->prepare($transfer);
-            $transfer->update(['prepared_at' => now(), 'total_rows' => DB::table('product_transfer_rows')->where('transfer_id', $transfer->id)->count()]);
+            if (! app(ProductImportPreparation::class)->advance($transfer)) {
+                Bus::dispatch((new ProcessProductTransfer($transfer->id))->afterCommit());
+
+                return;
+            }
         }
         $this->dispatchMedia($transfer->id);
         $rows = DB::table('product_transfer_rows')->where('transfer_id', $transfer->id)->where('status', 'pending')
             ->orderBy('row_number')->limit(self::CHUNK_ROWS)->get();
+        $pendingUuids = $rows->map(fn ($row): ?string => json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR)['product_uuid'] ?? null)->filter()->unique()->all();
         $codes = DB::table('product_transfer_rows')->where('transfer_id', $transfer->id)->where('status', 'processed')
+            ->whereIn('normalized_code', $rows->pluck('normalized_code')->filter(fn (?string $code): bool => $code !== null)->unique())
             ->whereNotNull('normalized_code')->pluck('normalized_code')->all();
         $uuids = DB::table('product_transfer_rows')->where('transfer_id', $transfer->id)->where('status', 'processed')
+            ->whereIn('payload->product_uuid', $pendingUuids)
             ->whereNotNull('payload->product_uuid')->select('payload->product_uuid as product_uuid')->pluck('product_uuid')->all();
         foreach ($rows as $row) {
             DB::transaction(function () use ($transfer, $row, &$codes, &$uuids): void {
@@ -54,25 +59,13 @@ class ProductImportPipeline
         }
         $this->finish($transfer->id);
         if ($this->hasPendingRows($transfer->id)) {
-            Bus::dispatch(new ProcessProductTransfer($transfer->id));
+            Bus::dispatch((new ProcessProductTransfer($transfer->id))->afterCommit());
         }
     }
 
     public function hasPendingRows(int $transferId): bool
     {
         return DB::table('product_transfer_rows')->where('transfer_id', $transferId)->where('status', 'pending')->exists();
-    }
-
-    private function prepare(ProductTransfer $transfer): void
-    {
-        $path = Storage::disk('local')->path($transfer->path);
-        ProductSpreadsheetFormat::validateFile($path, $transfer->format);
-        $importer = new ProductSpreadsheetImport($transfer, staging: true);
-        if ($transfer->format === 'csv') {
-            $importer->importCsv($path);
-        } else {
-            Excel::import($importer, $transfer->path, 'local', 'Xlsx');
-        }
     }
 
     public function dispatchMedia(int $transferId): void

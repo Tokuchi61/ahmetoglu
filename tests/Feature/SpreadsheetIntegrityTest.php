@@ -125,16 +125,21 @@ test('kodsuz ürün UUID tekrarı sonraki kuyruk parçasında da reddedilir', fu
     $this->assertDatabaseCount('products', 25);
 });
 
-test('10 MB sınırını aşan CSV dışa aktarma yayımlanmaz ve kaynak ürünler korunur', function () {
+test('10 MB sınırını aşan CSV dışa aktarma kayıpsız daha küçük dosyalara bölünür ve kaynak ürünler korunur', function () {
     Product::factory()->count(110)->create(['description' => str_repeat('A', 100000)]);
     $export = app(ProductTransferService::class)->queueExport(auth()->user(), 'csv', 110, 0);
     memory_reset_peak_usage();
     $baseline = memory_get_usage();
     runIntegrityTransfer($export);
 
-    expect($export->status)->toBe('failed')->and($export->failure_message)->toContain('10 MB')
-        ->and(memory_get_peak_usage() - $baseline)->toBeLessThan(64 * 1024 * 1024);
-    Storage::disk('local')->assertMissing($export->path);
+    expect($export->status)->toBe('completed');
+    expect(memory_get_peak_usage() - $baseline)->toBeLessThan(64 * 1024 * 1024);
+    $parts = app(ProductTransferService::class)->exportParts($export);
+    expect(array_column($parts, 'rows'))->toBe([55, 55]);
+    foreach ($parts as $part) {
+        expect($part['bytes'])->toBeLessThanOrEqual(10 * 1024 * 1024);
+    }
+    Storage::disk('local')->assertExists($export->path);
     expect(Storage::disk('local')->allFiles('export/.processing'))->toBe([]);
     $this->assertDatabaseCount('products', 110);
 });

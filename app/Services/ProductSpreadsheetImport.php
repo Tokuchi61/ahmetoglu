@@ -75,7 +75,7 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
 
                 $total = max(0, $sheets[0] - 1);
                 if ($total < 1 || $total > ProductTransfer::MAX_ROWS + 1) {
-                    throw new DomainException('Dosyada başlık satırına ek olarak 1 ile 5.000 arasında ürün satırı olmalıdır.');
+                    throw new DomainException('Dosyada başlık satırına ek olarak 1 ile 50.000 arasında ürün satırı olmalıdır.');
                 }
                 $this->transfer->update(['total_rows' => $total]);
             },
@@ -135,7 +135,7 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
     }
 
     /** @param array<int, mixed> $values */
-    private function consumeRow(array $values, int $index): void
+    public function consumeRow(array $values, int $index): void
     {
         if ($index === 1 && ($values[0] ?? null) === ProductSpreadsheetFormat::MARKER) {
             if (($values[1] ?? null) !== ProductSpreadsheetFormat::VERSION || ($values[2] ?? null) !== $this->transfer->format) {
@@ -154,7 +154,7 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
 
         $this->processed = $index - $this->headerRow;
         if ($this->processed > ProductTransfer::MAX_ROWS) {
-            throw new DomainException('Dosyada en fazla 5.000 ürün satırı olabilir.');
+            throw new DomainException('Dosyada en fazla 50.000 ürün satırı olabilir.');
         }
         $data = [];
         foreach ($this->headings as $column => $heading) {
@@ -221,6 +221,20 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
             return;
         }
         $this->transfer->update(['processed_rows' => $this->processed, 'row_errors' => $this->errors]);
+    }
+
+    /** @return array{headings: array<int, string>, versioned: bool, headerRow: int} */
+    public function preparationState(): array
+    {
+        return ['headings' => $this->headings, 'versioned' => $this->versioned, 'headerRow' => $this->headerRow];
+    }
+
+    /** @param array{headings: array<int, string>, versioned: bool, headerRow: int} $state */
+    public function restorePreparationState(array $state): void
+    {
+        $this->headings = $state['headings'];
+        $this->versioned = $state['versioned'];
+        $this->headerRow = $state['headerRow'];
     }
 
     /** @param array<int, mixed> $values */

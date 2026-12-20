@@ -14,6 +14,8 @@ use RuntimeException;
 
 class ProductSpreadsheetExport extends StringValueBinder implements FromGenerator, WithCustomCsvSettings, WithCustomValueBinder, WithStrictNullComparison
 {
+    public int $writtenRows = 0;
+
     public const SEO_FIELDS = [
         'meta_title', 'meta_description', 'focus_keyword', 'og_title', 'og_description',
         'og_image_alt', 'canonical_url', 'is_indexable', 'is_followable', 'use_title_suffix', 'custom_social',
@@ -27,7 +29,7 @@ class ProductSpreadsheetExport extends StringValueBinder implements FromGenerato
     ];
 
     /** @param list<int> $ids */
-    public function __construct(private ProductTransfer $transfer, private array $ids) {}
+    public function __construct(private ProductTransfer $transfer, private array $ids, private bool $trackProgress = true) {}
 
     public function headings(): array
     {
@@ -158,12 +160,16 @@ class ProductSpreadsheetExport extends StringValueBinder implements FromGenerato
             yield $values;
 
             $processed++;
+            $this->writtenRows = $processed;
             $lastProductId = $product->id;
-            if ($processed % 200 === 0) {
+            if ($this->trackProgress && $processed % 200 === 0) {
                 $this->transfer->update(['processed_rows' => $processed]);
             }
         }
 
+        if (! $this->trackProgress) {
+            return;
+        }
         $this->transfer->update([
             'processed_rows' => $processed,
             'total_rows' => $processed,

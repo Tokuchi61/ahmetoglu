@@ -18,7 +18,7 @@ Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/sitemap-{part}.xml', [SeoController::class, 'sitemap'])->where('part', '[1-9][0-9]{0,4}')->name('seo.part');
 Route::get('/admin/data-files/export/{file}', ProductExportDownloadController::class)
-    ->where('file', '[a-z0-9_-]+\.(csv|xlsx)')->name('admin.data-files.export');
+    ->where('file', '[a-z0-9_-]+\.(csv|xlsx|zip)')->name('admin.data-files.export');
 Route::get('/admin/data-files/backup/{file}', ManualBackupDownloadController::class)
     ->where('file', '[a-z0-9_-]+\.zip')->name('admin.data-files.backup');
 

@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Models\ProductTransfer;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 final class DataFileBrowser
 {
@@ -17,10 +19,22 @@ final class DataFileBrowser
         if ($tab === 'backup') {
             return $this->backupRecords($files);
         }
-        $downloadable = $tab === 'export'
-            ? ProductTransfer::query()->where('direction', 'export')->where('status', 'completed')
-                ->whereIn('filename', array_keys($files))->pluck('filename')->flip()->all()
-            : [];
+        $downloadable = [];
+        if ($tab === 'export') {
+            $parents = array_map(fn (string $filename): string => preg_replace('/_[0-9]{3,5}\.(xlsx|csv)$/', '.zip', $filename), array_keys($files));
+            $completed = DB::table('product_transfers as transfers')
+                ->leftJoin('product_transfer_rows as metadata', fn (JoinClause $join): JoinClause => $join->on('metadata.transfer_id', '=', 'transfers.id')->where('metadata.row_number', 0))
+                ->where('transfers.direction', 'export')->where('transfers.status', 'completed')
+                ->whereIn('transfers.filename', array_unique([...array_keys($files), ...$parents]))
+                ->get(['transfers.filename', 'metadata.payload']);
+            foreach ($completed as $transfer) {
+                $downloadable[$transfer->filename] = true;
+                $manifest = $transfer->payload ? json_decode($transfer->payload, true, flags: JSON_THROW_ON_ERROR) : [];
+                foreach ($manifest['parts'] ?? [] as $part) {
+                    $downloadable[$part['filename']] = true;
+                }
+            }
+        }
 
         return array_map(fn (string $file): array => [
             'filename' => $file,
@@ -66,7 +80,7 @@ final class DataFileBrowser
     public function history(string $tab, ?int $selectedId, int $requestedPage): array
     {
         $query = ProductTransfer::query()->where('direction', $tab)->latest('id');
-        $history = (clone $query)->limit(20)->get(['id', 'filename', 'created_at']);
+        $history = (clone $query)->limit(50)->get(['id', 'filename', 'created_at']);
         $selected = $selectedId ?? $history->first()?->id;
         $transfer = $selected ? $query->whereKey($selected)->first() : null;
         $errors = array_merge($transfer?->row_errors ?? [], $transfer?->media_errors ?? []);
@@ -80,6 +94,7 @@ final class DataFileBrowser
             'errors' => new LengthAwarePaginator(array_slice($errors, ($page - 1) * 25, 25), count($errors), 25, $page, ['pageName' => 'transferErrors']),
             'canDownload' => $tab === 'export' && $transfer?->status === 'completed'
                 && $this->transfers->privateFile('export', $transfer->filename) !== null,
+            'parts' => $tab === 'export' && $transfer?->status === 'completed' ? $this->transfers->exportParts($transfer) : [],
         ];
     }
 }

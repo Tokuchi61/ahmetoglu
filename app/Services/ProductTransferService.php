@@ -8,11 +8,11 @@ use App\Models\ProductTransfer;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Maatwebsite\Excel\Facades\Excel;
 use RuntimeException;
 use Throwable;
 
@@ -25,7 +25,7 @@ class ProductTransferService
     /** @return array<string, string> */
     public function files(string $directory): array
     {
-        $extensions = $directory === 'backup' ? ['zip'] : array_keys(self::FORMATS);
+        $extensions = $directory === 'backup' ? ['zip'] : [...array_keys(self::FORMATS), ...($directory === 'export' ? ['zip'] : [])];
 
         return collect(Storage::disk('local')->files($directory))
             ->filter(fn (string $path): bool => in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), $extensions, true))
@@ -89,16 +89,64 @@ class ProductTransferService
         }
     }
 
-    public function queueExport(User $user, string $format, int $limit, int $afterProductId): ProductTransfer
+    /** @param list<UploadedFile> $uploads
+     * @param list<string> $filenames
+     * @return list<ProductTransfer> */
+    public function queueImports(User $user, array $uploads = [], array $filenames = []): array
+    {
+        if ($uploads !== [] && $filenames !== []) {
+            throw ValidationException::withMessages(['file' => 'Yükleme veya klasör seçimi kaynaklarından yalnızca birini kullanın.']);
+        }
+        if (count($uploads) + count($filenames) < 1 || count($uploads) + count($filenames) > 50) {
+            throw ValidationException::withMessages(['file' => '1 ile 50 arasında ürün dosyası seçin.']);
+        }
+        $created = [];
+        try {
+            return DB::transaction(function () use ($user, $uploads, $filenames, &$created): array {
+                foreach ($uploads as $upload) {
+                    $created[] = $this->queueImport($user, $upload, null);
+                }
+                foreach ($filenames as $filename) {
+                    $created[] = $this->queueImport($user, null, $filename);
+                }
+
+                return $created;
+            });
+        } catch (Throwable $exception) {
+            foreach ($created as $transfer) {
+                Storage::disk('local')->delete($transfer->path);
+                if ($uploads !== []) {
+                    Storage::disk('local')->delete('import/'.$transfer->filename);
+                }
+            }
+
+            throw $exception;
+        }
+    }
+
+    public function queueExport(User $user, string $format, int $limit = ProductTransfer::MAX_ROWS, int $afterProductId = 0): ProductTransfer
     {
         validator(
             ['format' => $format, 'limit' => $limit, 'after' => $afterProductId],
             ['format' => ['required', 'in:xlsx,csv'], 'limit' => ['integer', 'between:1,'.ProductTransfer::MAX_ROWS], 'after' => ['integer', 'min:0']],
         )->validate();
 
-        $filename = 'urunler_'.now('Europe/Istanbul')->format('Y-m-d_H-i-s').'_'.Str::lower(Str::random(8)).'.'.$format;
+        $products = Product::query()->where('id', '>', $afterProductId)->orderBy('id')->limit($limit + 1)->get(['id', 'uuid']);
+        if ($products->count() > $limit) {
+            if ($limit === ProductTransfer::MAX_ROWS) {
+                throw ValidationException::withMessages(['limit' => 'Bir aktarımda en fazla 50.000 ürün seçilebilir.']);
+            }
+            $products = $products->take($limit);
+        }
+        $filename = 'urunler_'.now('Europe/Istanbul')->format('Y-m-d_H-i-s').'_'.Str::lower(Str::random(8))
+            .($products->count() > ProductTransfer::EXPORT_PART_ROWS ? '.zip' : '_001.'.$format);
 
-        return $this->queue($user, 'export', $format, $filename, 'export/'.$filename, $limit, $afterProductId);
+        return DB::transaction(function () use ($user, $format, $filename, $limit, $afterProductId, $products): ProductTransfer {
+            $transfer = $this->queue($user, 'export', $format, $filename, 'export/'.$filename, $limit, $afterProductId);
+            app(ProductExportPipeline::class)->prepare($transfer, $products->toArray());
+
+            return $transfer;
+        });
     }
 
     private function queue(User $user, string $direction, string $format, string $filename, string $path, int $limit = ProductTransfer::MAX_ROWS, int $afterProductId = 0): ProductTransfer
@@ -114,7 +162,7 @@ class ProductTransferService
                 'after_product_id' => $afterProductId,
             ]);
 
-            Bus::dispatch(new ProcessProductTransfer($transfer->id));
+            Bus::dispatch((new ProcessProductTransfer($transfer->id))->afterCommit());
 
             return $transfer;
         });
@@ -125,29 +173,54 @@ class ProductTransferService
         app(ProductImportPipeline::class)->advance($transfer);
     }
 
-    public function export(ProductTransfer $transfer): void
+    public function export(ProductTransfer $transfer): bool
     {
-        $ids = Product::query()->where('id', '>', $transfer->after_product_id)
-            ->orderBy('id')->limit($transfer->row_limit)->pluck('id')->all();
-        $transfer->update(['total_rows' => count($ids)]);
+        return app(ProductExportPipeline::class)->advance($transfer);
+    }
 
-        $disk = Storage::disk('local');
-        $staging = 'export/.processing/'.$transfer->filename;
+    public function resumeExport(ProductTransfer $transfer): void
+    {
+        Cache::store(config('queue.catalog_lock_store'))
+            ->lock('product-transfer:'.$transfer->id, 150)->block(1, function () use ($transfer): void {
+                DB::transaction(function () use ($transfer): void {
+                    $locked = ProductTransfer::query()->where('direction', 'export')->lockForUpdate()->findOrFail($transfer->id);
+                    if ($locked->status === 'completed') {
+                        return;
+                    }
+                    $locked->update(['status' => 'pending', 'failure_message' => null]);
+                    Bus::dispatch((new ProcessProductTransfer($locked->id))->afterCommit());
+                });
+            });
+    }
 
-        try {
-            $export = new ProductSpreadsheetExport($transfer, $ids);
-            if ($transfer->format === 'csv') {
-                $disk->makeDirectory('export/.processing');
-                $export->writeCsv($disk->path($staging));
-            } elseif (! Excel::store($export, $staging, 'local', 'Xlsx')) {
-                throw new RuntimeException('Dışa aktarma dosyası kaydedilemedi.');
-            }
-            ProductSpreadsheetFormat::validateFile($disk->path($staging), $transfer->format);
-            if (! $disk->move($staging, $transfer->path)) {
-                throw new RuntimeException('Dışa aktarma dosyası kaydedilemedi.');
-            }
-        } finally {
-            $disk->delete($staging);
+    /** @return list<array{filename: string, rows: int, bytes: int, sha256: string}> */
+    public function exportParts(ProductTransfer $transfer): array
+    {
+        return app(ProductExportPipeline::class)->parts($transfer);
+    }
+
+    public function downloadableExport(string $filename, bool $verify = false): ?string
+    {
+        $parent = preg_replace('/_[0-9]{3,5}\.(xlsx|csv)$/', '.zip', $filename);
+        $transfer = ProductTransfer::query()->where('direction', 'export')->where('status', 'completed')
+            ->whereIn('filename', [$filename, $parent])->first();
+        $path = $this->privateFile('export', $filename);
+        if (! $transfer || ! $path) {
+            return null;
         }
+        $parts = $this->exportParts($transfer);
+        $part = collect($parts)->firstWhere('filename', $filename);
+        if ($filename === $transfer->filename && $part === null) {
+            $payload = DB::table('product_transfer_rows')->where('transfer_id', $transfer->id)->where('row_number', 0)->value('payload');
+            $part = $payload ? json_decode($payload, true, flags: JSON_THROW_ON_ERROR)['download'] ?? null : null;
+        }
+        if ($filename !== $transfer->filename && $part === null) {
+            return null;
+        }
+        if ($part && (filesize($path) !== $part['bytes'] || ($verify && hash_file('sha256', $path) !== $part['sha256']))) {
+            return null;
+        }
+
+        return $path;
     }
 }

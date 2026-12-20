@@ -5,6 +5,7 @@ use App\Models\Product;
 use App\Models\ProductTransfer;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\ProductSpreadsheetImport;
 use App\Services\ProductTransferService;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -46,7 +47,7 @@ test('the import tab can select a private CSV and reports rejected rows', functi
 
     $screen = Livewire::test(ManageDataFiles::class)->set('activeTab', 'import')
         ->assertSeeHtml('wire:submit="startImport"')
-        ->fillForm(['source' => 'folder', 'file' => 'urunler.csv'], 'importForm')->call('startImport')
+        ->fillForm(['source' => 'folder', 'file' => ['urunler.csv']], 'importForm')->call('startImport')
         ->assertHasNoErrors()->assertSee('Kuyrukta');
     $transfer = ProductTransfer::query()->sole();
     $this->assertDatabaseHas('jobs', ['queue' => 'product-transfers']);
@@ -75,7 +76,7 @@ test('the import tab can select a private CSV and reports rejected rows', functi
 test('uploads a spreadsheet through the import tab', function () {
     $file = UploadedFile::fake()->createWithContent('urunler.csv', "product_code,name\n007,Yüklenen ürün\n");
     Livewire::test(ManageDataFiles::class)->set('activeTab', 'import')
-        ->fillForm(['source' => 'upload', 'upload' => $file], 'importForm')->call('startImport')
+        ->fillForm(['source' => 'upload', 'upload' => [$file]], 'importForm')->call('startImport')
         ->assertHasNoErrors()->assertSee('Kuyrukta');
 
     $transfer = ProductTransfer::query()->sole();
@@ -153,16 +154,13 @@ test('exports and reimports product codes and image references without duplicati
     $this->actingAs(User::factory()->create())->get($url)->assertForbidden();
 })->with(['xlsx', 'csv']);
 
-test('refuses files over 5000 rows before writing products', function () {
-    $rows = str_repeat("B,Ürün\n", 5001);
-    $disk = Storage::disk('local');
-    $disk->put('import/buyuk.csv', "product_code,name\n".$rows);
-    $service = app(ProductTransferService::class);
-    $invalid = $service->queueImport(auth()->user(), null, 'buyuk.csv');
-    runProductTransfer($invalid);
+test('refuses rows above the import safety limit before writing products', function () {
+    $transfer = ProductTransfer::factory()->create(['direction' => 'import']);
+    $importer = new ProductSpreadsheetImport($transfer, staging: true);
+    $importer->consumeRow(['product_code', 'name'], 1);
 
-    expect($invalid->fresh())->status->toBe('failed')
-        ->failure_message->toContain('en fazla 5.000 ürün satırı');
+    expect(fn () => $importer->consumeRow(['B', 'Ürün'], 50002))
+        ->toThrow(DomainException::class, 'en fazla 50.000 ürün satırı');
     $this->assertDatabaseCount('products', 0);
 });
 

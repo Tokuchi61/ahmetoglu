@@ -109,8 +109,14 @@ test('new full size product images are imported converted and preserved through 
         $export = $service->queueExport($user, $format, $count, 0);
         $metrics['phases']["{$format}_export"] = runRealImageWorker($export);
         $metrics['phases']["{$format}_export"]['file_bytes'] = $disk->size($export->path);
-        $disk->copy($export->path, "import/reimport.{$format}");
-        $again = $service->queueImport($user, null, "reimport.{$format}");
+        $filenames = [];
+        foreach ($service->exportParts($export) as $index => $part) {
+            $filename = "reimport-{$index}.{$format}";
+            $disk->copy('export/'.$part['filename'], 'import/'.$filename);
+            $filenames[] = $filename;
+        }
+        $imports = $service->queueImports($user, filenames: $filenames);
+        $again = $imports[array_key_last($imports)];
         $metrics['phases']["{$format}_reimport"] = runRealImageWorker($again);
         expect($metrics['phases']["{$format}_reimport"]['conversion_counts'])->toBe([]);
         expect(realImageCatalogDigest())->toBe($digest);

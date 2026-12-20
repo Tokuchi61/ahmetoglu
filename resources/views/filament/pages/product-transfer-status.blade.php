@@ -1,7 +1,7 @@
 <div wire:key="transfer-{{ $tab }}" @if ($transfer?->isRunning()) wire:poll.2s.visible @endif class="fi-sc fi-sc-has-gap fi-sc-dense" style="display: grid">
     @if ($transfer)
         @if ($history->count() > 1)
-            <label class="fi-sc-text fi-font-medium" for="product-transfer-history">Son 20 işlem</label>
+            <label class="fi-sc-text fi-font-medium" for="product-transfer-history">Son 50 işlem</label>
             <x-filament::input.wrapper>
                 <x-filament::input.select id="product-transfer-history" wire:change="inspectTransfer($event.target.value)">
                     @foreach ($history as $entry)
@@ -30,6 +30,9 @@
             @if ($transfer->status === 'pending')
                 <p class="fi-sc-text">İşlem, kuyruk işleyicisi tarafından alındığında başlayacak.</p>
             @endif
+            @if ($transfer->direction === 'import' && ! $transfer->prepared_at && $transfer->status === 'running')
+                <p class="fi-sc-text">Dosya kontrol ediliyor ve satırlar hazırlanıyor. Ürünler hazırlık tamamlandıktan sonra işlenecek.</p>
+            @endif
             @if ($transfer->total_rows > 0)
                 <p class="fi-sc-text">{{ $transfer->processed_rows }} / {{ $transfer->total_rows }} satır işlendi</p>
             @endif
@@ -44,14 +47,27 @@
                     Kaldığı yerden sürdür
                 </x-filament::button>
             @endif
+            @if ($transfer->direction === 'export' && $transfer->status !== 'completed')
+                <x-filament::button wire:click="resumeExport({{ $transfer->id }})" wire:loading.attr="disabled" icon="heroicon-o-arrow-path">
+                    Kaldığı yerden sürdür
+                </x-filament::button>
+            @endif
         </div>
 
         @if ($canDownload)
             <x-filament::button tag="a" :href="route('admin.data-files.export', $transfer->filename)" icon="heroicon-o-arrow-down-tray">
-                Dosyayı indir
+                {{ str_ends_with($transfer->filename, '.zip') ? 'Tüm parçaları ZIP olarak indir' : 'Dosyayı indir' }}
             </x-filament::button>
-            @if ($transfer->last_product_id)
-                <p class="fi-sc-text">Son ürün kimliği {{ $transfer->last_product_id }}</p>
+            @if (count($parts) > 1)
+                <ul class="fi-sc fi-sc-has-gap fi-sc-dense" style="display: grid">
+                    @foreach ($parts as $part)
+                        <li>
+                            <x-filament::button tag="a" :href="route('admin.data-files.export', $part['filename'])" color="gray" icon="heroicon-o-document-arrow-down">
+                                {{ $part['filename'] }} · {{ $part['rows'] }} ürün
+                            </x-filament::button>
+                        </li>
+                    @endforeach
+                </ul>
             @endif
         @endif
 
