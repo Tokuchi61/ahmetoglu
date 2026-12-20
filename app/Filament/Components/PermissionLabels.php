@@ -9,6 +9,7 @@ final class PermissionLabels
         'catalogs' => 'Kataloglar', 'references' => 'Referanslar', 'products' => 'Ürünler',
         'categories' => 'Kategoriler', 'pages' => 'Sayfalar', 'slides' => 'Ana sayfa slaytları',
         'settings' => 'Site ayarları', 'panel' => 'Yönetim paneli',
+        'announcements' => 'Duyurular',
     ];
 
     public const SETTINGS = [

@@ -7,6 +7,8 @@
     <main id="ana-icerik">
         @include('home.partials.slider')
 
+        @include('home.partials.announcements')
+
         @include('home.partials.categories')
 
         @include('home.partials.featured-products')

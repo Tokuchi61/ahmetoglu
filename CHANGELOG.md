@@ -4,6 +4,11 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+### Eklenenler
+
+- Ana sayfa için ikon, başlık, açıklama ve isteğe bağlı bağlantı içeren duyurular eklendi. Filament içerik yönetiminde oluşturma, düzenleme, silme, yayın durumu, sıralama, arama, filtreler ve kalıcı sütun tercihleri bulunur. Beş ayrı yönetim izni ve yeni tablo migration dosyası eklendi.
+- Mevcut özellikler için onay bekleyen 12 maddelik geliştirme ve özelleştirme planı hazırlandı.
+
 ### İyileştirilenler
 
 - 5.000 ve üzeri ürün oluşturan katalog ve aktarım senaryoları isteğe bağlı kapasite koşusuna ayrıldı. Ürün yazmadan dosya satır sınırını doğrulayan test normal pakette çalışmaya devam eder.

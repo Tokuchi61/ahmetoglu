@@ -21,7 +21,7 @@ class BackupInventoryService
 
     public function lockCatalog(): void
     {
-        foreach (['categories', 'products', 'pages', 'slides', 'media', 'catalogs', 'references', 'settings'] as $table) {
+        foreach (['categories', 'products', 'pages', 'slides', 'media', 'catalogs', 'references', 'announcements', 'settings'] as $table) {
             foreach (DB::table($table)->forceIndex('PRIMARY')->select('id')->sharedLock()->lazyById(500) as $row) {
                 // Exhaust every range, including the final gap, before copying linked files.
             }

@@ -8,6 +8,14 @@ Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır
 
 Katalog yazmalarını duraklatın ve yeni geçişi çalıştırın. Önbellek geçersiz kılma satırlarının sayısı 17’ye yükseldi. Üretim varlıklarını npm run build ile yeniden derleyin. Kurulum ve kapasite ayrıntıları [yayın belgesinde](docs/deployment/NATRO_DEPLOYMENT.md) yer alır.
 
+## Duyurular
+
+İçerik Yönetimi → Duyurular ekranından başlık, açıklama, ikon, isteğe bağlı bağlantı, yayın durumu ve sıra düzenlenir. Yeni kayıt taslak başlar. Ana sayfada slaytın altında sıralı ilk altı yayındaki duyuru gösterilir. Duyuru yoksa bölüm kapanır.
+
+Mevcut kurulumu güncellerken `php artisan migrate --force --no-interaction`, `php artisan db:seed --class=AnnouncementPermissionsSeeder --force --no-interaction` ve `npm run build` çalıştırılır. Kullanılan Filament keşif önbelleği `php artisan filament:optimize-clear --no-interaction` ile yenilenir. `announcements.viewAny`, `view`, `create`, `update` ve `delete` izinleri rol bazında atanır. Süper Yönetici mevcut yetki sistemi üzerinden erişir.
+
+Mevcut özellikler için onay bekleyen öneriler [geliştirme ve özelleştirme planında](docs/FEATURE_DEVELOPMENT_PLAN.md) yer alır.
+
 ## Katalog performansı ve kurulum
 
 Yeni katalog sürümünü açmadan önce MySQL geçişini çalıştırın. Genel ürün toplamı Laravel önbelleğinde 60 saniye, tekrarlanan arama toplamları 32 sabit yuvada 30 saniye saklanır. Ürün veya kategori görünürlüğü değiştiğinde ilgili toplamlar geçersiz kılınır. Ayrıntılar [kurulum ve PHP-FPM kapasitesi](docs/deployment/NATRO_DEPLOYMENT.md) ve [ölçüm raporu](docs/performance/CATALOG_CAPACITY.md) belgelerindedir.

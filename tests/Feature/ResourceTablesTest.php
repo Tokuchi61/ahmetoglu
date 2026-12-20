@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Resources\Announcements\Pages\ListAnnouncements;
 use App\Filament\Resources\Catalogs\Pages\ListCatalogs;
 use App\Filament\Resources\Categories\Pages\ListCategories;
 use App\Filament\Resources\Pages\Pages\ListPages;
@@ -34,6 +35,7 @@ function resourceTableAdmin(): User
 }
 
 dataset('resource table pages', [
+    'announcements' => [ListAnnouncements::class, 'title'],
     'catalogs' => [ListCatalogs::class, 'sort_order'],
     'references' => [ListReferences::class, 'sort_order'],
     'slides' => [ListSlides::class, 'sort_order'],

@@ -226,7 +226,7 @@ test('seeding restores deleted built in definitions without duplicate identifier
 
     $this->seed(RolesAndPermissionsSeeder::class);
 
-    $this->assertDatabaseCount('permissions', 73);
+    $this->assertDatabaseCount('permissions', 78);
     $this->assertDatabaseCount('roles', 3);
     $this->assertNotSoftDeleted($permission);
     $this->assertNotSoftDeleted($role);
