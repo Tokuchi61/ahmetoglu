@@ -25,7 +25,7 @@ class ProductTransferService
     /** @return array<string, string> */
     public function files(string $directory): array
     {
-        $extensions = $directory === 'backup' ? ['zip'] : [...array_keys(self::FORMATS), ...($directory === 'export' ? ['zip'] : [])];
+        $extensions = $directory === 'backup' ? ['zip'] : [...array_keys(self::FORMATS), 'zip'];
 
         return collect(Storage::disk('local')->files($directory))
             ->filter(fn (string $path): bool => in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), $extensions, true))
@@ -147,6 +147,63 @@ class ProductTransferService
 
             return $transfer;
         });
+    }
+
+    public function queuePackage(User $user, array $scopes, ?string $filename = null): ProductTransfer
+    {
+        $scopes = app(CatalogPackageService::class)->scopes($scopes);
+        $identifier = Str::uuid()->toString();
+        $direction = $filename === null ? 'export' : 'import';
+        $filename ??= 'katalog-'.$identifier.'.zip';
+        $path = $direction === 'export' ? 'export/'.$filename : 'import/.processing/'.$identifier.'.zip';
+        $disk = Storage::disk('local');
+        if ($direction === 'import' && (strtolower(pathinfo($filename, PATHINFO_EXTENSION)) !== 'zip'
+            || $this->privateFile('import', $filename) === null || ! $disk->copy('import/'.$filename, $path))) {
+            throw ValidationException::withMessages(['packageFile' => 'Geçerli bir katalog ZIP dosyası seçin.']);
+        }
+
+        try {
+            return DB::transaction(function () use ($user, $scopes, $direction, $filename, $path): ProductTransfer {
+                $transfer = $this->queue($user, $direction, 'zip', $filename, $path);
+                DB::table('product_transfer_rows')->insert([
+                    'transfer_id' => $transfer->id, 'row_number' => 0, 'status' => 'metadata',
+                    'payload' => json_encode(['scopes' => $scopes], JSON_THROW_ON_ERROR),
+                    'created_at' => now(), 'updated_at' => now(),
+                ]);
+
+                return $transfer;
+            });
+        } catch (Throwable $error) {
+            if ($direction === 'import') {
+                $disk->delete($path);
+            }
+
+            throw $error;
+        }
+    }
+
+    public function processPackage(ProductTransfer $transfer): void
+    {
+        $metadata = DB::table('product_transfer_rows')->where('transfer_id', $transfer->id)->where('row_number', 0)->first();
+        $payload = json_decode($metadata->payload, true, flags: JSON_THROW_ON_ERROR);
+        $disk = Storage::disk('local');
+        $path = $disk->path($transfer->path);
+        $packages = app(CatalogPackageService::class);
+        if ($transfer->direction === 'export') {
+            if (! is_file($path)) {
+                $disk->makeDirectory('export');
+                $packages->export($path, $payload['scopes']);
+            }
+            $payload['download'] = ['bytes' => filesize($path), 'sha256' => hash_file('sha256', $path)];
+            DB::table('product_transfer_rows')->where('id', $metadata->id)
+                ->update(['payload' => json_encode($payload, JSON_THROW_ON_ERROR), 'updated_at' => now()]);
+        } else {
+            $packages->import($path, $payload['scopes']);
+        }
+        $transfer->update(['status' => 'completed']);
+        if ($transfer->direction === 'import') {
+            $disk->delete($transfer->path);
+        }
     }
 
     private function queue(User $user, string $direction, string $format, string $filename, string $path, int $limit = ProductTransfer::MAX_ROWS, int $afterProductId = 0): ProductTransfer

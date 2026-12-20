@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
-#[Signature('catalog:package {operation : export veya import} {archive : Özel depolamadaki ZIP dosya adı}')]
+#[Signature('catalog:package {operation : export veya import} {archive : Özel depolamadaki ZIP dosya adı} {--include=* : categories, products, media veya settings}')]
 #[Description('Kategorileri, ürünleri, medyayı ve site ayarlarını bir ZIP paketiyle aktarır.')]
 final class TransferCatalogPackage extends Command
 {
@@ -29,7 +29,8 @@ final class TransferCatalogPackage extends Command
             $directory = $operation === 'export' ? 'export' : 'import';
             $disk->makeDirectory($directory);
             $path = $disk->path($directory.'/'.$filename);
-            $counts = $operation === 'export' ? $packages->export($path) : $packages->import($path);
+            $scopes = $this->option('include');
+            $counts = $operation === 'export' ? $packages->export($path, $scopes) : $packages->import($path, $scopes);
             $this->info(sprintf('%d kategori, %d ürün, %d medya, %d site ayarı · %s',
                 $counts['categories'], $counts['products'], $counts['media'], $counts['settings'], $path));
 

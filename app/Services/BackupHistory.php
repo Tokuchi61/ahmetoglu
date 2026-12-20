@@ -91,6 +91,29 @@ final class BackupHistory
         }
     }
 
+    public function delete(string $filename): void
+    {
+        if (strpbrk($filename, "/\\:\0") !== false || ! str_ends_with(strtolower($filename), '.zip')) {
+            throw new RuntimeException('Yedek dosya adı geçersiz.');
+        }
+        $deleted = $this->exclusive(function () use ($filename): bool {
+            $record = $this->all()[$filename] ?? null;
+            if (in_array($record['status'] ?? null, ['pending', 'running'], true)) {
+                throw new RuntimeException('Bekleyen veya çalışan yedek silinemez.');
+            }
+            $disk = Storage::disk('local');
+            if (! $disk->delete('backup/'.$filename)
+                || ($record && ! $disk->delete(self::DIRECTORY.'/'.$record['id'].'.json'))) {
+                throw new RuntimeException('Yedek dosyası veya geçmiş kaydı silinemedi.');
+            }
+
+            return true;
+        });
+        if ($deleted === null) {
+            throw new RuntimeException('Yedekleme çalışırken dosya silinemez.');
+        }
+    }
+
     /** @return BackupRecord|null */
     private function read(string $path): ?array
     {

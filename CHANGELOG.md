@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Katalog ZIP içe ve dışa aktarımında kategori, ürün, medya ve site ayarı kapsamı panelden veya Artisan komutundan seçilebilir. Veri dosyaları, yedek geçmişi ve bitmiş aktarım kayıtları için onaylı silme eylemleri eklendi.
+
 - Kategori ağacı, ürünler, ürün ve kategori medyası, teknik belgeler ve site ayarları için doğrulamalı katalog ZIP aktarımı eklendi. Hedefte medya yolları yeniden kurulur ve ürün sahipliği UUID ile doğrulanır.
 
 - Ürün dışa aktarma tüm kataloğu otomatik olarak en fazla 1.000 ürünlük numaralı XLSX/CSV parçalarına böler; büyük içeriklerde parça boyutu küçültülür. Parçalar ve envanterli ZIP yalnızca doğrulanmış işlem tamamlanınca indirilebilir. Sabit ürün/UUID listesi, parça kontrol noktaları, SHA-256 denetimi ve kaldığı yerden sürdürme eklendi.

@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\ProductTransferService;
 use DomainException;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -55,7 +56,15 @@ class ProcessProductTransfer implements ShouldQueue
 
             $guard->setUser($user);
             app()->setLocale('tr');
-            if ($transfer->direction === 'import') {
+            if ($transfer->format === 'zip') {
+                try {
+                    $transfers->processPackage($transfer);
+                } catch (\RuntimeException $error) {
+                    throw new DomainException($error instanceof QueryException
+                        ? 'Paket verileri hedef kayıtlarla çakışıyor veya veritabanına yazılamadı.'
+                        : $error->getMessage(), previous: $error);
+                }
+            } elseif ($transfer->direction === 'import') {
                 Cache::store(config('queue.catalog_lock_store'))->lock('catalog-data-integrity', 180)->block(15, function () use ($transfer, $transfers): void {
                     $transfer->refresh();
                     if ($transfer->isRunning()) {

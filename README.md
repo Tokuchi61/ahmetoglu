@@ -165,6 +165,10 @@ Kaynakta `php artisan catalog:package export katalog.zip --no-interaction` komut
 
 Aktarım kategorileri slug, ürünleri ve medyayı UUID ile eşleştirir. Medya dizinleri hedefteki sayısal kimliklere göre oluşturulur. Aynı UUID ve dosya özetine sahip ürün medyasının önceki SQL aktarımından kalmış sayısal sahiplik hatası düzeltilebilir. Çakışan dosya, ürün kodu veya medya sahipliği aktarımı durdurur. İşlem öncesinde hedefin veritabanı ve dosya yedeğini alın. Başarılı aktarımın ardından cron girdisini kaldırabilirsiniz.
 
+Panelde **Dışa Aktarma → Katalog paketi (.zip)** veya **İçe Aktarma → Klasörden katalog ZIP paketi seç** üzerinden kategoriler, ürünler, medya ve site ayarları ayrı ayrı seçilebilir. ZIP'i içe aktarma klasörüne FTP ile koyun. Seçili bölümler paketteki bölümlerle kesiştirilir. Kategorileri yüklemeden ürün aktarırken ilgili kategori slug'ları hedefte bulunmalıdır. Ürün veya kategori yüklemeden medya aktarırken sahip kayıtlar hedefte bulunmalıdır. Komut satırında örneğin `--include=categories --include=products` ile kapsam seçilebilir.
+
+Dosya tablolarındaki **Sil** eylemi ilgili dosyayı, yedeklerde ise varsa yedek geçmişini de kaldırır. Aktarım durumundaki **Geçmiş kaydını sil** eylemi seçilen aktarımı, hata kayıtlarını ve aktarımın çalışma veya çıktı dosyalarını siler. İçe aktarma klasöründeki kaynak ZIP veya tablo dosyası dosya tablosundan ayrıca silinebilir. Bekleyen ve çalışan işlemler silinemez.
+
 #### Excel ve CSV ile ürün aktarımı
 
 Sürekli kuyruk işleyicisi çalıştırılamayan hostinglerde ürün, medya ve SEO kuyrukları cron profiliyle çalıştırılabilir. Gereksinimler ve zaman sınırları [hosting belgesinde](docs/deployment/NATRO_DEPLOYMENT.md) açıklanıyor.

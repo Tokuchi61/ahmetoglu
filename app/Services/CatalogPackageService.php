@@ -19,6 +19,8 @@ use ZipArchive;
 
 final class CatalogPackageService
 {
+    public const SCOPES = ['categories' => 'Kategoriler', 'products' => 'Ürünler', 'media' => 'Medya ve belgeler', 'settings' => 'Site ayarları'];
+
     private const MANIFEST = 'catalog-package.json';
 
     private const SETTINGS_GROUPS = ['general', 'branding', 'contact', 'social_media', 'seo', 'product'];
@@ -32,9 +34,11 @@ final class CatalogPackageService
     public function __construct(private CatalogIdentityService $identity, private BackupInventoryService $inventory) {}
 
     /** @return array{categories: int, products: int, media: int, settings: int} */
-    public function export(string $path): array
+    public function export(string $path, array $scopes = []): array
     {
-        return $this->locked(function () use ($path): array {
+        $scopes = $this->scopes($scopes);
+
+        return $this->locked(function () use ($path, $scopes): array {
             if (file_exists($path)) {
                 throw new RuntimeException('Bu adla bir ZIP zaten var.');
             }
@@ -46,9 +50,9 @@ final class CatalogPackageService
             }
 
             try {
-                $manifest = DB::transaction(function () use ($zip): array {
+                $manifest = DB::transaction(function () use ($zip, $scopes): array {
                     $this->inventory->lockCatalog();
-                    $manifest = $this->snapshot($zip);
+                    $manifest = $this->snapshot($zip, $scopes);
                     if (! $zip->addFromString(self::MANIFEST, json_encode($manifest, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) || ! $zip->close()) {
                         throw new RuntimeException('Katalog ZIP dosyası yazılamadı.');
                     }
@@ -76,7 +80,7 @@ final class CatalogPackageService
     }
 
     /** @return array{categories: int, products: int, media: int, settings: int} */
-    public function import(string $path): array
+    public function import(string $path, array $scopes = []): array
     {
         $zip = $this->open($path);
         try {
@@ -87,6 +91,17 @@ final class CatalogPackageService
             $manifest = json_decode($zip->getFromName(self::MANIFEST), true, 512, JSON_THROW_ON_ERROR);
             $this->validateManifest($manifest);
             $this->verifyFiles($zip, $manifest['files']);
+            $available = $manifest['scopes'] ?? array_keys(self::SCOPES);
+            $selected = array_intersect($this->scopes($scopes), $available);
+            if ($selected === []) {
+                throw new RuntimeException('Seçilen bölümler bu katalog paketinde bulunmuyor.');
+            }
+            foreach (array_diff(array_keys(self::SCOPES), $selected) as $scope) {
+                $manifest[$scope] = [];
+            }
+            if (! in_array('settings', $selected, true)) {
+                $manifest['settings_files'] = [];
+            }
 
             return $this->locked(function () use ($zip, $manifest): array {
                 $created = [];
@@ -101,8 +116,8 @@ final class CatalogPackageService
                     $products = $this->saveProducts($manifest['products'], $categories);
                     foreach ($manifest['media'] as $uuid => $record) {
                         $owner = $record['owner_type'] === 'product'
-                            ? ($products[$record['owner']] ?? null)
-                            : ($categories[$record['owner']] ?? null);
+                            ? ($products[$record['owner']] ?? Product::query()->where('uuid', $record['owner'])->lockForUpdate()->first())
+                            : ($categories[$record['owner']] ?? Category::query()->where('slug', $record['owner'])->lockForUpdate()->first());
                         if (! $owner) {
                             throw new RuntimeException('Paket medyasının sahibi bulunamadı · '.$uuid);
                         }
@@ -130,10 +145,23 @@ final class CatalogPackageService
         }
     }
 
+    public function scopes(array $scopes): array
+    {
+        if ($scopes === []) {
+            return array_keys(self::SCOPES);
+        }
+        validator(['scopes' => $scopes], [
+            'scopes' => ['array', 'list'],
+            'scopes.*' => ['string', 'in:'.implode(',', array_keys(self::SCOPES))],
+        ])->validate();
+
+        return array_values(array_unique($scopes));
+    }
+
     private function locked(callable $operation): array
     {
         return Cache::store(config('queue.catalog_lock_store'))->lock('catalog-data-integrity', 3600)->block(15, function () use ($operation): array {
-            if (ProductTransfer::query()->where('direction', 'import')->whereIn('status', ['pending', 'running'])->exists()
+            if (ProductTransfer::query()->where('direction', 'import')->where('format', '!=', 'zip')->whereIn('status', ['pending', 'running'])->exists()
                 || DB::table('product_transfer_media')->whereIn('status', ['pending', 'running'])->exists()) {
                 throw new RuntimeException('Devam eden ürün aktarımı veya görsel dönüşümü var.');
             }
@@ -142,11 +170,11 @@ final class CatalogPackageService
         });
     }
 
-    private function snapshot(ZipArchive $zip): array
+    private function snapshot(ZipArchive $zip, array $scopes): array
     {
-        $manifest = ['version' => 1, 'categories' => [], 'products' => [], 'media' => [], 'settings' => [], 'settings_files' => [], 'files' => []];
+        $manifest = ['version' => 1, 'scopes' => $scopes, 'categories' => [], 'products' => [], 'media' => [], 'settings' => [], 'settings_files' => [], 'files' => []];
         $categories = Category::query()->pluck('slug', 'id');
-        foreach (Category::query()->lazyById() as $category) {
+        foreach (in_array('categories', $scopes, true) ? Category::query()->lazyById() : [] as $category) {
             $attributes = Arr::only($category->getAttributes(), $category->getFillable());
             $attributes['parent_slug'] = $this->categorySlug($categories->all(), $category->parent_id);
             unset($attributes['parent_id']);
@@ -154,7 +182,7 @@ final class CatalogPackageService
             $manifest['categories'][$category->slug] = $attributes;
         }
         $products = Product::query()->pluck('uuid', 'id');
-        foreach (Product::query()->lazyById() as $product) {
+        foreach (in_array('products', $scopes, true) ? Product::query()->lazyById() : [] as $product) {
             $attributes = Arr::only($product->getAttributes(), $product->getFillable());
             $attributes['category_slug'] = $this->categorySlug($categories->all(), $product->category_id);
             $attributes['specifications'] = $product->specifications;
@@ -163,7 +191,7 @@ final class CatalogPackageService
             $manifest['products'][$product->uuid] = $attributes;
         }
         $owners = [(new Product)->getMorphClass() => ['product', $products], (new Category)->getMorphClass() => ['category', $categories]];
-        foreach (CatalogMedia::query()->whereIn('model_type', array_keys($owners))->lazyById() as $media) {
+        foreach (in_array('media', $scopes, true) ? CatalogMedia::query()->whereIn('model_type', array_keys($owners))->lazyById() : [] as $media) {
             [$type, $identities] = $owners[$media->model_type];
             $owner = $identities->get($media->model_id);
             if ($owner === null) {
@@ -189,7 +217,7 @@ final class CatalogPackageService
             }
             $manifest['media'][$media->uuid] = $record;
         }
-        foreach (DB::table('settings')->whereIn('group', self::SETTINGS_GROUPS)->orderBy('id')->get(['group', 'name', 'payload']) as $setting) {
+        foreach (in_array('settings', $scopes, true) ? DB::table('settings')->whereIn('group', self::SETTINGS_GROUPS)->orderBy('id')->get(['group', 'name', 'payload']) : [] as $setting) {
             $manifest['settings'][] = (array) $setting;
             if (in_array($setting->group, ['branding', 'seo'], true)) {
                 $payload = json_decode($setting->payload, true, 512, JSON_THROW_ON_ERROR);
@@ -258,11 +286,12 @@ final class CatalogPackageService
                 throw new RuntimeException('Ürün çöp kutusunda · '.$uuid);
             }
             $category = $attributes['category_slug'];
-            if ($category !== null && ! isset($categories[$category])) {
+            $targetCategory = $category === null ? null : ($categories[$category] ?? Category::query()->where('slug', $category)->lockForUpdate()->first());
+            if ($category !== null && $targetCategory === null) {
                 throw new RuntimeException('Ürün kategorisi pakette bulunamadı · '.$category);
             }
             $product->fill(Arr::except($attributes, ['category_id', 'category_slug']));
-            $product->forceFill(['uuid' => $uuid, 'category_id' => $categories[$category]->id ?? null])->save();
+            $product->forceFill(['uuid' => $uuid, 'category_id' => $targetCategory?->id])->save();
             if ($product->slug !== $attributes['slug']) {
                 throw new RuntimeException('Ürün adresi hedefte başka bir kayıtla çakışıyor · '.$attributes['slug']);
             }
@@ -312,6 +341,9 @@ final class CatalogPackageService
     {
         if (! is_array($manifest) || ($manifest['version'] ?? null) !== 1) {
             throw new RuntimeException('Katalog paketinin sürümü desteklenmiyor.');
+        }
+        if (array_key_exists('scopes', $manifest)) {
+            $manifest['scopes'] = $this->scopes($manifest['scopes']);
         }
         foreach (['categories', 'products', 'media', 'settings', 'settings_files', 'files'] as $key) {
             if (! is_array($manifest[$key] ?? null)) {

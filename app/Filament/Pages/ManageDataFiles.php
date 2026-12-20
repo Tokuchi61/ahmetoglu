@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\ProductTransfer;
 use App\Models\User;
+use App\Services\CatalogPackageService;
 use App\Services\DataBackupService;
 use App\Services\DataFileBrowser;
 use App\Services\ProductImportPipeline;
@@ -169,6 +170,11 @@ class ManageDataFiles extends Page implements HasTable
                         $this->currentTab() === 'backup' ? 'admin.data-files.backup' : 'admin.data-files.export',
                         $record['filename'],
                     )),
+                Action::make('deleteDataFile')->label('Sil')->icon(Heroicon::OutlinedTrash)->color('danger')
+                    ->visible(fn (array $record): bool => $record['deletable'])
+                    ->requiresConfirmation()
+                    ->modalDescription('Seçilen dosya ve varsa yedek kaydı kalıcı olarak silinecek.')
+                    ->action(fn (array $record) => $this->deleteDataFile($record['filename'])),
             ])
             ->stackedOnMobile()
             ->paginated(false)
@@ -192,7 +198,7 @@ class ManageDataFiles extends Page implements HasTable
     {
         return $this->operationForm($schema->statePath('importData'), 'İçe aktarma başlat', 'startImport', Heroicon::OutlinedArrowUpTray, [
             Select::make('source')->label('Dosya kaynağı')->required()->default('upload')->live()
-                ->options(['upload' => 'Dosya yükle', 'folder' => 'İçe aktarma klasöründen seç']),
+                ->options(['upload' => 'Excel veya CSV yükle', 'folder' => 'Klasörden Excel veya CSV seç', 'package' => 'Klasörden katalog ZIP paketi seç']),
             FileUpload::make('upload')->label('Excel veya CSV dosyaları')
                 ->multiple()->maxFiles(50)
                 ->storeFiles(false)
@@ -202,16 +208,26 @@ class ManageDataFiles extends Page implements HasTable
                 ->required(fn (Get $get): bool => $get('source') === 'upload')
                 ->visible(fn (Get $get): bool => $get('source') === 'upload'),
             Select::make('file')->label('İçe aktarma dosyaları')->searchable()->multiple()->maxItems(50)
-                ->options(fn (ProductTransferService $transfers): array => $transfers->files('import'))
+                ->options(fn (ProductTransferService $transfers): array => array_filter($transfers->files('import'), fn (string $file): bool => strtolower(pathinfo($file, PATHINFO_EXTENSION)) !== 'zip'))
                 ->required(fn (Get $get): bool => $get('source') === 'folder')
                 ->visible(fn (Get $get): bool => $get('source') === 'folder'),
+            Select::make('packageFile')->label('Katalog ZIP paketi')->searchable()
+                ->options(fn (ProductTransferService $transfers): array => array_filter($transfers->files('import'), fn (string $file): bool => strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'zip'))
+                ->visible(fn (Get $get): bool => $get('source') === 'package')->required(),
+            CheckboxList::make('scopes')->label('İçe aktarılacak bölümler')
+                ->options(CatalogPackageService::SCOPES)->default(array_keys(CatalogPackageService::SCOPES))
+                ->visible(fn (Get $get): bool => $get('source') === 'package')->required(),
         ], 'name ile product_code veya product_uuid gerekir. En fazla 50 dosya seçilebilir; her dosyanın ilerlemesi ve hataları ayrı izlenir. Dışa aktarılan UUID sütunlarını koruyun. Yeni görseller incoming/ürün-UUID/ klasöründen eklenir.');
     }
 
     public function exportForm(Schema $schema): Schema
     {
         return $this->operationForm($schema->statePath('exportData'), 'Dışa aktarma başlat', 'startExport', Heroicon::OutlinedArrowDownTray, [
-            Select::make('format')->label('Dosya biçimi')->options(ProductTransferService::FORMATS)->required()->default('xlsx'),
+            Select::make('format')->label('Dosya biçimi')->options([...ProductTransferService::FORMATS, 'zip' => 'Katalog paketi (.zip)'])
+                ->required()->default('xlsx')->live(),
+            CheckboxList::make('scopes')->label('Dışa aktarılacak bölümler')
+                ->options(CatalogPackageService::SCOPES)->default(array_keys(CatalogPackageService::SCOPES))
+                ->visible(fn (Get $get): bool => $get('format') === 'zip')->required(),
         ], 'Tüm ürünler otomatik olarak en fazla 1.000 ürünlük numaralı dosyalara bölünür. Büyük içeriklerde dosya boyutuna göre daha küçük parçalar oluşturulur. Parçalar tek tek veya ZIP olarak indirilir. İşlem başına güvenlik sınırı 50.000 üründür.');
     }
 
@@ -252,6 +268,16 @@ class ManageDataFiles extends Page implements HasTable
     {
         $user = $this->authorizeTransfer();
         $data = $this->importForm->getState();
+        if ($data['source'] === 'package') {
+            try {
+                $transfer = $transfers->queuePackage($user, $data['scopes'], $data['packageFile']);
+                $this->showQueuedTransfer($transfer);
+            } catch (ValidationException $exception) {
+                $this->addError('importData.packageFile', $exception->validator->errors()->first());
+            }
+
+            return;
+        }
         $fromUpload = $data['source'] === 'upload';
         $uploads = Arr::wrap($data['upload'] ?? []);
         if ($fromUpload && ($uploads === [] || collect($uploads)->contains(fn ($upload): bool => ! $upload instanceof TemporaryUploadedFile))) {
@@ -277,7 +303,9 @@ class ManageDataFiles extends Page implements HasTable
         $user = $this->authorizeTransfer();
         $data = $this->exportForm->getState();
         try {
-            $transfer = $transfers->queueExport($user, $data['format']);
+            $transfer = $data['format'] === 'zip'
+                ? $transfers->queuePackage($user, $data['scopes'])
+                : $transfers->queueExport($user, $data['format']);
         } catch (ValidationException $exception) {
             $this->addError('exportData.format', $exception->validator->errors()->first());
 
@@ -324,6 +352,38 @@ class ManageDataFiles extends Page implements HasTable
         $this->resetPage('transferErrors');
     }
 
+    public function deleteTransferAction(): Action
+    {
+        return Action::make('deleteTransfer')->label('Geçmiş kaydını sil')->color('danger')
+            ->requiresConfirmation()
+            ->modalDescription('Aktarım kaydı ve bu işleme ait çıktı veya çalışma dosyaları kalıcı olarak silinecek.')
+            ->action(function (array $arguments, DataFileBrowser $files): void {
+                $this->authorizeTransfer();
+                $direction = $this->currentTab();
+                abort_unless(in_array($direction, ['import', 'export'], true), 404);
+                try {
+                    $files->deleteTransfer($direction, (int) $arguments['id']);
+                    unset($this->selectedTransfers[$direction]);
+                    $this->resetPage('transferErrors');
+                    Notification::make()->title('Aktarım kaydı silindi.')->success()->send();
+                } catch (\RuntimeException|LockTimeoutException $error) {
+                    Notification::make()->title('Aktarım kaydı silinemedi.')->body($error->getMessage())->danger()->send();
+                }
+            });
+    }
+
+    private function deleteDataFile(string $filename): void
+    {
+        $this->authorizeTransfer();
+        try {
+            app(DataFileBrowser::class)->deleteFile($this->currentTab(), $filename);
+            $this->flushCachedTableRecords();
+            Notification::make()->title('Dosya silindi.')->success()->send();
+        } catch (\RuntimeException $error) {
+            Notification::make()->title('Dosya silinemedi.')->body($error->getMessage())->danger()->send();
+        }
+    }
+
     private function transferViewData(): array
     {
         abort_unless(static::canAccess(), 403);
@@ -349,6 +409,6 @@ class ManageDataFiles extends Page implements HasTable
     {
         $this->selectedTransfers[$transfer->direction] = $transfer->id;
         $this->resetPage('transferErrors');
-        Notification::make()->title('Ürün aktarımı kuyruğa alındı.')->success()->send();
+        Notification::make()->title('Aktarım kuyruğa alındı.')->success()->send();
     }
 }

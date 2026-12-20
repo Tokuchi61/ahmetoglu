@@ -6,7 +6,10 @@ use App\Models\ProductTransfer;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 final class DataFileBrowser
 {
@@ -40,6 +43,7 @@ final class DataFileBrowser
             'filename' => $file,
             'format' => strtoupper(pathinfo($file, PATHINFO_EXTENSION)),
             'downloadable' => isset($downloadable[$file]),
+            'deletable' => true,
         ], $files);
     }
 
@@ -65,6 +69,7 @@ final class DataFileBrowser
             $records[$filename] = [
                 'filename' => $filename, 'format' => 'ZIP', 'downloadable' => (bool) $downloadable, 'status' => $status,
                 'bytes' => $backup['bytes'] ?? ($path ? filesize($path) : null),
+                'deletable' => ! in_array($backup['status'] ?? null, ['pending', 'running'], true),
                 'requested_at' => $backup['requested_at'] ?? ($path ? Carbon::createFromTimestamp(filemtime($path))->toIso8601String() : null),
                 'finished_at' => $backup['finished_at'] ?? null,
                 'message' => $status === 'Kesildi' ? 'İşlem doğrulanmış bir yedek yayımlamadan durdu.' : (end($logs)['message'] ?? null),
@@ -96,5 +101,54 @@ final class DataFileBrowser
                 && $this->transfers->privateFile('export', $transfer->filename) !== null,
             'parts' => $tab === 'export' && $transfer?->status === 'completed' ? $this->transfers->exportParts($transfer) : [],
         ];
+    }
+
+    public function deleteFile(string $tab, string $filename): void
+    {
+        if (! isset($this->records($tab)[$filename])) {
+            throw new RuntimeException('Dosya listede bulunamadı.');
+        }
+        if ($tab === 'backup') {
+            $this->backups->delete($filename);
+
+            return;
+        }
+
+        $parent = preg_replace('/_[0-9]{3,5}\.(xlsx|csv)$/', '.zip', $filename);
+        if (ProductTransfer::query()->where('direction', $tab)->whereIn('filename', [$filename, $parent])
+            ->whereIn('status', ['pending', 'running'])->exists()) {
+            throw new RuntimeException('Bekleyen veya çalışan aktarımın dosyası silinemez.');
+        }
+        if (! Storage::disk('local')->delete($tab.'/'.$filename)) {
+            throw new RuntimeException('Dosya silinemedi.');
+        }
+    }
+
+    public function deleteTransfer(string $direction, int $id): void
+    {
+        Cache::store(config('queue.catalog_lock_store'))->lock('product-transfer:'.$id, 150)->block(1, function () use ($direction, $id): void {
+            DB::transaction(function () use ($direction, $id): void {
+                $transfer = ProductTransfer::query()->where('direction', $direction)->lockForUpdate()->findOrFail($id);
+                if ($transfer->isRunning()) {
+                    throw new RuntimeException('Bekleyen veya çalışan aktarım silinemez.');
+                }
+                $disk = Storage::disk('local');
+                if ($direction === 'export') {
+                    $files = array_unique([$transfer->filename, ...array_column($this->transfers->exportParts($transfer), 'filename')]);
+                    foreach ($files as $file) {
+                        if ($this->transfers->privateFile('export', $file) && ! $disk->delete('export/'.$file)) {
+                            throw new RuntimeException('Aktarımın çıktı dosyası silinemedi.');
+                        }
+                    }
+                    if (! $disk->deleteDirectory('export/.processing/transfer-'.$id)) {
+                        throw new RuntimeException('Aktarımın çalışma klasörü silinemedi.');
+                    }
+                } elseif (preg_match('~^import/\.processing/[a-f0-9-]+\.(?:xlsx|csv|zip)$~D', $transfer->path)
+                    && ! $disk->delete($transfer->path)) {
+                    throw new RuntimeException('Aktarımın çalışma kopyası silinemedi.');
+                }
+                $transfer->delete();
+            });
+        });
     }
 }
