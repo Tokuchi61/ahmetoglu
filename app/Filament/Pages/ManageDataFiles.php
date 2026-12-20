@@ -151,14 +151,17 @@ class ManageDataFiles extends Page implements HasTable
             $queues[] = 'product-media';
         }
         $php = PHP_OS_FAMILY === 'Windows' ? PHP_BINARY : '/usr/local/bin/php';
+        $quotePath = static fn (string $path): string => PHP_OS_FAMILY === 'Windows'
+            ? '"'.str_replace(['"', '%', '!'], ' ', $path).'"'
+            : "'".str_replace("'", "'\"'\"'", $path)."'";
         $entries = [];
         foreach ($queues as $queue) {
             $timeout = $queue === 'manual-backups' ? 900 : 120;
             $tries = $queue === 'manual-backups' ? 0 : 3;
-            $command = escapeshellarg($php).' '.escapeshellarg(base_path('artisan'))
+            $command = $quotePath($php).' '.$quotePath(base_path('artisan'))
                 .' queue:work '.$queue.' --queue='.$queue
                 .' --stop-when-empty --max-time=25 --timeout='.$timeout.' --memory=224 --tries='.$tries
-                .' --no-interaction >> '.escapeshellarg(storage_path('logs/'.$queue.'-cron.log')).' 2>&1';
+                .' --no-interaction >> '.$quotePath(storage_path('logs/'.$queue.'-cron.log')).' 2>&1';
             $entries[] = TextEntry::make('cron_'.$queue)->label(match ($queue) {
                 'manual-backups' => 'Yedekleme işleyicisi',
                 'product-media' => 'Görsel dönüşüm işleyicisi',

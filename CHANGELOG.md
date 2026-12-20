@@ -75,6 +75,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Cron komutlarının gösterimi, escapeshellarg fonksiyonu kapalı hostinglerde sayfanın açılmasını engellemeyecek şekilde düzeltildi.
+
 - Site ayarları içe aktarıldığında, işlem tamamlandıktan sonra önbellekteki eski ayar değerleri temizlenir.
 
 - Ürün tablosunun dosya adı `products` önekiyle oluşturulur. Eski bir işleyicinin biçim bilgisini bozduğu aktarım yeniden çalıştırıldığında yeni bir aktarım başlatılması gerektiği gösterilir.
