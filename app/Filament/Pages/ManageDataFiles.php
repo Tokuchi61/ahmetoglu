@@ -14,6 +14,7 @@ use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedSchema;
@@ -199,7 +200,7 @@ class ManageDataFiles extends Page implements HasTable
     public function importForm(Schema $schema): Schema
     {
         return $this->operationForm($schema->statePath('importData'), 'İçe aktarma başlat', 'startImport', Heroicon::OutlinedArrowUpTray, [
-            Select::make('productMode')->label('Aktarılacak bölüm')->options(self::PRODUCT_MODES)
+            ToggleButtons::make('productMode')->label('Aktarılacak bölüm')->options(self::PRODUCT_MODES)->inline()
                 ->default('products_media')->required(),
             Select::make('source')->label('Dosya kaynağı')->required()->default('upload')->live()
                 ->options(['upload' => 'Excel veya CSV yükle', 'folder' => 'Klasörden Excel veya CSV seç']),
@@ -220,9 +221,9 @@ class ManageDataFiles extends Page implements HasTable
     public function exportForm(Schema $schema): Schema
     {
         return $this->operationForm($schema->statePath('exportData'), 'Dışa aktarma başlat', 'startExport', Heroicon::OutlinedArrowDownTray, [
-            Select::make('format')->label('Dosya biçimi')->options([...ProductTransferService::FORMATS, 'zip' => 'ZIP (Excel + CSV)'])
+            ToggleButtons::make('format')->label('Dosya biçimi')->options([...ProductTransferService::FORMATS, 'zip' => 'ZIP (Excel + CSV)'])->inline()
                 ->required()->default('xlsx'),
-            Select::make('productMode')->label('Aktarılacak bölüm')->options(self::PRODUCT_MODES)
+            ToggleButtons::make('productMode')->label('Aktarılacak bölüm')->options(self::PRODUCT_MODES)->inline()
                 ->default('products')->required(),
         ], 'Seçili tablolar aktarılır. Görsel dosyaları Yedekleme sekmesinden taşınır.');
     }

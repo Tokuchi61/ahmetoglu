@@ -22,6 +22,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- İçe ve dışa aktarmada bölüm ve dosya biçimi seçimleri doğrudan seçilebilir Filament düğmelerine dönüştürüldü.
+
 - 5.000 ve üzeri ürün oluşturan katalog ve aktarım senaryoları isteğe bağlı kapasite koşusuna ayrıldı. Ürün yazmadan dosya satır sınırını doğrulayan test normal pakette çalışmaya devam eder.
 - İletişim formunda boş alanların sınır kontrastı artırıldı ve klavye odağı korundu. Natro Sınırsız Pro için cron uyumluluğu, panelden tam yedek alma ve indirilen ZIP’in SHA-256 doğrulama adımları yayın belgesine eklendi.
 - Docker’da 5.000 ürün ve 10.000 gerçek boyutlu JPEG ile görsel dönüşümü, XLSX/CSV gidiş-dönüşü ve dosya bütünlüğü ölçüldü. Süre, bellek ve test sınırları kapasite raporuna kaydedildi.
