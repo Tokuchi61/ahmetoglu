@@ -161,6 +161,8 @@ Yönetim → Önbellek Yönetimi ekranında Süper Yönetici ayar, uygulama/kata
 
 İçe ve dışa aktarma ekranlarında tek bir bölüm seçilir. Seçenekler **Ürünler**, **Ürünler ve medya bilgileri**, **Kategoriler** ve **Site ayarları** şeklindedir. İçe aktarmada dosyanın seçilen bölümü içermesi gerekir.
 
+İşlem başlatılınca Cron komutları bölümü açılır. Komut kopyalanabilir ve uygulamanın sunucudaki tam yolunu içerir. Linux hosting örneğinde PHP CLI yolu /usr/local/bin/php kabul edilir. Farklı PHP CLI yolu kullanan hesaplarda bu bölüm değiştirilmelidir. Cron aralığı sağlayıcının izin verdiği sıklıkta ayarlanır. Komut çıktıları storage/logs altında kuyruk adına göre kaydedilir.
+
 #### Katalog ve site ayarlarını hosting’e taşıma
 
 Panelde **Dışa Aktarma** sekmesinde Excel, CSV veya **ZIP (Excel + CSV)** seçilir. Ürünler **Ürünler** ya da **Ürünler + medya bilgileri** seçeneğiyle çıkarılır. İkinci seçenek ürün satırlarıyla onlara ait görsel kayıtlarını aynı `products` dosyasında birleştirir. Kategoriler ve site ayarları ayrıca seçilebilir. 1.000 satırı aşan çıktılar `_001`, `_002` biçiminde numaralandırılır. ZIP, her parçanın Excel ile CSV sürümünü içerir.

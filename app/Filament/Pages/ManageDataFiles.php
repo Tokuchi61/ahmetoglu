@@ -15,6 +15,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedSchema;
@@ -76,6 +77,9 @@ class ManageDataFiles extends Page implements HasTable
     #[Locked]
     public array $selectedTransfers = [];
 
+    #[Locked]
+    public bool $backupRequested = false;
+
     public static function canAccess(): bool
     {
         $user = auth()->user();
@@ -118,8 +122,12 @@ class ManageDataFiles extends Page implements HasTable
     {
         $form = EmbeddedSchema::make($form);
         $files = EmbeddedTable::make()->columnSpanFull();
+        $cron = Section::make('Cron komutları')
+            ->description('Hosting panelindeki cron komut alanına ekleyin. PHP CLI yolu için /usr/local/bin/php kullanılır. Hosting hesabınız farklı bir PHP yolu veriyorsa bu kısmı değiştirin. Cron sıklığını hosting hesabınızın izin verdiği aralığa ayarlayın.')
+            ->visible(fn (): bool => $tab === 'backup' ? $this->backupRequested : isset($this->selectedTransfers[$tab]))
+            ->schema($this->cronEntries($tab))->columnSpanFull();
         if ($tab === 'backup') {
-            return [$form, $files];
+            return [$form, $cron, $files];
         }
 
         return [
@@ -131,8 +139,37 @@ class ManageDataFiles extends Page implements HasTable
                             ->viewData(fn (): array => $this->transferViewData()),
                     ]),
             ]),
+            $cron,
             $files,
         ];
+    }
+
+    private function cronEntries(string $tab): array
+    {
+        $queues = $tab === 'backup' ? ['manual-backups'] : ['product-transfers'];
+        if ($tab === 'import') {
+            $queues[] = 'product-media';
+        }
+        $php = PHP_OS_FAMILY === 'Windows' ? PHP_BINARY : '/usr/local/bin/php';
+        $entries = [];
+        foreach ($queues as $queue) {
+            $timeout = $queue === 'manual-backups' ? 900 : 120;
+            $tries = $queue === 'manual-backups' ? 0 : 3;
+            $command = escapeshellarg($php).' '.escapeshellarg(base_path('artisan'))
+                .' queue:work '.$queue.' --queue='.$queue
+                .' --stop-when-empty --max-time=25 --timeout='.$timeout.' --memory=224 --tries='.$tries
+                .' --no-interaction >> '.escapeshellarg(storage_path('logs/'.$queue.'-cron.log')).' 2>&1';
+            $entries[] = TextEntry::make('cron_'.$queue)->label(match ($queue) {
+                'manual-backups' => 'Yedekleme işleyicisi',
+                'product-media' => 'Görsel dönüşüm işleyicisi',
+                default => 'İçe ve dışa aktarma işleyicisi',
+            })->state($command)->copyable()->copyMessage('Cron komutu kopyalandı.')
+                ->helperText($queue === 'product-media'
+                    ? 'Görsel dönüşümü gerektiren içe aktarmalar için kullanın.'
+                    : 'Komut bekleyen işleri işler ve kuyruk boşalınca kapanır. İşlem ayrıntıları storage/logs altında tutulur.');
+        }
+
+        return $entries;
     }
 
     public function table(Table $table): Table
@@ -258,6 +295,7 @@ class ManageDataFiles extends Page implements HasTable
             return;
         }
 
+        $this->backupRequested = true;
         Notification::make()->title('Yedek kuyruğa alındı')->body($filename)->success()->send();
     }
 
