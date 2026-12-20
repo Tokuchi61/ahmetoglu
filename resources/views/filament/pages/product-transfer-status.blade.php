@@ -17,7 +17,7 @@
             <p class="fi-sc-text fi-font-medium" style="overflow-wrap: anywhere">{{ $transfer->filename }}</p>
             <div class="fi-sc fi-inline fi-sc-has-gap fi-sc-dense">
                 <x-filament::badge :color="match ($transfer->status) {
-                    'completed' => $errors->total() > 0 ? 'warning' : 'success',
+                    'completed' => $errors->total() > 0 ? 'danger' : 'success',
                     'failed' => 'danger',
                     'running' => 'info',
                     default => 'gray',
@@ -42,7 +42,7 @@
             @if ($transfer->media_total > 0)
                 <p class="fi-sc-text">{{ $transfer->media_processed }} / {{ $transfer->media_total }} görsel dönüştürüldü · {{ $transfer->media_failed }} hata</p>
             @endif
-            @if ($transfer->direction === 'import' && $transfer->status !== 'completed')
+            @if ($transfer->canResumeImport())
                 <x-filament::button wire:click="resumeImport({{ $transfer->id }})" wire:loading.attr="disabled" icon="heroicon-o-arrow-path">
                     Kaldığı yerden sürdür
                 </x-filament::button>

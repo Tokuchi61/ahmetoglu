@@ -3,6 +3,7 @@
 use App\Filament\Pages\ManageDataFiles;
 use App\Jobs\ProcessProductMedia;
 use App\Models\CatalogMedia;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductTransfer;
 use App\Models\Role;
@@ -74,13 +75,38 @@ test('a lost queue resumes after the committed 25 row checkpoint without recreat
     Livewire::test(ManageDataFiles::class)->set('activeTab', 'import')->call('resumeImport', $transfer->id)->assertHasNoErrors();
     Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--memory' => 512, '--sleep' => 0]);
 
-    expect($transfer->fresh()->status)->toBe('completed');
+    expect($transfer->fresh()->status)->toBe('failed');
     expect($transfer->fresh()->processed_rows)->toBe(81);
     expect($transfer->fresh()->row_errors)->toHaveCount(1);
     expect($transfer->fresh()->row_errors[0]['row'])->toBe(82);
     expect(Product::where('product_code', 'RES-1')->sole()->uuid)->toBe($uuid);
     $this->assertDatabaseCount('products', 80);
-    Storage::disk('local')->assertMissing($transfer->path);
+    Storage::disk('local')->assertExists($transfer->path);
+});
+
+test('eksik kategori oluşturulduğunda eski hata kaydından yalnızca reddedilen satır tekrar işlenir', function () {
+    Storage::disk('local')->put('import/categories.csv', "product_code,name,category_slug\nRES-1,İlk ürün,\nRES-2,İkinci ürün,yeni-kategori\n");
+    $transfer = app(ProductTransferService::class)->queueImport(auth()->user(), null, 'categories.csv');
+    $worker = ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--sleep' => 0];
+    Artisan::call('queue:work', $worker);
+    expect($transfer->fresh()->status)->toBe('failed')->and($transfer->fresh()->row_errors)->toHaveCount(1);
+    $first = Product::where('product_code', 'RES-1')->sole();
+    $first->update(['name' => 'Sonradan düzenlendi']);
+
+    $transfer->update(['status' => 'completed', 'failure_message' => null]);
+    Storage::disk('local')->delete($transfer->path);
+    $category = Category::factory()->create(['slug' => 'yeni-kategori']);
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    Livewire::test(ManageDataFiles::class)->set('activeTab', 'import')
+        ->assertSee('Başarısız')->assertSee('Kaldığı yerden sürdür')
+        ->call('resumeImport', $transfer->id)->assertHasNoErrors();
+    Artisan::call('queue:work', $worker);
+
+    expect($transfer->fresh()->status)->toBe('completed')
+        ->and($transfer->fresh()->processed_rows)->toBe(2)
+        ->and($transfer->fresh()->row_errors)->toBe([])
+        ->and($first->fresh()->name)->toBe('Sonradan düzenlendi')
+        ->and(Product::where('product_code', 'RES-2')->sole()->category_id)->toBe($category->id);
 });
 
 test('non administrators cannot resume a stalled import from the panel', function () {

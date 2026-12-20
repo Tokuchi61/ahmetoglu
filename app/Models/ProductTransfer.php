@@ -58,12 +58,18 @@ class ProductTransfer extends Model
             : 0;
     }
 
+    public function canResumeImport(): bool
+    {
+        return $this->direction === 'import'
+            && ($this->status !== 'completed' || ($this->prepared_at !== null && ! empty($this->row_errors)));
+    }
+
     public function statusLabel(): string
     {
         return match ($this->status) {
             'pending' => 'Kuyrukta',
             'running' => 'İşleniyor',
-            'completed' => empty($this->row_errors) ? 'Tamamlandı' : 'Hatalı satırlarla tamamlandı',
+            'completed' => empty($this->row_errors) ? 'Tamamlandı' : 'Başarısız',
             default => 'Başarısız',
         };
     }

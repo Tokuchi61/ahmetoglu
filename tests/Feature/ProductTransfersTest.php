@@ -56,21 +56,22 @@ test('the import tab can select a private CSV and reports rejected rows', functi
     runProductTransfer($transfer);
 
     expect(DB::table('failed_jobs')->value('exception'))->toBeNull();
-    expect($transfer->fresh()->failure_message)->toBeNull();
+    expect($transfer->fresh()->status)->toBe('failed')
+        ->and($transfer->fresh()->failure_message)->toContain('Bazı satırlar aktarılamadı');
     expect($transfer->fresh()->row_errors)->toHaveCount(3);
     $product = Product::query()->where('product_code', '001')->sole();
     expect($product->name)->toBe('İlk ürün')
         ->and($product->getMedia('gallery'))->toHaveCount(1)
         ->and($product->created_by)->toBe(auth()->id());
     $images->assertExists($incoming);
-    expect($transfer->fresh()->progress())->toBe(100)
+    expect($transfer->fresh()->progress())->toBe(99)
         ->and($transfer->fresh()->processed_rows)->toBe(5)
         ->and(array_column($transfer->fresh()->row_errors, 'row'))->toBe([3, 4, 5]);
     $this->assertDatabaseMissing('products', ['product_code' => '002']);
     $this->assertDatabaseMissing('products', ['product_code' => '004']);
     $this->assertDatabaseHas('products', ['product_code' => '003']);
-    Storage::disk('local')->assertMissing($transfer->path);
-    $screen->call('$refresh')->assertSee('%100')->assertSee('Satır 3')->assertSee('Satır 4')->assertSee('Satır 5');
+    Storage::disk('local')->assertExists($transfer->path);
+    $screen->call('$refresh')->assertSee('Başarısız')->assertSee('Kaldığı yerden sürdür')->assertSee('Satır 3')->assertSee('Satır 4')->assertSee('Satır 5');
 });
 
 test('uploads a spreadsheet through the import tab', function () {

@@ -81,8 +81,14 @@ class ProductImportPipeline
     {
         Cache::store(config('queue.catalog_lock_store'))->lock('catalog-data-integrity', 180)->block(15, fn () => DB::transaction(function () use ($transfer): void {
             $locked = ProductTransfer::query()->lockForUpdate()->findOrFail($transfer->id);
-            if ($locked->direction !== 'import' || $locked->status === 'completed') {
+            if (! $locked->canResumeImport()) {
                 return;
+            }
+            $retryRows = DB::table('product_transfer_rows')->where('transfer_id', $locked->id)->where('status', 'error')
+                ->update(['status' => 'pending', 'updated_at' => now()]);
+            if ($retryRows > 0) {
+                $locked->processed_rows -= $retryRows;
+                $locked->row_errors = [];
             }
             DB::table('product_transfer_media')->where('transfer_id', $locked->id)->where('status', '!=', 'completed')
                 ->update(['status' => 'pending', 'dispatched_at' => null, 'failure_message' => null, 'updated_at' => now()]);
@@ -99,8 +105,15 @@ class ProductImportPipeline
                 || DB::table('product_transfer_media')->where('transfer_id', $transferId)->whereIn('status', ['pending', 'running'])->exists()) {
                 return;
             }
-            $transfer->update(['status' => $transfer->media_failed > 0 ? 'failed' : 'completed',
-                'failure_message' => $transfer->media_failed > 0 ? 'Bazı görseller dönüştürülemedi. Kaldığı yerden sürdür düğmesiyle yeniden deneyin.' : null]);
+            $failureMessage = match (true) {
+                ! empty($transfer->row_errors) => 'Bazı satırlar aktarılamadı. Satır hatalarını giderip yeniden deneyin.',
+                $transfer->media_failed > 0 => 'Bazı görseller dönüştürülemedi. Kaldığı yerden sürdür düğmesiyle yeniden deneyin.',
+                default => null,
+            };
+            $transfer->update([
+                'status' => $failureMessage === null ? 'completed' : 'failed',
+                'failure_message' => $failureMessage,
+            ]);
             if ($transfer->status === 'completed') {
                 $path = $transfer->path;
                 DB::afterCommit(function () use ($path): void {

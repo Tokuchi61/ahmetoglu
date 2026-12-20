@@ -71,7 +71,7 @@ test('foreign media metadata is reported as a row error without deleting existin
     fclose($stream);
     $import = app(ProductTransferService::class)->queueImport(auth()->user(), null, 'foreign.csv');
     runSeededTransfer();
-    expect($import->fresh()->status)->toBe('completed')
+    expect($import->fresh()->status)->toBe('failed')
         ->and($import->fresh()->row_errors)->toHaveCount(1)
         ->and($import->fresh()->row_errors[0]['row'])->toBe(2)
         ->and(seededCatalogSnapshot())->toBe($snapshot);

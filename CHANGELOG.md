@@ -55,6 +55,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Hatalı satır içeren ürün aktarımı başarısız olarak işaretlenir. Hata giderildikten sonra aktarım geçmişinden yalnızca reddedilen satırlar tekrar kuyruğa alınabilir.
+
 - Özel kanonik adresi olmayan ürünlerin kanonik bağlantısı `APP_URL` ve ürün rotasından oluşturulur. Yeni örnek ürünlere ortama özgü kanonik adres kaydedilmez.
 
 - D02 kapsamında medya silme işlemleri veritabanı commit’inden sonra dosyaları temizler. Geri alınan yüklemeler temizlenir ve önceki dosyalar korunur. Kesinti ve disk hatalarını yeniden denemek için özel medya işlem günlüğü, zamanlanmış uzlaştırma ve genişletilmiş medya raporu eklendi. Ürün, kategori, sayfa ve slayt medyasıyla yönetilen katalog, referans, marka ve SEO dosyaları kapsandı. Görsel yüklemeleri içerik, uzantı, piksel boyutu ve bellek bütçesi açısından doğrulanır.

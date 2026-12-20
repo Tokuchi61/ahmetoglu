@@ -120,7 +120,7 @@ test('kodsuz ürün UUID tekrarı sonraki kuyruk parçasında da reddedilir', fu
     fclose($stream);
     $import = runIntegrityTransfer(app(ProductTransferService::class)->queueImport(auth()->user(), null, 'duplicate.csv'));
 
-    expect($import->status)->toBe('completed')->and($import->row_errors)->toHaveCount(1)->and($import->row_errors[0]['row'])->toBe(27)
+    expect($import->status)->toBe('failed')->and($import->row_errors)->toHaveCount(1)->and($import->row_errors[0]['row'])->toBe(27)
         ->and($product->fresh()->name)->toBe('İlk kayıt');
     $this->assertDatabaseCount('products', 25);
 });
