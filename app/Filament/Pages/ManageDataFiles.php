@@ -244,8 +244,8 @@ class ManageDataFiles extends Page implements HasTable
                 ->options(DataBackupService::SCOPES)
                 ->default(array_keys(DataBackupService::SCOPES))
                 ->bulkToggleable()
-                ->selectAllAction(fn (Action $action): Action => $action->extraAttributes(['wire:target' => 'backupData.scopes']))
-                ->deselectAllAction(fn (Action $action): Action => $action->extraAttributes(['wire:target' => 'backupData.scopes']))
+                ->selectAllAction(fn (Action $action): Action => $action->livewireTarget('backupData.scopes'))
+                ->deselectAllAction(fn (Action $action): Action => $action->livewireTarget('backupData.scopes'))
                 ->required(),
         ], 'İçeriği seçin ve elle yedek isteği oluşturun. Durumu işlem geçmişinden takip edebilirsiniz.');
     }

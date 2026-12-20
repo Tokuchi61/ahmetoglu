@@ -79,6 +79,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- proc_open kapalı MySQL hostinglerinde SQL yedeği aynı PHP işlemi içinde oluşturulur. Toplu yedek seçim düğmelerinin otomatik yenilemedeki yüklenme hedefi düzeltildi.
+
 - Veri işlemlerindeki otomatik durum yenilemesinin yerel seçim ve cron kopyalama düğmelerini geçici olarak devre dışı bırakması giderildi.
 
 - Cron kod alanı Filament bölümünün tam genişliğini kullanacak şekilde düzenlendi. Kopyalama düğmesi ve durum mesajı ayrı satıra alındı.

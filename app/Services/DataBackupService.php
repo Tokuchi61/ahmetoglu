@@ -187,7 +187,11 @@ class DataBackupService
                     File::ensureDirectoryExists(dirname($content.'/'.$entry));
                     $dumper = DbDumperFactory::createFromConnection(config('database.default'))->setTimeout(180);
                     event(new DumpingDatabase($dumper));
-                    $dumper->dumpToFile($content.'/'.$entry);
+                    if (function_exists('proc_open')) {
+                        $dumper->dumpToFile($content.'/'.$entry);
+                    } else {
+                        app(NativeMysqlDump::class)->dumpToFile($content.'/'.$entry);
+                    }
                     $manifest['files'][$entry] = hash_file('sha256', $content.'/'.$entry);
                 }
                 $currentFiles = $this->selectedFiles($scopes);

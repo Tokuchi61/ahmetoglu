@@ -691,3 +691,5 @@ Medya dosyaları veritabanı işlemi başarıyla tamamlandıktan sonra silinir. 
 GitHub kalite akışı MySQL 8.4, PHP 8.5 ve PCOV ile test/kapsam raporu, değişen PHP dosyalarında Pint, Composer/npm güvenlik denetimi ve Vite derlemesi çalıştırır. Kapsam yüzdesi ancak GitHub çalışması tamamlanınca doğrulanabilir; yeni uygulama paketi eklenmedi.
 
 Bekleyen ve çalışan veri işlemleri panelden onay verilerek iptal edilebilir. Çalışan aktarım mevcut güvenli işlem parçasını tamamladıktan sonra durur. Önceden kaydedilen veriler korunur. İptal edilen yedek sonraki kontrol noktasında durur ve başarılı yedek olarak yayımlanmaz.
+
+MySQL/MariaDB hostinginde proc_open kapalıysa SQL yedeği PHP üzerinden oluşturulur. Tablo şemaları ve verileri, görünümler ve tetikleyiciler SQL dosyasına yazılır. Kullanıcının ilgili şema bilgilerini okuyabilmesi gerekir. proc_open açık ortamlarda mevcut mysqldump yöntemi kullanılır.
