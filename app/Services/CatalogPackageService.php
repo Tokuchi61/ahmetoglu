@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
-use Spatie\LaravelSettings\SettingsContainer;
+use Spatie\LaravelSettings\Support\SettingsCacheFactory;
 use ZipArchive;
 
 final class CatalogPackageService
@@ -162,7 +162,13 @@ final class CatalogPackageService
 
                 app(ProductTotalCache::class)->invalidate();
                 app(CrawlCacheService::class)->invalidate();
-                DB::afterCommit(fn () => app(SettingsContainer::class)->clearCache());
+                if ($manifest['settings'] !== []) {
+                    DB::afterCommit(function (): void {
+                        foreach (app(SettingsCacheFactory::class)->all() as $cache) {
+                            $cache->clear();
+                        }
+                    });
+                }
             });
 
             return $this->counts($manifest);

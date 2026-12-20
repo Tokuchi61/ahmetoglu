@@ -11,6 +11,7 @@ use App\Services\BackupHistory;
 use App\Services\CatalogIdentityService;
 use App\Services\CatalogSpreadsheet;
 use App\Services\ProductTransferService;
+use App\Settings\GeneralSettings;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Spatie\LaravelSettings\Support\SettingsCacheFactory;
 
 uses(RefreshDatabase::class);
 
@@ -26,6 +28,27 @@ beforeEach(function () {
         Storage::fake($disk);
     }
     config(['media-library.image_generators' => [], 'app.url' => 'https://yerel.example.test']);
+});
+
+test('ayar aktarımı hedef sitede önceden önbelleğe alınmış ayar değerlerini temizler', function () {
+    $settings = DB::table('settings')->where('group', 'general')->where('name', 'site_name');
+    $settings->update(['payload' => json_encode('Kaynak Site')]);
+    $disk = Storage::disk('local');
+    $path = $disk->path('ayarlar.csv');
+    $files = app(CatalogSpreadsheet::class)->export($path, 'csv', ['settings']);
+    $settings->update(['payload' => json_encode('Hedef Site')]);
+    app()->forgetInstance(GeneralSettings::class);
+    $cache = app(SettingsCacheFactory::class)->build();
+    $cache->clear();
+    expect(app(GeneralSettings::class)->site_name)->toBe('Hedef Site')
+        ->and($cache->get(GeneralSettings::class)->site_name)->toBe('Hedef Site');
+
+    app(CatalogSpreadsheet::class)->import($disk->path($files[0]['filename']), 'csv');
+
+    expect(json_decode($settings->value('payload'), flags: JSON_THROW_ON_ERROR))->toBe('Kaynak Site')
+        ->and($cache->get(GeneralSettings::class))->toBeNull();
+    app()->forgetInstance(GeneralSettings::class);
+    expect(app(GeneralSettings::class)->site_name)->toBe('Kaynak Site');
 });
 
 test('katalog ZIP paketi kategori ağacını ürün ve medya kimliklerini ve site ayarlarını taşır', function () {
