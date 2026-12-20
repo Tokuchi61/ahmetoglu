@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Yönetim menüsüne Süper Yöneticiye özel Önbellek Yönetimi eklendi. Ayarlar, uygulama, yetki, yapılandırma, rota, görünüm, olay, panel bileşeni ve ikon önbellekleri ayrı ayrı veya birlikte temizlenebilir.
+
 - Katalog ZIP içe ve dışa aktarımında kategori, ürün, medya ve site ayarı kapsamı panelden veya Artisan komutundan seçilebilir. Veri dosyaları, yedek geçmişi ve bitmiş aktarım kayıtları için onaylı silme eylemleri eklendi.
 
 - Kategori ağacı, ürünler, ürün ve kategori medyası, teknik belgeler ve site ayarları için doğrulamalı katalog ZIP aktarımı eklendi. Hedefte medya yolları yeniden kurulur ve ürün sahipliği UUID ile doğrulanır.
