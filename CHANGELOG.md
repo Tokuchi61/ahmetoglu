@@ -79,6 +79,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Veri işlemlerindeki otomatik durum yenilemesinin yerel seçim ve cron kopyalama düğmelerini geçici olarak devre dışı bırakması giderildi.
+
 - Cron kod alanı Filament bölümünün tam genişliğini kullanacak şekilde düzenlendi. Kopyalama düğmesi ve durum mesajı ayrı satıra alındı.
 
 - Cron komutları tarayıcının pano erişimi kısıtlı olduğunda alternatif yöntemle kopyalanır. Başarısızlıkta komut seçilir ve elle kopyalama bilgisi gösterilir.

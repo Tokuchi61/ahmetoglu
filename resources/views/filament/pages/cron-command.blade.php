@@ -41,7 +41,7 @@
         >{{ $command }}</textarea>
     </label>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem;">
-        <x-filament::button type="button" icon="heroicon-o-clipboard-document" x-on:click="copyCommand()">
+        <x-filament::button type="button" icon="heroicon-o-clipboard-document" :loading-indicator="false" wire:target="copyCommand" x-on:click="copyCommand()">
             Komutu kopyala
         </x-filament::button>
         <p x-text="message" aria-live="polite" class="fi-sc-text"></p>
