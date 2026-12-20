@@ -1,4 +1,4 @@
-<div wire:key="transfer-{{ $tab }}" @if ($transfer?->isRunning()) wire:poll.2s.visible @endif class="fi-sc fi-sc-has-gap fi-sc-dense" style="display: grid">
+<div wire:key="transfer-{{ $tab }}" @if ($transfer?->isRunning() || $transfer?->status === 'cancelling') wire:poll.2s.visible @endif class="fi-sc fi-sc-has-gap fi-sc-dense" style="display: grid">
     @if ($transfer)
         @if ($history->count() > 1)
             <label class="fi-sc-text fi-font-medium" for="product-transfer-history">Son 50 işlem</label>
@@ -47,12 +47,15 @@
                     Kaldığı yerden sürdür
                 </x-filament::button>
             @endif
-            @if ($transfer->direction === 'export' && $transfer->status !== 'completed')
+            @if ($transfer->direction === 'export' && ! in_array($transfer->status, ['completed', 'cancelled', 'cancelling'], true))
                 <x-filament::button wire:click="resumeExport({{ $transfer->id }})" wire:loading.attr="disabled" icon="heroicon-o-arrow-path">
                     Kaldığı yerden sürdür
                 </x-filament::button>
             @endif
-            @unless ($transfer->isRunning())
+            @if ($transfer->isRunning())
+                {{ ($this->cancelTransferAction)(['id' => $transfer->id]) }}
+            @endif
+            @unless ($transfer->isRunning() || $transfer->status === 'cancelling')
                 {{ ($this->deleteTransferAction)(['id' => $transfer->id]) }}
             @endunless
         </div>

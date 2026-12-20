@@ -310,7 +310,7 @@ class ProductTransferService
             ->lock('product-transfer:'.$transfer->id, 150)->block(1, function () use ($transfer): void {
                 DB::transaction(function () use ($transfer): void {
                     $locked = ProductTransfer::query()->where('direction', 'export')->lockForUpdate()->findOrFail($transfer->id);
-                    if ($locked->status === 'completed') {
+                    if (in_array($locked->status, ['completed', 'cancelled', 'cancelling'], true)) {
                         return;
                     }
                     $locked->update(['status' => 'pending', 'failure_message' => null]);

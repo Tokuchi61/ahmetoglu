@@ -13,6 +13,21 @@ use RuntimeException;
 
 final class DataFileBrowser
 {
+    public function cancelTransfer(string $direction, int $id): void
+    {
+        $transfer = ProductTransfer::query()->where('direction', $direction)->findOrFail($id);
+        if (! $transfer->isRunning()) {
+            return;
+        }
+        if (! Storage::disk('local')->put('transfer-cancellations/'.$id.'.json', json_encode(['requested_at' => now()->toIso8601String()], JSON_THROW_ON_ERROR))) {
+            throw new RuntimeException('İptal isteği kaydedilemedi.');
+        }
+        ProductTransfer::query()->whereKey($id)->whereIn('status', ['pending', 'running'])
+            ->update(['status' => $transfer->status === 'pending' ? 'cancelled' : 'cancelling']);
+        DB::table('product_transfer_media')->where('transfer_id', $id)->where('status', 'pending')
+            ->update(['status' => 'cancelled', 'updated_at' => now()]);
+    }
+
     public function __construct(private readonly ProductTransferService $transfers, private readonly BackupHistory $backups) {}
 
     /** @return array<string, array<string, mixed>> */
@@ -63,6 +78,7 @@ final class DataFileBrowser
                 'completed' => $downloadable ? 'Doğrulandı' : 'Dosya eksik veya boyutu farklı',
                 'interrupted' => 'Kesildi',
                 'failed' => 'Başarısız',
+                'cancelled' => 'İptal edildi',
                 default => 'Önceki arşiv',
             };
             $logs = $backup['logs'] ?? [];
@@ -70,6 +86,7 @@ final class DataFileBrowser
                 'filename' => $filename, 'format' => 'ZIP', 'downloadable' => (bool) $downloadable, 'status' => $status,
                 'bytes' => $backup['bytes'] ?? ($path ? filesize($path) : null),
                 'deletable' => ! in_array($backup['status'] ?? null, ['pending', 'running'], true),
+                'cancellable' => in_array($backup['status'] ?? null, ['pending', 'running'], true),
                 'requested_at' => $backup['requested_at'] ?? ($path ? Carbon::createFromTimestamp(filemtime($path))->toIso8601String() : null),
                 'finished_at' => $backup['finished_at'] ?? null,
                 'message' => $status === 'Kesildi' ? 'İşlem doğrulanmış bir yedek yayımlamadan durdu.' : (end($logs)['message'] ?? null),
@@ -128,7 +145,7 @@ final class DataFileBrowser
         Cache::store(config('queue.catalog_lock_store'))->lock('product-transfer:'.$id, 150)->block(1, function () use ($direction, $id): void {
             DB::transaction(function () use ($direction, $id): void {
                 $transfer = ProductTransfer::query()->where('direction', $direction)->lockForUpdate()->findOrFail($id);
-                if ($transfer->isRunning()) {
+                if ($transfer->isRunning() || $transfer->status === 'cancelling') {
                     throw new RuntimeException('Bekleyen veya çalışan aktarım silinemez.');
                 }
                 $disk = Storage::disk('local');

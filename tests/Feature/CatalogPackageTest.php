@@ -10,6 +10,8 @@ use App\Models\User;
 use App\Services\BackupHistory;
 use App\Services\CatalogIdentityService;
 use App\Services\CatalogSpreadsheet;
+use App\Services\DataBackupService;
+use App\Services\DataFileBrowser;
 use App\Services\ProductTransferService;
 use App\Settings\GeneralSettings;
 use Filament\Facades\Filament;
@@ -17,11 +19,44 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\LaravelSettings\Support\SettingsCacheFactory;
 
 uses(RefreshDatabase::class);
+
+test('iptal edilen aktarım ve yedek kuyruktan alındığında yeniden başlamaz', function () {
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    $user = User::factory()->create()->assignRole(Role::findOrCreate(User::SUPER_ADMIN, 'web'));
+    $this->actingAs($user);
+    Storage::disk('local')->put('import/iptal.csv', "product_code,name\nCANCEL-1,İptal\n");
+    $transfer = app(ProductTransferService::class)->queueImport($user, null, 'iptal.csv');
+    Livewire::test(ManageDataFiles::class)->set('activeTab', 'import')
+        ->callAction('cancelTransfer', arguments: ['id' => $transfer->id])->assertHasNoErrors();
+    Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--sleep' => 0]);
+    expect($transfer->fresh()->status)->toBe('cancelled')->and(Product::count())->toBe(0);
+
+    $history = app(BackupHistory::class);
+    $backup = $history->register(['database'], 'İptal', $user->id);
+    Livewire::test(ManageDataFiles::class)->set('activeTab', 'backup')
+        ->callTableAction('cancelBackup', $backup['filename'])->assertHasNoErrors();
+    expect($history->find($backup['id'])['status'])->toBe('cancelled')
+        ->and(app(DataBackupService::class)->run($backup['id']))->toBeTrue();
+});
+
+test('çalışan aktarım iptal edildiğinde kaydedilmiş satır korunur sonraki satır işlenmez', function () {
+    $user = User::factory()->create()->assignRole(Role::findOrCreate(User::SUPER_ADMIN, 'web'));
+    Storage::disk('local')->put('import/iptal-calisan.csv', "product_code,name\nCANCEL-1,Birinci\nCANCEL-2,İkinci\n");
+    $transfer = app(ProductTransferService::class)->queueImport($user, null, 'iptal-calisan.csv');
+    Event::listen('eloquent.created: '.Product::class, function () use ($transfer): void {
+        app(DataFileBrowser::class)->cancelTransfer('import', $transfer->id);
+    });
+    Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--sleep' => 0]);
+
+    expect($transfer->fresh()->status)->toBe('cancelled')
+        ->and(Product::query()->sole()->product_code)->toBe('CANCEL-1');
+});
 
 beforeEach(function () {
     foreach (['local', 'public', 'product_images', 'category_images', 'product_documents'] as $disk) {

@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\ProductTransfer;
 use App\Models\User;
+use App\Services\BackupHistory;
 use App\Services\DataBackupService;
 use App\Services\DataFileBrowser;
 use App\Services\ProductImportPipeline;
@@ -124,7 +125,6 @@ class ManageDataFiles extends Page implements HasTable
         $files = EmbeddedTable::make()->columnSpanFull();
         $cron = Section::make('Cron komutları')
             ->description('Hosting panelindeki cron komut alanına ekleyin. PHP CLI yolu için /usr/local/bin/php kullanılır. Hosting hesabınız farklı bir PHP yolu veriyorsa bu kısmı değiştirin. Cron sıklığını hosting hesabınızın izin verdiği aralığa ayarlayın.')
-            ->visible(fn (): bool => $tab === 'backup' ? $this->backupRequested : isset($this->selectedTransfers[$tab]))
             ->schema($this->cronEntries($tab))->columnSpanFull();
         if ($tab === 'backup') {
             return [$form, $cron, $files];
@@ -207,6 +207,15 @@ class ManageDataFiles extends Page implements HasTable
                     ->visible($this->currentTab() === 'backup')->placeholder('—'),
             ])
             ->recordActions([
+                Action::make('cancelBackup')->label('İptal et')->color('warning')->requiresConfirmation()
+                    ->visible(fn (array $record): bool => $record['cancellable'] ?? false)
+                    ->modalDescription('Yedekleme ilk güvenli aşamada durdurulacak.')
+                    ->action(function (array $record): void {
+                        $this->authorizeTransfer();
+                        app(BackupHistory::class)->cancel($record['filename']);
+                        $this->flushCachedTableRecords();
+                        Notification::make()->title('İptal isteği kaydedildi.')->success()->send();
+                    }),
                 Action::make('download')->label('İndir')->icon(Heroicon::OutlinedArrowDownTray)
                     ->visible(fn (array $record): bool => $record['downloadable'])
                     ->url(fn (array $record): string => route(
@@ -396,6 +405,18 @@ class ManageDataFiles extends Page implements HasTable
                 } catch (\RuntimeException|LockTimeoutException $error) {
                     Notification::make()->title('Aktarım kaydı silinemedi.')->body($error->getMessage())->danger()->send();
                 }
+            });
+    }
+
+    public function cancelTransferAction(): Action
+    {
+        return Action::make('cancelTransfer')->label('İşlemi iptal et')->color('warning')->requiresConfirmation()
+            ->modalDescription('Çalışan parça güvenli biçimde sonlandırılır. Daha önce kaydedilen ürünler korunur.')
+            ->action(function (array $arguments): void {
+                $this->authorizeTransfer();
+                abort_unless(in_array($this->currentTab(), ['import', 'export'], true), 404);
+                app(DataFileBrowser::class)->cancelTransfer($this->currentTab(), (int) $arguments['id']);
+                Notification::make()->title('İptal isteği kaydedildi.')->success()->send();
             });
     }
 

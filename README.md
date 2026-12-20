@@ -161,7 +161,7 @@ Yönetim → Önbellek Yönetimi ekranında Süper Yönetici ayar, uygulama/kata
 
 İçe ve dışa aktarma ekranlarında tek bir bölüm seçilir. Seçenekler **Ürünler**, **Ürünler ve medya bilgileri**, **Kategoriler** ve **Site ayarları** şeklindedir. İçe aktarmada dosyanın seçilen bölümü içermesi gerekir.
 
-İşlem başlatılınca Cron komutları bölümü açılır. Komut kopyalanabilir ve uygulamanın sunucudaki tam yolunu içerir. Linux hosting örneğinde PHP CLI yolu /usr/local/bin/php kabul edilir. Farklı PHP CLI yolu kullanan hesaplarda bu bölüm değiştirilmelidir. Cron aralığı sağlayıcının izin verdiği sıklıkta ayarlanır. Komut çıktıları storage/logs altında kuyruk adına göre kaydedilir.
+Cron komutları bölümü yedekleme, içe ve dışa aktarma sekmelerinde sürekli bilgi olarak gösterilir. Komut kopyalanabilir ve uygulamanın sunucudaki tam yolunu içerir. Linux hosting örneğinde PHP CLI yolu /usr/local/bin/php kabul edilir. Farklı PHP CLI yolu kullanan hesaplarda bu bölüm değiştirilmelidir. Cron aralığı sağlayıcının izin verdiği sıklıkta ayarlanır. Komut çıktıları storage/logs altında kuyruk adına göre kaydedilir.
 
 #### Katalog ve site ayarlarını hosting’e taşıma
 
@@ -689,3 +689,5 @@ Katalog/referans tablolarında sütun tercihleri, sıralama ve filtreler oturumd
 Medya dosyaları veritabanı işlemi başarıyla tamamlandıktan sonra silinir. Başka bir katalog, referans veya marka/SEO ayarında bağlı dosyalar korunur. Ürün, kategori, sayfa ve slayt medyası ile yönetilen PDF ve görsel yüklemeleri `storage/app/private/media-lifecycle` altında işlem günlüğü kullanır. `catalog:media-reconcile` başarısız veya kesilmiş işlemleri tekrar değerlendirir. `catalog:media-report` dosyaları değiştirmeden eksik ve kayıtsız medyayı raporlar. Yaşam döngüsü, sınırlamalar ve işletim komutları [medya belgesinde](docs/MEDIA_LIFECYCLE.md) açıklanır.
 
 GitHub kalite akışı MySQL 8.4, PHP 8.5 ve PCOV ile test/kapsam raporu, değişen PHP dosyalarında Pint, Composer/npm güvenlik denetimi ve Vite derlemesi çalıştırır. Kapsam yüzdesi ancak GitHub çalışması tamamlanınca doğrulanabilir; yeni uygulama paketi eklenmedi.
+
+Bekleyen ve çalışan veri işlemleri panelden onay verilerek iptal edilebilir. Çalışan aktarım mevcut güvenli işlem parçasını tamamladıktan sonra durur. Önceden kaydedilen veriler korunur. İptal edilen yedek sonraki kontrol noktasında durur ve başarılı yedek olarak yayımlanmaz.

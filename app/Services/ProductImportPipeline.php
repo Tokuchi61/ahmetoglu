@@ -35,6 +35,9 @@ class ProductImportPipeline
             ->whereIn('payload->product_uuid', $pendingUuids)
             ->whereNotNull('payload->product_uuid')->select('payload->product_uuid as product_uuid')->pluck('product_uuid')->all();
         foreach ($rows as $row) {
+            if ($transfer->cancellationRequested()) {
+                return;
+            }
             DB::transaction(function () use ($transfer, $row, &$codes, &$uuids): void {
                 $locked = ProductTransfer::query()->lockForUpdate()->findOrFail($transfer->id);
                 if (DB::table('product_transfer_rows')->where('id', $row->id)->value('status') !== 'pending') {
@@ -70,6 +73,9 @@ class ProductImportPipeline
 
     public function dispatchMedia(int $transferId): void
     {
+        if (ProductTransfer::find($transferId)?->cancellationRequested()) {
+            return;
+        }
         foreach (DB::table('product_transfer_media')->where('transfer_id', $transferId)->where('status', 'pending')
             ->whereNull('dispatched_at')->pluck('id') as $id) {
             Bus::dispatch(new ProcessProductMedia($id));
@@ -101,7 +107,7 @@ class ProductImportPipeline
     {
         DB::transaction(function () use ($transferId): void {
             $transfer = ProductTransfer::query()->lockForUpdate()->find($transferId);
-            if (! $transfer || ! $transfer->prepared_at || $transfer->status === 'failed' || $this->hasPendingRows($transferId)
+            if (! $transfer || $transfer->cancellationRequested() || ! $transfer->prepared_at || $transfer->status === 'failed' || $this->hasPendingRows($transferId)
                 || DB::table('product_transfer_media')->where('transfer_id', $transferId)->whereIn('status', ['pending', 'running'])->exists()) {
                 return;
             }
@@ -137,6 +143,12 @@ class ProductImportPipeline
         }
         DB::transaction(function () use ($entry, $entryId, $error): void {
             $transfer = ProductTransfer::query()->lockForUpdate()->findOrFail($entry->transfer_id);
+            if ($transfer->cancellationRequested()) {
+                DB::table('product_transfer_media')->where('id', $entryId)->where('status', '!=', 'completed')
+                    ->update(['status' => $error === null ? 'completed' : 'cancelled', 'updated_at' => now()]);
+
+                return;
+            }
             $current = DB::table('product_transfer_media')->where('id', $entryId)->lockForUpdate()->first();
             if (! $current || $current->status === 'completed' || ($current->status === 'failed' && $error !== null)) {
                 return;

@@ -11,6 +11,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -45,6 +46,11 @@ class ProcessProductTransfer implements ShouldQueue
 
         try {
             $transfer = ProductTransfer::query()->find($this->transferId);
+            if ($transfer?->cancellationRequested()) {
+                $transfer->update(['status' => 'cancelled']);
+
+                return;
+            }
             if (! $transfer?->isRunning()) {
                 return;
             }
@@ -80,6 +86,11 @@ class ProcessProductTransfer implements ShouldQueue
         } catch (DomainException $exception) {
             $transfer->update(['status' => 'failed', 'failure_message' => $exception->getMessage()]);
         } finally {
+            if (isset($transfer) && $transfer->cancellationRequested()) {
+                $transfer->update(['status' => 'cancelled', 'failure_message' => null]);
+                DB::table('product_transfer_media')->where('transfer_id', $transfer->id)->where('status', 'pending')
+                    ->update(['status' => 'cancelled', 'updated_at' => now()]);
+            }
             app()->setLocale($previousLocale);
             if ($previousUser) {
                 $guard->setUser($previousUser);
@@ -95,6 +106,11 @@ class ProcessProductTransfer implements ShouldQueue
     public function failed(?Throwable $exception): void
     {
         $transfer = ProductTransfer::query()->find($this->transferId);
+        if ($transfer?->cancellationRequested()) {
+            $transfer->update(['status' => 'cancelled', 'failure_message' => null]);
+
+            return;
+        }
         if ($transfer?->isRunning()) {
             $transfer->update([
                 'status' => 'failed',

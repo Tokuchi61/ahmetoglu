@@ -12,6 +12,17 @@ final class BackupHistory
 {
     private const DIRECTORY = 'backup/.history';
 
+    public function cancel(string $filename): void
+    {
+        $record = $this->all()[$filename] ?? null;
+        if (! $record || ! in_array($record['status'], ['pending', 'running'], true)) {
+            return;
+        }
+        if (! Storage::disk('local')->put(self::DIRECTORY.'/'.$record['id'].'.cancel', now()->toIso8601String())) {
+            throw new RuntimeException('Yedek iptal isteği kaydedilemedi.');
+        }
+    }
+
     /** @param list<string> $scopes
      * @return BackupRecord */
     public function register(array $scopes, string $name, ?int $userId): array
@@ -62,6 +73,9 @@ final class BackupHistory
      * @return BackupRecord */
     public function record(array $backup, string $status, string $message, array $attributes = []): array
     {
+        if (Storage::disk('local')->exists(self::DIRECTORY.'/'.$backup['id'].'.cancel')) {
+            throw new RuntimeException('Yedekleme kullanıcı tarafından iptal edildi.');
+        }
         $backup = array_replace($backup, $attributes, ['status' => $status]);
         $backup['logs'][] = ['at' => now()->toIso8601String(), 'message' => $message];
         $disk = Storage::disk('local');
@@ -119,6 +133,9 @@ final class BackupHistory
     {
         $contents = Storage::disk('local')->get($path);
         $record = is_string($contents) ? json_decode($contents, true) : null;
+        if (is_array($record) && Str::isUuid($record['id'] ?? '') && Storage::disk('local')->exists(self::DIRECTORY.'/'.$record['id'].'.cancel')) {
+            $record['status'] = 'cancelled';
+        }
 
         return is_array($record) && Str::isUuid($record['id'] ?? '') && is_string($record['filename'] ?? null) ? $record : null;
     }

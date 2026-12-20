@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\ProductTransferFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class ProductTransfer extends Model
 {
@@ -41,6 +42,11 @@ class ProductTransfer extends Model
         return in_array($this->status, ['pending', 'running'], true);
     }
 
+    public function cancellationRequested(): bool
+    {
+        return Storage::disk('local')->exists('transfer-cancellations/'.$this->id.'.json');
+    }
+
     public function progress(): int
     {
         if ($this->status === 'completed') {
@@ -61,6 +67,7 @@ class ProductTransfer extends Model
     public function canResumeImport(): bool
     {
         return $this->direction === 'import'
+            && ! in_array($this->status, ['cancelled', 'cancelling'], true)
             && ($this->status !== 'completed' || ($this->prepared_at !== null && ! empty($this->row_errors)));
     }
 
@@ -69,6 +76,8 @@ class ProductTransfer extends Model
         return match ($this->status) {
             'pending' => 'Kuyrukta',
             'running' => 'İşleniyor',
+            'cancelled' => 'İptal edildi',
+            'cancelling' => 'İptal bekleniyor',
             'completed' => empty($this->row_errors) ? 'Tamamlandı' : 'Başarısız',
             default => 'Başarısız',
         };

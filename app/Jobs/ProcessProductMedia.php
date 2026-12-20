@@ -52,7 +52,7 @@ class ProcessProductMedia implements ShouldQueue
         $previous = $guard->user();
         try {
             $entry = DB::table('product_transfer_media')->where('id', $this->entryId)->first();
-            if (! $entry || $entry->status === 'failed') {
+            if (! $entry || in_array($entry->status, ['failed', 'cancelled'], true)) {
                 return;
             }
             if ($entry->status === 'completed') {
@@ -61,6 +61,11 @@ class ProcessProductMedia implements ShouldQueue
                 return;
             }
             $transfer = ProductTransfer::query()->findOrFail($entry->transfer_id);
+            if ($transfer->cancellationRequested()) {
+                DB::table('product_transfer_media')->where('id', $this->entryId)->update(['status' => 'cancelled', 'updated_at' => now()]);
+
+                return;
+            }
             $user = User::query()->find($transfer->user_id);
             if (! $user?->hasRole(User::SUPER_ADMIN, 'web')) {
                 throw new DomainException('Görsel dönüşümü için Süper Yönetici yetkisi gerekiyor.');

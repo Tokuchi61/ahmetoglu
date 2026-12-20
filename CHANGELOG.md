@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Cron komutları veri işlemleri sayfasında kalıcı bilgi olarak gösterilir. Bekleyen veya çalışan yedek ve aktarım istekleri onaylı iptal eylemiyle durdurulabilir.
+
 - Yedekleme, içe ve dışa aktarma başlatıldıktan sonra sunucunun proje yoluna göre kopyalanabilir cron komutları gösterilir. PHP yolu ve cron aralığı açıklamaları eklendi.
 
 - Yönetim menüsüne Süper Yöneticiye özel Önbellek Yönetimi eklendi. Ayarlar, uygulama, yetki, yapılandırma, rota, görünüm, olay, panel bileşeni ve ikon önbellekleri ayrı ayrı veya birlikte temizlenebilir.

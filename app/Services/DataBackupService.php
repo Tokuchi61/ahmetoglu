@@ -141,6 +141,9 @@ class DataBackupService
             ]);
         } finally {
             $disk->deleteDirectory($staging);
+            if (($this->history->find($backup['id'])['status'] ?? null) === 'cancelled') {
+                $disk->delete('backup/'.$filename);
+            }
         }
     }
 
