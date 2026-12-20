@@ -6,6 +6,7 @@ use App\Jobs\ProcessProductTransfer;
 use App\Models\Product;
 use App\Models\ProductTransfer;
 use App\Models\User;
+use DomainException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
@@ -190,9 +191,16 @@ class ProductTransferService
     {
         validator(['format' => $format], ['format' => ['required', 'in:xlsx,csv,zip']])->validate();
         $scopes = app(CatalogPackageService::class)->scopes($scopes);
-        $filename = 'katalog_'.now('Europe/Istanbul')->format('Y-m-d_H-i-s-u').'.'.$format;
+        $filename = $this->catalogExportName($scopes, $format);
 
         return $this->queueCatalogSpreadsheet($user, 'export', $format, $filename, 'export/'.$filename, $scopes);
+    }
+
+    private function catalogExportName(array $scopes, string $format): string
+    {
+        $prefix = $scopes === ['products'] ? 'products' : 'katalog';
+
+        return $prefix.'_'.now('Europe/Istanbul')->format('Y-m-d_H-i-s-u').'.'.$format;
     }
 
     private function queueCatalogSpreadsheet(User $user, string $direction, string $format, string $filename, string $path, array $scopes = []): ProductTransfer
@@ -212,16 +220,20 @@ class ProductTransferService
     public function processPackage(ProductTransfer $transfer): void
     {
         $metadata = DB::table('product_transfer_rows')->where('transfer_id', $transfer->id)->where('row_number', 0)->first();
-        $payload = json_decode($metadata->payload, true, flags: JSON_THROW_ON_ERROR);
+        $payload = json_decode($metadata->payload ?? 'null', true, flags: JSON_THROW_ON_ERROR);
         $disk = Storage::disk('local');
         $path = $disk->path($transfer->path);
         $packages = app(CatalogPackageService::class);
         $spreadsheet = $transfer->format === 'data' ? app(CatalogSpreadsheet::class) : null;
+        if ($spreadsheet && (! is_array($payload['scopes'] ?? null)
+            || ! in_array($payload['format'] ?? null, $transfer->direction === 'import' ? ['xlsx', 'csv'] : ['xlsx', 'csv', 'zip'], true))) {
+            throw new DomainException('Bu aktarımın biçim bilgisi geçersiz. Yeni bir aktarım başlatın.');
+        }
         if ($transfer->direction === 'export') {
             $disk->makeDirectory('export');
             if ($spreadsheet && $payload['format'] !== 'zip') {
                 if (str_starts_with($transfer->filename, 'katalog-') && ! is_file($path)) {
-                    $filename = 'katalog_'.now('Europe/Istanbul')->format('Y-m-d_H-i-s-u').'.'.$payload['format'];
+                    $filename = $this->catalogExportName($payload['scopes'], $payload['format']);
                     $transfer->update(['filename' => $filename, 'path' => 'export/'.$filename]);
                     $path = $disk->path($transfer->path);
                 }
@@ -301,9 +313,8 @@ class ProductTransferService
 
     public function downloadableExport(string $filename, bool $verify = false): ?string
     {
-        $parent = $this->exportParentFilename($filename);
         $transfer = ProductTransfer::query()->where('direction', 'export')->where('status', 'completed')
-            ->whereIn('filename', [$filename, $parent])->first();
+            ->whereIn('filename', [$filename, ...$this->exportParentFilenames($filename)])->first();
         $path = $this->privateFile('export', $filename);
         if (! $transfer || ! $path) {
             return null;
@@ -324,12 +335,15 @@ class ProductTransferService
         return $path;
     }
 
-    public function exportParentFilename(string $filename): string
+    /** @return list<string> */
+    public function exportParentFilenames(string $filename): array
     {
-        if (preg_match('/^(?:kategoriler|urunler|medya|ayarlar)_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{6})(?:_\d{3,5})?\.(xlsx|csv)$/D', $filename, $matches)) {
-            return 'katalog_'.$matches[1].'.'.$matches[2];
+        if (preg_match('/^(kategoriler|products|urunler|medya|ayarlar)_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{6})(?:_\d{3,5})?\.(xlsx|csv)$/D', $filename, $matches)) {
+            $suffix = $matches[2].'.'.$matches[3];
+
+            return $matches[1] === 'products' ? ['products_'.$suffix, 'katalog_'.$suffix] : ['katalog_'.$suffix];
         }
 
-        return preg_replace('/_[0-9]{3,5}\.(xlsx|csv)$/', '.zip', $filename);
+        return [preg_replace('/_[0-9]{3,5}\.(xlsx|csv)$/', '.zip', $filename)];
     }
 }

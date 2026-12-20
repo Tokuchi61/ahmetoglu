@@ -63,6 +63,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Ürün tablosunun dosya adı `products` önekiyle oluşturulur. Eski bir işleyicinin biçim bilgisini bozduğu aktarım yeniden çalıştırıldığında yeni bir aktarım başlatılması gerektiği gösterilir.
+
 - Excel ile ürün aktarımında medya UUID'si mevcutsa eski sunucunun sayısal medya yolu yerine UUID eşleşmesi kullanılır.
 
 - Hatalı satır içeren ürün aktarımı başarısız olarak işaretlenir. Hata giderildikten sonra aktarım geçmişinden yalnızca reddedilen satırlar tekrar kuyruğa alınabilir.

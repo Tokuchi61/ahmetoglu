@@ -200,6 +200,34 @@ test('1000 kaydı aşan tablolar tarih ve saatle adlandırılan iki biçimli par
     $zip->close();
 });
 
+test('yalnızca ürün çıktısı products adıyla listelenir ve indirilir', function () {
+    $user = User::factory()->create()->assignRole(Role::findOrCreate(User::SUPER_ADMIN, 'web'));
+    $this->actingAs($user);
+    Product::factory()->create();
+    $transfers = app(ProductTransferService::class);
+    $transfer = $transfers->queueCatalogExport($user, 'xlsx', ['products']);
+    Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--sleep' => 0]);
+
+    expect($transfer->fresh()->status)->toBe('completed')
+        ->and($transfer->filename)->toMatch('/^products_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{6}\.xlsx$/')
+        ->and($transfers->exportParts($transfer)[0]['filename'])->toBe($transfer->filename)
+        ->and($transfers->exportParentFilenames(str_replace('.xlsx', '_002.xlsx', $transfer->filename))[0])->toBe($transfer->filename);
+    $this->get(route('admin.data-files.export', $transfer->filename))->assertDownload($transfer->filename);
+});
+
+test('eski işleyici katalog biçim bilgisini bozduysa yeni data dosyası üretilmez', function () {
+    $user = User::factory()->create()->assignRole(Role::findOrCreate(User::SUPER_ADMIN, 'web'));
+    $transfer = app(ProductTransferService::class)->queueCatalogExport($user, 'xlsx', ['products']);
+    DB::table('product_transfer_rows')->where('transfer_id', $transfer->id)->update([
+        'payload' => json_encode(['format' => 'data', 'version' => '2', 'parts' => []]),
+    ]);
+    Artisan::call('queue:work', ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--sleep' => 0]);
+
+    expect($transfer->fresh()->status)->toBe('failed')
+        ->and($transfer->fresh()->failure_message)->toContain('Yeni bir aktarım başlatın.');
+    expect(Storage::disk('local')->files('export'))->toBe([]);
+});
+
 test('panel özel dosyayı ve tamamlanan yedek kaydını siler çalışan yedeği korur', function () {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
     $this->actingAs(User::factory()->create()->assignRole(Role::findOrCreate(User::SUPER_ADMIN, 'web')));

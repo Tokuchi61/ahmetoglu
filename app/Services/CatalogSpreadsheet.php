@@ -21,7 +21,7 @@ final class CatalogSpreadsheet
 
     private const PRIVATE_COLUMNS = ['__table', '__key', '__fields'];
 
-    private const TABLE_FILENAMES = ['categories' => 'kategoriler', 'products' => 'urunler', 'media' => 'medya', 'settings' => 'ayarlar'];
+    private const TABLE_FILENAMES = ['categories' => 'kategoriler', 'products' => 'products', 'media' => 'medya', 'settings' => 'ayarlar'];
 
     public function __construct(private CatalogPackageService $packages) {}
 
@@ -43,7 +43,7 @@ final class CatalogSpreadsheet
     public function export(string $path, string $format, array $scopes): array
     {
         $manifest = $this->packages->exportTables($scopes);
-        $stamp = preg_match('/^katalog_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{6})\./D', basename($path), $matches)
+        $stamp = preg_match('/^(?:katalog|products)_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{6})\./D', basename($path), $matches)
             ? $matches[1] : now('Europe/Istanbul')->format('Y-m-d_H-i-s-u');
         $formats = $format === 'zip' ? ['xlsx', 'csv'] : [$format];
         $temporary = [];

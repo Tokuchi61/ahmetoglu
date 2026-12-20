@@ -24,7 +24,7 @@ final class DataFileBrowser
         }
         $downloadable = [];
         if ($tab === 'export') {
-            $parents = array_map($this->transfers->exportParentFilename(...), array_keys($files));
+            $parents = array_merge(...array_map($this->transfers->exportParentFilenames(...), array_keys($files)));
             $completed = DB::table('product_transfers as transfers')
                 ->leftJoin('product_transfer_rows as metadata', fn (JoinClause $join): JoinClause => $join->on('metadata.transfer_id', '=', 'transfers.id')->where('metadata.row_number', 0))
                 ->where('transfers.direction', 'export')->where('transfers.status', 'completed')
@@ -114,8 +114,7 @@ final class DataFileBrowser
             return;
         }
 
-        $parent = $this->transfers->exportParentFilename($filename);
-        if (ProductTransfer::query()->where('direction', $tab)->whereIn('filename', [$filename, $parent])
+        if (ProductTransfer::query()->where('direction', $tab)->whereIn('filename', [$filename, ...$this->transfers->exportParentFilenames($filename)])
             ->whereIn('status', ['pending', 'running'])->exists()) {
             throw new RuntimeException('Bekleyen veya çalışan aktarımın dosyası silinemez.');
         }
