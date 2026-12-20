@@ -26,6 +26,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Veri işlemlerinin cron komutları çerçeveli, sabit aralıklı yazı tipli ve kopyalanabilir kod alanlarında gösterilir.
+
 - İçe ve dışa aktarmada bölüm ve dosya biçimi seçimleri doğrudan seçilebilir Filament düğmelerine dönüştürüldü.
 
 - 5.000 ve üzeri ürün oluşturan katalog ve aktarım senaryoları isteğe bağlı kapasite koşusuna ayrıldı. Ürün yazmadan dosya satır sınırını doğrulayan test normal pakette çalışmaya devam eder.

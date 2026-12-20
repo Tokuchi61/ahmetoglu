@@ -36,6 +36,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Number;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
@@ -124,7 +125,7 @@ class ManageDataFiles extends Page implements HasTable
         $form = EmbeddedSchema::make($form);
         $files = EmbeddedTable::make()->columnSpanFull();
         $cron = Section::make('Cron komutları')
-            ->description('Hosting panelindeki cron komut alanına ekleyin. PHP CLI yolu için /usr/local/bin/php kullanılır. Hosting hesabınız farklı bir PHP yolu veriyorsa bu kısmı değiştirin. Cron sıklığını hosting hesabınızın izin verdiği aralığa ayarlayın.')
+            ->description('Komutu kopyalayıp hosting panelindeki cron komut alanına yapıştırın. Çalışma sıklığını hosting hesabınızın izin verdiği aralığa ayarlayın.')
             ->schema($this->cronEntries($tab))->columnSpanFull();
         if ($tab === 'backup') {
             return [$form, $cron, $files];
@@ -166,10 +167,14 @@ class ManageDataFiles extends Page implements HasTable
                 'manual-backups' => 'Yedekleme işleyicisi',
                 'product-media' => 'Görsel dönüşüm işleyicisi',
                 default => 'İçe ve dışa aktarma işleyicisi',
-            })->state($command)->copyable()->copyMessage('Cron komutu kopyalandı.')
+            })->state($command)
+                ->formatStateUsing(fn (string $state): HtmlString => new HtmlString(
+                    '<pre style="margin:0;padding:1rem;border:1px solid #71717a;border-radius:0.5rem;white-space:pre-wrap;overflow-wrap:anywhere;font-family:monospace;line-height:1.7;text-align:left;direction:ltr;">'.e($state).'</pre>'
+                ))
+                ->copyable()->copyableState($command)->copyMessage('Cron komutu kopyalandı.')
                 ->helperText($queue === 'product-media'
-                    ? 'Görsel dönüşümü gerektiren içe aktarmalar için kullanın.'
-                    : 'Komut bekleyen işleri işler ve kuyruk boşalınca kapanır. İşlem ayrıntıları storage/logs altında tutulur.');
+                    ? 'Yalnızca görsel dönüşümü gerektiren işler için ekleyin. PHP yolu hosting hesabınızda farklıysa komutun başını değiştirin.'
+                    : 'PHP yolu /usr/local/bin/php olarak hazırlanır. Hosting hesabınız farklı bir yol veriyorsa komutun başını değiştirin. Sonuçlar storage/logs klasörüne yazılır.');
         }
 
         return $entries;
