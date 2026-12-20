@@ -29,7 +29,7 @@ test('örnek katalog tekrar yüklendiğinde 20 kategori ve 200 ürünün kimlikl
     $this->assertDatabaseCount('media', 840);
     foreach (Product::with('media')->get() as $product) {
         expect($product->meta_title)->not->toBeEmpty()
-            ->and($product->canonical_url)->not->toBeEmpty()
+            ->and($product->canonical_url)->toBeNull()
             ->and($product->focus_keyword)->not->toBeEmpty()
             ->and($product->getMedia('gallery'))->toHaveCount(2)
             ->and($product->getMedia('social_image'))->toHaveCount(1)

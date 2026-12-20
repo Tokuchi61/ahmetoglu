@@ -30,6 +30,23 @@ test('kategori başlık şablonu ve robots bilgisi genel kısıtları korur', fu
     $this->get($url)->assertHeader('X-Robots-Tag', 'noindex, nofollow')->assertSee('name="robots" content="noindex, nofollow"', false);
 });
 
+test('ürün kanonik adresi yapılandırılmış site adresini ve özel adresi kullanır', function () {
+    config(['app.url' => 'https://magaza.example.test/']);
+    $category = Category::factory()->create(['is_active' => true]);
+    $product = Product::factory()->for($category)->create(['is_active' => true, 'canonical_url' => null]);
+    $path = route('product.show', $product->slug, false);
+
+    $this->get('http://yerel.example.test'.$path)
+        ->assertOk()
+        ->assertSee('rel="canonical" href="https://magaza.example.test'.$path.'"', false);
+
+    $product->update(['canonical_url' => 'https://diger.example.test/ozel-urun']);
+
+    $this->get('http://yerel.example.test'.$path)
+        ->assertOk()
+        ->assertSee('rel="canonical" href="https://diger.example.test/ozel-urun"', false);
+});
+
 test('ürün taslağı ve yayımlanan paylaşım aynı özel görseli ve metni kullanır', function () {
     Storage::fake('product_images');
     Filament::setCurrentPanel(Filament::getPanel('admin'));

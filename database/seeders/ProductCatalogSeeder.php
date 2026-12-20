@@ -40,7 +40,8 @@ class ProductCatalogSeeder extends Seeder
                     'description' => $name.' ürün grubu için temsili katalog.',
                     'is_active' => true,
                     'sort_order' => $groupIndex,
-                    ...$this->seo($name, 'urunler/'.Str::slug($name)),
+                    'canonical_url' => rtrim(config('app.url'), '/').'/urunler/'.Str::slug($name),
+                    ...$this->seo($name),
                 ]);
                 if ($groupIndex === 0) {
                     $parent = $category;
@@ -68,7 +69,7 @@ class ProductCatalogSeeder extends Seeder
                         'is_active' => true,
                         'is_featured' => $index === 1,
                         'sort_order' => $number,
-                        ...$this->seo($title, 'urun/'.Str::slug($title)),
+                        ...$this->seo($title),
                     ]);
                     if ($product->trashed()) {
                         continue;
@@ -87,7 +88,7 @@ class ProductCatalogSeeder extends Seeder
     }
 
     /** @return array<string, string|bool|int> */
-    private function seo(string $name, string $path): array
+    private function seo(string $name): array
     {
         return [
             'meta_title' => Str::limit($name, 150, ''),
@@ -96,7 +97,6 @@ class ProductCatalogSeeder extends Seeder
             'og_title' => $name.' | Ahmetoğlu',
             'og_description' => $name.' ürün grubunu ve teknik detaylarını inceleyin.',
             'og_image_alt' => $name.' temsili katalog görseli',
-            'canonical_url' => rtrim(config('app.url'), '/').'/'.$path,
             'is_indexable' => 1,
             'is_followable' => 1,
             'use_title_suffix' => true,

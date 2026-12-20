@@ -113,6 +113,7 @@ final class SeoService
                 'home' => route('home'),
                 'catalog' => route('product.index'),
                 'contact' => route('contact.show'),
+                'product' => rtrim((string) config('app.url'), '/').route('product.show', ['slug' => Str::slug($slug) ?: 'taslak'], false),
                 default => route($kind.'.show', ['slug' => Str::slug($slug) ?: 'taslak'])
             };
         }
