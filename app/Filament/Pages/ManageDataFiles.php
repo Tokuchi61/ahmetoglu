@@ -16,7 +16,6 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
-use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedSchema;
@@ -36,7 +35,6 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Cache\LockTimeoutException;
-use Illuminate\Support\HtmlString;
 use Illuminate\Support\Number;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
@@ -163,18 +161,16 @@ class ManageDataFiles extends Page implements HasTable
                 .' queue:work '.$queue.' --queue='.$queue
                 .' --stop-when-empty --max-time=25 --timeout='.$timeout.' --memory=224 --tries='.$tries
                 .' --no-interaction >> '.$quotePath(storage_path('logs/'.$queue.'-cron.log')).' 2>&1';
-            $entries[] = TextEntry::make('cron_'.$queue)->label(match ($queue) {
+            $label = match ($queue) {
                 'manual-backups' => 'Yedekleme işleyicisi',
                 'product-media' => 'Görsel dönüşüm işleyicisi',
                 default => 'İçe ve dışa aktarma işleyicisi',
-            })->state($command)
-                ->formatStateUsing(fn (string $state): HtmlString => new HtmlString(
-                    '<pre style="margin:0;padding:1rem;border:1px solid #71717a;border-radius:0.5rem;white-space:pre-wrap;overflow-wrap:anywhere;font-family:monospace;line-height:1.7;text-align:left;direction:ltr;">'.e($state).'</pre>'
-                ))
-                ->copyable()->copyableState($command)->copyMessage('Cron komutu kopyalandı.')
-                ->helperText($queue === 'product-media'
+            };
+            $note = $queue === 'product-media'
                     ? 'Yalnızca görsel dönüşümü gerektiren işler için ekleyin. PHP yolu hosting hesabınızda farklıysa komutun başını değiştirin.'
-                    : 'PHP yolu /usr/local/bin/php olarak hazırlanır. Hosting hesabınız farklı bir yol veriyorsa komutun başını değiştirin. Sonuçlar storage/logs klasörüne yazılır.');
+                    : 'PHP yolu /usr/local/bin/php olarak hazırlanır. Hosting hesabınız farklı bir yol veriyorsa komutun başını değiştirin. Sonuçlar storage/logs klasörüne yazılır.';
+            $entries[] = View::make('filament.pages.cron-command')
+                ->viewData(['command' => $command, 'label' => $label, 'note' => $note]);
         }
 
         return $entries;

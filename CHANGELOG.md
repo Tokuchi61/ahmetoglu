@@ -79,6 +79,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Cron komutları tarayıcının pano erişimi kısıtlı olduğunda alternatif yöntemle kopyalanır. Başarısızlıkta komut seçilir ve elle kopyalama bilgisi gösterilir.
+
 - Cron komutlarının gösterimi, escapeshellarg fonksiyonu kapalı hostinglerde sayfanın açılmasını engellemeyecek şekilde düzeltildi.
 
 - Site ayarları içe aktarıldığında, işlem tamamlandıktan sonra önbellekteki eski ayar değerleri temizlenir.
