@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Yedeklemeye public_html proje dosyaları kapsamı eklendi. Uygulama kodu, vendor, gizli ortam dosyaları ve yayın dosyaları klasör yapısıyla arşivlenir. Yedek arşivleri, geçici yedek klasörleri ve çalışma günlükleri dışlanır.
+
 - Cron komutları veri işlemleri sayfasında kalıcı bilgi olarak gösterilir. Bekleyen veya çalışan yedek ve aktarım istekleri onaylı iptal eylemiyle durdurulabilir.
 
 - Yedekleme, içe ve dışa aktarma başlatıldıktan sonra sunucunun proje yoluna göre kopyalanabilir cron komutları gösterilir. PHP yolu ve cron aralığı açıklamaları eklendi.

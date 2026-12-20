@@ -95,11 +95,11 @@ class BackupInventoryService
                 'name' => $media->name,
                 'order' => $media->order_column,
                 'custom_properties' => $media->custom_properties,
-                'archive_path' => $this->archivePath(Storage::disk($media->disk)->path($media->getPathRelativeToRoot())),
+                'archive_path' => $this->archivePath(Storage::disk($media->disk)->path($media->getPathRelativeToRoot()), in_array('project', $scopes, true)),
             ];
         }
         foreach ($files as $file) {
-            $path = $this->archivePath($file);
+            $path = $this->archivePath($file, in_array('project', $scopes, true));
             $checksum = hash_file('sha256', $file);
             if (! $checksum) {
                 throw new RuntimeException('Yedeklenecek dosya okunamadı.');
@@ -110,9 +110,14 @@ class BackupInventoryService
         return $inventory;
     }
 
-    public function archivePath(string $file): string
+    public function archivePath(string $file, bool $project = false): string
     {
         $resolved = realpath($file);
+        $base = realpath(base_path());
+        if ($project && $resolved !== false && $base !== false
+            && str_starts_with($resolved, rtrim($base, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)) {
+            return 'public_html/'.str_replace('\\', '/', substr($resolved, strlen(rtrim($base, DIRECTORY_SEPARATOR)) + 1));
+        }
         foreach ([
             'product_images' => 'public/images/product/',
             'category_images' => 'public/images/category/',
@@ -180,7 +185,7 @@ class BackupInventoryService
                 }
                 $isImage = str_starts_with($media['archive_path'], 'public/images/')
                     || preg_match('/\.(avif|bmp|gif|heic|ico|jpe?g|png|svg|tiff?|webp)$/i', $media['path']) === 1;
-                $included = in_array($isImage ? 'images' : 'files', $manifest['scopes'], true);
+                $included = in_array('project', $manifest['scopes'], true) || in_array($isImage ? 'images' : 'files', $manifest['scopes'], true);
                 if ($included && ($manifest['files'][$media['archive_path']] ?? null) !== $media['checksum']) {
                     throw new RuntimeException('Yedekte medya dosyası ile UUID envanteri uyuşmuyor.');
                 }

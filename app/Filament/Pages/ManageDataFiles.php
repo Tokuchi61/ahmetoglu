@@ -247,7 +247,7 @@ class ManageDataFiles extends Page implements HasTable
                 ->selectAllAction(fn (Action $action): Action => $action->livewireTarget('backupData.scopes'))
                 ->deselectAllAction(fn (Action $action): Action => $action->livewireTarget('backupData.scopes'))
                 ->required(),
-        ], 'İçeriği seçin ve elle yedek isteği oluşturun. Durumu işlem geçmişinden takip edebilirsiniz.');
+        ], 'Proje dosyaları seçildiğinde public_html içeriği ve .env yedeklenir. Yedek arşivleri, geçici yedek klasörleri ve çalışma günlükleri kapsam dışında kalır. ZIP gizli bilgiler içerdiğinden güvenli saklayın.');
     }
 
     public function importForm(Schema $schema): Schema

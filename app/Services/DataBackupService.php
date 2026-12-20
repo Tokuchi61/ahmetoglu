@@ -23,6 +23,7 @@ use ZipArchive;
 class DataBackupService
 {
     public const SCOPES = [
+        'project' => 'Proje dosyaları (public_html)',
         'database' => 'Veritabanı (SQL)',
         'images' => 'Görseller',
         'files' => 'Belgeler ve diğer yüklenen dosyalar',
@@ -111,7 +112,7 @@ class DataBackupService
     {
         validator(
             ['scopes' => $scopes, 'name' => $name],
-            ['scopes' => ['required', 'array'], 'scopes.*' => ['in:database,images,files'], 'name' => ['required', 'string', 'max:60']],
+            ['scopes' => ['required', 'array'], 'scopes.*' => ['in:project,database,images,files'], 'name' => ['required', 'string', 'max:60']],
         )->validate();
     }
 
@@ -166,7 +167,7 @@ class DataBackupService
                 $scopes = $backup['scopes'];
                 $journals = $this->mediaJournals();
                 $files = $this->selectedFiles($scopes);
-                if (count($scopes) === count(self::SCOPES)) {
+                if (in_array('database', $scopes, true) && (in_array('project', $scopes, true) || count(array_intersect(['database', 'images', 'files'], $scopes)) === 3)) {
                     $files = [...$files, ...array_map(Storage::disk('local')->path(...), array_keys($journals))];
                 }
                 $manifest = $this->inventory->capture($scopes, $files);
@@ -174,7 +175,7 @@ class DataBackupService
                 $manifest['backup_uuid'] = $backup['id'];
                 $manifest['media_journal_count'] = count($journals);
                 foreach ($files as $source) {
-                    $entry = $this->inventory->archivePath($source);
+                    $entry = $this->inventory->archivePath($source, in_array('project', $scopes, true));
                     $target = $content.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $entry);
                     File::ensureDirectoryExists(dirname($target));
                     if (! copy($source, $target) || hash_file('sha256', $target) !== $manifest['files'][$entry]) {
@@ -195,14 +196,14 @@ class DataBackupService
                     $manifest['files'][$entry] = hash_file('sha256', $content.'/'.$entry);
                 }
                 $currentFiles = $this->selectedFiles($scopes);
-                if (count($scopes) === count(self::SCOPES)) {
+                if (in_array('database', $scopes, true) && (in_array('project', $scopes, true) || count(array_intersect(['database', 'images', 'files'], $scopes)) === 3)) {
                     $currentFiles = [...$currentFiles, ...array_map(Storage::disk('local')->path(...), array_keys($journals))];
                 }
                 if ($this->mediaJournals() !== $journals || $currentFiles !== $files || $this->inventory->catalogFingerprint() !== $manifest['catalog_fingerprint']) {
                     throw ValidationException::withMessages(['scopes' => 'Katalog, dosya listesi veya medya günlüğü değişti. Yedek yayımlanmadı.']);
                 }
                 foreach ($files as $source) {
-                    if (! is_file($source) || hash_file('sha256', $source) !== $manifest['files'][$this->inventory->archivePath($source)]) {
+                    if (! is_file($source) || hash_file('sha256', $source) !== $manifest['files'][$this->inventory->archivePath($source, in_array('project', $scopes, true))]) {
                         throw new RuntimeException('Dosya anlık görüntü hazırlanırken değişti veya silindi.');
                     }
                 }
@@ -291,6 +292,24 @@ class DataBackupService
      * @return list<string> */
     private function selectedFiles(array $scopes): array
     {
+        if (in_array('project', $scopes, true)) {
+            $files = [];
+            $excluded = [
+                'storage/app/private/backup',
+                'storage/app/private/.backup-staging',
+                'storage/app/private/.backup-temp',
+                'storage/logs',
+            ];
+            foreach (Finder::create()->files()->ignoreDotFiles(false)->ignoreVCS(false)->in(base_path())->exclude($excluded) as $file) {
+                if (! $file->isLink()) {
+                    $path = $file->getRealPath();
+                    $files[$this->inventory->archivePath($path, true)] = $path;
+                }
+            }
+            ksort($files);
+
+            return array_values($files);
+        }
         $images = in_array('images', $scopes, true);
         $documents = in_array('files', $scopes, true);
         if (! $images && ! $documents) {
