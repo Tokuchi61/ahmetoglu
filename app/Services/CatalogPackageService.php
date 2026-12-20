@@ -301,10 +301,11 @@ final class CatalogPackageService
         }
         foreach ($records as $slug => $attributes) {
             $parent = $attributes['parent_slug'];
-            if ($parent !== null && ! isset($categories[$parent])) {
+            $targetParent = $parent === null ? null : ($categories[$parent] ?? Category::query()->where('slug', $parent)->lockForUpdate()->first());
+            if ($parent !== null && $targetParent === null) {
                 throw new RuntimeException('Üst kategori pakette bulunamadı · '.$parent);
             }
-            $categories[$slug]->update(['parent_id' => $categories[$parent]->id ?? null]);
+            $categories[$slug]->update(['parent_id' => $targetParent?->id]);
         }
 
         return $categories;

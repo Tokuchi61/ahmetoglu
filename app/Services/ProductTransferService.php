@@ -190,7 +190,7 @@ class ProductTransferService
     {
         validator(['format' => $format], ['format' => ['required', 'in:xlsx,csv,zip']])->validate();
         $scopes = app(CatalogPackageService::class)->scopes($scopes);
-        $filename = 'katalog-'.Str::uuid().'.'.$format;
+        $filename = 'katalog_'.now('Europe/Istanbul')->format('Y-m-d_H-i-s-u').'.'.$format;
 
         return $this->queueCatalogSpreadsheet($user, 'export', $format, $filename, 'export/'.$filename, $scopes);
     }
@@ -218,15 +218,24 @@ class ProductTransferService
         $packages = app(CatalogPackageService::class);
         $spreadsheet = $transfer->format === 'data' ? app(CatalogSpreadsheet::class) : null;
         if ($transfer->direction === 'export') {
-            if (! is_file($path)) {
-                $disk->makeDirectory('export');
-                if ($spreadsheet) {
-                    $spreadsheet->export($path, $payload['format'], $payload['scopes']);
-                } else {
-                    $packages->export($path, $payload['scopes']);
+            $disk->makeDirectory('export');
+            if ($spreadsheet && $payload['format'] !== 'zip') {
+                if (str_starts_with($transfer->filename, 'katalog-') && ! is_file($path)) {
+                    $filename = 'katalog_'.now('Europe/Istanbul')->format('Y-m-d_H-i-s-u').'.'.$payload['format'];
+                    $transfer->update(['filename' => $filename, 'path' => 'export/'.$filename]);
+                    $path = $disk->path($transfer->path);
                 }
+                $payload['parts'] = $spreadsheet->export($path, $payload['format'], $payload['scopes']);
+            } else {
+                if (! is_file($path)) {
+                    if ($spreadsheet) {
+                        $spreadsheet->export($path, $payload['format'], $payload['scopes']);
+                    } else {
+                        $packages->export($path, $payload['scopes']);
+                    }
+                }
+                $payload['download'] = ['bytes' => filesize($path), 'sha256' => hash_file('sha256', $path)];
             }
-            $payload['download'] = ['bytes' => filesize($path), 'sha256' => hash_file('sha256', $path)];
             DB::table('product_transfer_rows')->where('id', $metadata->id)
                 ->update(['payload' => json_encode($payload, JSON_THROW_ON_ERROR), 'updated_at' => now()]);
         } elseif ($spreadsheet) {
@@ -292,7 +301,7 @@ class ProductTransferService
 
     public function downloadableExport(string $filename, bool $verify = false): ?string
     {
-        $parent = preg_replace('/_[0-9]{3,5}\.(xlsx|csv)$/', '.zip', $filename);
+        $parent = $this->exportParentFilename($filename);
         $transfer = ProductTransfer::query()->where('direction', 'export')->where('status', 'completed')
             ->whereIn('filename', [$filename, $parent])->first();
         $path = $this->privateFile('export', $filename);
@@ -313,5 +322,14 @@ class ProductTransferService
         }
 
         return $path;
+    }
+
+    public function exportParentFilename(string $filename): string
+    {
+        if (preg_match('/^(?:kategoriler|urunler|medya|ayarlar)_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{6})(?:_\d{3,5})?\.(xlsx|csv)$/D', $filename, $matches)) {
+            return 'katalog_'.$matches[1].'.'.$matches[2];
+        }
+
+        return preg_replace('/_[0-9]{3,5}\.(xlsx|csv)$/', '.zip', $filename);
     }
 }

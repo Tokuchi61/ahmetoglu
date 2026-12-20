@@ -46,7 +46,14 @@ final class TransferCatalogPackage extends Command
 
                         return self::FAILURE;
                     }
-                    $spreadsheet->export($path, $format, $scopes);
+                    $parts = $spreadsheet->export($path, $format, $scopes);
+                    if ($format !== 'zip') {
+                        foreach ($parts as $part) {
+                            $this->line($disk->path($directory.'/'.$part['filename']));
+                        }
+
+                        return self::SUCCESS;
+                    }
                 } else {
                     $spreadsheet->import($path, $format);
                 }

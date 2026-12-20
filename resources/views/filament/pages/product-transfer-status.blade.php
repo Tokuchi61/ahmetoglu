@@ -61,17 +61,17 @@
             <x-filament::button tag="a" :href="route('admin.data-files.export', $transfer->filename)" icon="heroicon-o-arrow-down-tray">
                 {{ str_ends_with($transfer->filename, '.zip') ? 'Tüm parçaları ZIP olarak indir' : 'Dosyayı indir' }}
             </x-filament::button>
-            @if (count($parts) > 1)
+        @endif
+        @if (count($parts) > 1 || (!$canDownload && $parts !== []))
                 <ul class="fi-sc fi-sc-has-gap fi-sc-dense" style="display: grid">
                     @foreach ($parts as $part)
                         <li>
                             <x-filament::button tag="a" :href="route('admin.data-files.export', $part['filename'])" color="gray" icon="heroicon-o-document-arrow-down">
-                                {{ $part['filename'] }} · {{ $part['rows'] }} ürün
+                                {{ $part['filename'] }} · {{ $part['rows'] }} satır
                             </x-filament::button>
                         </li>
                     @endforeach
                 </ul>
-            @endif
         @endif
 
         @if ($errors->total() > 0)

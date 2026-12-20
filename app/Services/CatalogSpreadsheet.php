@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ProductTransfer;
 use DomainException;
 use Generator;
 use Illuminate\Support\Facades\File;
@@ -20,6 +21,8 @@ final class CatalogSpreadsheet
 
     private const PRIVATE_COLUMNS = ['__table', '__key', '__fields'];
 
+    private const TABLE_FILENAMES = ['categories' => 'kategoriler', 'products' => 'urunler', 'media' => 'medya', 'settings' => 'ayarlar'];
+
     public function __construct(private CatalogPackageService $packages) {}
 
     public function recognizes(string $path, string $format): bool
@@ -36,32 +39,90 @@ final class CatalogSpreadsheet
         return false;
     }
 
-    public function export(string $path, string $format, array $scopes): void
+    /** @return list<array{filename: string, rows: int, bytes: int, sha256: string}> */
+    public function export(string $path, string $format, array $scopes): array
     {
         $manifest = $this->packages->exportTables($scopes);
-        $temporary = $path.'.'.Str::uuid();
+        $stamp = preg_match('/^katalog_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{6})\./D', basename($path), $matches)
+            ? $matches[1] : now('Europe/Istanbul')->format('Y-m-d_H-i-s-u');
+        $formats = $format === 'zip' ? ['xlsx', 'csv'] : [$format];
+        $temporary = [];
+        $parts = [];
+        $zipPath = $path.'.'.Str::uuid();
+        $zip = null;
         try {
             if ($format === 'zip') {
-                $this->write($temporary.'.xlsx', 'xlsx', $manifest);
-                $this->write($temporary.'.csv', 'csv', $manifest);
                 $zip = new ZipArchive;
-                if ($zip->open($temporary, ZipArchive::CREATE | ZipArchive::EXCL) !== true) {
+                if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::EXCL) !== true) {
+                    $zip = null;
                     throw new DomainException('Aktarım ZIP dosyası oluşturulamadı.');
                 }
-                $added = $zip->addFile($temporary.'.xlsx', 'katalog.xlsx') && $zip->addFile($temporary.'.csv', 'katalog.csv');
-                if (! $zip->close() || ! $added) {
-                    throw new DomainException('Excel ve CSV dosyaları ZIP içine yazılamadı.');
+            }
+            foreach (array_intersect(array_keys(self::TABLE_FILENAMES), $manifest['scopes']) as $table) {
+                $records = $table === 'categories' ? $this->orderCategories($manifest[$table]) : $manifest[$table];
+                $chunks = array_chunk($records, ProductTransfer::EXPORT_PART_ROWS, true) ?: [[]];
+                foreach ($chunks as $index => $chunk) {
+                    $part = count($chunks) > 1 ? sprintf('_%03d', $index + 1) : '';
+                    $stem = self::TABLE_FILENAMES[$table].'_'.$stamp.$part;
+                    $data = ['scopes' => [$table], $table => $chunk];
+                    foreach ($formats as $partFormat) {
+                        $filename = $stem.'.'.$partFormat;
+                        $file = $zipPath.'.'.$filename;
+                        $temporary[$filename] = $file;
+                        $this->write($file, $partFormat, $data);
+                        if ($zip && ! $zip->addFile($file, $filename)) {
+                            throw new DomainException('Tablo dosyası ZIP içine yazılamadı · '.$filename);
+                        }
+                        $parts[] = [
+                            'filename' => $filename,
+                            'rows' => count($chunk),
+                            'bytes' => filesize($file),
+                            'sha256' => hash_file('sha256', $file),
+                        ];
+                    }
+                }
+            }
+            if ($zip) {
+                $closed = $zip->close();
+                $zip = null;
+                if (! $closed || ! rename($zipPath, $path)) {
+                    throw new DomainException('Aktarım ZIP dosyası yayımlanamadı.');
                 }
             } else {
-                $this->write($temporary, $format, $manifest);
-            }
-
-            if (! rename($temporary, $path)) {
-                throw new DomainException('Aktarım dosyası yayımlanamadı.');
+                foreach ($temporary as $filename => $file) {
+                    if (! rename($file, dirname($path).DIRECTORY_SEPARATOR.$filename)) {
+                        throw new DomainException('Aktarım dosyası yayımlanamadı · '.$filename);
+                    }
+                }
             }
         } finally {
-            File::delete([$temporary, $temporary.'.xlsx', $temporary.'.csv']);
+            $zip?->close();
+            File::delete([$zipPath, ...array_values($temporary)]);
         }
+
+        return $parts;
+    }
+
+    private function orderCategories(array $records): array
+    {
+        $children = [];
+        foreach ($records as $slug => $record) {
+            $children[$record['parent_slug'] ?? ''][] = $slug;
+        }
+        $ordered = [];
+        $pending = $children[''] ?? [];
+        for ($index = 0; $index < count($pending); $index++) {
+            $slug = $pending[$index];
+            $ordered[$slug] = $records[$slug];
+            foreach ($children[$slug] ?? [] as $child) {
+                $pending[] = $child;
+            }
+        }
+        if (count($ordered) !== count($records)) {
+            throw new DomainException('Kategori ağacının üst kategori ilişkileri geçersiz.');
+        }
+
+        return $ordered;
     }
 
     public function import(string $path, string $format): void

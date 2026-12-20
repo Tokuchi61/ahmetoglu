@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\BackupHistory;
 use App\Services\CatalogIdentityService;
 use App\Services\CatalogSpreadsheet;
+use App\Services\ProductTransferService;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -113,12 +114,14 @@ test('panel seçilen kapsamı üç biçimde dışa aktarır ve tek tablo dosyas�
         $zip = new ZipArchive;
         expect($zip->open($disk->path($export->path)))->toBeTrue()
             ->and($zip->numFiles)->toBe(2)
-            ->and($zip->getNameIndex(0))->toBe('katalog.xlsx')
-            ->and($zip->getNameIndex(1))->toBe('katalog.csv');
-        $disk->put('import/paket.xlsx', $zip->getFromName('katalog.xlsx'));
+            ->and($zip->getNameIndex(0))->toMatch('/^kategoriler_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{6}\.xlsx$/')
+            ->and($zip->getNameIndex(1))->toBe(str_replace('.xlsx', '.csv', $zip->getNameIndex(0)));
+        $disk->put('import/paket.xlsx', $zip->getFromIndex(0));
         $zip->close();
     } else {
-        $disk->copy($export->path, 'import/paket.'.$format);
+        $part = app(ProductTransferService::class)->exportParts($export)[0]['filename'];
+        $this->get(route('admin.data-files.export', $part))->assertDownload($part);
+        $disk->copy('export/'.$part, 'import/paket.'.$format);
     }
     $product->update(['name' => 'Hedef ürün']);
     Category::where('slug', 'kaynak-kategori')->firstOrFail()->update(['name' => 'Hedef kategori']);
@@ -132,7 +135,7 @@ test('panel seçilen kapsamı üç biçimde dışa aktarır ve tek tablo dosyas�
 
     $exportScreen->call('$refresh')->callAction('deleteTransfer', arguments: ['id' => $export->id])->assertHasNoErrors();
     $this->assertDatabaseMissing('product_transfers', ['id' => $export->id]);
-    $disk->assertMissing($export->path);
+    $disk->assertMissing(isset($part) ? 'export/'.$part : $export->path);
 })->with(['xlsx', 'csv', 'zip']);
 
 test('tek tablo dosyası yedekten gelen görseli hedef ürün kimliğine bağlar ve belgeleri taşımaz', function (string $format) {
@@ -151,12 +154,15 @@ test('tek tablo dosyası yedekten gelen görseli hedef ürün kimliğine bağlar
     $uuid = $product->uuid;
     $path = Storage::disk('local')->path('katalog.'.$format);
     $tables = app(CatalogSpreadsheet::class);
-    $tables->export($path, $format, ['categories', 'products', 'media', 'settings']);
+    $parts = $tables->export($path, $format, ['categories', 'products', 'media', 'settings']);
     DB::table('media')->delete();
     DB::table('products')->where('id', $oldId)->delete();
 
-    $tables->import($path, $format);
-    $tables->import($path, $format);
+    for ($attempt = 0; $attempt < 2; $attempt++) {
+        foreach ($parts as $part) {
+            $tables->import(dirname($path).DIRECTORY_SEPARATOR.$part['filename'], $format);
+        }
+    }
 
     $restored = Product::where('uuid', $uuid)->sole();
     $media = CatalogMedia::query()->sole();
@@ -169,6 +175,30 @@ test('tek tablo dosyası yedekten gelen görseli hedef ürün kimliğine bağlar
         ->and($media->model_id)->toBe($restored->id)
         ->and(app(CatalogIdentityService::class)->reference($restored, $media)['checksum'])->toBe($image->original_checksum);
 })->with(['xlsx', 'csv']);
+
+test('1000 kaydı aşan tablolar tarih ve saatle adlandırılan iki biçimli parçalara bölünür', function () {
+    $records = [];
+    foreach (range(1, 1001) as $index) {
+        $records[] = ['name' => 'Kategori '.$index, 'slug' => 'kategori-'.$index];
+    }
+    foreach (array_chunk($records, 250) as $chunk) {
+        DB::table('categories')->insert($chunk);
+    }
+
+    $path = Storage::disk('local')->path('katalog_2026-12-20_18-30-00-123456.zip');
+    $parts = app(CatalogSpreadsheet::class)->export($path, 'zip', ['categories']);
+    expect(array_column($parts, 'rows'))->toBe([1000, 1000, 1, 1])
+        ->and(array_column($parts, 'filename'))->toBe([
+            'kategoriler_2026-12-20_18-30-00-123456_001.xlsx',
+            'kategoriler_2026-12-20_18-30-00-123456_001.csv',
+            'kategoriler_2026-12-20_18-30-00-123456_002.xlsx',
+            'kategoriler_2026-12-20_18-30-00-123456_002.csv',
+        ]);
+    $zip = new ZipArchive;
+    expect($zip->open($path))->toBeTrue()->and($zip->numFiles)->toBe(4);
+    expect($zip->getNameIndex(3))->toBe($parts[3]['filename']);
+    $zip->close();
+});
 
 test('panel özel dosyayı ve tamamlanan yedek kaydını siler çalışan yedeği korur', function () {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
