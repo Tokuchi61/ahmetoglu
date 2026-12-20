@@ -7,7 +7,9 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
 use Filament\Support\Components\Attributes\Unexposed;
 use Filament\Support\Icons\Heroicon;
@@ -27,6 +29,22 @@ class ManageCache extends Page
         'events' => ['Olaylar', ['event:clear']],
         'filament' => ['Yönetim paneli bileşenleri', ['filament:clear-cached-components']],
         'icons' => ['İkonlar', ['icons:clear']],
+        'compiled' => ['Derlenmiş servis ve paket bilgileri', ['clear-compiled']],
+        'all' => ['Tüm önbellekler', ['optimize:clear']],
+    ];
+
+    private const DESCRIPTIONS = [
+        'settings' => 'Site adı, iletişim, SEO ve diğer site ayarlarının saklanan değerlerini ve ayar sınıfı keşif listesini temizler.',
+        'application' => 'Uygulamanın varsayılan önbelleğini temizler. Katalog toplamları, arama sonuçları ve SEO önbelleği yeniden hazırlanır.',
+        'permissions' => 'Rol ve yetki eşleştirmelerinin önbelleğini temizler.',
+        'config' => 'Derlenmiş yapılandırmayı kaldırır. Sonraki isteklerde config dosyaları ve .env değerleri yeniden okunur.',
+        'routes' => 'Derlenmiş rota listesini temizler. Sayfa ve API adresleri rota dosyalarından yeniden yüklenir.',
+        'views' => 'Blade görünümlerinin derlenmiş PHP dosyalarını temizler. Görünümler sonraki istekte yeniden derlenir.',
+        'events' => 'Önbelleğe alınmış olay ve dinleyici eşleştirmelerini temizler.',
+        'filament' => 'Filament sayfa, kaynak ve bileşen keşif önbelleğini temizler.',
+        'icons' => 'Blade ikonlarının keşif listesini temizler.',
+        'compiled' => 'bootstrap/cache içindeki derlenmiş servis ve paket manifestlerini kaldırır. Laravel bu dosyaları gerektiğinde yeniden oluşturur.',
+        'all' => 'optimize:clear çalıştırır. Uygulama, yapılandırma, rota, görünüm, olay ve derlenmiş servis önbelleklerini, ayrıca paketlerin bu komuta eklediği temizlik adımlarını çalıştırır.',
     ];
 
     protected static ?string $title = 'Önbellek Yönetimi';
@@ -49,33 +67,28 @@ class ManageCache extends Page
     {
         abort_unless(static::canAccess(), 403);
 
-        return $schema->components([
-            Section::make('Önbellek temizliği')
-                ->description('Üstteki işlemlerden temizlenecek önbelleği seçin. Temizlenen veriler sonraki isteklerde yeniden oluşturulur.'),
-        ]);
-    }
-
-    protected function getHeaderActions(): array
-    {
-        $actions = [];
-        foreach (self::OPERATIONS as $key => [$label]) {
-            $actions[] = $this->clearAction($key, $label);
+        $sections = [];
+        foreach (self::OPERATIONS as $key => [$label, $commands]) {
+            $sections[] = Section::make($label)->key($key)
+                ->description(self::DESCRIPTIONS[$key])
+                ->schema([Text::make(implode(' · ', array_map(fn (string $command): string => 'php artisan '.$command, $commands)))])
+                ->footerActions([$this->clearAction($key, $label)->color($key === 'all' ? 'danger' : 'primary')])
+                ->columnSpan($key === 'all' ? 'full' : 1);
         }
-        $actions[] = $this->clearAction('all', 'Tüm önbellekleri temizle')->color('danger');
 
-        return $actions;
+        return $schema->components([Grid::make(['default' => 1, 'lg' => 2])->schema($sections)]);
     }
 
     private function clearAction(string $key, string $label): Action
     {
-        return Action::make('clear_'.$key)->label($label)->icon(Heroicon::OutlinedArrowPath)
+        return Action::make('clear_'.$key)->label($key === 'all' ? 'Tümünü temizle' : 'Temizle')->icon(Heroicon::OutlinedArrowPath)
             ->requiresConfirmation()
             ->modalHeading($label.' önbelleği temizlensin mi?')
             ->modalSubmitActionLabel('Temizle')
             ->action(function () use ($key): void {
                 abort_unless(static::canAccess(), 403);
 
-                $operations = $key === 'all' ? self::OPERATIONS : [$key => self::OPERATIONS[$key]];
+                $operations = [$key => self::OPERATIONS[$key]];
                 $failed = [];
                 foreach ($operations as [$name, $commands]) {
                     foreach ($commands as $command) {

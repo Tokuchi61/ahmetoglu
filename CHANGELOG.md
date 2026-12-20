@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Önbellek Yönetimi açıklamalı Filament bölümleriyle düzenlendi. Derlenmiş servis ve paket manifestlerini temizleme eklendi. Tümünü temizleme eylemi doğrudan optimize:clear çalıştırır.
+
 - İçe ve dışa aktarma ekranları dört tekil bölüme düzenlendi. Ürünler, ürünler ve medya bilgileri, kategoriler veya site ayarları seçilebilir. İçe aktarmada dosya seçilen bölüme göre işlenir.
 
 - Ürün aktarımına **Ürünler** ve **Ürünler + medya bilgileri** seçenekleri eklendi. Medyalı çıktıda ürün ve görsel kayıtları aynı Excel veya CSV parçasında yer alır. İçe aktarma görselleri yedekten geri yüklenen ilk klasöründe doğrulayıp hedef ürüne bağlar.

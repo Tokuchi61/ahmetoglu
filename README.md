@@ -157,7 +157,7 @@ Mevcut eski şema `simplify_product_catalog_storage` geçişiyle kategori ve öz
 
 ### Ürün aktarımı
 
-Yönetim → Önbellek Yönetimi ekranında Süper Yönetici ayar, uygulama/katalog, yetki, yapılandırma, rota, görünüm, olay, panel bileşeni ve ikon önbelleklerini temizleyebilir. Tümünü temizleme dahil her eylem onay ister. İşlemden sonra sayfayı yenileyin.
+Yönetim → Önbellek Yönetimi ekranında Süper Yönetici ayar, uygulama/katalog, yetki, yapılandırma, rota, görünüm, olay, panel bileşeni, ikon ve derlenmiş servis/paket önbelleklerini temizleyebilir. Her bölümde komut ve temizlenen alan açıklanır. Tümünü temizle eylemi optimize:clear çalıştırır. Her eylem onay ister. İşlemden sonra sayfayı yenileyin.
 
 İçe ve dışa aktarma ekranlarında tek bir bölüm seçilir. Seçenekler **Ürünler**, **Ürünler ve medya bilgileri**, **Kategoriler** ve **Site ayarları** şeklindedir. İçe aktarmada dosyanın seçilen bölümü içermesi gerekir.
 
