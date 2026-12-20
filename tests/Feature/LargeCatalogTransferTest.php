@@ -79,7 +79,7 @@ test('5000 products preserve UUIDs images alt texts and SEO within the isolated 
         'export' => $exportMetrics, 'import' => $importMetrics];
     File::ensureDirectoryExists(storage_path('framework/testing'));
     File::put(storage_path("framework/testing/large-catalog-{$format}.json"), json_encode($metrics, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
-})->with(['xlsx', 'csv'])->group('catalog-performance');
+})->with(['xlsx', 'csv'])->skip(fn (): bool => getenv('RUN_CATALOG_CAPACITY_TESTS') !== '1', 'Katalog kapasite testi için RUN_CATALOG_CAPACITY_TESTS=1 gerekir.')->group('catalog-performance', 'catalog-capacity');
 
 /** @return array<string, mixed> */
 function runMeasuredCatalogWorker(ProductTransfer $transfer): array

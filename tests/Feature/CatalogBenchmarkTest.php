@@ -155,4 +155,4 @@ test('katalog performans senaryoları', function () {
             fprintf(STDERR, "%s %d adres %.1f ms sorgu=%d ek bellek=%.2f MiB\n", $operation, $count, (hrtime(true) - $time) / 1e6, count(DB::getQueryLog()), (memory_get_peak_usage() - $start) / 1048576);
         }
     }
-});
+})->skip(fn (): bool => getenv('RUN_CATALOG_CAPACITY_TESTS') !== '1', 'Katalog kapasite testi için RUN_CATALOG_CAPACITY_TESTS=1 gerekir.')->group('catalog-capacity');

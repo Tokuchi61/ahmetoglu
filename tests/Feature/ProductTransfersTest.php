@@ -153,17 +153,23 @@ test('exports and reimports product codes and image references without duplicati
     $this->actingAs(User::factory()->create())->get($url)->assertForbidden();
 })->with(['xlsx', 'csv']);
 
-test('imports 5000 rows and refuses larger files before writing', function () {
-    $rows = collect(range(1, 5000))->map(fn (int $index): string => "B-{$index},Ürün {$index}\n")->implode('');
+test('refuses files over 5000 rows before writing products', function () {
+    $rows = str_repeat("B,Ürün\n", 5001);
     $disk = Storage::disk('local');
-    $disk->put('import/buyuk.csv', "product_code,name\n".$rows."B-5001,Fazla\n");
+    $disk->put('import/buyuk.csv', "product_code,name\n".$rows);
     $service = app(ProductTransferService::class);
     $invalid = $service->queueImport(auth()->user(), null, 'buyuk.csv');
     runProductTransfer($invalid);
 
-    expect($invalid->fresh()->status)->toBe('failed');
+    expect($invalid->fresh())->status->toBe('failed')
+        ->failure_message->toContain('en fazla 5.000 ürün satırı');
     $this->assertDatabaseCount('products', 0);
+});
 
+test('imports and exports 5000 rows', function () {
+    $rows = collect(range(1, 5000))->map(fn (int $index): string => "B-{$index},Ürün {$index}\n")->implode('');
+    $disk = Storage::disk('local');
+    $service = app(ProductTransferService::class);
     $disk->put('import/buyuk.csv', "product_code,name\n".$rows);
     $valid = $service->queueImport(auth()->user(), null, 'buyuk.csv');
     runProductTransfer($valid);
@@ -178,7 +184,7 @@ test('imports 5000 rows and refuses larger files before writing', function () {
     runProductTransfer($export);
     expect($export->fresh()->status)->toBe('completed')->and($export->fresh()->processed_rows)->toBe(5000);
     $disk->assertExists($export->path);
-});
+})->skip(fn (): bool => getenv('RUN_CATALOG_CAPACITY_TESTS') !== '1', 'Katalog kapasite testi için RUN_CATALOG_CAPACITY_TESTS=1 gerekir.')->group('catalog-capacity');
 
 function runProductTransfer(ProductTransfer $transfer): void
 {
