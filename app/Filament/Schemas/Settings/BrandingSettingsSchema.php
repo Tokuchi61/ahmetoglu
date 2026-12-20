@@ -2,8 +2,8 @@
 
 namespace App\Filament\Schemas\Settings;
 
+use App\Filament\Components\ManagedFileUpload as FileUpload;
 use App\Settings\BrandingSettings;
-use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;

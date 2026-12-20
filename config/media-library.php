@@ -4,6 +4,7 @@ use App\Media\CatalogPathGenerator;
 use App\Models\CatalogMedia;
 use App\Models\Category;
 use App\Models\Product;
+use App\Observers\CatalogMediaObserver;
 use Spatie\ImageOptimizer\Optimizers\Avifenc;
 use Spatie\ImageOptimizer\Optimizers\Cwebp;
 use Spatie\ImageOptimizer\Optimizers\Gifsicle;
@@ -20,7 +21,6 @@ use Spatie\MediaLibrary\Conversions\ImageGenerators\Webp;
 use Spatie\MediaLibrary\Conversions\Jobs\PerformConversionsJob;
 use Spatie\MediaLibrary\Downloaders\DefaultDownloader;
 use Spatie\MediaLibrary\MediaCollections\FileAdder;
-use Spatie\MediaLibrary\MediaCollections\Models\Observers\MediaObserver;
 use Spatie\MediaLibrary\ResponsiveImages\Jobs\GenerateResponsiveImagesJob;
 use Spatie\MediaLibrary\ResponsiveImages\TinyPlaceholderGenerator\Blurred;
 use Spatie\MediaLibrary\ResponsiveImages\WidthCalculator\FileSizeOptimizedWidthCalculator;
@@ -106,7 +106,7 @@ return [
     /*
      * The fully qualified class name of the media observer.
      */
-    'media_observer' => MediaObserver::class,
+    'media_observer' => CatalogMediaObserver::class,
 
     /*
      * When enabled, media collections will be serialised using the default

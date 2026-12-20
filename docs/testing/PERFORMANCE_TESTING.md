@@ -8,6 +8,8 @@
 
 ## Ek katalog ölçümleri
 
+- D02 için `php vendor/bin/pest --no-tia --compact tests/Feature/MediaLifecycleBenchmarkTest.php tests/Feature/MediaLifecycleTest.php` komutunu Docker/Linux üzerinde çalıştırın. Testler `ahmetoglu_app_02` ve sahte medya diskleriyle sınırlıdır. Ayrı 256 MiB PHP süreçleri gerçek boyutlu JPEG, PNG ve WebP yükler. Ölçüm yerel dosya doğrulamasından başlayıp kayıt, dönüşüm ve commit’e kadar sürer. CPU süresi, PHP tepe belleği, Linux süreç tepe belleği, dönüşüm süreleri, eşzamanlı yükleme, ürün listeleme ve 200 medyanın temizliği kaydedilir. Ölçüm çıktısı `storage/framework/testing/media-lifecycle-benchmark.json` dosyasıdır.
+
 - Standart 5.000 ürün için CATALOG_SAMPLES=100, CATALOG_EXPLAIN=1 kullanın. Ayrı PowerShell sürecinde CATALOG_LARGE=1 ve CATALOG_SAMPLES=10 ile aynı Pest senaryosunu 50.000 üründe çalıştırın. Bu büyük profilde yalnızca katalog ölçülür.
 - HTTP ve Chrome için önce yerel ölçüm veritabanına indeks migration dosyasını uygulayın. Başlangıç ölçümünü eski sürüm ve eski şema üzerinde, sonuç ölçümünü yeni sürüm ve yeni şema üzerinde alın. Aynı anda yalnızca bir ölçüm çalıştırın.
 - pwsh -NoProfile -File tests/Performance/Run-Local.ps1 -ProfileName capacity komutu 4, 20, 50, 100 ve tekrar 4 istemciyle çalışır. 50 ve 100 aşamalarında 360’ar, diğerlerinde 54’er istek gönderilir. Bu profil için p95 kesme sınırı 8 saniye, istek zaman aşımı 12 saniyedir. Diğer profillerin sınırları korunur.

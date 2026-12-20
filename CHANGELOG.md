@@ -39,6 +39,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- D02 kapsamında medya silme işlemleri veritabanı commit’inden sonra dosyaları temizler. Geri alınan yüklemeler temizlenir ve önceki dosyalar korunur. Kesinti ve disk hatalarını yeniden denemek için özel medya işlem günlüğü, zamanlanmış uzlaştırma ve genişletilmiş medya raporu eklendi. Ürün, kategori, sayfa ve slayt medyasıyla yönetilen katalog, referans, marka ve SEO dosyaları kapsandı. Görsel yüklemeleri içerik, uzantı, piksel boyutu ve bellek bütçesi açısından doğrulanır.
+
 - D01: CSV içe/dışa aktarma native PHP akışına taşındı; Excel hücre sınırından kaynaklanan sessiz kırpılma giderildi. Sürüm 2 XLSX çıktıları uzun ve normalleştirmeye duyarlı alanları doğrulanan Base64 parça sütunlarında taşır; eski CSV/XLSX başlıkları okunmaya devam eder. NULL/boş/sıfır, Unicode, satır sonları, büyük özellik JSON'u ve UUID ile kodsuz ürün eşleşmesi korunur. Açıklama/form doğrulamaları hizalandı; yinelenen UUID ve bozuk parçalar reddedilir. Dosya boyutu sınırını aşan çıktı yayımlanmaz. Şema, paketler, D02 medya yaşam döngüsü ve D03 yedekleme değiştirilmedi. Yeni çıktı biçimi eski uygulama okuyucusuyla uyumsuz olduğundan 0.x sürümlemesinde sonraki sürüm MINOR olmalıdır; `VERSION` yayın hazırlığına kadar değiştirilmedi.
 
 - XLSX/CSV dosyasında başlık eki ve özel paylaşım bayrakları boş bırakıldığında yeni ürün varsayılanları, mevcut üründe ise kayıtlı seçimler korunur. Boş hücreler kuyruk işini durdurmaz.

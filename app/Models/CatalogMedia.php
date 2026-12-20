@@ -2,15 +2,21 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\DeletesMediaTransactionally;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class CatalogMedia extends Media
 {
+    use DeletesMediaTransactionally;
+
     protected static function booted(): void
     {
         static::saving(function (CatalogMedia $media): void {
+            if ($media->exists && $media->isDirty(['model_type', 'model_id', 'disk', 'conversions_disk', 'file_name'])) {
+                throw ValidationException::withMessages(['media' => 'Medyanın sahibi ve dosya konumu değiştirilemez. Yeni medya olarak yükleyin.']);
+            }
             if (! $media->exists && blank($media->uuid)) {
                 $media->uuid = (string) Str::uuid();
             }

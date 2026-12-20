@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\References\Schemas;
 
+use App\Filament\Components\ManagedFileUpload as FileUpload;
 use App\Models\Reference;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;

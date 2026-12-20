@@ -66,19 +66,22 @@ class ProcessProductMedia implements ShouldQueue
                 throw new DomainException('Görsel dönüşümü için Süper Yönetici yetkisi gerekiyor.');
             }
             $guard->setUser($user);
-            $media = CatalogMedia::query()->where('uuid', $entry->media_uuid)->first();
-            $owner = Product::withTrashed()->where('uuid', $entry->product_uuid)->first();
-            if (! $media || ! $owner || $media->uuid !== $entry->media_uuid
-                || $media->disk !== 'product_images' || $media->collection_name !== 'gallery'
-                || $identity->reference($owner, $media)['checksum'] !== $entry->checksum) {
-                throw new DomainException('Görsel UUID, ürün sahipliği veya dosya özeti değişmiş. Dönüşüm yapılmadı.');
-            }
-            DB::table('product_transfer_media')->where('id', $this->entryId)->update(['media_id' => $media->id, 'status' => 'running', 'updated_at' => now()]);
-            app(FileManipulator::class)->createDerivedFiles($media, onlyMissing: true);
-            if (! $media->fresh()->hasGeneratedConversion('thumb') || ! $media->fresh()->hasGeneratedConversion('detail')
-                || $identity->reference($owner, $media)['checksum'] !== $entry->checksum) {
-                throw new DomainException('Görsel dönüşümleri tamamlanamadı veya kaynak dosya değişti.');
-            }
+            DB::transaction(function () use ($entry, $identity): void {
+                $media = CatalogMedia::query()->where('uuid', $entry->media_uuid)->lockForUpdate()->first();
+                $owner = Product::withTrashed()->where('uuid', $entry->product_uuid)->first();
+                if (! $media || ! $owner || $media->uuid !== $entry->media_uuid
+                    || $media->disk !== 'product_images' || $media->collection_name !== 'gallery'
+                    || $identity->reference($owner, $media)['checksum'] !== $entry->checksum) {
+                    throw new DomainException('Görsel UUID, ürün sahipliği veya dosya özeti değişmiş. Dönüşüm yapılmadı.');
+                }
+                DB::table('product_transfer_media')->where('id', $this->entryId)->update(['media_id' => $media->id, 'status' => 'running', 'updated_at' => now()]);
+                app(FileManipulator::class)->createDerivedFiles($media, onlyMissing: true);
+                $converted = $media->fresh();
+                if (! $converted->hasGeneratedConversion('thumb') || ! $converted->hasGeneratedConversion('detail')
+                    || $identity->reference($owner, $media)['checksum'] !== $entry->checksum) {
+                    throw new DomainException('Görsel dönüşümleri tamamlanamadı veya kaynak dosya değişti.');
+                }
+            });
             $pipeline->mediaFinished($this->entryId);
         } finally {
             if ($previous) {

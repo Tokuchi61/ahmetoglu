@@ -2,9 +2,9 @@
 
 namespace App\Filament\Schemas\Seo;
 
+use App\Filament\Components\ManagedFileUpload as FileUpload;
 use App\Filament\Schemas\CatalogFields;
 use App\Settings\SeoSettings;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;

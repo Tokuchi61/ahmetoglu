@@ -12,7 +12,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 trait HasCatalogMedia
 {
-    use InteractsWithMedia;
+    use DeletesMediaTransactionally, InteractsWithMedia;
 
     public function registerMediaCollections(): void
     {

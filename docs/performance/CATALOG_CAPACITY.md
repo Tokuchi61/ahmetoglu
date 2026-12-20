@@ -25,6 +25,21 @@ Genel Pest koşusu `REQUIRE_CATALOG_RESTORE_TEST=1` ile SQL geri yükleme deneti
 
 Yalnızca `ahmetoglu_app_02` veritabanı ve sahte disklerle Docker üzerinde doğrulama yapılır. Yerel katalog veya gerçek kullanıcı kayıtlarına yazılmaz. D02 medya yaşam döngüsü, D03 yedekleme, migration'lar ve paket sürümleri değiştirilmedi. Eski dosyalar okunur; yeni sürüm 2 dosyalar eski uygulama koduyla okunamaz. Dağıtım/geri dönüşte kuyruk işleyicileri ve bekleyen dosyalar birlikte değerlendirilmelidir.
 
+## D02 medya kapasitesi
+
+PHP 8.5.14, GD ve MySQL 8.4 ile Linux Docker üzerinde, ayrı ve 256 MiB PHP sınırı olan işleyiciler kullanıldı. Görseller projedeki temsili fotoğraftan üretildi. Süre yerel dosyayı doğrulama, yazma, veritabanı işlemi ve tüm dönüşümleri kapsar. HTTP yükleme ve uygulama açılışı ölçüm dışında tutuldu. Detay süresine responsive türevler dahildir.
+
+| Girdi | Piksel | Toplam | Küçük / detay | CPU süresi | PHP tepe | Süreç tepe RSS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| JPEG, 624 KB | 2048 × 1536 | 533 ms | 73 / 398 ms | 517 ms | 66,5 MiB | 104,1 MiB |
+| PNG, 3,56 MB | 2048 × 1536 | 666 ms | 117 / 433 ms | 653 ms | 73,9 MiB | 104,0 MiB |
+| WebP, 312 KB | 2048 × 1536 | 539 ms | 78 / 399 ms | 527 ms | 66,5 MiB | 112,5 MiB |
+| JPEG, 1,80 MB | 4000 × 3000 | 816 ms | 182 / 528 ms | 802 ms | 106,1 MiB | 142,9 MiB |
+
+Üç eşzamanlı galeri yüklemesi aynı üründe 1,75 sn, üç ayrı üründe 0,80 sn sürdü. Aynı üründeki üç paylaşım görseli işlemi 0,27 sn sürdü ve tek kayıt kaldı. Aynı üründe sıralama ve tekli koleksiyon bütünlüğü için veritabanı kilidi kullanıldığı için dönüşüm süreleri üst üste binmez. 1.011 medya kaydıyla ürün listeleme 71,5 ms ve 11 SQL sorgusu aldı. Ölçüm uygulama rotasını kapsar. 200 medyanın toplu veritabanı silme ve dosya temizliği 673 ms sürdü. Aynı makinede genel test paketi de çalıştığı için değerler tek koşunun gözlemidir.
+
+En uzun aşama WebP detay ve responsive dönüşümüdür. Aynı sahibin yazımları sıralanırken farklı ürünler paralel işlenebilir. Sonuçlar laboratuvar ölçümüdür. Natro ve tarayıcıdan yükleme süreleri ayrıca ölçülmelidir. [Medya yaşam döngüsü](../MEDIA_LIFECYCLE.md).
+
 ## Proje geneli optimizasyon kontrolü
 
 İnceleme sırası ortak sayfa hazırlığı, SEO/sitemap ve yönetim paneli olarak belirlendi. Ardından kuyruk yapılandırması, dosya sunumu, önbellek ve üretim derlemesi kontrol edildi. Laravel 13.47.0, Filament 5.12.6 ve PHP 8.5.14 Docker ortamı kullanıldı. Laravel Boost belge araması kurulu ana sürümlere göre yapıldı.

@@ -644,6 +644,6 @@ Katalog SEO başlığı ve açıklaması katalog formunda yönetilir. Katalog ve
 
 Katalog/referans tablolarında sütun tercihleri, sıralama ve filtreler oturumda korunur. Katalog kaynak filtresi, referans ana sayfa filtresi ve tarih sütunları eklendi. Mobil menü aktif sayfayı gösterir; katalog kartları açıklamayı üç satırla sınırlar. Yeni katalog kapağı, kaydetmeden önce SEO önizlemesinde gösterilir.
 
-Dosya temizliği başarısız olduğunda hata loga yazılır. Logo ve sabit sayfa SEO görselleri de kapsanır. Başka kayıtta veya ayarda kullanılan dosyalar ve klasörden bağlanan PDF’ler korunur. `catalog:media-report` bu dizinleri silmeden inceler. Kurulum ve komutlar [yayın belgesindedir](docs/deployment/NATRO_DEPLOYMENT.md).
+Medya dosyaları veritabanı işlemi başarıyla tamamlandıktan sonra silinir. Başka bir katalog, referans veya marka/SEO ayarında bağlı dosyalar korunur. Ürün, kategori, sayfa ve slayt medyası ile yönetilen PDF ve görsel yüklemeleri `storage/app/private/media-lifecycle` altında işlem günlüğü kullanır. `catalog:media-reconcile` başarısız veya kesilmiş işlemleri tekrar değerlendirir. `catalog:media-report` dosyaları değiştirmeden eksik ve kayıtsız medyayı raporlar. Yaşam döngüsü, sınırlamalar ve işletim komutları [medya belgesinde](docs/MEDIA_LIFECYCLE.md) açıklanır.
 
 GitHub kalite akışı MySQL 8.4, PHP 8.5 ve PCOV ile test/kapsam raporu, değişen PHP dosyalarında Pint, Composer/npm güvenlik denetimi ve Vite derlemesi çalıştırır. Kapsam yüzdesi ancak GitHub çalışması tamamlanınca doğrulanabilir; yeni uygulama paketi eklenmedi.

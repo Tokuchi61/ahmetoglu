@@ -12,7 +12,6 @@ use App\Services\Seo\TechnicalAuditService;
 use App\Settings\BrandingSettings;
 use App\Settings\ProductSettings;
 use App\Settings\SeoSettings;
-use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
@@ -84,16 +83,23 @@ test('teknik SEO isteği tek bir veritabanı işi oluşturur', function () {
 });
 
 test('başarısız dosya temizliği loglanır ve sonraki silme denemesi tamamlanır', function () {
-    $disk = Mockery::mock(FilesystemAdapter::class);
-    $disk->shouldReceive('exists')->twice()->with('site-branding/old.png')->andReturn(true);
-    $disk->shouldReceive('delete')->twice()->with('site-branding/old.png')->andReturn(false, true);
-    Storage::shouldReceive('disk')->with('public')->andReturn($disk);
+    $journal = Storage::fake('local');
+    $disk = Storage::fake('public');
+    $path = 'site-branding/old.png';
+    $disk->put($path, 'test');
+    $failing = Mockery::mock($disk);
+    $failing->shouldReceive('delete')->once()->with($path)->andReturn(false);
+    Storage::set('public', $failing);
     Log::spy();
-    $files = app(ManagedFileService::class);
-    $files->defer('public', 'site-branding/old.png');
+    app(ManagedFileService::class)->defer('public', $path);
 
     Log::shouldHaveReceived('warning')->once();
-    $files->defer('public', 'site-branding/old.png');
+    $disk->assertExists($path);
+    expect($journal->files('media-lifecycle'))->toHaveCount(1);
+    Storage::set('public', $disk);
+    $this->artisan('catalog:media-reconcile')->assertSuccessful();
+    $disk->assertMissing($path);
+    expect($journal->files('media-lifecycle'))->toBe([]);
     expect(Schema::hasTable('content_file_cleanups'))->toBeFalse();
 });
 

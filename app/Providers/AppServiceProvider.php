@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Http\Requests\StoreContactRequest;
+use App\Media\TransactionalFileAdder;
 use App\Models\Catalog;
 use App\Models\CatalogMedia as Media;
 use App\Models\Category;
@@ -32,13 +33,14 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Spatie\MediaLibrary\MediaCollections\Events\MediaHasBeenAddedEvent;
+use Spatie\MediaLibrary\MediaCollections\FileAdder;
 use Spatie\Permission\PermissionRegistrar;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->bind(FileAdder::class, TransactionalFileAdder::class);
     }
 
     public function boot(): void

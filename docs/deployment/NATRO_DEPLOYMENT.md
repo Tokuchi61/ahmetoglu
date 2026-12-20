@@ -2,6 +2,8 @@
 
 Yayın yapılmadı. Panelde kullanılabilir PHP sürümü, XMLWriter, PDO MySQL, mbstring, fileinfo, görsel sürücüsü ve sembolik bağlantı desteğini hosting hesabında doğrulayın. Web kökü yalnızca public dizini olmalı. storage ve bootstrap/cache uygulama kullanıcısına yazılabilir olmalı. Ürün dosyaları storage/app/public/images/product altında kalır.
 
+Medya etkinleştirilirken GD’nin JPEG, PNG ve WebP desteğini hem web hem CLI PHP’de doğrulayın. Özel `storage/app/private/media-lifecycle` dizinini dağıtımlar arasında koruyun ve web/CLI kullanıcılarının yazma izinlerini denetleyin. Laravel zamanlayıcısı medya uzlaştırmasını beş dakikada bir çalıştırır. Ayrıntılar [medya yaşam döngüsü belgesindedir](../MEDIA_LIFECYCLE.md).
+
 ## Yayın komutları
 
 İlk kurulumda `config/environment.example` şablonundan `.env` oluşturun. MySQL hesabını, gerçek HTTPS adresini, `APP_ENV=production` ve `APP_DEBUG=false` ayarlarını girin. `php artisan app:ensure-key --no-interaction` yalnızca boş anahtarı üretir. Sonraki dağıtımlarda mevcut anahtarı taşıyın. Web ve CLI PHP sürümü 8.5 olmalıdır. Hostingde Node yoksa `public/build` çıktısını derleme ortamından dağıtın.

@@ -2,11 +2,11 @@
 
 namespace App\Filament\Resources\Catalogs\Schemas;
 
+use App\Filament\Components\ManagedFileUpload as FileUpload;
 use App\Models\Catalog;
 use App\Services\Seo\SeoAnalysisService;
 use App\Services\Seo\SeoService;
 use App\Settings\BrandingSettings;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;

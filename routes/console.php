@@ -36,6 +36,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('seo:refresh-cache')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('catalog:media-reconcile')->everyFiveMinutes()->withoutOverlapping();
 
 if (config('queue.hosted_workers')) {
     foreach (['product-transfers', 'product-media', 'seo'] as $queue) {

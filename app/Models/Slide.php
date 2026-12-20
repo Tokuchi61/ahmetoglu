@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\DeletesMediaTransactionally;
 use Database\Factories\SlideFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +15,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class Slide extends Model implements HasMedia
 {
     /** @use HasFactory<SlideFactory> */
-    use HasFactory, InteractsWithMedia, SoftDeletes;
+    use DeletesMediaTransactionally, HasFactory, InteractsWithMedia, SoftDeletes;
 
     protected $fillable = ['title', 'eyebrow', 'description', 'image_alt', 'primary_label', 'primary_url', 'secondary_label', 'secondary_url', 'is_active', 'sort_order'];
 
