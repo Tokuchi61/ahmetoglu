@@ -56,7 +56,7 @@ class ProcessProductTransfer implements ShouldQueue
 
             $guard->setUser($user);
             app()->setLocale('tr');
-            if ($transfer->format === 'zip') {
+            if (in_array($transfer->format, ['zip', 'data'], true)) {
                 try {
                     $transfers->processPackage($transfer);
                 } catch (\RuntimeException $error) {

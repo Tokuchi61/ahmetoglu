@@ -81,6 +81,10 @@ class ProductTransferService
                 throw new RuntimeException('İçe aktarma dosyasının çalışma kopyası oluşturulamadı.');
             }
 
+            if (app(CatalogSpreadsheet::class)->recognizes($disk->path($snapshot), $format)) {
+                return $this->queueCatalogSpreadsheet($user, 'import', $format, $name, $snapshot);
+            }
+
             return $this->queue($user, 'import', $format, $name, $snapshot);
         } catch (Throwable $exception) {
             $disk->delete(array_filter([$snapshot, $uploadedPath]));
@@ -182,6 +186,29 @@ class ProductTransferService
         }
     }
 
+    public function queueCatalogExport(User $user, string $format, array $scopes): ProductTransfer
+    {
+        validator(['format' => $format], ['format' => ['required', 'in:xlsx,csv,zip']])->validate();
+        $scopes = app(CatalogPackageService::class)->scopes($scopes);
+        $filename = 'katalog-'.Str::uuid().'.'.$format;
+
+        return $this->queueCatalogSpreadsheet($user, 'export', $format, $filename, 'export/'.$filename, $scopes);
+    }
+
+    private function queueCatalogSpreadsheet(User $user, string $direction, string $format, string $filename, string $path, array $scopes = []): ProductTransfer
+    {
+        return DB::transaction(function () use ($user, $direction, $format, $filename, $path, $scopes): ProductTransfer {
+            $transfer = $this->queue($user, $direction, 'data', $filename, $path);
+            DB::table('product_transfer_rows')->insert([
+                'transfer_id' => $transfer->id, 'row_number' => 0, 'status' => 'metadata',
+                'payload' => json_encode(['format' => $format, 'scopes' => $scopes], JSON_THROW_ON_ERROR),
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+
+            return $transfer;
+        });
+    }
+
     public function processPackage(ProductTransfer $transfer): void
     {
         $metadata = DB::table('product_transfer_rows')->where('transfer_id', $transfer->id)->where('row_number', 0)->first();
@@ -189,14 +216,21 @@ class ProductTransferService
         $disk = Storage::disk('local');
         $path = $disk->path($transfer->path);
         $packages = app(CatalogPackageService::class);
+        $spreadsheet = $transfer->format === 'data' ? app(CatalogSpreadsheet::class) : null;
         if ($transfer->direction === 'export') {
             if (! is_file($path)) {
                 $disk->makeDirectory('export');
-                $packages->export($path, $payload['scopes']);
+                if ($spreadsheet) {
+                    $spreadsheet->export($path, $payload['format'], $payload['scopes']);
+                } else {
+                    $packages->export($path, $payload['scopes']);
+                }
             }
             $payload['download'] = ['bytes' => filesize($path), 'sha256' => hash_file('sha256', $path)];
             DB::table('product_transfer_rows')->where('id', $metadata->id)
                 ->update(['payload' => json_encode($payload, JSON_THROW_ON_ERROR), 'updated_at' => now()]);
+        } elseif ($spreadsheet) {
+            $spreadsheet->import($path, $payload['format']);
         } else {
             $packages->import($path, $payload['scopes']);
         }

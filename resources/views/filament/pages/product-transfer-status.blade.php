@@ -30,7 +30,7 @@
             @if ($transfer->status === 'pending')
                 <p class="fi-sc-text">İşlem, kuyruk işleyicisi tarafından alındığında başlayacak.</p>
             @endif
-            @if ($transfer->direction === 'import' && $transfer->format !== 'zip' && ! $transfer->prepared_at && $transfer->status === 'running')
+            @if ($transfer->direction === 'import' && ! in_array($transfer->format, ['zip', 'data'], true) && ! $transfer->prepared_at && $transfer->status === 'running')
                 <p class="fi-sc-text">Dosya kontrol ediliyor ve satırlar hazırlanıyor. Ürünler hazırlık tamamlandıktan sonra işlenecek.</p>
             @endif
             @if ($transfer->total_rows > 0)

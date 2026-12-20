@@ -163,11 +163,10 @@ test('değişen ürün kimliği ve bozuk parça tamamlanmış aktarım olarak ya
     $this->get(route('admin.data-files.export', $completed->filename))->assertNotFound();
 });
 
-test('panel birden fazla klasör dosyasını kuyruğa alır ve geçersiz seçimde kısmi iş bırakmaz', function () {
+test('aktarım servisi birden fazla klasör dosyasını kuyruğa alır ve geçersiz seçimde kısmi iş bırakmaz', function () {
     Storage::disk('local')->put('import/first.csv', "product_code,name\nBATCH-1,Birinci\n");
     Storage::disk('local')->put('import/second.csv', "product_code,name\nBATCH-2,İkinci\n");
-    Livewire::test(ManageDataFiles::class)->set('activeTab', 'import')
-        ->fillForm(['source' => 'folder', 'file' => ['first.csv', 'second.csv']], 'importForm')->call('startImport')->assertHasNoErrors();
+    app(ProductTransferService::class)->queueImports(auth()->user(), filenames: ['first.csv', 'second.csv']);
     $this->assertDatabaseCount('product_transfers', 2);
     workMultipartTransfers();
     $this->assertDatabaseHas('products', ['product_code' => 'BATCH-1']);

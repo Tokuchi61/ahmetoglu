@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\BackupHistory;
 use App\Services\CatalogIdentityService;
+use App\Services\CatalogSpreadsheet;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -94,7 +95,7 @@ test('paketteki görsel özeti bozulduğunda içe aktarma yazmadan durur', funct
     expect($product->fresh()->name)->toBe('Hedef');
 });
 
-test('panel ZIP kapsamını iki yönde uygular ve tamamlanan geçmişi çıktısıyla siler', function () {
+test('panel seçilen kapsamı üç biçimde dışa aktarır ve tek tablo dosyasını içe alır', function (string $format) {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
     $this->actingAs(User::factory()->create()->assignRole(Role::findOrCreate(User::SUPER_ADMIN, 'web')));
     Category::factory()->create(['slug' => 'kaynak-kategori', 'name' => 'Kaynak kategori']);
@@ -103,22 +104,26 @@ test('panel ZIP kapsamını iki yönde uygular ve tamamlanan geçmişi çıktıs
     $worker = ['connection' => 'product-transfers', '--queue' => 'product-transfers', '--stop-when-empty' => true, '--sleep' => 0];
 
     $exportScreen = Livewire::test(ManageDataFiles::class)->set('activeTab', 'export')
-        ->fillForm(['format' => 'zip', 'scopes' => ['categories', 'products']], 'exportForm')
+        ->fillForm(['format' => $format, 'scopes' => ['categories']], 'exportForm')
         ->call('startExport')->assertHasNoErrors();
     $export = ProductTransfer::where('direction', 'export')->sole();
     Artisan::call('queue:work', $worker);
     expect($export->fresh()->status)->toBe('completed');
-    $zip = new ZipArchive;
-    expect($zip->open($disk->path($export->path)))->toBeTrue();
-    $manifest = json_decode($zip->getFromName('catalog-package.json'), true, flags: JSON_THROW_ON_ERROR);
-    $zip->close();
-    expect($manifest['scopes'])->toBe(['categories', 'products'])->and($manifest['settings'])->toBe([]);
-
-    $disk->copy($export->path, 'import/paket.zip');
+    if ($format === 'zip') {
+        $zip = new ZipArchive;
+        expect($zip->open($disk->path($export->path)))->toBeTrue()
+            ->and($zip->numFiles)->toBe(2)
+            ->and($zip->getNameIndex(0))->toBe('katalog.xlsx')
+            ->and($zip->getNameIndex(1))->toBe('katalog.csv');
+        $disk->put('import/paket.xlsx', $zip->getFromName('katalog.xlsx'));
+        $zip->close();
+    } else {
+        $disk->copy($export->path, 'import/paket.'.$format);
+    }
     $product->update(['name' => 'Hedef ürün']);
     Category::where('slug', 'kaynak-kategori')->firstOrFail()->update(['name' => 'Hedef kategori']);
     Livewire::test(ManageDataFiles::class)->set('activeTab', 'import')
-        ->fillForm(['source' => 'package', 'packageFile' => 'paket.zip', 'scopes' => ['categories']], 'importForm')
+        ->fillForm(['source' => 'folder', 'file' => 'paket.'.($format === 'zip' ? 'xlsx' : $format)], 'importForm')
         ->call('startImport')->assertHasNoErrors();
     Artisan::call('queue:work', $worker);
     expect(ProductTransfer::where('direction', 'import')->sole()->status)->toBe('completed')
@@ -128,7 +133,42 @@ test('panel ZIP kapsamını iki yönde uygular ve tamamlanan geçmişi çıktıs
     $exportScreen->call('$refresh')->callAction('deleteTransfer', arguments: ['id' => $export->id])->assertHasNoErrors();
     $this->assertDatabaseMissing('product_transfers', ['id' => $export->id]);
     $disk->assertMissing($export->path);
-});
+})->with(['xlsx', 'csv', 'zip']);
+
+test('tek tablo dosyası yedekten gelen görseli hedef ürün kimliğine bağlar ve belgeleri taşımaz', function (string $format) {
+    $category = Category::factory()->create();
+    $description = str_repeat('Uzun Türkçe açıklama ', 1800);
+    $product = Product::factory()->for($category)->create([
+        'product_code' => '00017',
+        'name' => '=1+2',
+        'description' => $description,
+        'specifications' => [['name' => 'İletken', 'value' => 'Bakır', 'sort_order' => 0]],
+    ]);
+    $image = $product->addMedia(UploadedFile::fake()->image('resim.png'))->toMediaCollection('gallery');
+    $product->addMedia(UploadedFile::fake()->createWithContent('teknik.pdf', "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n"))
+        ->toMediaCollection('documents');
+    $oldId = $product->id;
+    $uuid = $product->uuid;
+    $path = Storage::disk('local')->path('katalog.'.$format);
+    $tables = app(CatalogSpreadsheet::class);
+    $tables->export($path, $format, ['categories', 'products', 'media', 'settings']);
+    DB::table('media')->delete();
+    DB::table('products')->where('id', $oldId)->delete();
+
+    $tables->import($path, $format);
+    $tables->import($path, $format);
+
+    $restored = Product::where('uuid', $uuid)->sole();
+    $media = CatalogMedia::query()->sole();
+    expect($restored->id)->not->toBe($oldId)
+        ->and($restored->product_code)->toBe('00017')
+        ->and($restored->name)->toBe('=1+2')
+        ->and($restored->description)->toBe($description)
+        ->and($restored->specifications)->toBe($product->specifications)
+        ->and($media->uuid)->toBe($image->uuid)
+        ->and($media->model_id)->toBe($restored->id)
+        ->and(app(CatalogIdentityService::class)->reference($restored, $media)['checksum'])->toBe($image->original_checksum);
+})->with(['xlsx', 'csv']);
 
 test('panel özel dosyayı ve tamamlanan yedek kaydını siler çalışan yedeği korur', function () {
     Filament::setCurrentPanel(Filament::getPanel('admin'));

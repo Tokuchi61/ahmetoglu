@@ -30,6 +30,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Kategori, ürün, medya kaydı ve site ayarı kapsamı panelde Excel, CSV veya iki tabloyu içeren ZIP ile dışa aktarılır. Tekil Excel veya CSV içe aktarılır. Görsel dosyaları yedekten sağlanır ve teknik belgeler tablo aktarımına dahil edilmez.
+
 - Ürünler tek kategoriye `products.category_id` ile bağlandı; kategori ağacı `categories.parent_id` üzerinde korundu. Teknik özellikler ad, değer ve sıralarıyla `products.specifications` JSON alanına taşındı. Filament formları, kategori filtresi/sıralaması, toplu kategori değiştirme, kopyalama, görünürlük ve yapılandırılmış SEO verileri yeni yapıya uyarlandı.
 - Benzer ürünler artık aynı kategorideki görünür ürünlerden otomatik seçilir. XLSX/CSV dosyaları tek `category_slug` ve JSON özellikleri taşır; eski `category_slugs` başlığı desteklenir, çok kategorili satırlar reddedilir. Yedek envanteri ürünün kategori ve JSON özelliklerini kapsar. Slug geçmişi ve aktarım kontrol noktaları korundu.
 - SQL sayaçlarının yerine Laravel'in varsayılan önbelleğinde 60 saniyelik genel toplam getirildi. İki sabit anahtar kullanılır; arama/kategori sayımları doğrudan yapılır. Ürün/kategori işlemleri tamamlanınca toplam geçersiz kılınır; işlem içindeki sayımlar önbelleği kirletmez. Önbellek erişimi başarısızsa doğrudan sayım sürer. Yeni paket veya Redis eklenmedi.

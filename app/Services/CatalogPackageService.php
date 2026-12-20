@@ -21,6 +21,8 @@ final class CatalogPackageService
 {
     public const SCOPES = ['categories' => 'Kategoriler', 'products' => 'Ürünler', 'media' => 'Medya ve belgeler', 'settings' => 'Site ayarları'];
 
+    public const TABLE_SCOPES = ['categories' => 'Kategoriler', 'products' => 'Ürünler', 'media' => 'Medya kayıtları (görseller)', 'settings' => 'Site ayarları'];
+
     private const MANIFEST = 'catalog-package.json';
 
     private const SETTINGS_GROUPS = ['general', 'branding', 'contact', 'social_media', 'seo', 'product'];
@@ -103,46 +105,67 @@ final class CatalogPackageService
                 $manifest['settings_files'] = [];
             }
 
-            return $this->locked(function () use ($zip, $manifest): array {
-                $created = [];
-                DB::transaction(function () use ($zip, $manifest, &$created): void {
-                    DB::connection()->afterRollBack(function () use (&$created): void {
-                        foreach (array_reverse($created) as [$disk, $path]) {
-                            Storage::disk($disk)->delete($path);
-                        }
-                    });
-
-                    $categories = $this->saveCategories($manifest['categories']);
-                    $products = $this->saveProducts($manifest['products'], $categories);
-                    foreach ($manifest['media'] as $uuid => $record) {
-                        $owner = $record['owner_type'] === 'product'
-                            ? ($products[$record['owner']] ?? Product::query()->where('uuid', $record['owner'])->lockForUpdate()->first())
-                            : ($categories[$record['owner']] ?? Category::query()->where('slug', $record['owner'])->lockForUpdate()->first());
-                        if (! $owner) {
-                            throw new RuntimeException('Paket medyasının sahibi bulunamadı · '.$uuid);
-                        }
-                        $this->saveMedia($zip, $manifest['files'], $uuid, $record, $owner, $created);
-                    }
-
-                    foreach ($manifest['settings'] as $setting) {
-                        DB::table('settings')->where('group', $setting['group'])->where('name', $setting['name'])
-                            ->update(['payload' => $setting['payload'], 'updated_at' => now()]);
-                    }
-                    foreach ($manifest['settings_files'] as $file) {
-                        $entry = 'settings/'.$file;
-                        $this->copyFile($zip, 'public', $file, $entry, $manifest['files'][$entry], $created);
-                    }
-
-                    app(ProductTotalCache::class)->invalidate();
-                    app(CrawlCacheService::class)->invalidate();
-                    DB::afterCommit(fn () => app(SettingsContainer::class)->clearCache());
-                });
-
-                return $this->counts($manifest);
-            });
+            return $this->apply($manifest, $zip);
         } finally {
             $zip->close();
         }
+    }
+
+    public function exportTables(array $scopes): array
+    {
+        return $this->locked(fn (): array => DB::transaction(function () use ($scopes): array {
+            $this->inventory->lockCatalog();
+
+            return $this->snapshot(null, $this->scopes($scopes));
+        }));
+    }
+
+    public function importTables(array $manifest): array
+    {
+        $this->validateManifest($manifest, tables: true);
+
+        return $this->apply($manifest, null);
+    }
+
+    private function apply(array $manifest, ?ZipArchive $zip): array
+    {
+        return $this->locked(function () use ($zip, $manifest): array {
+            $created = [];
+            DB::transaction(function () use ($zip, $manifest, &$created): void {
+                DB::connection()->afterRollBack(function () use (&$created): void {
+                    foreach (array_reverse($created) as [$disk, $path]) {
+                        Storage::disk($disk)->delete($path);
+                    }
+                });
+
+                $categories = $this->saveCategories($manifest['categories']);
+                $products = $this->saveProducts($manifest['products'], $categories);
+                foreach ($manifest['media'] as $uuid => $record) {
+                    $owner = $record['owner_type'] === 'product'
+                        ? ($products[$record['owner']] ?? Product::query()->where('uuid', $record['owner'])->lockForUpdate()->first())
+                        : ($categories[$record['owner']] ?? Category::query()->where('slug', $record['owner'])->lockForUpdate()->first());
+                    if (! $owner) {
+                        throw new RuntimeException('Paket medyasının sahibi bulunamadı · '.$uuid);
+                    }
+                    $this->saveMedia($zip, $manifest['files'], $uuid, $record, $owner, $created);
+                }
+
+                foreach ($manifest['settings'] as $setting) {
+                    DB::table('settings')->where('group', $setting['group'])->where('name', $setting['name'])
+                        ->update(['payload' => $setting['payload'], 'updated_at' => now()]);
+                }
+                foreach ($manifest['settings_files'] as $file) {
+                    $entry = 'settings/'.$file;
+                    $this->copyFile($zip, 'public', $file, $entry, $manifest['files'][$entry], $created);
+                }
+
+                app(ProductTotalCache::class)->invalidate();
+                app(CrawlCacheService::class)->invalidate();
+                DB::afterCommit(fn () => app(SettingsContainer::class)->clearCache());
+            });
+
+            return $this->counts($manifest);
+        });
     }
 
     public function scopes(array $scopes): array
@@ -161,7 +184,7 @@ final class CatalogPackageService
     private function locked(callable $operation): array
     {
         return Cache::store(config('queue.catalog_lock_store'))->lock('catalog-data-integrity', 3600)->block(15, function () use ($operation): array {
-            if (ProductTransfer::query()->where('direction', 'import')->where('format', '!=', 'zip')->whereIn('status', ['pending', 'running'])->exists()
+            if (ProductTransfer::query()->where('direction', 'import')->whereNotIn('format', ['zip', 'data'])->whereIn('status', ['pending', 'running'])->exists()
                 || DB::table('product_transfer_media')->whereIn('status', ['pending', 'running'])->exists()) {
                 throw new RuntimeException('Devam eden ürün aktarımı veya görsel dönüşümü var.');
             }
@@ -170,7 +193,7 @@ final class CatalogPackageService
         });
     }
 
-    private function snapshot(ZipArchive $zip, array $scopes): array
+    private function snapshot(?ZipArchive $zip, array $scopes): array
     {
         $manifest = ['version' => 1, 'scopes' => $scopes, 'categories' => [], 'products' => [], 'media' => [], 'settings' => [], 'settings_files' => [], 'files' => []];
         $categories = Category::query()->pluck('slug', 'id');
@@ -192,6 +215,9 @@ final class CatalogPackageService
         }
         $owners = [(new Product)->getMorphClass() => ['product', $products], (new Category)->getMorphClass() => ['category', $categories]];
         foreach (in_array('media', $scopes, true) ? CatalogMedia::query()->whereIn('model_type', array_keys($owners))->lazyById() : [] as $media) {
+            if ($zip === null && $media->collection_name === 'documents') {
+                continue;
+            }
             [$type, $identities] = $owners[$media->model_type];
             $owner = $identities->get($media->model_id);
             if ($owner === null) {
@@ -203,6 +229,13 @@ final class CatalogPackageService
             $this->validateMedia($media->uuid, $record);
             if ($type === 'product' && $media->product_uuid !== $owner) {
                 throw new RuntimeException('Kaynak medyanın ürün UUID değeri uyuşmuyor · '.$media->uuid);
+            }
+            if ($zip === null) {
+                $record['source_model_id'] = $media->model_id;
+                $record['source_media_id'] = $media->id;
+                $manifest['media'][$media->uuid] = $record;
+
+                continue;
             }
 
             $directory = $media->model_id.'/'.$media->id.'/';
@@ -219,7 +252,7 @@ final class CatalogPackageService
         }
         foreach (in_array('settings', $scopes, true) ? DB::table('settings')->whereIn('group', self::SETTINGS_GROUPS)->orderBy('id')->get(['group', 'name', 'payload']) : [] as $setting) {
             $manifest['settings'][] = (array) $setting;
-            if (in_array($setting->group, ['branding', 'seo'], true)) {
+            if ($zip !== null && in_array($setting->group, ['branding', 'seo'], true)) {
                 $payload = json_decode($setting->payload, true, 512, JSON_THROW_ON_ERROR);
                 foreach (Arr::flatten([$payload]) as $file) {
                     if (is_string($file) && preg_match('~^(?:site-branding|seo)/[^/]+$~D', $file)) {
@@ -301,7 +334,7 @@ final class CatalogPackageService
         return $products;
     }
 
-    private function saveMedia(ZipArchive $zip, array $files, string $uuid, array $record, Product|Category $owner, array &$created): void
+    private function saveMedia(?ZipArchive $zip, array $files, string $uuid, array $record, Product|Category $owner, array &$created): void
     {
         $attributes = Arr::only($record, self::MEDIA_FIELDS);
         $attributes['model_type'] = $owner->getMorphClass();
@@ -330,6 +363,12 @@ final class CatalogPackageService
             $id = DB::table('media')->insertGetId($attributes + ['created_at' => now(), 'updated_at' => now()]);
         }
 
+        if ($zip === null) {
+            $this->restoreBackedUpMedia($record, $owner->id.'/'.$id.'/', $created);
+
+            return;
+        }
+
         $prefix = 'media/'.$uuid.'/';
         foreach ($record['entries'] as $relative) {
             $entry = $prefix.$relative;
@@ -337,7 +376,41 @@ final class CatalogPackageService
         }
     }
 
-    private function validateManifest(mixed &$manifest): void
+    private function restoreBackedUpMedia(array $record, string $destination, array &$created): void
+    {
+        $disk = $record['disk'];
+        $storage = Storage::disk($disk);
+        $source = $record['source_model_id'].'/'.$record['source_media_id'].'/';
+        $original = $record['file_name'];
+        if (! $storage->exists($source.$original) && $storage->exists($destination.$original)) {
+            $source = $destination;
+        }
+        if (! $storage->exists($source.$original)) {
+            throw new RuntimeException('Yedekten geri yüklenen görsel bulunamadı · '.$disk.'/'.$source.$original);
+        }
+        if ($this->identity->checksum($disk, $source.$original) !== $record['original_checksum']) {
+            throw new RuntimeException('Yedekteki görselin dosya özeti uyuşmuyor · '.$source.$original);
+        }
+        foreach ($storage->allFiles($source) as $file) {
+            $relative = substr($file, strlen($source));
+            $this->validateFileName($relative, true);
+            $target = $destination.$relative;
+            $checksum = $this->identity->checksum($disk, $file);
+            if ($storage->exists($target)) {
+                if ($this->identity->checksum($disk, $target) !== $checksum) {
+                    throw new RuntimeException('Hedefte farklı içerikli görsel var · '.$target);
+                }
+
+                continue;
+            }
+            $created[] = [$disk, $target];
+            if (! $storage->copy($file, $target) || $this->identity->checksum($disk, $target) !== $checksum) {
+                throw new RuntimeException('Görsel hedef konuma taşınamadı · '.$target);
+            }
+        }
+    }
+
+    private function validateManifest(mixed &$manifest, bool $tables = false): void
     {
         if (! is_array($manifest) || ($manifest['version'] ?? null) !== 1) {
             throw new RuntimeException('Katalog paketinin sürümü desteklenmiyor.');
@@ -362,6 +435,11 @@ final class CatalogPackageService
         }
         foreach ($manifest['media'] as $uuid => $record) {
             $this->validateMedia($uuid, $record);
+            if ($tables && ($record['collection_name'] === 'documents'
+                || ! preg_match('/^[1-9][0-9]*$/D', (string) ($record['source_model_id'] ?? ''))
+                || ! preg_match('/^[1-9][0-9]*$/D', (string) ($record['source_media_id'] ?? '')))) {
+                throw new RuntimeException('Medya tablosundaki görsel yolu geçersiz · '.$uuid);
+            }
             $manifest['media'][$uuid]['entries'] = [];
         }
         $settingsFiles = [];
@@ -377,7 +455,10 @@ final class CatalogPackageService
             $payload = json_decode($record['payload'], true, 512, JSON_THROW_ON_ERROR);
             if (in_array($record['group'], ['branding', 'seo'], true)) {
                 foreach (Arr::flatten([$payload]) as $path) {
-                    if (is_string($path) && preg_match('~^(?:site-branding|seo)/[^/]+$~D', $path) && ! isset($settingsFiles['settings/'.$path])) {
+                    if (is_string($path) && preg_match('~^(?:site-branding|seo)/[^/]+$~D', $path) && $tables) {
+                        $this->validateSettingsPath($path);
+                        $this->identity->checksum('public', $path);
+                    } elseif (is_string($path) && preg_match('~^(?:site-branding|seo)/[^/]+$~D', $path) && ! isset($settingsFiles['settings/'.$path])) {
                         throw new RuntimeException('Site ayarının medya dosyası pakette yok · '.$path);
                     }
                 }
@@ -397,6 +478,9 @@ final class CatalogPackageService
             }
             $this->validateFileName($relative, true);
             $manifest['media'][$uuid]['entries'][] = $relative;
+        }
+        if ($tables) {
+            return;
         }
         foreach ($manifest['media'] as $uuid => $record) {
             if (($manifest['files']['media/'.$uuid.'/'.$record['file_name']] ?? null) !== $record['original_checksum']) {

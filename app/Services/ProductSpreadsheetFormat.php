@@ -100,7 +100,7 @@ final class ProductSpreadsheetFormat
 
     /** @param array<string, string|null> $record
      * @return array<string, string|null> */
-    public static function decode(array $record, bool $xlsx): array
+    public static function decode(array $record, bool $xlsx, array $fields = ProductSpreadsheetExport::HEADINGS): array
     {
         try {
             $nulls = json_decode($record[self::NULLS] ?? '', true, 32, JSON_THROW_ON_ERROR);
@@ -112,7 +112,7 @@ final class ProductSpreadsheetFormat
             throw new DomainException('Dosyanın null veya parça bilgisi geçersiz.');
         }
         foreach ($nulls as $field) {
-            if (! is_string($field) || ! in_array($field, ProductSpreadsheetExport::HEADINGS, true)
+            if (! is_string($field) || ! in_array($field, $fields, true)
                 || ! array_key_exists($field, $record) || isset($encoded[$field])) {
                 throw new DomainException('Dosyanın null alanları içerikle çelişiyor.');
             }
@@ -122,7 +122,7 @@ final class ProductSpreadsheetFormat
         }
         $used = [];
         foreach ($encoded as $field => $details) {
-            if (! in_array($field, ProductSpreadsheetExport::HEADINGS, true) || ! is_array($details)
+            if (! in_array($field, $fields, true) || ! is_array($details)
                 || ($record[$field] ?? null) !== self::ENCODED || ! is_int($details['parts'] ?? null)
                 || $details['parts'] < 1 || $details['parts'] > 16350
                 || ! is_int($details['bytes'] ?? null) || $details['bytes'] < 0 || $details['bytes'] > 100 * 1024 * 1024
@@ -160,7 +160,7 @@ final class ProductSpreadsheetFormat
             $record[$field] = $value;
         }
         foreach ($record as $column => $value) {
-            if ($xlsx && in_array($column, ProductSpreadsheetExport::HEADINGS, true) && $value === self::ENCODED && ! array_key_exists($column, $encoded)) {
+            if ($xlsx && in_array($column, $fields, true) && $value === self::ENCODED && ! array_key_exists($column, $encoded)) {
                 throw new DomainException('Parçalı alanın bilgisi eksik.');
             }
             if (str_starts_with($column, '__chunk_') && filled($value) && ! isset($used[$column])) {
@@ -168,6 +168,6 @@ final class ProductSpreadsheetFormat
             }
         }
 
-        return array_intersect_key($record, array_flip(ProductSpreadsheetExport::HEADINGS));
+        return array_intersect_key($record, array_flip($fields));
     }
 }

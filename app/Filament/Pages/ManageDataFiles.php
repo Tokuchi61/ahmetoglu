@@ -34,7 +34,6 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Cache\LockTimeoutException;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Number;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
@@ -198,37 +197,29 @@ class ManageDataFiles extends Page implements HasTable
     {
         return $this->operationForm($schema->statePath('importData'), 'İçe aktarma başlat', 'startImport', Heroicon::OutlinedArrowUpTray, [
             Select::make('source')->label('Dosya kaynağı')->required()->default('upload')->live()
-                ->options(['upload' => 'Excel veya CSV yükle', 'folder' => 'Klasörden Excel veya CSV seç', 'package' => 'Klasörden katalog ZIP paketi seç']),
-            FileUpload::make('upload')->label('Excel veya CSV dosyaları')
-                ->multiple()->maxFiles(50)
+                ->options(['upload' => 'Excel veya CSV yükle', 'folder' => 'Klasörden Excel veya CSV seç']),
+            FileUpload::make('upload')->label('Excel veya CSV dosyası')
                 ->storeFiles(false)
                 ->rules(['extensions:xlsx,csv'])
                 ->maxSize(ProductTransferService::MAX_FILE_KILOBYTES)
-                ->helperText('En fazla 10 MB ve 50.000 ürün satırı. Hazırlık ve ürünler küçük kuyruk işleriyle işlenir.')
+                ->helperText('Bir Excel veya CSV dosyası seçin. Dosya en fazla 10 MB olabilir.')
                 ->required(fn (Get $get): bool => $get('source') === 'upload')
                 ->visible(fn (Get $get): bool => $get('source') === 'upload'),
-            Select::make('file')->label('İçe aktarma dosyaları')->searchable()->multiple()->maxItems(50)
+            Select::make('file')->label('İçe aktarma dosyası')->searchable()
                 ->options(fn (ProductTransferService $transfers): array => array_filter($transfers->files('import'), fn (string $file): bool => strtolower(pathinfo($file, PATHINFO_EXTENSION)) !== 'zip'))
                 ->required(fn (Get $get): bool => $get('source') === 'folder')
                 ->visible(fn (Get $get): bool => $get('source') === 'folder'),
-            Select::make('packageFile')->label('Katalog ZIP paketi')->searchable()
-                ->options(fn (ProductTransferService $transfers): array => array_filter($transfers->files('import'), fn (string $file): bool => strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'zip'))
-                ->visible(fn (Get $get): bool => $get('source') === 'package')->required(),
-            CheckboxList::make('scopes')->label('İçe aktarılacak bölümler')
-                ->options(CatalogPackageService::SCOPES)->default(array_keys(CatalogPackageService::SCOPES))
-                ->visible(fn (Get $get): bool => $get('source') === 'package')->required(),
-        ], 'name ile product_code veya product_uuid gerekir. En fazla 50 dosya seçilebilir; her dosyanın ilerlemesi ve hataları ayrı izlenir. Dışa aktarılan UUID sütunlarını koruyun. Yeni görseller incoming/ürün-UUID/ klasöründen eklenir.');
+        ], 'ZIP indirdiyseniz açıp içindeki Excel veya CSV dosyalarından birini seçin. Görsel dosyalarını önce yedekten geri yükleyin.');
     }
 
     public function exportForm(Schema $schema): Schema
     {
         return $this->operationForm($schema->statePath('exportData'), 'Dışa aktarma başlat', 'startExport', Heroicon::OutlinedArrowDownTray, [
-            Select::make('format')->label('Dosya biçimi')->options([...ProductTransferService::FORMATS, 'zip' => 'Katalog paketi (.zip)'])
-                ->required()->default('xlsx')->live(),
+            Select::make('format')->label('Dosya biçimi')->options([...ProductTransferService::FORMATS, 'zip' => 'ZIP (Excel + CSV)'])
+                ->required()->default('xlsx'),
             CheckboxList::make('scopes')->label('Dışa aktarılacak bölümler')
-                ->options(CatalogPackageService::SCOPES)->default(array_keys(CatalogPackageService::SCOPES))
-                ->visible(fn (Get $get): bool => $get('format') === 'zip')->required(),
-        ], 'Tüm ürünler otomatik olarak en fazla 1.000 ürünlük numaralı dosyalara bölünür. Büyük içeriklerde dosya boyutuna göre daha küçük parçalar oluşturulur. Parçalar tek tek veya ZIP olarak indirilir. İşlem başına güvenlik sınırı 50.000 üründür.');
+                ->options(CatalogPackageService::TABLE_SCOPES)->default(array_keys(CatalogPackageService::TABLE_SCOPES))->required(),
+        ], 'Seçili tablolar aktarılır. Görsel dosyaları Yedekleme sekmesinden taşınır.');
     }
 
     private function operationForm(Schema $schema, string $label, string $submit, Heroicon $icon, array $fields, string $description): Schema
@@ -268,26 +259,16 @@ class ManageDataFiles extends Page implements HasTable
     {
         $user = $this->authorizeTransfer();
         $data = $this->importForm->getState();
-        if ($data['source'] === 'package') {
-            try {
-                $transfer = $transfers->queuePackage($user, $data['scopes'], $data['packageFile']);
-                $this->showQueuedTransfer($transfer);
-            } catch (ValidationException $exception) {
-                $this->addError('importData.packageFile', $exception->validator->errors()->first());
-            }
-
-            return;
-        }
         $fromUpload = $data['source'] === 'upload';
-        $uploads = Arr::wrap($data['upload'] ?? []);
-        if ($fromUpload && ($uploads === [] || collect($uploads)->contains(fn ($upload): bool => ! $upload instanceof TemporaryUploadedFile))) {
+        $upload = $data['upload'] ?? null;
+        if ($fromUpload && ! $upload instanceof TemporaryUploadedFile) {
             $this->addError('importData.upload', 'Geçerli bir ürün dosyası yükleyin.');
 
             return;
         }
 
         try {
-            $queued = $transfers->queueImports($user, $fromUpload ? $uploads : [], $fromUpload ? [] : Arr::wrap($data['file']));
+            $transfer = $transfers->queueImport($user, $fromUpload ? $upload : null, $fromUpload ? null : $data['file']);
         } catch (ValidationException $exception) {
             $this->addError($fromUpload ? 'importData.upload' : 'importData.file', $exception->validator->errors()->first());
 
@@ -295,7 +276,7 @@ class ManageDataFiles extends Page implements HasTable
         }
 
         $this->importForm->fill(['source' => $data['source']]);
-        $this->showQueuedTransfer($queued[array_key_last($queued)]);
+        $this->showQueuedTransfer($transfer);
     }
 
     public function startExport(ProductTransferService $transfers): void
@@ -303,9 +284,7 @@ class ManageDataFiles extends Page implements HasTable
         $user = $this->authorizeTransfer();
         $data = $this->exportForm->getState();
         try {
-            $transfer = $data['format'] === 'zip'
-                ? $transfers->queuePackage($user, $data['scopes'])
-                : $transfers->queueExport($user, $data['format']);
+            $transfer = $transfers->queueCatalogExport($user, $data['format'], $data['scopes']);
         } catch (ValidationException $exception) {
             $this->addError('exportData.format', $exception->validator->errors()->first());
 
