@@ -3,6 +3,7 @@
 namespace App\Services\Seo;
 
 use App\Models\Catalog;
+use App\Models\Product;
 use App\Settings\BrandingSettings;
 use App\Settings\SeoSettings;
 use Illuminate\Database\Eloquent\Model;
@@ -46,6 +47,8 @@ final class SocialPreviewService
                 if ($file->isPreviewable() && in_array($file->getMimeType(), ['image/jpeg', 'image/png', 'image/webp'], true)) {
                     $url = $file->temporaryUrl();
                 }
+            } elseif ($key === 'gallery' && $record instanceof Product && $record->relationLoaded('coverMedia') && ! array_key_exists($key, $data)) {
+                $url = $record->coverUrl();
             } elseif ($record) {
                 $media = $record->getMedia($key);
                 $item = array_key_exists($key, $data) ? ($file ? $media->firstWhere('uuid', $file) : null) : $media->first();

@@ -22,6 +22,19 @@ beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);
 });
 
+test('kategori filtresi arama ile çalışır ve sıfırlanınca tüm ürünleri gösterir', function () {
+    $this->actingAs(User::factory()->create()->assignRole(User::SUPER_ADMIN));
+    $categories = Category::factory()->count(2)->create();
+    $first = Product::factory()->create(['category_id' => $categories[0]->id]);
+    $second = Product::factory()->create(['category_id' => $categories[1]->id]);
+    $component = Livewire::test(ListProducts::class);
+    $field = $component->instance()->getTableFiltersForm()->getComponentByStatePath('category.value');
+    expect($field->getSearchResults($categories[0]->name))->toHaveKey($categories[0]->id);
+    $component->filterTable('category', $categories[0]->id)
+        ->assertCanSeeTableRecords([$first])->assertCanNotSeeTableRecords([$second])
+        ->resetTableFilters()->assertCanSeeTableRecords([$first, $second]);
+});
+
 test('ürün formu tek kategoriyi ve sıralı JSON özelliklerini kaydeder', function () {
     $this->actingAs(User::factory()->create()->assignRole(User::SUPER_ADMIN));
     $categories = Category::factory()->count(2)->create();

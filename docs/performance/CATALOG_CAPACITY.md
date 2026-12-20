@@ -2,6 +2,54 @@
 
 Bu rapor önceki çoklu kategori, ayrı özellik ve SQL sayaç yapısının tarihsel ölçümüdür. Güncel yapı tek kategori, JSON özellikler ve Laravel önbelleği kullanır; aşağıdaki trigger/ilişki sorguları güncel kurulum talimatı değildir.
 
+## Proje geneli optimizasyon kontrolü
+
+İnceleme sırası ortak sayfa hazırlığı, SEO/sitemap ve yönetim paneli olarak belirlendi. Ardından kuyruk yapılandırması, dosya sunumu, önbellek ve üretim derlemesi kontrol edildi. Laravel 13.47.0, Filament 5.12.6 ve PHP 8.5.14 Docker ortamı kullanıldı. Laravel Boost belge araması kurulu ana sürümlere göre yapıldı.
+
+Uygulanan değişiklikler aşağıdadır.
+
+- Anasayfa var olan görünür kategori ağacından yararlanır. Görünür kök kategori varsa ayrıca kategori varlık sorgusu çalıştırılmaz. Boş veya gizli kategori durumlarında örnek içerik seçimi korunur.
+- Tüm ziyaretçi sayfalarının menü ve alt bağlantıları temel sorgu nesneleriyle okunur. Harita HTML'i yalnızca anasayfa ve iletişimde hazırlanır.
+- Ortak SEO çözümleyicisi özel veya kısa açıklama varsa uzun HTML içeriğini dönüştürmez. Ürün kodu ayarı yalnızca onu kullanan başlık şablonunda çözülür. Bu yol ziyaretçi sayfalarını, panel önizlemesini ve teknik denetimi kapsar.
+- Teknik denetimde kategori adı mevcut ağaçtan alınır. Ürün medyası ilk galeri görseli ve özel paylaşım koleksiyonuyla sınırlandırılır. Sayfalarda yalnızca paylaşım, kategorilerde paylaşım ve kapak koleksiyonları yüklenir. Belge ve diğer galeri görselleri denetim için yüklenmez.
+- Filament ürün kategori filtresi açılışta seçenekleri önceden yüklemek yerine arama üzerinden getirir. Seçilen kategoriyle filtreleme ve filtre sıfırlama test edildi.
+
+Kuyrukların süre/yeniden deneme ayarları, parçalara bölünmüş işler, dosya yanıtlarında akış kullanımı ve mevcut responsive/lazy görsel sunumu incelendi. Bu alanlarda bu tur ek bir uygulama değişikliği yapılmadı. Aktarım/yedekleme yük testleri önceki kapsam kararıyla çalıştırılmadı. Mevcut 200 ürünlü yerel veritabanına yazılmadı.
+
+### Aynı veriyle önce/sonra
+
+Mevcut performans testi genişletildi. `PUBLIC_SITE_BENCHMARK=1`, `TECHNICAL_SEO_BENCHMARK=1`, `CATALOG_SAMPLES=5` ile 5.000 ürün ve 300 kategori kullanıldı. Galerisi olan 260 üründe on ikişer medya kaydı bulunur. Medya kayıtları temsili dosya yolları taşır; bu ölçüm yeni görsel dönüştürme veya gerçek dosya aktarımı yapmaz. Sayfalarda iki ısınma ve beş örnek, SEO üretiminde bir soğuk örnek alındı. Test önbelleği `array` sürücüsüdür.
+
+| İşlem | Önce | Sonra | Sorgu sayısı, önce → sonra |
+| --- | ---: | ---: | ---: |
+| Anasayfa medyanı | 11,1 ms | 10,8 ms | 10 → 9 |
+| İletişim medyanı | 4,5 ms | 4,4 ms | 2 → 2 |
+| Referanslar medyanı | 3,7 ms | 3,5 ms | 3 → 3 |
+| Katalog belgeleri medyanı | 3,4 ms | 3,6 ms | 3 → 3 |
+| Site haritası, 5.305 adres | 52,3 ms | 49,7 ms | 15 → 15 |
+| SEO denetimi, 5.305 adres | 454,4 ms | 399,9 ms | 26 → 36 |
+| SEO denetimi ek tepe belleği | 10,93 MiB | 5,15 MiB | — |
+
+SEO denetiminin ek PHP tepe belleği yaklaşık %53 azaldı. Ayrı ilk görsel yüklemesi her 500 ürünlük parça için ek sorgu gerektirir. Toplam sorgu sayısı kayıt başına büyümez. Kategori adı kullanan şablonlarda kategori eager-load sorgusu da kaldırılır. Kapak ve özel paylaşım görselinin önceki SEO çıktısıyla aynı kaldığı regresyon testinde karşılaştırılır. Küçük süre farkları tek makine örneklemesinin dalgalanmasını içerir.
+
+### Apache kapasitesi
+
+Ayrı Docker ortamında 10.000 ürün, 500 kategori, 30.000 medya kaydı, veritabanı önbelleği/oturumu ve dört Apache PHP süreci kullanıldı. Her koşuda dokuz ziyaretçi adresine toplam 882 istek gönderildi. Önceki ve yeni kodla ortam ısındıktan sonra alınan kontrol koşusu aşağıdadır.
+
+| Eş zamanlı istemci | Önce p95 | Sonra p95 | Önce istek/sn | Sonra istek/sn |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 42,7 ms | 41,3 ms | 56,6 | 56,7 |
+| 20 | 129,1 ms | 134,4 ms | 132,8 | 130,7 |
+| 50 | 319,5 ms | 320,4 ms | 142,4 | 142,7 |
+| 100 | 668,7 ms | 653,9 ms | 143,5 | 146,6 |
+| 4, yük sonrası | 37,3 ms | 36,9 ms | 58,5 | 58,5 |
+
+Her iki koşuda hata sayısı sıfırdı. İlk soğuk koşudaki daha büyük fark ısınmış kontrolde tekrarlanmadı. Sonuçlar genel sayfa hızında büyük bir artış göstermiyor; belirgin kazanım çok görselli SEO denetiminin bellek kullanımındadır. Natro kapasitesi ve tarayıcı LCP değeri bu ölçümlerden çıkarılamaz.
+
+Yeni kodla beş eş zamanlı istemcili 30 aşamalık `soak` kontrolünde 1.620 istek hatasız tamamlandı; en yüksek aşama p95 değeri 52,9 ms idi. Vite üretim derlemesi, Composer doğrulaması ve Docker PHP 8.5 platform gereksinimleri geçti. Varlık derlemesi yerel Node/Vite ile yapıldı.
+
+Aktarım ve yedekleme senaryoları hariç genel Pest paketi Docker içindeki ayrılmış `ahmetoglu_app_02` veritabanında 358 test ve 5.572 doğrulamayla geçti; süre 230,74 saniyeydi. Yeni regresyonlar SEO denetiminin kapak/özel paylaşım çıktısını ve panel kategori filtresinin arama/sıfırlama davranışını kapsar. Laravel Pint kontrolü başarılıdır.
+
 ## 20 Aralık · sadeleştirilmiş şema kontrolü
 
 ### Laravel önbelleği ve arama sayfalaması

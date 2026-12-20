@@ -18,8 +18,8 @@ final class HomeService
             ->orderBy('sort_order')->orderBy('id')->limit(12)->get();
         $slides = Slide::where('is_active', true)->with('media')->orderBy('sort_order')->orderBy('id')->limit(10)->get();
 
-        if (Category::withTrashed()->exists()) {
-            $tree = new CategoryTreeService;
+        $tree = new CategoryTreeService;
+        if ($tree->footerGroups()->isNotEmpty() || Category::withTrashed()->exists()) {
             $categories = $this->categories->getRootCategories($tree);
             $products = $this->products->getFeaturedProducts($tree);
 

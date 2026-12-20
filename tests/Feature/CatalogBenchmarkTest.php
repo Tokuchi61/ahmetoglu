@@ -56,7 +56,8 @@ test('katalog performans senaryoları', function () {
         }
         if ($scenario === 'Galeri') {
             $rows = [];
-            foreach (DB::table('media')->where('order_column', 1)->orderBy('model_id')->limit(48)->get() as $image) {
+            $galleryLimit = getenv('TECHNICAL_SEO_BENCHMARK') === '1' ? $productCount : 48;
+            foreach (DB::table('media')->where('order_column', 1)->orderBy('model_id')->limit($galleryLimit)->get() as $image) {
                 $data = (array) $image;
                 unset($data['id']);
                 foreach (range(3, 12) as $order) {
@@ -70,6 +71,9 @@ test('katalog performans senaryoları', function () {
         $paths = ['/urunler', '/urunler?per_page=48'];
         if ($scenario === 'Ağaç') {
             array_push($paths, '/urunler?page=410', '/urunler/grup-1', '/urunler?q=missing', '/urun/item-1');
+            if (getenv('PUBLIC_SITE_BENCHMARK') === '1') {
+                array_push($paths, '/', '/iletisim', '/referanslar', '/kataloglar');
+            }
         }
         if ($scenario === 'Ağaç' && getenv('CATALOG_SEARCH_PROFILE') === '1') {
             $paths = ['/urunler?q=missing', '/urunler?q=Kablo', '/urunler?q=PK-497', '/urunler?q=ablo%20497'];

@@ -10,7 +10,7 @@ Katalog yazmalarını duraklatın ve yeni geçişi çalıştırın. Önbellek ge
 
 ## Katalog performansı ve kurulum
 
-Yeni katalog sürümünü açmadan önce MySQL geçişini çalıştırın. Katalog ve arama toplamları beş dakika boyunca sınırlı sayıda satırda saklanır. Ürün veya kategori ilişkisi değiştiğinde eski toplamlar kullanılmaz. Ayrıntılar [kurulum ve PHP-FPM kapasitesi](docs/deployment/NATRO_DEPLOYMENT.md) ve [ölçüm raporu](docs/performance/CATALOG_CAPACITY.md) belgelerindedir.
+Yeni katalog sürümünü açmadan önce MySQL geçişini çalıştırın. Genel ürün toplamı Laravel önbelleğinde 60 saniye, tekrarlanan arama toplamları 32 sabit yuvada 30 saniye saklanır. Ürün veya kategori görünürlüğü değiştiğinde ilgili toplamlar geçersiz kılınır. Ayrıntılar [kurulum ve PHP-FPM kapasitesi](docs/deployment/NATRO_DEPLOYMENT.md) ve [ölçüm raporu](docs/performance/CATALOG_CAPACITY.md) belgelerindedir.
 
 ## 0.8.0 ürün yönetimi
 
@@ -23,6 +23,8 @@ Site Ayarları içindeki Ürün Ayarları sekmesi varsayılan sıralamayı, sayf
 - Özellik adlarında önceki ürünlerden en fazla 100 öneri gösterilir. Görsel açıklaması ilgili medya kaydında saklanır. Her ürüne en fazla 10 adet, dosya başına 5 MB PDF eklenebilir. `storage/app/public/documents/product` dizinindeki belgeler genel erişime açıktır. Ürünü pasife almak doğrudan dosya bağlantısını geçersiz kılmaz. Gizli belgeler yüklenmemelidir.
 
 ## Teknik denetim ve performans
+
+Genel sayfa ölçümleri için `CatalogBenchmarkTest` çalıştırılırken `PUBLIC_SITE_BENCHMARK=1`, çok görselli SEO ölçümü için `TECHNICAL_SEO_BENCHMARK=1` etkinleştirilebilir. Teknik denetim ürün galerilerinden ilk görseli ve özel paylaşım görselini yükler. Ayrılmış Docker test veritabanındaki karşılaştırmalar ve sorgu/bellek dengesi [güncel performans raporunda](docs/performance/CATALOG_CAPACITY.md) bulunur.
 
 [Katalog kapasite raporu](docs/performance/CATALOG_CAPACITY.md) Chrome ve eş zamanlı HTTP ölçümlerini içerir. Rapordaki 0.8.0 sonrası bölümünde dört ve sekiz PHP sürecinde kuyruk beklemesi ayrı gösterilir. Süreç sayısı yalnızca izole test ortamında değiştirildi. MySQL için yeni katalog indeksi gerektiğinden uygulamayı trafiğe açmadan önce migration işlemini tamamlayın. Geri dönüşte eski kodu etkinleştirdikten sonra indeksi geri alın.
 

@@ -42,7 +42,8 @@ class PublicSiteComposer
         $whatsapp = preg_replace('/\D/', '', $contact->whatsapp ?? '');
         $whatsappUrl = strlen($whatsapp) >= 10 && strlen($whatsapp) <= 15 ? 'https://wa.me/'.$whatsapp : null;
         $email = filter_var($contact->email, FILTER_VALIDATE_EMAIL) ? $contact->email : null;
-        $mapEmbed = $contact->google_maps_embed ? GoogleMapsEmbed::sanitize($contact->google_maps_embed) : null;
+        $mapEmbed = in_array($view->name(), ['home.index', 'contact.index'], true) && $contact->google_maps_embed
+            ? GoogleMapsEmbed::sanitize($contact->google_maps_embed) : null;
         $metadata = app(SeoService::class)->forView($view->name(), $view->getData());
         $schema = $seo->schema_enabled ? app(StructuredDataService::class)->graph($view->name(), $view->getData(), $metadata) : null;
         request()->attributes->set('seo.robots', $metadata->robots);
@@ -52,7 +53,7 @@ class PublicSiteComposer
             ->where('is_active', true)->orderBy('sort_order')->orderBy('name')->orderBy('id')->limit(4)->get(['name', 'slug']));
         $publishedPages = Page::query()->where('is_active', true)
             ->where(fn (Builder $query): Builder => $query->where('show_in_menu', true)->orWhere('show_in_footer', true))
-            ->orderBy('title')->get(['title', 'slug', 'show_in_menu', 'show_in_footer']);
+            ->orderBy('title')->toBase()->get(['title', 'slug', 'show_in_menu', 'show_in_footer']);
         $navigationPages = $publishedPages->where('show_in_menu', true);
         $footerPages = $publishedPages->where('show_in_footer', true);
         $formToken = $view->name() === 'contact.index' ? StoreContactRequest::issueToken() : null;

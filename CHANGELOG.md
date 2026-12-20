@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Genel sayfalarda menü/alt bağlantıları Eloquent nesneleri oluşturmadan okunur; harita HTML'i yalnızca anasayfa ve iletişimde temizlenir. Anasayfa görünür kategori ağacını yeniden kullanarak normal katalogda bir SQL sorgusunu atlar. Filament ürün kategori filtresi seçenekleri aramayla yükler.
+- Ortak SEO çözümleyicisi özel açıklama veya kısa açıklama varken uzun içeriği metne dönüştürmez. Teknik denetim ürün başına yalnızca ilk galeri görselini ve özel paylaşım görselini yükler; kategori başlığını mevcut ağaçtan alır. Kapak ve özel paylaşım eşleşmeleri regresyon testiyle doğrulandı. 5.305 adresli çok görselli Docker ölçümünde ek bellek 10,93 → 5,15 MiB, süre 454,4 → 399,9 ms oldu; ek kapak sorguları nedeniyle sorgu sayısı 26 → 36 yükseldi.
 - Katalog araması ilk sayfayı doldurmadığında toplamı aynı sorgu sonucundan alır. Tekrarlanan arama toplamları kategori görünürlüğü ve ürün revizyonu dikkate alınarak 32 sabit Laravel önbellek yuvasında en fazla 30 saniye saklanır. Genel toplam ve revizyon tek önbellek okumasıyla alınır. Son sayfayı aşan isteklerde ürün ve kapak sorguları atlanır.
 
 ### Değiştirilenler

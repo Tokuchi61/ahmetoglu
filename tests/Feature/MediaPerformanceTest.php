@@ -2,10 +2,37 @@
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\Seo\CrawlService;
+use App\Services\Seo\SeoService;
+use App\Settings\SeoSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
+
+test('SEO denetimi galeriyi sınırlarken kapak ve özel paylaşım görseli eşleşmesini korur', function () {
+    Storage::fake('product_images');
+    config(['media-library.image_generators' => []]);
+    $category = Category::factory()->create(['is_active' => true]);
+    app(SeoSettings::class)->fill(['templates' => ['product' => '{product_name} | {category_name}']])->save();
+    $product = Product::factory()->create(['category_id' => $category->id, 'is_active' => true]);
+    foreach (['catalog-sample.webp', 'electrical-panel.webp'] as $file) {
+        $product->addMedia(public_path('images/home/'.$file))->preservingOriginal()->toMediaCollection('gallery');
+    }
+    $seo = app(SeoService::class);
+    $original = $seo->resolve('product', [...$product->getAttributes(), 'category_name' => $category->name], $product->fresh()->load('media'));
+    $audited = collect(app(CrawlService::class)->entries(true))->first(fn (array $entry): bool => $entry[0] === 'product');
+    $record = $audited[3];
+    expect($record->getMedia('gallery'))->toHaveCount(0)
+        ->and($record->coverMedia->model_id)->toBe($product->id)
+        ->and($seo->resolve('product', $audited[2], $record))->toEqual($original);
+
+    $product->addMedia(public_path('images/home/electrical-panel.webp'))->preservingOriginal()->toMediaCollection('social_image');
+    $original = $seo->resolve('product', [...$product->getAttributes(), 'category_name' => $category->name], $product->fresh()->load('media'));
+    $audited = collect(app(CrawlService::class)->entries(true))->first(fn (array $entry): bool => $entry[0] === 'product');
+    expect($seo->resolve('product', $audited[2], $audited[3]))->toEqual($original)
+        ->and($original->imageSource)->toBe('Özel paylaşım görseli');
+});
 
 test('örnek katalog görsellerinin dönüşümleri sınırlı sayıda üretilir ve ayrıntıda kullanılır', function () {
     $products = Storage::fake('product_images');

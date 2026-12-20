@@ -66,9 +66,10 @@ final class CrawlService
             yield ['page', route($route), array_replace($this->seo->profiles[$route === 'reference.index' ? 'reference' : 'documents'] ?? [], ['title' => $title, 'canonical_url' => route($route)]), null];
         }
         foreach (Catalog::where('is_active', true)->orderBy('id')->lazyById(500) as $record) {
-            yield ['page', route('catalog.show', $record), [
+            $url = route('catalog.show', $record);
+            yield ['page', $url, [
                 'title' => $record->name, 'meta_title' => $record->meta_title, 'meta_description' => $record->meta_description,
-                'og_image_alt' => $record->og_image_alt, 'description' => $record->description, 'is_indexable' => $record->is_indexable, 'canonical_url' => route('catalog.show', $record),
+                'og_image_alt' => $record->og_image_alt, 'description' => $record->description, 'is_indexable' => $record->is_indexable, 'canonical_url' => $url,
             ], $audit ? $record : null];
         }
         $tree = new CategoryTreeService;
@@ -77,11 +78,13 @@ final class CrawlService
             'category' => Category::whereIntegerInRaw('id', $tree->ids()),
             'product' => Product::publiclyVisible($tree),
         ];
+        $usesProductCategory = $audit && str_contains($this->seo->templates['product'] ?? '', '{category_name}');
         foreach ($queries as $kind => $query) {
             if ($audit) {
-                $query->with('media');
-                if ($kind === 'product' && str_contains($this->seo->templates['product'] ?? '', '{category_name}')) {
-                    $query->with(['category' => fn ($relation) => $relation->whereIntegerInRaw('categories.id', $tree->ids())->orderBy('categories.id')->select('categories.id', 'categories.name')]);
+                $collections = $kind === 'category' ? ['social_image', 'cover'] : ['social_image'];
+                $query->with(['media' => fn ($relation) => $relation->whereIn('collection_name', $collections)]);
+                if ($kind === 'product') {
+                    $query->with('coverMedia');
                 }
             } else {
                 $query->select(['id', 'slug', 'canonical_url', 'is_indexable']);
@@ -94,8 +97,8 @@ final class CrawlService
 
             foreach ($query->lazyById(500) as $record) {
                 $data = $record->getAttributes();
-                if ($kind === 'product' && $record->relationLoaded('category')) {
-                    $data['category_name'] = $record->category?->name;
+                if ($kind === 'product' && $usesProductCategory) {
+                    $data['category_name'] = $tree->find($record->category_id)?->name;
                 }
                 yield [$kind, route($kind.'.show', $record->slug), $data, $record];
             }

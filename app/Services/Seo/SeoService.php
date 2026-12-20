@@ -78,7 +78,7 @@ final class SeoService
             '{site_slogan}' => $this->general->site_slogan ?? '',
             '{separator}' => '|',
             '{product_name}' => $name,
-            '{product_code}' => app(ProductSettings::class)->show_code ? $field('product_code') : '',
+            '{product_code}' => str_contains($template, '{product_code}') && app(ProductSettings::class)->show_code ? $field('product_code') : '',
             '{page_title}' => $name,
             '{category_name}' => $kind === 'category' ? $name : $field('category_name'),
         ]) : '';
@@ -87,15 +87,17 @@ final class SeoService
         if (($data['use_title_suffix'] ?? true) && $suffix !== '' && ! str_ends_with($title, $suffix)) {
             $title = trim($title.' '.$suffix);
         }
-        $content = self::plain($data['content'] ?? $data['description'] ?? '');
+        $explicitDescription = $field('meta_description');
+        $shortDescription = self::plain($field('short_description'));
+        $content = $explicitDescription || $shortDescription ? '' : self::plain($data['content'] ?? $data['description'] ?? '');
         $fallback = match ($kind) {
             'contact' => $site.' iletişim bilgileri, çalışma saatleri ve iletişim formu.',
             'catalog' => 'Ürün gruplarımızı ve teknik özelliklerini inceleyin.',
             default => ''
         };
         $sources = [
-            'SEO açıklaması' => $field('meta_description'),
-            'Kısa açıklama' => self::plain($field('short_description')),
+            'SEO açıklaması' => $explicitDescription,
+            'Kısa açıklama' => $shortDescription,
             'İçerik' => Str::limit($content, 157),
             'Sayfa varsayılanı' => $fallback,
             'Genel SEO' => $global['meta_description'],
