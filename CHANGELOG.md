@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Referans kartlarının görsel alanı ürün kartları gibi sabit kare çerçeveye alındı. Farklı resim oranları kart yüksekliğini ve başlık hizasını değiştirmez; görseller kırpılmadan ortalanır.
+
 - Ürün galerisi sabit kare çerçevede görselleri kırpmadan ortalar; görsel değişiminde alan yüksekliği korunur. Referans görsellerinin sabit yüksekliği ve iç dolgusu kaldırılarak kart genişliğinde, doğal oranlarında ve en fazla 320 piksel yükseklikte gösterilmesi sağlandı.
 
 - Ürün kartı görselinin kenar birleşimi düzeltildi. Galeri küçük görselleri doğal oranlarında, sabit yükseklikte değişken genişlikle gösterilir; referanslar ana sayfa ve listede kırpılmayan ortak logo alanı kullanır.
