@@ -41,6 +41,11 @@
     .catalog-category { @apply flex min-h-12 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-mist hover:text-electric aria-[current=page]:bg-ink aria-[current=page]:text-white; }
     [data-category-branch][open] > summary > svg { transform: rotate(90deg); }
     .catalog-input { @apply block h-11 w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 text-base font-normal sm:text-sm; }
+    .catalog-input:focus {
+        border-color: var(--color-ink);
+        outline: 2px solid var(--color-ink);
+        outline-offset: 2px;
+    }
     .gallery-strip { @apply flex gap-3 overflow-x-auto px-1 py-3; }
     :is(.gallery-strip, [data-viewer], [data-viewer] [data-stage]) { scrollbar-width: none; }
     :is(.gallery-strip, [data-viewer], [data-viewer] [data-stage])::-webkit-scrollbar { display: none; }

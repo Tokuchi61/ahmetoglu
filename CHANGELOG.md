@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Ürün arama ve sıralama alanlarının odak göstergesi, geniş mavi vurgu yerine ince lacivert çerçeveyle düzenlendi.
+
 - Genel ürün kartlarındaki Öne çıkan rozeti kaldırıldı.
 
 - Ürün kategorileri paneli sürekli açık gösterilir. Ana kategorilerin alt kategorileri başlangıçta görünür ve dallar ayrı ayrı daraltılabilir.
