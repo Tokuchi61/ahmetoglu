@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Ana sayfada firma tanıtımı ve duyurular birlikte gösterilir. Ürün seçkisi kaldırıldı, ürün grupları yeniden tasarlandı. Referanslar yatay listede gezilir ve sayfa kaydırıldığında sağ altta başa dön düğmesi görünür.
+
 - Ana menü, duyurular, ürün grupları, ürün seçkisi, kurumsal içerik ve referansların genel site yerleşimi yenilendi. Alt bilgide slogan marka alanına taşındı ve uygulama sürümü VERSION dosyasından gösteriliyor.
 
 - Organization şeması mevcut kurumsal ayarlardan açıklama, posta adresi, iletişim noktaları ve etkin sosyal profil bağlantılarını üretir. Ana sayfa ve iletişim sayfası aynı kuruluş kimliğini kullanır. Boş, geçersiz ve tekrarlanan değerler çıkarılır.

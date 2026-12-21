@@ -22,6 +22,44 @@ for (const menu of document.querySelectorAll('[data-site-menu]')) {
     });
 }
 
+const backToTop = document.querySelector('[data-back-to-top]');
+if (backToTop) {
+    const updateBackToTop = () => { backToTop.hidden = window.scrollY < window.innerHeight * 0.75; };
+    window.addEventListener('scroll', updateBackToTop, { passive: true });
+    window.addEventListener('resize', updateBackToTop);
+    window.addEventListener('pageshow', updateBackToTop);
+    updateBackToTop();
+    backToTop.addEventListener('click', () => {
+        document.querySelector('body > header a')?.focus({ preventScroll: true });
+        window.scrollTo({ top: 0 });
+    });
+}
+
+for (const rail of document.querySelectorAll('[data-reference-rail]')) {
+    const track = rail.querySelector('[data-reference-track]');
+    const controls = rail.querySelector('[data-reference-controls]');
+    const buttons = [...controls.querySelectorAll('[data-reference-step]')];
+    const updateControls = () => {
+        const max = track.scrollWidth - track.clientWidth;
+        controls.hidden = max <= 2;
+        buttons[0].disabled = track.scrollLeft <= 2;
+        buttons[1].disabled = track.scrollLeft >= max - 2;
+    };
+    for (const button of buttons) {
+        button.addEventListener('click', () => {
+            const [first, next] = track.children;
+            if (next) {
+                const step = next.getBoundingClientRect().left - first.getBoundingClientRect().left;
+                const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+                track.scrollBy({ left: Number(button.dataset.referenceStep) * step, behavior });
+            }
+        });
+    }
+    track.addEventListener('scroll', updateControls, { passive: true });
+    new ResizeObserver(updateControls).observe(track);
+    updateControls();
+}
+
 document.querySelector('[data-form-feedback]')?.focus();
 document.querySelectorAll('[data-form-feedback] a[href^="#"]').forEach(link => {
     link.addEventListener('click', () => document.querySelector(link.hash)?.focus());

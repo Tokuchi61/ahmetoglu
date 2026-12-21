@@ -137,10 +137,10 @@ final class StructuredDataService
     private function listingEntities(string $view, array $data): array
     {
         $lists = [];
+        if (in_array($view, ['product.index', 'category.show'], true)) {
+            $lists[] = $this->itemList('Ürünler', $data['products'], fn (Product $product): string => $this->seo->canonicalUrl('product', $product->slug, $product->canonical_url));
+        }
         if (in_array($view, ['home.index', 'product.index', 'category.show'], true)) {
-            $lists[] = $this->itemList('Ürünler', $data['products'], fn (object|array $product): ?string => $product instanceof Product
-                ? $this->seo->canonicalUrl('product', $product->slug, $product->canonical_url)
-                : null);
             $categories = $view === 'home.index' ? $data['categories'] : $this->visibleCategories($data['tree']);
             $lists[] = $this->itemList('Kategoriler', $categories, fn (object|array $category): ?string => is_object($category)
                 ? $this->seo->canonicalUrl('category', $category->slug, $category->canonical_url)

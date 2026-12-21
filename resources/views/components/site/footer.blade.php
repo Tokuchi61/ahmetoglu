@@ -42,7 +42,6 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-x-5">
                     @if(filled($version))<span class="tabular-nums">Sürüm {{ $version }}</span>@endif
-                    <a href="#ana-icerik" class="inline-flex min-h-11 items-center gap-2 hover:text-white hover:underline">Başa dön <x-ui.icon class="size-4 -rotate-90" /></a>
                 </div>
             </div>
         </div>

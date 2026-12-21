@@ -6,11 +6,10 @@ use App\Models\Announcement;
 use App\Models\Category;
 use App\Models\Reference;
 use App\Models\Slide;
-use App\Settings\ProductSettings;
 
 final class HomeService
 {
-    public function __construct(private readonly CategoryService $categories, private readonly ProductService $products) {}
+    public function __construct(private readonly CategoryService $categories) {}
 
     /** @return array<string,mixed> */
     public function getContent(): array
@@ -24,11 +23,10 @@ final class HomeService
         $tree = new CategoryTreeService;
         if ($tree->footerGroups()->isNotEmpty() || Category::withTrashed()->exists()) {
             $categories = $this->categories->getRootCategories($tree);
-            $products = $this->products->getFeaturedProducts($tree);
 
             $catalogGroups = $categories->take(4);
 
-            return compact('catalogGroups', 'slides', 'categories', 'products', 'references', 'announcements');
+            return compact('catalogGroups', 'slides', 'categories', 'references', 'announcements');
         }
         $categories = [
             ['name' => 'Kablo ve İletkenler', 'description' => 'Enerjinin her noktaya güvenle ulaşması için.', 'type' => 'cable'],
@@ -38,15 +36,7 @@ final class HomeService
             ['name' => 'Pano ve Dağıtım', 'description' => 'Düzenli ve erişilebilir enerji altyapısı.', 'type' => 'panel'],
             ['name' => 'Tesisat Malzemeleri', 'description' => 'Uygulamanın her aşaması için tamamlayıcılar.', 'type' => 'accessory'],
         ];
-        $products = [
-            ['name' => 'Otomatik Devre Kesici', 'category' => 'Şalt malzemeleri', 'detail' => 'Elektrik devreleri için koruma çözümleri', 'type' => 'breaker'],
-            ['name' => 'Bakır İletken Kablo', 'category' => 'Kablo ve iletkenler', 'detail' => 'Tesisat ihtiyaçlarına uygun kablo seçenekleri', 'type' => 'cable'],
-            ['name' => 'LED Aydınlatma', 'category' => 'Aydınlatma', 'detail' => 'İç mekânlar için verimli aydınlatma', 'type' => 'lighting'],
-            ['name' => 'Topraklı Priz', 'category' => 'Anahtar ve priz', 'detail' => 'Günlük kullanıma uygun bağlantı çözümleri', 'type' => 'socket'],
-        ];
 
-        $products = array_slice($products, 0, app(ProductSettings::class)->featured_limit);
-
-        return compact('slides', 'categories', 'products', 'references', 'announcements');
+        return compact('slides', 'categories', 'references', 'announcements');
     }
 }

@@ -28,7 +28,7 @@ Kurulum ve kullanım ayrıntıları [SKILLS.md](SKILLS.md), referansların lisan
 
 ## Uygulama ilkeleri
 
-Genel menü aktif sayfayı belirginleştirir ve iletişim bağlantısını ayrı gösterir. Ana sayfada duyurular liste, ürün grupları görselli kısa bağlantılar, referanslar ise ayrı bir bölüm olarak sunulur. Alt bilgide slogan marka alanında, telif ve VERSION dosyasından okunan sürüm bilgisi alt satırda yer alır.
+Genel menü aktif sayfayı belirginleştirir ve iletişim bağlantısını ayrı gösterir. Ana sayfada firma tanıtımı ve duyurular geniş ekranlarda yan yana, dar ekranlarda alt alta yer alır. Ürün grupları görselli bağlantılarla, referanslar yatay kaydırılabilen bir listeyle sunulur. Alt bilgide slogan marka alanında, telif ve VERSION dosyasından okunan sürüm bilgisi alt satırda yer alır. Sayfa kaydırıldığında sağ altta başa dön düğmesi gösterilir.
 
 - Laravel 13, Blade ve Tailwind CSS 4 kullanılır; Laravel Boost Tailwind becerisi ve sürüme uygun belgeler izlenir.
 - Tekrarlanan UI parçaları mevcut yapı içinde Blade bileşenlerine ayrılır. Bileşen adları, özellikleri ve değişkenler İngilizce; metinler, etiketler ve hata mesajları Türkçedir.

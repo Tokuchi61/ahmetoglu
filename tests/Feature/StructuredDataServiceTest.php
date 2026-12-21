@@ -129,7 +129,8 @@ test('kategori şeması yalnızca ekrandaki etkin dalları ve onların kanonik a
         ['@type' => 'ListItem', 'position' => 1, 'name' => 'Pano', 'url' => route('category.show', $root->slug)],
         ['@type' => 'ListItem', 'position' => 2, 'name' => 'Alt pano', 'url' => 'https://magaza.example.test/alt-pano'],
     ]);
-    expect($home[0]['mainEntity'][1]['itemListElement'])->toHaveCount(1);
+    expect($home[0]['mainEntity']['name'])->toBe('Kategoriler');
+    expect($home[0]['mainEntity']['itemListElement'])->toHaveCount(1);
     expect(array_column($home, '@type'))->toContain('Organization', 'WebSite');
 });
 

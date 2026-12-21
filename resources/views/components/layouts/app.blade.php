@@ -30,5 +30,8 @@
     <x-site.header :general="$general" :branding="$branding" :navigation-pages="$navigationPages" />
     {{ $slot }}
     <x-site.footer :general="$general" :branding="$branding" :contact="$contact" :phone="$phone" :email="$email" :social-links="$socialLinks" :navigation-pages="$footerPages" :catalog-groups="$catalogGroups" />
+    <button type="button" data-back-to-top hidden aria-label="Başa dön" class="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 size-11 place-items-center rounded-full bg-ink text-white shadow-lg ring-1 ring-white/30 hover:bg-electric sm:right-6 [&:not([hidden])]:grid">
+        <x-ui.icon name="chevron" class="size-5 -rotate-90" />
+    </button>
 </body>
 </html>

@@ -67,9 +67,9 @@ Filament'te ürün, kategori, sayfa ve slayt kaynaklarının form ve tablo sın�
 
 ## Kurumsal ana sayfa
 
-Yapılandırılmış veri açıkken ana sayfadaki gerçek ürün ve kategori grupları, ürün ve kategori sayfalarındaki görünür listeler, kataloglar ve web adresi bulunan referanslar JSON-LD ItemList olarak sunulur. Ürün ve katalog sıraları sayfa numarasını, ürün listesi de etkin filtre ve sıralamayı yansıtır. Kategori ağacında yalnızca ekranda gösterilen dallar işaretlenir. Ürün ve kategorinin geçerli özel kanonik adresi varsa liste bu adresi kullanır.
+Yapılandırılmış veri açıkken ana sayfadaki gerçek kategori grupları, ürün ve kategori sayfalarındaki görünür listeler, kataloglar ve web adresi bulunan referanslar JSON-LD ItemList olarak sunulur. Ürün ve katalog sıraları sayfa numarasını, ürün listesi de etkin filtre ve sıralamayı yansıtır. Kategori ağacında yalnızca ekranda gösterilen dallar işaretlenir. Ürün ve kategorinin geçerli özel kanonik adresi varsa liste bu adresi kullanır.
 
-`/` adresi elektrik malzemeleri odaklı Türkçe ana sayfadır. Ana menü, yönetilebilir slaytlar, ürün kategorileri, kurumsal tanıtım, örnek ürün seçkisi, neden Ahmetoğlu, referans alanı, iletişim ve footer içerir. Ana sayfa `resources/views/home/index.blade.php` altında, iç bölümleri `home/partials` içinde yer alır. Kullanıcı onaylı palet ve tipografi [tasarım sisteminde](docs/DESIGN_SYSTEM.md) kayıtlıdır.
+`/` adresi elektrik malzemeleri odaklı Türkçe ana sayfadır. Ana menü, yönetilebilir slaytlar, firma tanıtımı, duyurular, ürün kategorileri, yatay kaydırılabilir referanslar ve alt bilgi içerir. Ana sayfa `resources/views/home/index.blade.php` altında, iç bölümleri `home/partials` içinde yer alır. Kullanıcı onaylı palet ve tipografi [tasarım sisteminde](docs/DESIGN_SYSTEM.md) kayıtlıdır.
 
 ### Ana sayfa slaytları
 
@@ -83,7 +83,7 @@ Beş mevcut Settings grubu kullanılır. Site adı/slogan/tanıtım/telif, logol
 
 Organization JSON-LD, ana sayfa ve iletişim sayfasında aynı kuruluş kimliğini kullanır. Açıklama, logo, posta adresi ve iletişim bilgileri mevcut ayarlardan alınır. `sameAs` alanında yalnızca etkin ve geçerli sosyal profil bağlantıları yayınlanır. Sosyal medya ayarlarına kuruluşu resmî olarak temsil eden profiller girilmelidir.
 
-İlk kategori eklenene kadar ana sayfadaki kategori ve ürün örnekleri geçici sunum verisidir. Referans örnekleri de veritabanına yazılmaz. Gerçek stok, fiyat, müşteri veya tamamlanmış proje iddiası içermez. Katalog yalnızca ürün tanıtımı içindir. Ana görsel yapay zekâyla üretilmiş temsili bir elektrik panosudur. Sistem yazı tipleri ve yerel WebP/SVG varlıkları kullanılır; yeni bağımlılık gerekmez. Değişikliklerden sonra `npm run build` çalıştırın.
+İlk kategori eklenene kadar ana sayfadaki kategori örnekleri geçici sunum verisidir. Referans örnekleri de veritabanına yazılmaz. Gerçek stok, fiyat, müşteri veya tamamlanmış proje iddiası içermez. Katalog yalnızca ürün tanıtımı içindir. Ana görsel yapay zekâyla üretilmiş temsili bir elektrik panosudur. Sistem yazı tipleri ve yerel WebP/SVG varlıkları kullanılır; yeni bağımlılık gerekmez. Değişikliklerden sonra `npm run build` çalıştırın.
 
 ## Dinamik sayfalar
 

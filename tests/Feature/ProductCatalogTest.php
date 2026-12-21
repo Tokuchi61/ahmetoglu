@@ -18,7 +18,7 @@ test('üst kategori kapanınca alt dal ve ürün bağlantıları gizlenir', func
     $url = route('product.show', $product->slug);
     $this->get($url)->assertOk()->assertSee('2 Metre')->assertSee('Özel başlık')->assertDontSee('bad()');
     $this->get(route('category.show', $root->slug))->assertOk()->assertSee($product->name);
-    $this->get('/')->assertOk()->assertSee($product->name);
+    $this->get('/')->assertOk()->assertSee($root->name)->assertDontSee($product->name);
     expect(fn () => $root->update(['parent_id' => $leaf->id]))->toThrow(ValidationException::class);
     $root->refresh()->update(['is_active' => false]);
     $this->get($url)->assertNotFound();
