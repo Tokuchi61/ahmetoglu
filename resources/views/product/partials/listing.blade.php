@@ -1,7 +1,7 @@
 <x-site.page-heading :title="$title" :links="$breadcrumbs" :description="$category?->description ?: 'Elektrik malzemelerini keşfedin.'">
     @include('product.partials.filters')
 </x-site.page-heading>
-<section aria-label="Ürün kataloğu" class="grid items-start gap-5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-7 lg:p-6">
+<section aria-label="Ürün kataloğu" class="grid items-start gap-5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-6 lg:p-6 xl:grid-cols-[20rem_minmax(0,1fr)]">
     @include('category.partials.sidebar')
     <section aria-label="Ürün listesi" class="min-w-0">
         @if($products->isEmpty())

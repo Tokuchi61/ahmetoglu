@@ -14,13 +14,15 @@ test('kategori paneli sürekli açık ve etkin alt kategoriler başlangıçta g�
     app(ProductSettings::class)->fill(['show_empty_categories' => true])->save();
     $root = Category::factory()->create(['is_active' => true]);
     $child = Category::factory()->for($root, 'parent')->create(['name' => 'Görünür alt dal', 'is_active' => true]);
+    $grandchild = Category::factory()->for($child, 'parent')->create(['name' => 'Üçüncü seviye kategori', 'is_active' => true]);
     Category::factory()->for($root, 'parent')->create(['name' => 'Pasif alt dal', 'is_active' => false]);
 
     $response = $this->get(route('product.index'))->assertOk();
 
     $response->assertSee('href="'.route('category.show', $child->slug).'"', false)
+        ->assertSee('href="'.route('category.show', $grandchild->slug).'"', false)
         ->assertSee('alt kategorilerini aç veya kapat')
-        ->assertSee('<details open class="group/branch">', false)
+        ->assertSee('<details open data-category-branch>', false)
         ->assertDontSee('data-categories', false)
         ->assertDontSee('Pasif alt dal');
 });

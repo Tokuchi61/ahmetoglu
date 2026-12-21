@@ -132,9 +132,12 @@ final class CategoryTreeService
     public function navigation(?Category $selected, LengthAwarePaginator $roots): Collection
     {
         $levels = [0 => $roots->items()];
-        foreach ($roots as $root) {
-            if (isset($this->children[$root->id])) {
-                $levels[$root->id] = $this->children[$root->id];
+        $queue = $roots->items();
+        for ($i = 0; $i < count($queue); $i++) {
+            $parent = $queue[$i]->id;
+            if (isset($this->children[$parent])) {
+                $levels[$parent] = $this->children[$parent];
+                array_push($queue, ...$this->children[$parent]);
             }
         }
         while ($selected !== null) {
