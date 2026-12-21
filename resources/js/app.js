@@ -153,15 +153,6 @@ if (filterPanel) {
     screen.addEventListener('change', event => { filterPanel.open = event.matches || filterPanel.dataset.active === 'true'; });
 }
 
-const categories = document.querySelector('[data-categories]');
-if (categories) {
-    const desktop = window.matchMedia('(min-width: 64rem)');
-    categories.open = desktop.matches || categories.dataset.selected === 'true' || location.hash === '#kategoriler';
-    desktop.addEventListener('change', event => {
-        categories.open = event.matches || categories.dataset.selected === 'true';
-    });
-}
-
 for (const gallery of document.querySelectorAll('[data-gallery]')) {
     const viewer = gallery.querySelector('[data-viewer]');
     const opener = gallery.querySelector('[data-gallery-open]');

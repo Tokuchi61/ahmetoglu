@@ -3,11 +3,28 @@
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
+use App\Settings\ProductSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\ValidationException;
 
 uses(RefreshDatabase::class);
+
+test('kategori paneli sürekli açık ve etkin alt kategoriler başlangıçta görünürdür', function () {
+    app(ProductSettings::class)->fill(['show_empty_categories' => true])->save();
+    $root = Category::factory()->create(['is_active' => true]);
+    $child = Category::factory()->for($root, 'parent')->create(['name' => 'Görünür alt dal', 'is_active' => true]);
+    Category::factory()->for($root, 'parent')->create(['name' => 'Pasif alt dal', 'is_active' => false]);
+
+    $response = $this->get(route('product.index'))->assertOk();
+
+    $response->assertSee('href="'.route('category.show', $child->slug).'"', false)
+        ->assertSee('alt kategorilerini aç veya kapat')
+        ->assertSee('<details open class="group/branch">', false)
+        ->assertDontSee('data-categories', false)
+        ->assertDontSee('Pasif alt dal');
+});
+
 test('üst kategori kapanınca alt dal ve ürün bağlantıları gizlenir', function () {
     $root = Category::factory()->create(['is_active' => true]);
     $child = Category::factory()->for($root, 'parent')->create(['is_active' => true]);
