@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Ana sayfa referansları kaydırma çubuğu görünmeden otomatik ilerler. Duraklatma ve hareket azaltma tercihleri desteklenir. Referans logoları daha geniş bir alanda gösterilir.
+
 - Ana sayfadaki ürün grupları küçük görseller ve varsa mevcut kategori açıklamasıyla sunulan, mobilde tek sütunlu bir kategori dizini olarak yeniden düzenlendi.
 
 - Ana sayfada boş duyuru alanına açıklama eklendi, Neden Ahmetoğlu bölümü ürün gruplarının önüne alındı ve yatay referans kartları yenilendi.

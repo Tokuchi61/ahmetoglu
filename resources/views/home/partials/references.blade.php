@@ -8,6 +8,7 @@
                         Tüm referanslar <x-ui.icon class="size-4" />
                     </a>
                     <div data-reference-controls hidden class="items-center gap-2 [&:not([hidden])]:flex">
+                        <button type="button" data-reference-toggle aria-controls="reference-list" class="min-h-11 rounded-full border border-slate-300 px-3 text-xs font-semibold text-ink hover:bg-mist">Duraklat</button>
                         <button type="button" data-reference-step="-1" aria-label="Önceki referanslar" aria-controls="reference-list" class="grid size-11 place-items-center rounded-full border border-slate-300 text-ink hover:bg-mist disabled:opacity-40">
                             <x-ui.icon name="chevron" class="size-4 rotate-180" />
                         </button>
@@ -17,7 +18,7 @@
                     </div>
                 </div>
             </div>
-            <ul id="reference-list" data-reference-track tabindex="0" aria-labelledby="references-title" class="grid auto-cols-[min(20rem,88%)] grid-flow-col snap-x snap-mandatory gap-4 overflow-x-auto px-1 pt-1 pb-4 sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-2rem)/3)]">
+            <ul id="reference-list" data-reference-track tabindex="0" aria-labelledby="references-title" class="grid auto-cols-[min(20rem,88%)] grid-flow-col snap-x snap-mandatory gap-4 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-2rem)/3)]">
                 @foreach($references as $reference)
                     <li class="flex min-w-0 snap-start [&>article]:w-full">
                         <x-reference.card :reference="$reference" heading="h3" featured />

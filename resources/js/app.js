@@ -39,6 +39,23 @@ for (const rail of document.querySelectorAll('[data-reference-rail]')) {
     const track = rail.querySelector('[data-reference-track]');
     const controls = rail.querySelector('[data-reference-controls]');
     const buttons = [...controls.querySelectorAll('[data-reference-step]')];
+    const toggle = controls.querySelector('[data-reference-toggle]');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let paused = reducedMotion.matches;
+    let visible = false;
+    let hovering = false;
+    let lastInteraction = 0;
+    const updateToggle = () => {
+        toggle.textContent = paused ? 'Oynat' : 'Duraklat';
+        toggle.setAttribute('aria-label', paused ? 'Referans kaydırmayı başlat' : 'Referans kaydırmayı duraklat');
+    };
+    const move = (direction) => {
+        const [first, next] = track.children;
+        if (next) {
+            const step = next.getBoundingClientRect().left - first.getBoundingClientRect().left;
+            track.scrollBy({ left: direction * step, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+        }
+    };
     const updateControls = () => {
         const max = track.scrollWidth - track.clientWidth;
         controls.hidden = max <= 2;
@@ -47,16 +64,35 @@ for (const rail of document.querySelectorAll('[data-reference-rail]')) {
     };
     for (const button of buttons) {
         button.addEventListener('click', () => {
-            const [first, next] = track.children;
-            if (next) {
-                const step = next.getBoundingClientRect().left - first.getBoundingClientRect().left;
-                const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-                track.scrollBy({ left: Number(button.dataset.referenceStep) * step, behavior });
-            }
+            lastInteraction = Date.now();
+            move(Number(button.dataset.referenceStep));
         });
     }
+    toggle.addEventListener('click', () => {
+        paused = !paused;
+        lastInteraction = Date.now();
+        updateToggle();
+    });
+    reducedMotion.addEventListener('change', event => {
+        if (event.matches) paused = true;
+        updateToggle();
+    });
+    track.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') hovering = true; });
+    track.addEventListener('pointerleave', () => { hovering = false; });
+    track.addEventListener('pointerdown', () => { lastInteraction = Date.now(); });
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(track);
+    window.setInterval(() => {
+        if (paused || !visible || hovering || document.hidden || controls.hidden
+            || rail.matches(':focus-within') || Date.now() - lastInteraction < 4500) return;
+        if (buttons[1].disabled) {
+            track.scrollTo({ left: 0, behavior: 'instant' });
+        } else {
+            move(1);
+        }
+    }, 4500);
     track.addEventListener('scroll', updateControls, { passive: true });
     new ResizeObserver(updateControls).observe(track);
+    updateToggle();
     updateControls();
 }
 

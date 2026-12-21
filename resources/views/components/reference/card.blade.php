@@ -2,15 +2,15 @@
 @php($hasWebsite = filter_var($reference->website, FILTER_VALIDATE_URL) && in_array(parse_url($reference->website, PHP_URL_SCHEME), ['http', 'https'], true))
 @if($featured)
     <article class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div class="grid h-28 place-items-center border-b border-slate-200 bg-mist px-5 py-3 sm:h-32">
+        <div class="grid h-28 place-items-center border-b border-slate-200 bg-white px-4 py-2 sm:h-32">
             @if($reference->logo)
-                <img src="{{ Storage::disk('public')->url($reference->logo) }}" alt="" width="180" height="72" loading="lazy" class="h-18 w-full max-w-45 object-contain">
+                <img src="{{ Storage::disk('public')->url($reference->logo) }}" alt="" width="280" height="112" loading="lazy" class="h-24 w-full max-w-70 object-contain sm:h-28">
             @else
                 <span class="grid size-13 place-items-center rounded-lg bg-white text-lg font-semibold text-ink ring-1 ring-slate-200" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(ltrim($reference->name), 0, 1)) }}</span>
             @endif
         </div>
-        <div class="flex flex-1 flex-col px-4 pt-4 pb-3 sm:px-5">
-            <{{ $heading }} class="text-base font-semibold leading-6 wrap-anywhere">{{ $reference->name }}</{{ $heading }}>
+        <div class="flex flex-1 flex-col bg-mist px-4 pt-4 pb-3 sm:px-5">
+            <{{ $heading }} class="text-lg font-semibold leading-6 wrap-anywhere">{{ $reference->name }}</{{ $heading }}>
             @if(filled($reference->description))
                 <p class="mt-2 text-sm leading-6 whitespace-pre-line text-slate-600 wrap-anywhere">{{ $reference->description }}</p>
             @endif
