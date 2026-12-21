@@ -23,6 +23,7 @@ use App\Policies\RolePolicy;
 use App\Policies\UserPolicy;
 use App\Services\CatalogIdentityService;
 use App\Settings\GeneralSettings;
+use App\View\Composers\ErrorPageComposer;
 use App\View\Composers\PublicSiteComposer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -45,6 +46,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        View::composer('errors::layout', ErrorPageComposer::class);
+        View::composer('errors.layout', ErrorPageComposer::class);
         Event::listen(MediaHasBeenAddedEvent::class, function (MediaHasBeenAddedEvent $event): void {
             app(CatalogIdentityService::class)->recordChecksum($event->media);
         });

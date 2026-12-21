@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- HTTP hata sayfaları Türkçe içeriklerle ortak site layout'una bağlandı. Hata görünümü veritabanına ihtiyaç duymayan menü ve alt bilgiyle oluşturulur.
+
 - Yedeklemeye public_html proje dosyaları kapsamı eklendi. Uygulama kodu, vendor, gizli ortam dosyaları ve yayın dosyaları klasör yapısıyla arşivlenir. Yedek arşivleri, geçici yedek klasörleri ve çalışma günlükleri dışlanır.
 
 - Cron komutları veri işlemleri sayfasında kalıcı bilgi olarak gösterilir. Bekleyen veya çalışan yedek ve aktarım istekleri onaylı iptal eylemiyle durdurulabilir.

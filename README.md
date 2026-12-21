@@ -157,6 +157,8 @@ Mevcut eski şema `simplify_product_catalog_storage` geçişiyle kategori ve öz
 
 ### Ürün aktarımı
 
+HTTP hata sayfaları ortak site başlığı, menüsü ve alt bilgisiyle gösterilir. Hata layout'u veritabanına bağımlı değildir ve uygulama adını yapılandırmadan alır. Özel hata içerikleri 400, 401, 402, 403, 404, 405, 408, 409, 410, 413, 419, 422, 429, 500, 502, 503 ve 504 durumları için bulunur. Diğer 4xx ve 5xx yanıtları ortak hata görünümünü kullanır. Üretimde APP_DEBUG=false kullanılmalıdır.
+
 Yönetim → Önbellek Yönetimi ekranında Süper Yönetici ayar, uygulama/katalog, yetki, yapılandırma, rota, görünüm, olay, panel bileşeni, ikon ve derlenmiş servis/paket önbelleklerini temizleyebilir. Her bölümde komut ve temizlenen alan açıklanır. Tümünü temizle eylemi optimize:clear çalıştırır. Her eylem onay ister. İşlemden sonra sayfayı yenileyin.
 
 İçe ve dışa aktarma ekranlarında tek bir bölüm seçilir. Seçenekler **Ürünler**, **Ürünler ve medya bilgileri**, **Kategoriler** ve **Site ayarları** şeklindedir. İçe aktarmada dosyanın seçilen bölümü içermesi gerekir.

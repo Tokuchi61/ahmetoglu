@@ -1,4 +1,4 @@
-@props(['general', 'branding', 'seo', 'metadata', 'schema', 'navigationPages', 'footerPages', 'catalogGroups', 'contact', 'phone', 'email', 'socialLinks', 'preloadImage' => null, 'preloadSrcset' => null, 'preloadSizes' => null])
+@props(['general', 'branding', 'seo', 'metadata', 'schema', 'navigationPages', 'footerPages', 'catalogGroups', 'contact', 'phone', 'email', 'socialLinks', 'preloadImage' => null, 'preloadSrcset' => null, 'preloadSizes' => null, 'errorTitle' => null])
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -8,15 +8,20 @@
         <link rel="preload" as="image" href="{{ $preloadImage }}" fetchpriority="high"@if($preloadSrcset) imagesrcset="{{ $preloadSrcset }}" imagesizes="{{ $preloadSizes }}"@endif>
     @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @include('components.seo.meta')
-    @include('components.seo.schema')
+    @if($errorTitle)
+        <title>{{ $errorTitle }} | {{ $general->site_name }}</title>
+        <meta name="robots" content="noindex, nofollow" />
+    @else
+        @include('components.seo.meta')
+        @include('components.seo.schema')
+    @endif
     @if($branding->favicon)
         <link rel="icon" href="{{ $branding->imageUrl('favicon') }}" />
     @endif
-    @if($seo->google_verification_code)
+    @if($seo?->google_verification_code)
         <meta name="google-site-verification" content="{{ $seo->google_verification_code }}" />
     @endif
-    @if($seo->bing_verification_code)
+    @if($seo?->bing_verification_code)
         <meta name="msvalidate.01" content="{{ $seo->bing_verification_code }}" />
     @endif
 </head>
