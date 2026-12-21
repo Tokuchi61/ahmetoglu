@@ -28,6 +28,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Cron komutları storage/logs altında yedekleme, içe aktarma ve dışa aktarma için ayrı log dosyalarına ayrıntılı çıktı yazar. Tam log yolu panelde gösterilir.
+
 - Veri işlemlerinin cron komutları çerçeveli, sabit aralıklı yazı tipli ve kopyalanabilir kod alanlarında gösterilir.
 
 - İçe ve dışa aktarmada bölüm ve dosya biçimi seçimleri doğrudan seçilebilir Filament düğmelerine dönüştürüldü.

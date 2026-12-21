@@ -158,10 +158,11 @@ class ManageDataFiles extends Page implements HasTable
         foreach ($queues as $queue) {
             $timeout = $queue === 'manual-backups' ? 900 : 120;
             $tries = $queue === 'manual-backups' ? 0 : 3;
+            $logFile = storage_path('logs/'.($queue === 'product-media' ? 'product-media' : $tab).'-cron.log');
             $command = $quotePath($php).' '.$quotePath(base_path('artisan'))
                 .' queue:work '.$queue.' --queue='.$queue
                 .' --stop-when-empty --max-time=25 --timeout='.$timeout.' --memory=224 --tries='.$tries
-                .' --no-interaction >> '.$quotePath(storage_path('logs/'.$queue.'-cron.log')).' 2>&1';
+                .' --no-interaction --verbose >> '.$quotePath($logFile).' 2>&1';
             $label = match ($queue) {
                 'manual-backups' => 'Yedekleme işleyicisi',
                 'product-media' => 'Görsel dönüşüm işleyicisi',
@@ -170,6 +171,7 @@ class ManageDataFiles extends Page implements HasTable
             $note = $queue === 'product-media'
                     ? 'Yalnızca görsel dönüşümü gerektiren işler için ekleyin. PHP yolu hosting hesabınızda farklıysa komutun başını değiştirin.'
                     : 'PHP yolu /usr/local/bin/php olarak hazırlanır. Hosting hesabınız farklı bir yol veriyorsa komutun başını değiştirin. Sonuçlar storage/logs klasörüne yazılır.';
+            $note .= ' Log dosyası: '.$logFile;
             $entries[] = View::make('filament.pages.cron-command')
                 ->columnSpanFull()
                 ->viewData(['command' => $command, 'label' => $label, 'note' => $note]);
