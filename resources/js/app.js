@@ -63,6 +63,7 @@ for (const rail of document.querySelectorAll('[data-reference-rail]')) {
         const last = cards.at(-1).getBoundingClientRect();
         const overflowing = cards.length > 1 && last.right - first.left > track.clientWidth + 2;
         controls.hidden = !overflowing;
+        track.toggleAttribute('data-reference-overflow', overflowing);
         if (!overflowing) {
             copies.forEach(copy => copy.remove());
             copies = [];
