@@ -15,13 +15,17 @@ final class StructuredDataService
     public function __construct(private GeneralSettings $general, private ContactSettings $contact, private BrandingSettings $branding, private SeoService $seo) {}
 
     /** @param array<string,mixed> $data
+     * @param  list<string>  $socialUrls
      * @return array<string,mixed>
      */
-    public function graph(string $view, array $data, SeoData $seo): array
+    public function graph(string $view, array $data, SeoData $seo, array $socialUrls = []): array
     {
         $home = route('home');
-        $company = $home.'#organization';
-        $website = $home.'#website';
+        $configuredHome = trim((string) config('app.url'));
+        $siteHome = $this->seo->isWebUrl($configuredHome) && strpbrk($configuredHome, '?#') === false
+            ? rtrim($configuredHome, '/').'/' : $home;
+        $company = $siteHome.'#organization';
+        $website = $siteHome.'#website';
         $url = $seo->url;
         $page = [
             '@type' => match ($view) {
@@ -34,18 +38,11 @@ final class StructuredDataService
         ];
         $nodes = [];
         if (in_array($view, ['home.index', 'contact.index'], true)) {
-            $nodes[] = array_filter([
-                '@type' => 'Organization', '@id' => $company, 'name' => $seo->site, 'url' => $home,
-                'legalName' => $this->general->company_legal_name,
-                'logo' => $this->branding->site_logo ? url($this->branding->imageUrl('site_logo')) : null,
-                'telephone' => preg_match('/^[+0-9 ()-]+$/', $this->contact->phone ?? '') ? $this->contact->phone : null,
-                'email' => filter_var($this->contact->email, FILTER_VALIDATE_EMAIL),
-                'address' => $this->contact->address,
-            ]);
+            $nodes[] = $this->organization($company, $siteHome, $seo->site, $socialUrls);
             $page['about'] = ['@id' => $company];
         }
         if ($view === 'home.index') {
-            $nodes[] = ['@type' => 'WebSite', '@id' => $website, 'url' => $home, 'name' => $seo->site, 'publisher' => ['@id' => $company], 'inLanguage' => 'tr-TR'];
+            $nodes[] = ['@type' => 'WebSite', '@id' => $website, 'url' => $siteHome, 'name' => $seo->site, 'publisher' => ['@id' => $company], 'inLanguage' => 'tr-TR'];
         } else {
             $links = [['label' => 'Ana sayfa', 'url' => $home], ...($data['breadcrumbs'] ?? [])];
             $links[] = ['label' => match ($view) {
@@ -82,6 +79,58 @@ final class StructuredDataService
         }
 
         return ['@context' => 'https://schema.org', '@graph' => [$page, ...$nodes]];
+    }
+
+    /** @param list<string> $socialUrls */
+    private function organization(string $id, string $home, string $name, array $socialUrls): array
+    {
+        $email = filter_var(trim($this->contact->email ?? ''), FILTER_VALIDATE_EMAIL) ?: null;
+        $phone = $this->telephone($this->contact->phone);
+        $alternative = $this->telephone($this->contact->alternative_phone);
+        $contactPoints = [];
+        if ($phone || $email) {
+            $contactPoints[] = array_filter(['@type' => 'ContactPoint', 'telephone' => $phone, 'email' => $email]);
+        }
+        if ($alternative && $alternative !== $phone) {
+            $contactPoints[] = ['@type' => 'ContactPoint', 'telephone' => $alternative];
+        }
+        $address = SeoService::plain($this->contact->address);
+        $logo = filled($this->branding->site_logo) ? $this->branding->imageUrl('site_logo') : null;
+        if ($logo && str_starts_with($logo, '/') && ! str_starts_with($logo, '//')) {
+            $logo = url($logo);
+        }
+
+        $profiles = [];
+        foreach ($socialUrls as $url) {
+            $parts = parse_url($url);
+            if (! $this->seo->isWebUrl($url) || isset($parts['user']) || isset($parts['pass'])) {
+                continue;
+            }
+            $key = strtolower($parts['host']).($parts['port'] ?? '').rtrim($parts['path'] ?? '', '/').(isset($parts['query']) ? '?'.$parts['query'] : '');
+            $profiles[$key] ??= $url;
+        }
+
+        return array_filter([
+            '@type' => 'Organization',
+            '@id' => $id,
+            'url' => $home,
+            'name' => SeoService::plain($name),
+            'legalName' => SeoService::plain($this->general->company_legal_name),
+            'description' => SeoService::plain($this->general->company_description),
+            'logo' => $this->seo->isWebUrl($logo) ? $logo : null,
+            'telephone' => $phone,
+            'email' => $email,
+            'address' => $address !== '' ? ['@type' => 'PostalAddress', 'streetAddress' => $address] : null,
+            'contactPoint' => $contactPoints,
+            'sameAs' => array_values($profiles),
+        ]);
+    }
+
+    private function telephone(?string $value): ?string
+    {
+        $number = preg_replace('/[ ()-]/', '', trim($value ?? ''));
+
+        return preg_match('/^\\+?\\d{7,15}$/D', $number) ? $number : null;
     }
 
     /** @param array<string,mixed> $data */

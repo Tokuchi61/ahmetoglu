@@ -45,7 +45,7 @@ class PublicSiteComposer
         $mapEmbed = in_array($view->name(), ['home.index', 'contact.index'], true) && $contact->google_maps_embed
             ? GoogleMapsEmbed::sanitize($contact->google_maps_embed) : null;
         $metadata = app(SeoService::class)->forView($view->name(), $view->getData());
-        $schema = $seo->schema_enabled ? app(StructuredDataService::class)->graph($view->name(), $view->getData(), $metadata) : null;
+        $schema = $seo->schema_enabled ? app(StructuredDataService::class)->graph($view->name(), $view->getData(), $metadata, array_column($socialLinks, 'url')) : null;
         request()->attributes->set('seo.robots', $metadata->robots);
 
         $productSettings = app(ProductSettings::class);

@@ -5,7 +5,11 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Reference;
 use App\Services\Seo\StructuredDataService;
+use App\Settings\BrandingSettings;
+use App\Settings\ContactSettings;
+use App\Settings\GeneralSettings;
 use App\Settings\ProductSettings;
+use App\Settings\SocialMediaSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
@@ -17,6 +21,65 @@ function listingSchema(string $html): array
 
     return json_decode($matches[1][0], true, flags: JSON_THROW_ON_ERROR)['@graph'];
 }
+
+test('kuruluş bilgileri geçerli ayarlardan gelir ve ana sayfa ile iletişim aynı kimliği kullanır', function () {
+    config(['app.url' => 'https://firma.example.test']);
+    app(GeneralSettings::class)->fill([
+        'site_name' => 'Firma Elektrik',
+        'company_legal_name' => 'Firma Elektrik Ltd.',
+        'company_description' => '<p>Elektrik malzemeleri tedariki.</p>',
+    ])->save();
+    app(BrandingSettings::class)->fill(['site_logo' => 'site-branding/logo.png'])->save();
+    app(ContactSettings::class)->fill([
+        'phone' => '+90 (212) 555-12-34', 'alternative_phone' => '+902125551234',
+        'email' => ' bilgi@firma.example.test ', 'address' => ' Örnek Mahallesi 12 ',
+    ])->save();
+    app(SocialMediaSettings::class)->fill([
+        'facebook_active' => true, 'facebook_url' => 'https://www.facebook.com/firma',
+        'instagram_active' => true, 'instagram_url' => 'https://www.instagram.com/firma',
+        'youtube_active' => true, 'youtube_url' => 'https://www.facebook.com/firma/',
+        'x_active' => false, 'x_url' => 'https://x.com/firma',
+    ])->save();
+
+    $homeGraph = listingSchema($this->get('http://www.firma.example.test/')->assertOk()->getContent());
+    $contactGraph = listingSchema($this->get('http://firma.example.test/iletisim')->assertOk()->getContent());
+    $organizationId = 'https://firma.example.test/#organization';
+    $homeOrg = array_values(array_filter($homeGraph, fn (array $node): bool => $node['@type'] === 'Organization'));
+    $contactOrg = array_values(array_filter($contactGraph, fn (array $node): bool => $node['@type'] === 'Organization'));
+
+    expect($homeOrg)->toHaveCount(1);
+    expect($contactOrg)->toHaveCount(1);
+    expect($homeOrg[0])->toMatchArray([
+        '@id' => $organizationId, 'url' => 'https://firma.example.test/',
+        'name' => 'Firma Elektrik', 'legalName' => 'Firma Elektrik Ltd.',
+        'description' => 'Elektrik malzemeleri tedariki.',
+        'telephone' => '+902125551234', 'email' => 'bilgi@firma.example.test',
+        'sameAs' => ['https://www.facebook.com/firma', 'https://www.instagram.com/firma'],
+        'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'Örnek Mahallesi 12'],
+        'contactPoint' => [['@type' => 'ContactPoint', 'telephone' => '+902125551234', 'email' => 'bilgi@firma.example.test']],
+    ]);
+    expect($homeOrg[0]['logo'])->toMatch('~^https?://.+/storage/site-branding/logo\.png$~');
+    expect($contactOrg[0]['@id'])->toBe($organizationId);
+    expect($homeGraph[0]['about'])->toBe(['@id' => $organizationId]);
+    expect(collect($homeGraph)->firstWhere('@type', 'WebSite')['publisher'])->toBe(['@id' => $organizationId]);
+});
+
+test('boş ve geçersiz ayarlar kuruluş şemasına eklenmez', function () {
+    app(GeneralSettings::class)->fill(['company_description' => '<p>&nbsp;</p>', 'company_legal_name' => ' '])->save();
+    app(BrandingSettings::class)->fill(['site_logo' => null])->save();
+    app(ContactSettings::class)->fill([
+        'phone' => '(12)', 'alternative_phone' => null, 'email' => 'gecersiz', 'address' => ' ',
+    ])->save();
+    app(SocialMediaSettings::class)->fill([
+        'instagram_active' => true, 'instagram_url' => 'javascript:alert(1)',
+        'facebook_active' => true, 'facebook_url' => 'https://user:pass@facebook.com/firma',
+    ])->save();
+
+    $graph = listingSchema($this->get('/')->assertOk()->getContent());
+    $organization = collect($graph)->firstWhere('@type', 'Organization');
+
+    expect(array_keys($organization))->toBe(['@type', '@id', 'url', 'name']);
+});
 
 test('filtrelenen ürün listesinin ikinci sayfası sıralamayı ve kanonik adresi korur', function () {
     config(['app.url' => 'https://magaza.example.test']);

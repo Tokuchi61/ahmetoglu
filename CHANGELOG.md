@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Organization şeması mevcut kurumsal ayarlardan açıklama, posta adresi, iletişim noktaları ve etkin sosyal profil bağlantılarını üretir. Ana sayfa ve iletişim sayfası aynı kuruluş kimliğini kullanır. Boş, geçersiz ve tekrarlanan değerler çıkarılır.
+
 - Logo, ana sayfa slaytı ve ürün kapakları orijinalleri korunarak içerik adresli küçük WebP sürümleriyle sunulur. Mobil/masaüstü kaynak seçimi ve ilk görselle eşleşen ön yükleme eklendi. Statik dosyalar 30 gün, içerik adresli dosyalar bir yıl önbelleğe alınır. Mevcut görseller images:optimize komutuyla kuyruksuz hazırlanabilir.
 
 - Cron komutları storage/logs altında yedekleme, içe aktarma ve dışa aktarma için ayrı log dosyalarına ayrıntılı çıktı yazar. Tam log yolu panelde gösterilir.

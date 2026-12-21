@@ -81,6 +81,8 @@ Yayındaki slaytlar önce sıra numarası, eşitlikte kayıt numarasına göre g
 
 Beş mevcut Settings grubu kullanılır. Site adı/slogan/tanıtım/telif, logolar/favicon/paylaşım ve varsayılan ürün görselleri, iletişim/saatler, aktif sosyal medya ve SEO alanları panelden yönetilir. Boş iletişim alanlarına sahte bilgiler eklenmez. Harita yayımlanırken yeniden temizlenir; metinler kaçışlanır, telefon/e-posta ve dış bağlantılar denetlenir. İndeksleme ve bakım modu mevcut middleware ile çalışır.
 
+Organization JSON-LD, ana sayfa ve iletişim sayfasında aynı kuruluş kimliğini kullanır. Açıklama, logo, posta adresi ve iletişim bilgileri mevcut ayarlardan alınır. `sameAs` alanında yalnızca etkin ve geçerli sosyal profil bağlantıları yayınlanır. Sosyal medya ayarlarına kuruluşu resmî olarak temsil eden profiller girilmelidir.
+
 İlk kategori eklenene kadar ana sayfadaki kategori ve ürün örnekleri geçici sunum verisidir. Referans örnekleri de veritabanına yazılmaz. Gerçek stok, fiyat, müşteri veya tamamlanmış proje iddiası içermez. Katalog yalnızca ürün tanıtımı içindir. Ana görsel yapay zekâyla üretilmiş temsili bir elektrik panosudur. Sistem yazı tipleri ve yerel WebP/SVG varlıkları kullanılır; yeni bağımlılık gerekmez. Değişikliklerden sonra `npm run build` çalıştırın.
 
 ## Dinamik sayfalar
