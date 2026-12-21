@@ -1,9 +1,9 @@
 @if($announcements->isNotEmpty())
-    <section aria-labelledby="announcements-title" class="min-w-0 px-5 py-6 sm:px-6 sm:py-8">
+    <section aria-labelledby="announcements-title" class="min-w-0 border-t border-slate-200 pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
         <h2 id="announcements-title" class="mb-4 text-xl font-semibold tracking-tight text-ink sm:text-2xl">Duyurular</h2>
-        <ul class="divide-y divide-slate-200 border-t border-slate-200">
+        <ul class="divide-y divide-slate-200">
             @foreach($announcements as $announcement)
-                <li class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-3 py-4 sm:gap-x-4">
+                <li class="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-x-3 py-4 first:pt-0 last:pb-0">
                     <span class="flex size-9 items-center justify-center rounded-full bg-blue-50 text-electric [&>svg]:block [&>svg]:size-[1.125rem] [&>svg]:shrink-0">
                         @svg($announcement->displayIcon(), '', ['aria-hidden' => 'true', 'focusable' => 'false'])
                     </span>

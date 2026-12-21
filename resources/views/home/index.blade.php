@@ -9,18 +9,13 @@
     <main id="ana-icerik">
         @include('home.partials.slider')
 
-        <div class="relative isolate bg-mist pt-5 sm:pt-8">
-            @if($slides->isNotEmpty())
-                <div class="absolute inset-x-0 top-0 -z-10 h-16 bg-ink sm:h-24" aria-hidden="true"></div>
-            @endif
-            <div class="site-container">
-                <div @class([
-                    'grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm',
-                    'lg:grid-cols-[minmax(0,5fr)_minmax(0,2fr)]' => $announcements->isNotEmpty(),
-                ])>
-                    @include('home.partials.about')
-                    @include('home.partials.announcements')
-                </div>
+        <div class="section-space border-b border-slate-200 bg-white">
+            <div @class([
+                'site-container grid items-start gap-9 lg:gap-12',
+                'lg:grid-cols-[minmax(0,5fr)_minmax(0,2fr)]' => $announcements->isNotEmpty(),
+            ])>
+                @include('home.partials.about')
+                @include('home.partials.announcements')
             </div>
         </div>
 
