@@ -39,16 +39,14 @@ for (const rail of document.querySelectorAll('[data-reference-rail]')) {
     const track = rail.querySelector('[data-reference-track]');
     const controls = rail.querySelector('[data-reference-controls]');
     const buttons = [...controls.querySelectorAll('[data-reference-step]')];
-    const pause = controls.querySelector('[data-reference-pause]');
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    let paused = false;
+    let hovered = false;
     let visible = false;
     let lastInteraction = 0;
     const move = (direction) => {
         const [first, next] = track.children;
         if (next) {
             const step = next.getBoundingClientRect().left - first.getBoundingClientRect().left;
-            track.scrollBy({ left: direction * step, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+            track.scrollBy({ left: direction * step, behavior: 'smooth' });
         }
     };
     const updateControls = () => {
@@ -63,18 +61,17 @@ for (const rail of document.querySelectorAll('[data-reference-rail]')) {
             move(Number(button.dataset.referenceStep));
         });
     }
-    pause.addEventListener('click', () => {
-        paused = !paused;
-        lastInteraction = Date.now();
-        pause.setAttribute('aria-pressed', String(paused));
+    rail.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') hovered = true;
     });
+    rail.addEventListener('pointerleave', () => { hovered = false; });
     track.addEventListener('pointerdown', () => { lastInteraction = Date.now(); });
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(track);
     window.setInterval(() => {
-        if (paused || !visible || document.hidden || controls.hidden
-            || track.matches(':focus-within') || Date.now() - lastInteraction < 4500) return;
+        if (hovered || !visible || document.hidden || controls.hidden
+            || rail.matches(':focus-within') || Date.now() - lastInteraction < 4500) return;
         if (buttons[1].disabled) {
-            track.scrollTo({ left: 0, behavior: 'instant' });
+            track.scrollTo({ left: 0, behavior: 'smooth' });
         } else {
             move(1);
         }

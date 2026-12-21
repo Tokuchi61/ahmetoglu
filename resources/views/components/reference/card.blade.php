@@ -1,7 +1,7 @@
 @props(['reference', 'heading' => 'h2', 'featured' => false])
 @php($hasWebsite = filter_var($reference->website, FILTER_VALIDATE_URL) && in_array(parse_url($reference->website, PHP_URL_SCHEME), ['http', 'https'], true))
 @if($featured)
-    <article class="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white px-4 sm:px-5">
+    <article class="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white px-4 text-ink sm:px-5">
         <div class="grid h-45 min-w-0 place-items-center border-b border-slate-100 py-2 sm:h-52">
             @if($reference->logo)
                 <img src="{{ Storage::disk('public')->url($reference->logo) }}" alt="" width="360" height="192" loading="lazy" class="block h-41 min-w-0 w-full object-contain sm:h-48">

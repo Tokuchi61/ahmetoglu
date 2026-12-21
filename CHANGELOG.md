@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Referanslar lacivert desene taşındı. Geçişler yumuşak kaydırmayla yapılır ve bölüm fareyle işaretlendiğinde veya klavye odağı içindeyken bekler.
+
 - Ana sayfa referans bölümü açık zemin üzerinde beyaz kartlarla yeniden düzenlendi. Firma logoları daha yüksek bir alanda, özgün en boy oranları korunarak gösteriliyor.
 
 - Ürün grubu başlığı kategori dizininin solunda ortalandı ve tek kalan kategori satıra yayıldı. Referans logolarının alanı büyütüldü, otomatik geçiş için oynatma düğmesi kaldırıldı.
