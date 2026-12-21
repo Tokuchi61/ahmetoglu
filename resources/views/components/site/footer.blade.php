@@ -1,6 +1,6 @@
 @props(['general', 'branding', 'contact', 'phone', 'email', 'socialLinks' => [], 'catalogGroups', 'navigationPages' => []])
 @php($version = is_readable(base_path('VERSION')) ? trim((string) file_get_contents(base_path('VERSION'))) : null)
-    <footer class="border-t border-slate-700 bg-ink text-white">
+    <footer class="bg-black text-white [&_:focus-visible]:outline-signal">
         <div class="site-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
             <div class="min-w-0">
                 <x-site.brand :name="$general->site_name" :logo="$branding->imageUrl('footer_logo') ?: $branding->imageUrl('site_logo')" :image="method_exists($branding, 'imageSources') ? ($branding->imageSources('footer_logo') ?? $branding->imageSources('site_logo')) : null" :light="true" class="max-w-full" />

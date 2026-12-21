@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Referanslar marka mavisi, genel site alt bilgisi siyah zeminle gösterilir. Referans şeridinin kenar geçişi daraltılarak kartların görünür alanı artırıldı.
+
 - Referans bölümü beyaz zemine alındı. Yatay şeritteki kartlar iki kenarda kademeli olarak belirip kaybolur.
 
 - Referans şeridi siyaha yakın zeminde, iki yandaki oklarla gezilir. Otomatik kaydırmada son kartın arkasından ilk kart gelir ve liste ters yöne dönmez.
