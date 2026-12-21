@@ -16,7 +16,7 @@
             <div class="site-container">
                 <div @class([
                     'grid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm',
-                    'lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]' => $announcements->isNotEmpty(),
+                    'lg:grid-cols-[minmax(0,5fr)_minmax(0,2fr)]' => $announcements->isNotEmpty(),
                 ])>
                     @include('home.partials.about')
                     @include('home.partials.announcements')

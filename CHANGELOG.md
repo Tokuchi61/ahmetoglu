@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Ana sayfada firma tanıtımı genişletildi ve duyurular masaüstünde 5:2 oranında sağ sütuna alındı. Tanıtımdaki Devamı bağlantısı Hakkımızda sayfasına yönlendirir.
+
 - Slider ile firma tanıtımı arasındaki renk geçişi düzenlendi. Duyurular aynı bölüm içinde ayrı bir sütunda ve sabit ölçülü ikonlarla gösteriliyor.
 
 - Ana sayfada firma tanıtımı ve duyurular birlikte gösterilir. Ürün seçkisi kaldırıldı, ürün grupları yeniden tasarlandı. Referanslar yatay listede gezilir ve sayfa kaydırıldığında sağ altta başa dön düğmesi görünür.

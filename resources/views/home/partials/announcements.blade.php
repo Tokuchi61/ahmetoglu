@@ -1,5 +1,5 @@
 @if($announcements->isNotEmpty())
-    <section aria-labelledby="announcements-title" class="min-w-0 px-6 py-7 sm:px-9 sm:py-9">
+    <section aria-labelledby="announcements-title" class="min-w-0 px-5 py-6 sm:px-6 sm:py-8">
         <h2 id="announcements-title" class="mb-4 text-xl font-semibold tracking-tight text-ink sm:text-2xl">Duyurular</h2>
         <ul class="divide-y divide-slate-200 border-t border-slate-200">
             @foreach($announcements as $announcement)
