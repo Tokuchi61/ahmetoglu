@@ -1,13 +1,13 @@
 @if($references->isNotEmpty())
-    <section id="referanslar" aria-labelledby="references-title" class="section-space border-t border-slate-200 bg-white">
+    <section id="referanslar" aria-labelledby="references-title" class="section-space border-y border-slate-200 bg-mist">
         <div class="site-container" data-reference-rail>
-            <div class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5 sm:mb-8">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-4 sm:mb-8">
                 <h2 id="references-title" class="section-title">Referanslar</h2>
                 <div class="flex flex-wrap items-center gap-3">
-                    <a href="{{ route('reference.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-md bg-mist px-3.5 text-sm font-semibold text-electric hover:bg-blue-50">
+                    <a href="{{ route('reference.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-md border border-slate-200 bg-white px-3.5 text-sm font-semibold text-electric hover:border-electric">
                         Tüm referanslar <x-ui.icon class="size-4" />
                     </a>
-                    <div data-reference-controls hidden class="items-center gap-2 [&:not([hidden])]:flex">
+                    <div data-reference-controls hidden class="items-center gap-2 [&:not([hidden])]:flex [&>button]:bg-white [&>button[aria-pressed=true]]:bg-ink">
                         <button type="button" data-reference-pause aria-controls="reference-list" aria-label="Otomatik kaydırmayı duraklat" aria-pressed="false" class="grid size-11 place-items-center rounded-full border border-slate-300 text-ink hover:bg-mist aria-pressed:bg-ink aria-pressed:text-white">
                             <span aria-hidden="true" class="h-3.5 w-2.5 border-x-2 border-current"></span>
                         </button>

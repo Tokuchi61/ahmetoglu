@@ -1,15 +1,15 @@
 @props(['reference', 'heading' => 'h2', 'featured' => false])
 @php($hasWebsite = filter_var($reference->website, FILTER_VALIDATE_URL) && in_array(parse_url($reference->website, PHP_URL_SCHEME), ['http', 'https'], true))
 @if($featured)
-    <article class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div class="grid h-36 place-items-center border-b border-slate-200 bg-white px-3 py-2 sm:h-44">
+    <article class="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white px-4 sm:px-5">
+        <div class="grid h-45 min-w-0 place-items-center border-b border-slate-100 py-2 sm:h-52">
             @if($reference->logo)
-                <img src="{{ Storage::disk('public')->url($reference->logo) }}" alt="" width="360" height="160" loading="lazy" class="h-32 w-full object-contain sm:h-40">
+                <img src="{{ Storage::disk('public')->url($reference->logo) }}" alt="" width="360" height="192" loading="lazy" class="block h-41 min-w-0 w-full object-contain sm:h-48">
             @else
-                <span class="grid size-13 place-items-center rounded-lg bg-white text-lg font-semibold text-ink ring-1 ring-slate-200" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(ltrim($reference->name), 0, 1)) }}</span>
+                <span class="grid size-16 place-items-center rounded-xl bg-mist text-2xl font-semibold text-ink" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(ltrim($reference->name), 0, 1)) }}</span>
             @endif
         </div>
-        <div class="flex flex-1 flex-col bg-mist px-4 pt-4 pb-3 sm:px-5">
+        <div class="flex flex-1 flex-col pt-4 pb-3">
             <{{ $heading }} class="text-lg font-semibold leading-6 wrap-anywhere">{{ $reference->name }}</{{ $heading }}>
             @if(filled($reference->description))
                 <p class="mt-2 text-sm leading-6 whitespace-pre-line text-slate-600 wrap-anywhere">{{ $reference->description }}</p>
