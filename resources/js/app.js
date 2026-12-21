@@ -310,6 +310,34 @@ for (const slider of document.querySelectorAll('[data-home-slider]')) {
 
 const productInfo = document.querySelector('[data-product-info]');
 if (productInfo) {
+    const copyText = async (text, container) => {
+        if (window.isSecureContext && navigator.clipboard?.writeText) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch {
+                // İzin reddedildiğinde tarayıcının eski kopyalama yöntemi denenir.
+            }
+        }
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.readOnly = true;
+        field.tabIndex = -1;
+        field.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+        const focused = document.activeElement;
+        container.append(field);
+        try {
+            field.focus({ preventScroll: true });
+            field.select();
+            field.setSelectionRange(0, field.value.length);
+            return document.execCommand('copy');
+        } catch {
+            return false;
+        } finally {
+            field.remove();
+            focused?.focus({ preventScroll: true });
+        }
+    };
     const shareDialog = productInfo.querySelector('[data-share-dialog]');
     const shareTrigger = productInfo.querySelector('[data-share-open]');
 
@@ -336,10 +364,9 @@ if (productInfo) {
 
         const dialog = button.closest('dialog');
         const status = (dialog || productInfo).querySelector('[data-copy-status]');
-        try {
-            await navigator.clipboard.writeText(button.dataset.copy);
+        if (await copyText(button.dataset.copy, dialog || productInfo)) {
             status.textContent = 'Kopyalandı.';
-        } catch {
+        } else {
             dialog?.querySelector('input[readonly]').select();
             status.textContent = dialog ? 'Seçili bağlantıyı elle kopyalayın.' : 'Elle kopyalayın: ' + button.dataset.copy;
         }

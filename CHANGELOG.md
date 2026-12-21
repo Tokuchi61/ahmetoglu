@@ -143,6 +143,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Ürün kodu ve paylaşım bağlantısının HTTP üzerinde kopyalanabilmesi için yedek yöntem eklendi. Teknik özellikler geniş ekranlarda iki sütuna alındı ve benzer ürünler açık mavi zeminle ayrıldı.
+
 - Kategori sayfalarında arama ve sıralama formunu fazladan satıra taşıyan Tüm kategoriler bağlantısı kaldırıldı.
 
 - Ürün kategori panelinde tüm alt seviyeler başlangıçta gösterilir. Dal oklarının iç içe açık/kapalı durumlardan etkilenmesi düzeltildi ve kategori sütunu genişletildi.

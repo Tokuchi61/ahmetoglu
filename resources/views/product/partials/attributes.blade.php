@@ -4,10 +4,10 @@
             <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-electric"><x-ui.icon name="specifications" class="size-5" /></span>
             Teknik özellikler
         </h2>
-        <dl class="divide-y divide-slate-100">
+        <dl class="grid gap-px bg-slate-200 sm:grid-cols-2">
             @foreach($product->specifications as $attribute)
-                <div class="grid gap-1 px-5 py-3.5 odd:bg-slate-50/70 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-5 sm:px-7">
-                    <dt class="text-sm font-semibold text-slate-600">{{ $attribute['name'] }}</dt>
+                <div class="grid content-start gap-1 bg-white px-5 py-3.5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-4">
+                    <dt class="min-w-0 text-sm font-semibold wrap-anywhere text-slate-600">{{ $attribute['name'] }}</dt>
                     <dd class="min-w-0 text-sm font-medium wrap-anywhere text-ink">{{ $attribute['value'] }}</dd>
                 </div>
             @endforeach
