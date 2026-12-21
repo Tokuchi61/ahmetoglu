@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Ürün kartlarının görsel alanı kareye çevrildi ve görsellerin iç boşluğu azaltıldı. Referans logoları ana sayfada ve referans listesinde kart genişliğindeki ortak bir alanda kırpılmadan gösterilir.
+
 - Ürün görselleri orijinalden ayrı kart, galeri ve küçük önizleme boyutlarında hazırlanır. Şeffaf kenar boşlukları temizlenir; ürün, logo oranları ve özgün dosyalar korunur. Referans ve kurumsal logolar duyarlı WebP kaynakları kullanır; mevcut görseller `images:optimize` komutuyla hazırlanabilir.
 
 - Ürün, kategori, alt kategori, katalog ve bağlantılı referans listelerinde sayfada görünen kayıtlar sıralı ItemList olarak JSON-LD'ye eklenir. Mevcut kanonik adresler ve gezinme şeması korunur.

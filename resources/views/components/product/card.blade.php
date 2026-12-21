@@ -1,9 +1,9 @@
 @props(['product', 'branding', 'priority' => false])
 @php($cardImage = $product->coverImage() ?? (method_exists($branding, 'imageSources') ? $branding->imageSources('default_product_image') : null))
 <a href="{{ route('product.show', $product->slug) }}" data-product-card title="{{ $product->name }}" aria-label="{{ $product->name }} ürününü incele" class="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white wrap-anywhere transition-shadow hover:border-electric/50 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric">
-    <div class="relative grid h-32 shrink-0 sm:h-36 xl:h-40 place-items-center overflow-hidden border-b border-slate-200 bg-slate-50">
+    <div class="relative grid aspect-square shrink-0 place-items-center border-b border-slate-200 bg-slate-50">
         @if($image = $cardImage['src'] ?? $branding->imageUrl('default_product_image'))
-            <img src="{{ $image }}" @if($cardImage['srcset'] ?? null) srcset="{{ $cardImage['srcset'] }}" sizes="(min-width: 1280px) 240px, (min-width: 640px) 220px, 50vw" @endif alt="" width="{{ $cardImage['width'] ?? 480 }}" height="{{ $cardImage['height'] ?? 360 }}" @if($priority) loading="eager" fetchpriority="high" @else loading="lazy" @endif class="absolute inset-0 size-full object-contain transition-transform duration-300 motion-safe:group-hover:scale-105">
+            <img src="{{ $image }}" @if($cardImage['srcset'] ?? null) srcset="{{ $cardImage['srcset'] }}" sizes="(min-width: 1280px) 240px, (min-width: 640px) 220px, 100vw" @endif alt="" width="{{ $cardImage['width'] ?? 480 }}" height="{{ $cardImage['height'] ?? 480 }}" @if($priority) loading="eager" fetchpriority="high" @else loading="lazy" @endif class="absolute inset-0 size-full object-contain">
         @else
             <x-ui.icon name="box" class="size-14 text-slate-400" />
         @endif
