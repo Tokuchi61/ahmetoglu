@@ -7,11 +7,6 @@
         @else
             <x-ui.icon name="box" class="size-14 text-slate-400" />
         @endif
-        @if($product->is_featured)
-            <span class="absolute top-3 left-3 inline-flex items-center gap-1 rounded-md bg-ink px-2.5 py-1.5 text-xs font-semibold text-white">
-                <x-ui.icon name="bolt" class="size-3.5 text-signal" /> Öne çıkan
-            </span>
-        @endif
     </div>
     <div class="flex flex-1 flex-col p-3 sm:p-3.5">
         <h3 class="h-10 line-clamp-2 text-base leading-5 font-semibold tracking-tight group-hover:text-electric">{{ $product->name }}</h3>

@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Genel ürün kartlarındaki Öne çıkan rozeti kaldırıldı.
+
 - Ürün kategorileri paneli sürekli açık gösterilir. Ana kategorilerin alt kategorileri başlangıçta görünür ve dallar ayrı ayrı daraltılabilir.
 
 - Genel sayfalarda içerik yolu lacivert bir şeritte daha okunaklı bağlantılarla gösterilir. Beyaz sayfa başlığı alanından görsel olarak ayrılır.
