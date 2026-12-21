@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Slider ile firma tanıtımı arasındaki renk geçişi düzenlendi. Duyurular aynı bölüm içinde ayrı bir sütunda ve sabit ölçülü ikonlarla gösteriliyor.
+
 - Ana sayfada firma tanıtımı ve duyurular birlikte gösterilir. Ürün seçkisi kaldırıldı, ürün grupları yeniden tasarlandı. Referanslar yatay listede gezilir ve sayfa kaydırıldığında sağ altta başa dön düğmesi görünür.
 
 - Ana menü, duyurular, ürün grupları, ürün seçkisi, kurumsal içerik ve referansların genel site yerleşimi yenilendi. Alt bilgide slogan marka alanına taşındı ve uygulama sürümü VERSION dosyasından gösteriliyor.
