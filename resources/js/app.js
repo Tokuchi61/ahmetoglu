@@ -210,6 +210,8 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
         current = (index + total) % total;
         const selected = thumbs[current];
         if (selected) {
+            main.width = Number(selected.dataset.width);
+            main.height = Number(selected.dataset.height);
             if (selected.dataset.srcset) {
                 main.srcset = selected.dataset.srcset;
             } else {

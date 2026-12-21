@@ -122,8 +122,8 @@ final class ResponsiveImageService
     private function profile(string $source, array $widths, string $profile, array $fallback): array
     {
         [$ratio, $padding] = match ($profile) {
-            'product-card', 'product-preview' => [1.0, 0.015],
-            'product-gallery' => [14 / 11, 0.01],
+            'product-card', 'product-preview' => [1.0, 0.0],
+            'product-gallery' => [null, 0.0],
             'logo' => [null, 0.0],
             default => throw new \InvalidArgumentException('Geçersiz görsel profili.'),
         };
@@ -138,7 +138,7 @@ final class ResponsiveImageService
         try {
             $disk = Storage::disk('public');
             sort($widths);
-            $fingerprint = hash('sha256', hash_file('sha256', $source).$profile.implode('-', $widths).'v3');
+            $fingerprint = hash('sha256', hash_file('sha256', $source).json_encode([$profile, $widths, $ratio, $padding], JSON_THROW_ON_ERROR).'v4');
             $manifest = 'images/optimized/'.$fingerprint.'-v2.json';
             if ($disk->exists($manifest)) {
                 $cached = json_decode($disk->get($manifest), true);

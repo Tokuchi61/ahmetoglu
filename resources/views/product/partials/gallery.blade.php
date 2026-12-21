@@ -9,18 +9,20 @@
             'thumb_srcset' => $preview['srcset'],
             'detail' => $detail['src'],
             'srcset' => $detail['srcset'],
+            'width' => $detail['width'] ?: 700,
+            'height' => $detail['height'] ?: 550,
             'full' => $media->getUrl(),
         ];
     })->values();
     if ($slides->isEmpty() && $fallback) {
-        $slides->push(['alt' => $product->name, 'srcset' => '', 'thumb' => $fallback, 'detail' => $fallback, 'full' => $fallback]);
+        $slides->push(['alt' => $product->name, 'srcset' => '', 'thumb' => $fallback, 'detail' => $fallback, 'full' => $fallback, 'width' => 700, 'height' => 550]);
     }
 @endphp
 @if($slides->isNotEmpty())
     <section data-gallery aria-label="Ürün galerisi" class="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
         <div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
             <a href="{{ $slides[0]['full'] }}" data-gallery-open class="group block cursor-zoom-in focus-visible:-outline-offset-4" aria-label="Ürün görselini büyüt">
-                <img data-gallery-main sizes="{{ $gallerySizes }}" @if($slides[0]['srcset']) srcset="{{ $slides[0]['srcset'] }}" @endif src="{{ $slides[0]['detail'] }}" alt="{{ $slides[0]['alt'] }}" width="700" height="550" fetchpriority="high" class="aspect-[14/11] w-full object-contain">
+                <img data-gallery-main sizes="{{ $gallerySizes }}" @if($slides[0]['srcset']) srcset="{{ $slides[0]['srcset'] }}" @endif src="{{ $slides[0]['detail'] }}" alt="{{ $slides[0]['alt'] }}" width="{{ $slides[0]['width'] }}" height="{{ $slides[0]['height'] }}" fetchpriority="high" class="h-auto w-full object-contain">
                 <span class="absolute right-4 bottom-4 flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold shadow-sm group-hover:text-electric">
                     <x-ui.icon name="expand" class="size-4" /> Büyüt
                 </span>
@@ -32,7 +34,7 @@
                 <button type="button" data-step="-1" class="gallery-control" aria-label="Önceki görsel"><x-ui.icon name="chevron" class="size-4 rotate-180" /></button>
                 <div data-thumbs class="gallery-strip min-w-0 flex-1">
                 @foreach($slides as $slide)
-                    <a href="{{ $slide['detail'] }}" data-slide="{{ $loop->index }}" data-full="{{ $slide['full'] }}" data-srcset="{{ $slide['srcset'] }}" class="gallery-thumb" aria-current="{{ $loop->first ? 'true' : 'false' }}">
+                    <a href="{{ $slide['detail'] }}" data-slide="{{ $loop->index }}" data-full="{{ $slide['full'] }}" data-srcset="{{ $slide['srcset'] }}" data-width="{{ $slide['width'] }}" data-height="{{ $slide['height'] }}" class="gallery-thumb" aria-current="{{ $loop->first ? 'true' : 'false' }}">
                         <img loading="lazy" @if($slide['thumb_srcset'] ?? '') srcset="{{ $slide['thumb_srcset'] }}" sizes="88px" @endif src="{{ $slide['thumb'] }}" width="88" height="88" alt="{{ $slide['alt'] }}" class="size-full rounded-md object-contain">
                     </a>
                 @endforeach

@@ -70,6 +70,8 @@ test('örnek katalog görsellerinin dönüşümleri sınırlı sayıda üretilir
         $srcset = $images->forMedia($media, 'product-gallery')['srcset'];
         expect($srcset)->not->toBeEmpty()->not->toContain('data:image');
         $detail->assertSee('data-srcset="'.e($srcset).'"', false);
+        $natural = $images->forMedia($media, 'product-gallery');
+        $detail->assertSee('data-width="'.$natural['width'].'" data-height="'.$natural['height'].'"', false);
         $preview = $images->forMedia($media, 'product-preview');
         $detail->assertSee('srcset="'.e($preview['srcset']).'" sizes="88px"', false)
             ->assertSee('data-full="'.e($media->getUrl()).'"', false);

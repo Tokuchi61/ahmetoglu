@@ -127,12 +127,12 @@ test('dikey ürün kırpılmaz beyaz zemin korunur ve her kullanım ayrı boyutl
 
     expect([$card['width'], $card['height']])->toBe([480, 480]);
     expect([$preview['width'], $preview['height']])->toBe([176, 176]);
-    expect($gallery['width'] / $gallery['height'])->toBeGreaterThan(1.27)->toBeLessThan(1.28);
+    expect([$gallery['width'], $gallery['height']])->toBe([300, 900]);
     expect($card['src'])->not->toBe($preview['src'])->not->toBe($gallery['src']);
     $path = parse_url($card['src'], PHP_URL_PATH);
     $canvas = imagecreatefromwebp($disk->path(substr($path, strpos($path, 'images/optimized/'))));
     $center = imagecolorsforindex($canvas, imagecolorat($canvas, 240, 240));
-    $top = imagecolorsforindex($canvas, imagecolorat($canvas, 240, 25));
+    $top = imagecolorsforindex($canvas, imagecolorat($canvas, 240, 0));
     $white = imagecolorsforindex($canvas, imagecolorat($canvas, 180, 240));
     $edge = imagecolorsforindex($canvas, imagecolorat($canvas, 0, 0));
     expect($center['red'])->toBeGreaterThan(240)->and($center['green'])->toBeLessThan(20);

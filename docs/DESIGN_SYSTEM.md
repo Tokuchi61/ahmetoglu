@@ -117,7 +117,7 @@ Genel sayfa zemini için mevcut mist rengi, içerik kartları için beyaz ve ana
 
 Kategori filtresi, kartlar ve sayfalama ortak katalog panelinde yer alır. Harita ve ürün bilgileri beyaz panellerde sunulur. Ürün kartında ürün adı ve detay bağlantısı görünür. Açıklama ürün detayında yer alır.
 
-Ürün kartlarında kare görsel alanı kullanılır; ürün ve logolar kırpılmadan, oranları korunarak gösterilir. Referans logoları ana sayfada ve referans listesinde kart genişliğindeki 4:3 alanda ortalanır. Başlık en fazla iki satır kaplar. Genel paneller beyaz yüzeye döner ve renk geçişi sayfa başlığında kalır. Galeri önizlemesi görselin tamamını ekrana sığdırır. Küçük görseller ayrı şeritte gruplanır. Açılır galeride görüntü orantılı biçimde çerçeveye sığar ve çevresi koyu görünür.
+Ürün kartlarında kare görsel alanı kullanılır; ürün ve logolar kırpılmadan, oranları korunarak gösterilir. Referans logoları ana sayfada ve referans listesinde kart genişliğindeki 4:3 alanda ortalanır; görsele ek dolgu verilmez, kartın yatay dolgusu dar tutulur. Ürün türevlerinde ek kenar boşluğu yoktur. Detay galerisi sabit oran yerine seçilen görselin doğal en-boy oranını kullanır. Başlık en fazla iki satır kaplar. Genel paneller beyaz yüzeye döner ve renk geçişi sayfa başlığında kalır. Galeri önizlemesi görselin tamamını ekrana sığdırır. Küçük görseller ayrı şeritte gruplanır. Açılır galeride görüntü orantılı biçimde çerçeveye sığar ve çevresi koyu görünür.
 
 PDF kartlarında görüntüleme ile dosya erişimi ayrı düğmelerdir. Referans kartları eşit yükseklikte logo çerçevesi kullanır. Galeri küçük görselleri ileri ve geri düğmeleri arasında, büyütülmüş görünümde daha kompakt bir şeritte yer alır. Formlarda zorunluluk etiketi alanın yanında görünür.
 

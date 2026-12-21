@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Ürün görsellerine eklenen kenar boşluğu kaldırıldı. Galeri, seçilen görselin doğal en-boy oranını kullanır; referans kartlarındaki yatay ve görsel dolguları azaltıldı.
+
 - Ürün kartlarının görsel alanı kareye çevrildi ve görsellerin iç boşluğu azaltıldı. Referans logoları ana sayfada ve referans listesinde kart genişliğindeki ortak bir alanda kırpılmadan gösterilir.
 
 - Ürün görselleri orijinalden ayrı kart, galeri ve küçük önizleme boyutlarında hazırlanır. Şeffaf kenar boşlukları temizlenir; ürün, logo oranları ve özgün dosyalar korunur. Referans ve kurumsal logolar duyarlı WebP kaynakları kullanır; mevcut görseller `images:optimize` komutuyla hazırlanabilir.
