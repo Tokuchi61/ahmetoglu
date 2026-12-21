@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Ana sayfada boş duyuru alanına açıklama eklendi, Neden Ahmetoğlu bölümü ürün gruplarının önüne alındı ve yatay referans kartları yenilendi.
+
 - Ana sayfadaki ürün grupları açık mavi bir bölümde, eşit görsel alanı ve hizalı başlık satırı olan kartlarla sunulur.
 
 - Tanıtım ve duyurular ana sayfanın diğer bölümleriyle hizalanan tam genişlikte beyaz bir alana taşındı. Tanıtım metni sol sütunun genişliğini kullanır.

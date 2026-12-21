@@ -15,7 +15,7 @@ test('homepage renders all sections and clearly identifies temporary content', f
         ->assertSee('Hayata enerji veren doğru bağlantılar.')->assertDontSee('Elektrik malzemelerinde doğru bağlantı.')
         ->assertSee('Ürün grupları')->assertSee('Ahmetoğlu hakkında')
         ->assertSee('href="'.route('page.show', 'hakkimizda').'"', false)
-        ->assertSee('Neden Ahmetoğlu?')
+        ->assertSeeInOrder(['Ahmetoğlu hakkında', 'Henüz yayımlanmış duyuru yok.', 'Neden Ahmetoğlu?', 'Ürün grupları'])
         ->assertSee('Referanslar')->assertSee('İletişim')
         ->assertSee('Ürün grupları ve görseller örnek sunumdur.')
         ->assertDontSee('Ürün seçkisi')

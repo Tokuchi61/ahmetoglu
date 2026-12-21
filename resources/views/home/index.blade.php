@@ -10,18 +10,15 @@
         @include('home.partials.slider')
 
         <div class="section-space border-b border-slate-200 bg-white">
-            <div @class([
-                'site-container grid items-start gap-9 lg:gap-12',
-                'lg:grid-cols-[minmax(0,5fr)_minmax(0,2fr)]' => $announcements->isNotEmpty(),
-            ])>
+            <div class="site-container grid items-start gap-9 lg:grid-cols-[minmax(0,5fr)_minmax(0,2fr)] lg:gap-12">
                 @include('home.partials.about')
                 @include('home.partials.announcements')
             </div>
         </div>
 
-        @include('home.partials.categories')
-
         @include('home.partials.advantages')
+
+        @include('home.partials.categories')
 
         @include('home.partials.references')
     </main>
