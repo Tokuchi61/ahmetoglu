@@ -28,6 +28,8 @@ use Throwable;
 
 class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, WithChunkReading, WithCustomCsvSettings, WithCustomValueBinder, WithEvents
 {
+    private const IMPORT_HEADINGS = [...ProductSpreadsheetExport::HEADINGS, 'short_description'];
+
     /** @var array<int, string> */
     private array $headings = [];
 
@@ -168,7 +170,7 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
                 }
             }
             if ($this->versioned) {
-                $data = ProductSpreadsheetFormat::decode($data, $this->transfer->format === 'xlsx');
+                $data = ProductSpreadsheetFormat::decode($data, $this->transfer->format === 'xlsx', self::IMPORT_HEADINGS);
                 $data['_spreadsheet_version'] = '2';
             }
         } catch (DomainException $exception) {
@@ -249,10 +251,10 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
             if ($heading === 'category_slugs') {
                 $heading = 'category_slug';
             }
-            $known = in_array($heading, ProductSpreadsheetExport::HEADINGS, true);
+            $known = in_array($heading, self::IMPORT_HEADINGS, true);
             if ($this->versioned && preg_match('/^__chunk_(.+)_([0-9]{4,5})$/D', $heading, $matches)) {
                 $part = (int) $matches[2];
-                if (! in_array($matches[1], ProductSpreadsheetExport::HEADINGS, true) || $part !== ($parts[$matches[1]] ?? 0) + 1) {
+                if (! in_array($matches[1], self::IMPORT_HEADINGS, true) || $part !== ($parts[$matches[1]] ?? 0) + 1) {
                     throw new DomainException('Excel parça sütunları eksik veya yanlış sırada.');
                 }
                 $parts[$matches[1]] = $part;
@@ -311,7 +313,6 @@ class ProductSpreadsheetImport extends StringValueBinder implements OnEachRow, W
             'product_uuid' => ['nullable', 'uuid'],
             'product_code' => ['required_without:product_uuid', 'nullable', 'string', 'max:100'],
             'name' => ['required', 'string', 'max:255'],
-            'short_description' => ['nullable', 'string', 'max:16000'],
             'description' => ['nullable', 'string', 'max:100000'],
             'is_active' => ['nullable', 'boolean'],
             'is_featured' => ['nullable', 'boolean'],

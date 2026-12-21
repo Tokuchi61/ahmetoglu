@@ -12,6 +12,11 @@ return new class extends SettingsMigration
         $this->migrator->add('seo.indexing_enabled', false);
         $this->migrator->add('seo.google_verification_code', null);
         $this->migrator->add('seo.bing_verification_code', null);
+        $this->migrator->add('seo.templates', []);
+        $this->migrator->add('seo.profiles', []);
+        $this->migrator->add('seo.sitemap_enabled', true);
+        $this->migrator->add('seo.schema_enabled', true);
+        $this->migrator->add('seo.robots_disallow', null);
     }
 
     public function down(): void
@@ -22,5 +27,10 @@ return new class extends SettingsMigration
         $this->migrator->delete('seo.indexing_enabled');
         $this->migrator->delete('seo.google_verification_code');
         $this->migrator->delete('seo.bing_verification_code');
+        $this->migrator->delete('seo.templates');
+        $this->migrator->delete('seo.profiles');
+        $this->migrator->delete('seo.sitemap_enabled');
+        $this->migrator->delete('seo.schema_enabled');
+        $this->migrator->delete('seo.robots_disallow');
     }
 };

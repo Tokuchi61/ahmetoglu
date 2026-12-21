@@ -14,7 +14,6 @@ test('PHP SQL yedeği Türkçe metin sıfır null JSON ve ürün UUID değerleri
         'name' => "Türkçe ' ürün\nikinci satır",
         'product_code' => '00017',
         'sort_order' => 0,
-        'short_description' => null,
         'specifications' => [['name' => 'Renk', 'value' => 'Sarı', 'sort_order' => 0]],
     ]);
     $original = DB::table('products')->where('id', $product->id)->first();

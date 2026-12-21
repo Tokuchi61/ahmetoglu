@@ -4,6 +4,10 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+### Kaldırılanlar
+
+- Ürünlerin kısa açıklama alanı formdan, veritabanından ve yeni aktarım dosyalarından kaldırıldı. Eski aktarım dosyalarında bu alan yok sayılır. Aktarım ve SEO ayarı değişiklikleri ilgili başlangıç migration dosyalarına birleştirildi. Birleştirilmiş şema temiz kurulum içindir.
+
 ### Eklenenler
 
 - Referans kartlarının sabit görsel alanı 4:3 oranına indirilerek yüksekliği yüzde 25 azaltıldı; kırpılmadan ortalama ve ortak başlık hizası korundu.

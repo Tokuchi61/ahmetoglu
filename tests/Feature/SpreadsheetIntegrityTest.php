@@ -61,7 +61,11 @@ test('uzun açıklama hücre sınırlarında kayıpsız gidip gelir', function (
     $export = exportIntegrityProduct($product, $format);
     if ($format === 'xlsx' && $length <= 32767) {
         $book = IOFactory::load(Storage::disk('local')->path($export->path));
-        expect($book->getActiveSheet()->getCell('D3')->getValue())->toBe($text);
+        $sheet = $book->getActiveSheet();
+        $headings = $sheet->rangeToArray('A2:'.$sheet->getHighestColumn().'2')[0];
+        expect($headings)->not->toContain('short_description');
+        $column = Coordinate::stringFromColumnIndex(array_search('description', $headings, true) + 1);
+        expect($sheet->getCell($column.'3')->getValue())->toBe($text);
         $book->disconnectWorksheets();
     }
     DB::table('products')->where('id', $product->id)->update(['description' => 'Değişti']);
@@ -74,17 +78,17 @@ test('uzun açıklama hücre sınırlarında kayıpsız gidip gelir', function (
 
 test('Unicode satır sonları boşluklar null ve sıfır kayıpsız korunur', function (string $format) {
     $product = Product::factory()->create([
-        'product_code' => null, 'short_description' => " \tİstanbul, \"ölçü\" 😀\r\nCR\rLF\nson  ",
-        'description' => null, 'meta_title' => null, 'meta_description' => '', 'og_title' => '0',
+        'product_code' => null, 'description' => " \tİstanbul, \"ölçü\" 😀\r\nCR\rLF\nson  ",
+        'meta_title' => null, 'meta_description' => '', 'og_title' => '0',
         'og_description' => str_repeat('😀ş', 9000), 'og_image_alt' => '  Çığ, öşü  ',
         'is_indexable' => null, 'is_followable' => 0, 'specifications' => null, 'focus_keyword' => " \0\v&<ö> ",
         'canonical_url' => 'https://example.test/'.str_repeat('a', 2027),
     ]);
-    $fields = ['product_code', 'short_description', 'description', 'meta_title', 'meta_description', 'og_title', 'og_description', 'og_image_alt', 'is_indexable', 'is_followable', 'specifications', 'focus_keyword', 'canonical_url'];
+    $fields = ['product_code', 'description', 'meta_title', 'meta_description', 'og_title', 'og_description', 'og_image_alt', 'is_indexable', 'is_followable', 'specifications', 'focus_keyword', 'canonical_url'];
     $expected = $product->fresh()->only($fields);
     $export = exportIntegrityProduct($product, $format);
     DB::table('products')->where('id', $product->id)->update([
-        'short_description' => 'Değişti', 'description' => 'Değişti', 'meta_title' => 'Değişti',
+        'description' => 'Değişti', 'meta_title' => 'Değişti',
         'meta_description' => 'Değişti', 'og_title' => 'Değişti', 'og_description' => 'Değişti',
         'og_image_alt' => 'Değişti', 'is_indexable' => 1, 'is_followable' => 1, 'specifications' => '[]',
     ]);

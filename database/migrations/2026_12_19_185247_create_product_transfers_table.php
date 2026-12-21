@@ -26,8 +26,39 @@ return new class extends Migration
             $table->unsignedSmallInteger('processed_rows')->default(0);
             $table->json('row_errors')->nullable();
             $table->string('failure_message')->nullable();
+            $table->timestamp('prepared_at')->nullable();
+            $table->unsignedInteger('media_total')->default(0);
+            $table->unsignedInteger('media_processed')->default(0);
+            $table->unsignedInteger('media_failed')->default(0);
+            $table->json('media_errors')->nullable();
             $table->timestamps();
             $table->index(['direction', 'id']);
+        });
+        Schema::create('product_transfer_rows', function (Blueprint $table): void {
+            $table->id();
+            $table->foreignId('transfer_id')->constrained('product_transfers')->cascadeOnDelete();
+            $table->unsignedSmallInteger('row_number');
+            $table->json('payload');
+            $table->string('normalized_code', 100)->nullable();
+            $table->string('status', 12)->default('pending');
+            $table->timestamps();
+            $table->unique(['transfer_id', 'row_number']);
+            $table->index(['transfer_id', 'status', 'row_number']);
+        });
+        Schema::create('product_transfer_media', function (Blueprint $table): void {
+            $table->id();
+            $table->foreignId('transfer_id')->constrained('product_transfers')->cascadeOnDelete();
+            $table->foreignId('row_id')->constrained('product_transfer_rows')->cascadeOnDelete();
+            $table->foreignId('media_id')->nullable()->constrained('media')->nullOnDelete();
+            $table->uuid('media_uuid');
+            $table->uuid('product_uuid');
+            $table->char('checksum', 64);
+            $table->string('status', 12)->default('pending');
+            $table->timestamp('dispatched_at')->nullable();
+            $table->string('failure_message')->nullable();
+            $table->timestamps();
+            $table->unique(['transfer_id', 'media_uuid']);
+            $table->index(['transfer_id', 'status']);
         });
     }
 
@@ -36,6 +67,8 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('product_transfer_media');
+        Schema::dropIfExists('product_transfer_rows');
         Schema::dropIfExists('product_transfers');
     }
 };

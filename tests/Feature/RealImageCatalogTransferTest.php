@@ -56,7 +56,7 @@ test('new full size product images are imported converted and preserved through 
         $row = [
             'category_slug' => $category->slug,
             'product_uuid' => $uuid, 'product_code' => sprintf('PHOTO-%05d', $index), 'name' => "Fotoğraf ürünü {$index}",
-            'short_description' => "Ürün {$index} kısa açıklama", 'description' => "<p>Ürün {$index} detaylı açıklama.</p>",
+            'description' => "<p>Ürün {$index} detaylı açıklama.</p>",
             'is_active' => 1, 'is_featured' => 0, 'sort_order' => $index,
             'meta_title' => "SEO {$index}", 'meta_description' => "SEO açıklama {$index}",
             'focus_keyword' => "fotoğraf {$index}", 'og_title' => "Sosyal {$index}", 'og_description' => "Sosyal açıklama {$index}",

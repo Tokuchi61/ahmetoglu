@@ -88,8 +88,7 @@ final class SeoService
             $title = trim($title.' '.$suffix);
         }
         $explicitDescription = $field('meta_description');
-        $shortDescription = self::plain($field('short_description'));
-        $content = $explicitDescription || $shortDescription ? '' : self::plain($data['content'] ?? $data['description'] ?? '');
+        $content = $explicitDescription ? '' : self::plain($data['content'] ?? $data['description'] ?? '');
         $fallback = match ($kind) {
             'contact' => $site.' iletişim bilgileri, çalışma saatleri ve iletişim formu.',
             'catalog' => 'Ürün gruplarımızı ve teknik özelliklerini inceleyin.',
@@ -97,7 +96,6 @@ final class SeoService
         };
         $sources = [
             'SEO açıklaması' => $explicitDescription,
-            'Kısa açıklama' => $shortDescription,
             'İçerik' => Str::limit($content, 157),
             'Sayfa varsayılanı' => $fallback,
             'Genel SEO' => $global['meta_description'],

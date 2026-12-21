@@ -92,7 +92,7 @@ function seededCatalogSnapshot(): array
 {
     return Product::with(['media', 'category'])->orderBy('id')->get()
         ->mapWithKeys(fn (Product $product): array => [$product->uuid => [
-            'fields' => $product->only([...ProductSpreadsheetExport::SEO_FIELDS, 'product_code', 'name', 'slug', 'description', 'short_description']),
+            'fields' => $product->only([...ProductSpreadsheetExport::SEO_FIELDS, 'product_code', 'name', 'slug', 'description']),
             'categories' => [$product->category?->slug],
             'specifications' => $product->specifications,
             'media' => $product->media->sortBy('uuid')->map(fn ($media): array => [

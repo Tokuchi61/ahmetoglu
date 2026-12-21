@@ -27,7 +27,6 @@ test('5000 products preserve UUIDs images alt texts and SEO within the isolated 
         for ($index = 1; $index <= 5000; $index++) {
             $product = Product::factory()->create([
                 'product_code' => sprintf('LOAD-%05d', $index), 'name' => "Yük testi ürünü {$index}",
-                'short_description' => "{$index} numaralı ürünün kısa açıklaması.",
                 'description' => "<h2>Ürün {$index}</h2><p>Türkçe açıklama: bağlantı, ölçü, güç ve kullanım bilgileri.</p>",
                 'is_active' => $index % 3 !== 0, 'is_featured' => $index % 5 === 0, 'sort_order' => $index,
                 'meta_title' => "SEO başlığı {$index}", 'meta_description' => "{$index} için arama motoru açıklaması.",

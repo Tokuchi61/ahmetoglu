@@ -21,7 +21,7 @@ test('katalog performans senaryoları', function () {
     foreach (array_chunk(range(1, $productCount), 250) as $positions) {
         $products = $images = [];
         foreach ($positions as $i) {
-            $products[] = ['uuid' => (string) Str::uuid(), 'category_id' => $categories[($i - 1) % 300], 'name' => "Kablo $i", 'slug' => "item-$i", 'product_code' => "PK-$i", 'is_active' => true, 'sort_order' => $i, 'short_description' => str_repeat('test ', 18)];
+            $products[] = ['uuid' => (string) Str::uuid(), 'category_id' => $categories[($i - 1) % 300], 'name' => "Kablo $i", 'slug' => "item-$i", 'product_code' => "PK-$i", 'is_active' => true, 'sort_order' => $i];
         }
         DB::table('products')->insert($products);
         $ids = DB::table('products')->whereIn('sort_order', $positions)->get(['id', 'sort_order', 'uuid']);

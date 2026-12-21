@@ -14,8 +14,6 @@ class EditProduct extends EditRecord
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        $data['short_description'] = $this->getRecord()->getRawOriginal('short_description');
-
         $data['gallery_alt'] = $this->getRecord()->getMedia('gallery')->mapWithKeys(fn ($media): array => [$media->uuid => $media->getCustomProperty('alt')])->all();
 
         return $data;

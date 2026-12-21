@@ -22,7 +22,7 @@ class ProductSpreadsheetExport extends StringValueBinder implements FromGenerato
     ];
 
     public const HEADINGS = [
-        'product_code', 'name', 'short_description', 'description', 'is_active',
+        'product_code', 'name', 'description', 'is_active',
         'is_featured', 'sort_order', 'category_slug', 'image_paths', 'product_id',
         'product_uuid', 'media_uuids', 'image_checksums',
         ...self::SEO_FIELDS, 'media_metadata', 'specifications', 'slug',
@@ -133,7 +133,6 @@ class ProductSpreadsheetExport extends StringValueBinder implements FromGenerato
             $values = [
                 $product->product_code,
                 $product->name,
-                $product->getRawOriginal('short_description'),
                 $product->description,
                 (int) $product->is_active,
                 (int) $product->is_featured,

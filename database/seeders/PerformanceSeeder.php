@@ -37,7 +37,7 @@ final class PerformanceSeeder extends Seeder
                 $products = $media = [];
                 for ($i = $start; $i < $start + 100; $i++) {
                     $productUuid = (string) Str::uuid();
-                    $products[] = ['category_id' => ($i - 1) % $groups + 1, 'specifications' => json_encode(array_map(fn (int $j): array => ['name' => "Özellik $j", 'value' => (string) ($i + $j), 'sort_order' => $j], range(1, 10))), 'uuid' => $productUuid, 'id' => $i, 'name' => "Kablo $i", 'product_code' => "K-$i", 'slug' => "item-$i", 'is_active' => $i % 31 !== 0, 'deleted_at' => $i % 109 === 0 ? now() : null, 'short_description' => 'Örnek ürün', 'description' => str_repeat('Teknik açıklama ', 120), 'sort_order' => $i];
+                    $products[] = ['category_id' => ($i - 1) % $groups + 1, 'specifications' => json_encode(array_map(fn (int $j): array => ['name' => "Özellik $j", 'value' => (string) ($i + $j), 'sort_order' => $j], range(1, 10))), 'uuid' => $productUuid, 'id' => $i, 'name' => "Kablo $i", 'product_code' => "K-$i", 'slug' => "item-$i", 'is_active' => $i % 31 !== 0, 'deleted_at' => $i % 109 === 0 ? now() : null, 'description' => str_repeat('Teknik açıklama ', 120), 'sort_order' => $i];
                     foreach (range(1, 3) as $j) {
                         $media[] = ['product_uuid' => $productUuid, 'model_type' => Product::class, 'model_id' => $i, 'uuid' => Str::uuid()->toString(), 'collection_name' => 'gallery', 'name' => 'örnek', 'file_name' => 'demo.webp', 'disk' => 'product_images', 'conversions_disk' => 'product_images', 'size' => 1024, 'manipulations' => '[]', 'custom_properties' => '[]', 'responsive_images' => '[]', 'generated_conversions' => '[]', 'order_column' => $j];
                     }

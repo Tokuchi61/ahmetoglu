@@ -12,9 +12,8 @@ uses(RefreshDatabase::class);
 
 test('kart sayısı büyüdüğünde sorgu sayısı sabit ve kartlar açıklama yüklemez', function () {
     $category = Category::factory()->create(['is_active' => true, 'description' => 'Seçili açıklama']);
-    $items = Product::factory()->count(50)->create(['short_description' => 'Özet', 'description' => 'Uzun metin']);
+    $items = Product::factory()->count(50)->create(['description' => 'Uzun metin']);
     Product::whereKey($items->modelKeys())->update(['category_id' => $category->id]);
-    $items[0]->update(['short_description' => null]);
     $this->get('/urunler')->assertOk();
     foreach ([12, 48] as $size) {
         DB::flushQueryLog();
@@ -26,7 +25,7 @@ test('kart sayısı büyüdüğünde sorgu sayısı sabit ve kartlar açıklama 
         expect($visitWrites)->toHaveCount(1)
             ->and($queries->count() - $visitWrites->count())->toBeLessThanOrEqual(5);
         $products = $response->viewData('products');
-        expect($products->count())->toBe($size)->and($products[0]->getAttributes())->not->toHaveKeys(['description', 'short_description']);
+        expect($products->count())->toBe($size)->and($products[0]->getAttributes())->not->toHaveKeys(['description']);
     }
     $this->get(route('category.show', $category->slug))->assertSee('Seçili açıklama');
     $category->update(['is_active' => false]);
@@ -84,7 +83,6 @@ test('ürün kartı başlığı gösterir ve açıklamayı ürün detayına bır
     $category = Category::factory()->create(['is_active' => true]);
     $product = Product::factory()->create([
         'name' => 'Saha bağlantı kablosu',
-        'short_description' => null,
         'description' => '<h2>Saha bağlantı kablosu</h2><p>Dış mekân kullanımına uygun.</p>',
     ]);
     $product->update(['category_id' => ($category)->id]);

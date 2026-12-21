@@ -10,7 +10,6 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
@@ -54,8 +53,6 @@ final class ProductForm
                         Grid::make(['default' => 1, 'lg' => 3])->schema([
                             Group::make()->columnSpan(['default' => 1, 'lg' => 2])->schema([
                                 $general,
-                                Textarea::make('short_description')->live(onBlur: true)->label('Kısa açıklama')->maxLength(16000)
-                                    ->helperText('Boş bırakırsanız detaylı açıklamadan otomatik bir özet gösterilir.'),
                                 RichEditor::make('description')->live(onBlur: true)->label('Detaylı açıklama')->fileAttachments(false)->maxLength(100000)->toolbarButtons([['bold', 'italic', 'underline', 'link'], ['h2', 'h3', 'bulletList', 'orderedList'], ['undo', 'redo']]),
                             ]),
                             Section::make('Yayın ve sıralama')->columnSpan(1)->schema([

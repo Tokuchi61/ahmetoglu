@@ -64,7 +64,6 @@ class ProductCatalogSeeder extends Seeder
                             ['name' => 'Koruma sınıfı', 'value' => $index % 2 === 0 ? 'IP44' : 'IP20', 'sort_order' => 4],
                         ],
                         'name' => $title,
-                        'short_description' => $title.' için örnek teknik ürün bilgisi.',
                         'description' => '<h2>'.$title.'</h2><p>Bu kayıt katalog ve aktarım özelliklerini denemek için hazırlanmış temsili bir üründür. Görseller temsilidir.</p><h3>Kullanım alanları</h3><p>Konut, ticari yapı ve pano uygulamalarında örnek kullanım.</p>',
                         'is_active' => true,
                         'is_featured' => $index === 1,

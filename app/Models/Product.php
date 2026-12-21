@@ -7,7 +7,6 @@ use App\Models\Concerns\HasCatalogSlug;
 use App\Services\CategoryTreeService;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,9 +26,9 @@ class Product extends Model implements HasMedia
 
     use Visitable;
 
-    protected $attributes = ['is_active' => true, 'short_description' => null, 'specifications' => '[]'];
+    protected $attributes = ['is_active' => true, 'specifications' => '[]'];
 
-    protected $fillable = ['category_id', 'specifications', 'name', 'slug', 'product_code', 'short_description', 'description', 'is_featured', 'is_active', 'sort_order', 'meta_title', 'meta_description', 'focus_keyword', 'og_title', 'og_description', 'og_image_alt', 'canonical_url', 'is_indexable', 'is_followable', 'use_title_suffix', 'custom_social'];
+    protected $fillable = ['category_id', 'specifications', 'name', 'slug', 'product_code', 'description', 'is_featured', 'is_active', 'sort_order', 'meta_title', 'meta_description', 'focus_keyword', 'og_title', 'og_description', 'og_image_alt', 'canonical_url', 'is_indexable', 'is_followable', 'use_title_suffix', 'custom_social'];
 
     protected function casts(): array
     {
@@ -46,20 +45,6 @@ class Product extends Model implements HasMedia
         $product->generateSlug();
 
         return $product->slug;
-    }
-
-    protected function shortDescription(): Attribute
-    {
-        return Attribute::get(function (?string $value): ?string {
-            if (filled($value)) {
-                return $value;
-            }
-
-            $html = preg_replace('~</(?:p|div|li|h[1-6]|blockquote)>|<br\s*/?>~i', ' ', $this->description ?? '');
-            $text = Str::squish(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-
-            return $text === '' ? null : Str::limit($text, 200, '…', preserveWords: true);
-        });
     }
 
     public function coverMedia(): MorphOne

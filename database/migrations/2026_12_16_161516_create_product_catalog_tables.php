@@ -40,7 +40,6 @@ return new class extends Migration
             $table->string('slug', 180)->unique();
             $table->string('product_code', 100)->nullable()->unique();
             $table->uuid('uuid')->unique();
-            $table->text('short_description')->nullable();
             $table->longText('description')->nullable();
             $table->boolean('is_featured')->default(false)->index();
             $table->boolean('is_active')->default(true)->index();

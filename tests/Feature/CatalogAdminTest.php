@@ -101,8 +101,8 @@ test('ürün formu görselleri doğrular ve güvenli dosya adıyla kaydeder', fu
     $edit->set('data.gallery', array_reverse($edit->get('data.gallery'), true))->call('save')->assertHasNoFormErrors();
     expect($product->fresh()->coverUrl())->toBe($second->getUrl('detail'));
     $category->update(['is_active' => true]);
-    $this->get(route('product.index'))->assertOk()->assertSee($second->getUrl('thumb'), false);
-    $this->get(route('product.show', $product->slug))->assertOk()->assertSee($second->getUrl('detail'), false)->assertSeeInOrder([$second->getUrl('thumb'), $cover->getUrl('thumb')], false)->assertSeeInOrder(['Önceki görsel', 'Sonraki görsel', 'data-viewer', 'Kapat', 'Önceki büyük görsel', 'data-viewer-thumbs', 'Sonraki büyük görsel'], false);
+    $this->get(route('product.index'))->assertOk()->assertSee($product->fresh()->coverImage()['src'], false);
+    $this->get(route('product.show', $product->slug))->assertOk()->assertSeeInOrder(['data-full="'.e($second->getUrl()).'"', 'data-full="'.e($cover->getUrl()).'"'], false)->assertSeeInOrder(['Önceki görsel', 'Sonraki görsel', 'data-viewer', 'Kapat', 'Önceki büyük görsel', 'data-viewer-thumbs', 'Sonraki büyük görsel'], false);
     $edit = Livewire::test(EditProduct::class, ['record' => $product->id]);
     $edit->set('data.gallery.new', UploadedFile::fake()->image('yeni.jpg'));
     $key = $edit->instance()->form->getComponentByStatePath('gallery')->getKey();
@@ -127,28 +127,26 @@ test('yeni ürün kodsuz ve aktif oluşturulur, adı değişince otomatik bağla
         ->fillForm(['category_id' => $category->id, 'description' => '<p>İlk <strong>satır</strong></p><p>Bakır &amp; çelik</p>'])
         ->call('create')->assertHasNoFormErrors();
     $product = Product::sole();
-    expect($product->product_code)->toBeNull()->and($product->is_active)->toBeTrue()
-        ->and($product->short_description)->toBe('İlk satır Bakır & çelik');
+    expect($product->product_code)->toBeNull()->and($product->is_active)->toBeTrue();
     $this->get(route('product.show', $product->slug))->assertOk()->assertDontSee('Ürün kodu ·');
     $this->get(route('product.index'))->assertOk()->assertDontSee('İlk satır Bakır & çelik');
     Livewire::test(EditProduct::class, ['record' => $product->id])
-        ->assertFormSet(['short_description' => null])
         ->fillForm(['name' => 'Yeni ad', 'description' => '<p>Yeni içerik</p>'])->call('save')->assertHasNoFormErrors();
-    expect($product->refresh()->slug)->toBe('bakir-tel')->and($product->short_description)->toBe('Yeni içerik');
+    expect($product->refresh()->slug)->toBe('bakir-tel')->and($product->description)->toContain('Yeni içerik');
 });
 
-test('elle girilen bağlantı ve özet korunur, birden fazla ürün kodsuz kaydedilebilir', function () {
+test('elle girilen bağlantı ve detaylı açıklama korunur, birden fazla ürün kodsuz kaydedilebilir', function () {
     $this->actingAs(User::factory()->create()->assignRole(User::SUPER_ADMIN));
     $category = Category::factory()->create();
     Product::factory()->create(['name' => 'Kablo', 'product_code' => null]);
     Livewire::test(CreateProduct::class)
         ->set('data.name', 'Kablo')->assertSet('data.slug', 'kablo-1')
         ->set('data.slug', 'ozel-baglanti')->set('data.name', 'Yeni kablo')->assertSet('data.slug', 'ozel-baglanti')
-        ->fillForm(['category_id' => $category->id, 'is_active' => false, 'product_code' => '', 'short_description' => 'Özel özet', 'description' => '<p>Uzun içerik</p>'])
+        ->fillForm(['category_id' => $category->id, 'is_active' => false, 'product_code' => '', 'description' => '<p>Uzun içerik</p>'])
         ->call('create')->assertHasNoFormErrors();
     expect(Product::whereNull('product_code')->count())->toBe(2);
     $product = Product::whereSlug('ozel-baglanti')->sole();
-    expect($product->is_active)->toBeFalse()->and($product->short_description)->toBe('Özel özet');
+    expect($product->is_active)->toBeFalse()->and($product->description)->toContain('Uzun içerik');
 });
 
 test('girilmiş ürün kodu benzersiz kalır', function () {
