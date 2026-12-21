@@ -25,9 +25,9 @@ final class CategoryTreeService
         $groups = [];
         $categories = Category::where('is_active', true)
             ->orderBy('sort_order')->orderBy('name')->orderBy('id')
-            ->toBase()->select(['id', 'parent_id', 'name', 'slug']);
+            ->toBase()->select(['id', 'parent_id', 'name', 'slug', 'canonical_url']);
         if ($detailSlug !== null) {
-            foreach (['description', 'meta_title', 'meta_description', 'og_title', 'og_description', 'og_image_alt', 'canonical_url', 'is_indexable', 'is_followable', 'use_title_suffix', 'custom_social'] as $field) {
+            foreach (['description', 'meta_title', 'meta_description', 'og_title', 'og_description', 'og_image_alt', 'is_indexable', 'is_followable', 'use_title_suffix', 'custom_social'] as $field) {
                 $categories->selectRaw("CASE WHEN slug = ? THEN $field END AS $field", [$detailSlug]);
             }
         }

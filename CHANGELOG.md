@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Ürün, kategori, alt kategori, katalog ve bağlantılı referans listelerinde sayfada görünen kayıtlar sıralı ItemList olarak JSON-LD'ye eklenir. Mevcut kanonik adresler ve gezinme şeması korunur.
+
 - HTTP hata sayfaları Türkçe içeriklerle ortak site layout'una bağlandı. Hata görünümü veritabanına ihtiyaç duymayan menü ve alt bilgiyle oluşturulur.
 
 - Yedeklemeye public_html proje dosyaları kapsamı eklendi. Uygulama kodu, vendor, gizli ortam dosyaları ve yayın dosyaları klasör yapısıyla arşivlenir. Yedek arşivleri, geçici yedek klasörleri ve çalışma günlükleri dışlanır.

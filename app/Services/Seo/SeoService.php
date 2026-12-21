@@ -106,17 +106,7 @@ final class SeoService
         ];
         $source = array_key_first(array_filter($sources));
         $description = $sources[$source];
-        $canonical = $field('canonical_url');
-        if (! filter_var($canonical, FILTER_VALIDATE_URL) || ! in_array(parse_url($canonical, PHP_URL_SCHEME), ['http', 'https'], true)) {
-            $slug = $field('slug') ?: Str::slug($name, '-', 'tr');
-            $canonical = match ($kind) {
-                'home' => route('home'),
-                'catalog' => route('product.index'),
-                'contact' => route('contact.show'),
-                'product' => rtrim((string) config('app.url'), '/').route('product.show', ['slug' => Str::slug($slug) ?: 'taslak'], false),
-                default => route($kind.'.show', ['slug' => Str::slug($slug) ?: 'taslak'])
-            };
-        }
+        $canonical = $this->canonicalUrl($kind, $field('slug') ?: Str::slug($name, '-', 'tr'), $field('canonical_url'));
         $enabled = $global['indexing_enabled'] ?? false;
         $robots = ($enabled && ($data['is_indexable'] ?? true) ? 'index' : 'noindex').', '.($enabled && ($data['is_followable'] ?? true) ? 'follow' : 'nofollow');
         [$image, $imageSource] = $this->images->image($kind, $data, $record);
@@ -136,5 +126,31 @@ final class SeoService
             descriptionSource: $source,
             imageSource: $imageSource,
         );
+    }
+
+    public function canonicalUrl(string $kind, string $slug, ?string $override = null): string
+    {
+        $override = trim($override ?? '');
+        if ($this->isWebUrl($override) && parse_url($override, PHP_URL_FRAGMENT) === null) {
+            return $override;
+        }
+
+        $slug = Str::slug($slug) ?: 'taslak';
+
+        return match ($kind) {
+            'home' => route('home'),
+            'catalog' => route('product.index'),
+            'contact' => route('contact.show'),
+            'product' => $this->isWebUrl((string) config('app.url'))
+                ? rtrim((string) config('app.url'), '/').route('product.show', ['slug' => $slug], false)
+                : route('product.show', ['slug' => $slug]),
+            default => route($kind.'.show', ['slug' => $slug]),
+        };
+    }
+
+    public function isWebUrl(?string $url): bool
+    {
+        return filter_var($url, FILTER_VALIDATE_URL)
+            && in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true);
     }
 }

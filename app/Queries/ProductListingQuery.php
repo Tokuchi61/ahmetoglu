@@ -36,7 +36,7 @@ final class ProductListingQuery
             return $query->paginate($size, page: $page, total: $total);
         }
         $ids = $query->withoutEagerLoads()->select('products.id')->offset(($page - 1) * $size)->limit($size);
-        $products = Product::query()->select(['id', 'slug', 'name', 'product_code', 'is_featured', 'sort_order', 'created_at'])
+        $products = Product::query()->select(['id', 'slug', 'name', 'product_code', 'is_featured', 'sort_order', 'created_at', 'canonical_url'])
             ->whereIn('products.id', DB::query()->fromSub($ids, 'catalog_page')->select('id'))
             ->with('coverMedia')->orderByDesc('is_featured')->orderBy('sort_order')->orderBy('id')->get();
 
@@ -68,7 +68,7 @@ final class ProductListingQuery
     public function build(CategoryTreeService $tree, ?int $branch, string $search, string $sort): Builder
     {
         $orderedScan = $branch === null && $search === '' && $sort === 'catalog';
-        $query = Product::query()->select(['id', 'slug', 'name', 'product_code', 'is_featured', 'sort_order', 'created_at'])
+        $query = Product::query()->select(['id', 'slug', 'name', 'product_code', 'is_featured', 'sort_order', 'created_at', 'canonical_url'])
             ->with('coverMedia');
         if ($orderedScan && $query->getConnection()->getDriverName() === 'mysql') {
             $query->forceIndex('products_catalog_order');
