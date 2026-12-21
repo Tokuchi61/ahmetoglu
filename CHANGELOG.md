@@ -117,6 +117,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Referansların otomatik ilerlemesi hareket azaltma tercihinde animasyonsuz çalışır. Referans bölümünün zemini ürün gruplarından ayrıştırıldı.
+
 - proc_open kapalı MySQL hostinglerinde SQL yedeği aynı PHP işlemi içinde oluşturulur. Toplu yedek seçim düğmelerinin otomatik yenilemedeki yüklenme hedefi düzeltildi.
 
 - Veri işlemlerindeki otomatik durum yenilemesinin yerel seçim ve cron kopyalama düğmelerini geçici olarak devre dışı bırakması giderildi.

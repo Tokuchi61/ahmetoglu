@@ -43,7 +43,6 @@ for (const rail of document.querySelectorAll('[data-reference-rail]')) {
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let paused = false;
     let visible = false;
-    let hovering = false;
     let lastInteraction = 0;
     const move = (direction) => {
         const [first, next] = track.children;
@@ -69,15 +68,10 @@ for (const rail of document.querySelectorAll('[data-reference-rail]')) {
         lastInteraction = Date.now();
         pause.setAttribute('aria-pressed', String(paused));
     });
-    const updateMotionPreference = () => { pause.hidden = reducedMotion.matches; };
-    reducedMotion.addEventListener('change', updateMotionPreference);
-    updateMotionPreference();
-    track.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') hovering = true; });
-    track.addEventListener('pointerleave', () => { hovering = false; });
     track.addEventListener('pointerdown', () => { lastInteraction = Date.now(); });
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(track);
     window.setInterval(() => {
-        if (paused || reducedMotion.matches || !visible || hovering || document.hidden || controls.hidden
+        if (paused || !visible || document.hidden || controls.hidden
             || track.matches(':focus-within') || Date.now() - lastInteraction < 4500) return;
         if (buttons[1].disabled) {
             track.scrollTo({ left: 0, behavior: 'instant' });
