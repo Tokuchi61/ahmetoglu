@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Referans bölümü desensiz lacivert, alt bilgi mat antrasit zeminle sunulur.
+
 - Referanslar marka mavisi, genel site alt bilgisi siyah zeminle gösterilir. Referans şeridinin kenar geçişi daraltılarak kartların görünür alanı artırıldı.
 
 - Referans bölümü beyaz zemine alındı. Yatay şeritteki kartlar iki kenarda kademeli olarak belirip kaybolur.

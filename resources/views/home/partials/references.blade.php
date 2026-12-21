@@ -1,5 +1,5 @@
 @if($references->isNotEmpty())
-    <section id="referanslar" aria-labelledby="references-title" class="section-space bg-electric text-white [&_:focus-visible]:outline-signal">
+    <section id="referanslar" aria-labelledby="references-title" class="section-space bg-ink text-white [&_:focus-visible]:outline-signal">
         <div class="site-container" data-reference-rail>
             <div class="mb-6 flex flex-wrap items-center justify-between gap-4 sm:mb-8">
                 <h2 id="references-title" class="section-title">Referanslar</h2>
