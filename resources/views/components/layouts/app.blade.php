@@ -17,6 +17,8 @@
     @endif
     @if($branding->favicon)
         <link rel="icon" href="{{ $branding->imageUrl('favicon') }}" />
+    @else
+        <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}" sizes="16x16 32x32 48x48" />
     @endif
     @if($seo?->google_verification_code)
         <meta name="google-site-verification" content="{{ $seo->google_verification_code }}" />
