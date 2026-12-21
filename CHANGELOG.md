@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Alt bilgide marka, site bağlantıları, ürün grupları ve iletişim yeniden düzenlendi. Ayarlarda etkin sosyal profiller erişilebilir etiketli ikonlar olarak gösteriliyor.
+
 - Genel site menüsünde İletişim diğer gezinme bağlantılarıyla aynı düzeni kullanır. Aktif sayfa masaüstünde alt çizgiyle, mobilde sol kenar ve zeminle işaretlenir.
 
 - Referans bölümü desensiz lacivert, alt bilgi mat antrasit zeminle sunulur.

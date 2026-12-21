@@ -72,7 +72,8 @@ test('homepage integrates general branding contact social and seo settings', fun
         ->assertDontSee('https://wa.me/905551234567')->assertSee('mailto:info@example.test')->assertDontSee('<dd class="text-sm leading-7 whitespace-pre-line">Örnek Mahallesi', false)
         ->assertDontSee('0212 555 12 36')->assertDontSee('08:30 – 18:00')
         ->assertDontSee('https://www.google.com/maps/embed?pb=test')->assertDontSee('onload=', false)
-        ->assertSee('https://www.instagram.com/example')->assertDontSee('https://www.facebook.com/example')
+        ->assertSee('https://www.instagram.com/example')->assertSee('aria-label="Instagram (yeni sekmede açılır)"', false)
+        ->assertDontSee('https://www.facebook.com/example')
         ->assertSee('<title>Özel başlık | Test Elektrik</title>', false)->assertSee('Özel açıklama')
         ->assertSee('google-code')->assertSee('bing-code')->assertSee('index, follow');
 });
