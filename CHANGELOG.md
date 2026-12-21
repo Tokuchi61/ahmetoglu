@@ -42,6 +42,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- Yedekleme ekranında tek seçimli Tam yedek, Proje dosyaları, Veritabanı ve Images klasöründeki tüm resimler seçenekleri eklendi. Tam yedek proje dosyalarıyla SQL veritabanını birlikte kapsar.
+
 - Önbellek Yönetimi açıklamalı Filament bölümleriyle düzenlendi. Derlenmiş servis ve paket manifestlerini temizleme eklendi. Tümünü temizleme eylemi doğrudan optimize:clear çalıştırır.
 
 - İçe ve dışa aktarma ekranları dört tekil bölüme düzenlendi. Ürünler, ürünler ve medya bilgileri, kategoriler veya site ayarları seçilebilir. İçe aktarmada dosya seçilen bölüme göre işlenir.

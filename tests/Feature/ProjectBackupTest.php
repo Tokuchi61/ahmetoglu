@@ -1,12 +1,34 @@
 <?php
 
+use App\Filament\Pages\ManageDataFiles;
+use App\Models\Role;
+use App\Models\User;
+use App\Services\BackupHistory;
 use App\Services\BackupInventoryService;
 use App\Services\DataBackupService;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
+
+test('yedek türü tek seçimle doğru kapsamı kuyruğa alır', function (string $mode, array $scopes) {
+    Storage::fake('local');
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    $user = User::factory()->create()->assignRole(Role::findOrCreate(User::SUPER_ADMIN, 'web'));
+    $this->actingAs($user);
+    Livewire::test(ManageDataFiles::class)
+        ->fillForm(['name' => 'Deneme', 'mode' => $mode], 'backupForm')
+        ->call('createBackup')->assertHasNoErrors();
+    expect(array_values(app(BackupHistory::class)->all())[0]['scopes'])->toBe($scopes);
+})->with([
+    ['full', ['project', 'database']],
+    ['project', ['project']],
+    ['database', ['database']],
+    ['image_folder', ['image_folder']],
+]);
 
 test('proje yedeği gizli dosyaları vendor ve yayın ağacını kapsar kendi arşivlerini dışlar', function () {
     foreach (['local', 'public', 'product_images', 'category_images', 'product_documents'] as $disk) {

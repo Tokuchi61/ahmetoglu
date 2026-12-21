@@ -9,7 +9,6 @@ use App\Services\DataBackupService;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
-use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
@@ -57,10 +56,7 @@ test('a selected backup contains only the requested uploads and stays on the pri
     Storage::disk('local')->put('catalog-pdfs/catalog.pdf', 'document');
     Storage::disk('local')->put('import/products.csv', 'private data');
 
-    Livewire::test(ManageDataFiles::class)->assertSeeHtml('wire:submit="createBackup"')->fillForm([
-        'name' => 'Deneme',
-        'scopes' => [$scope],
-    ], 'backupForm')->call('createBackup')->assertHasNoErrors()->assertNotified('Yedek kuyruğa alındı');
+    app(DataBackupService::class)->queue($user, [$scope], 'Deneme');
 
     $disk = Storage::disk('local');
     expect($disk->files('backup'))->toBeEmpty();

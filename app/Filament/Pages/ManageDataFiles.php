@@ -11,7 +11,6 @@ use App\Services\ProductImportPipeline;
 use App\Services\ProductTransferService;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -56,6 +55,8 @@ class ManageDataFiles extends Page implements HasTable
     private const PRODUCT_MODES = ['products' => 'Ürünler', 'products_media' => 'Ürünler ve medya bilgileri', 'categories' => 'Kategoriler', 'settings' => 'Site ayarları'];
 
     private const TRANSFER_SCOPES = ['products' => ['products'], 'products_media' => ['products', 'media'], 'categories' => ['categories'], 'settings' => ['settings']];
+
+    private const BACKUP_MODES = ['full' => 'Tam yedek (veritabanı ve tüm içerik)', 'project' => 'Proje dosyaları', 'database' => 'Veritabanı', 'image_folder' => 'Images klasöründeki tüm resimler'];
 
     protected static ?string $title = 'Yedekler ve Veri Dosyaları';
 
@@ -240,12 +241,8 @@ class ManageDataFiles extends Page implements HasTable
     {
         return $this->operationForm($schema->statePath('backupData'), 'Yedek oluştur', 'createBackup', Heroicon::OutlinedArchiveBoxArrowDown, [
             TextInput::make('name')->label('Yedek adı')->default('Ahmetoğlu')->required()->maxLength(60),
-            CheckboxList::make('scopes')->label('Yedek içeriği')
-                ->options(DataBackupService::SCOPES)
-                ->default(array_keys(DataBackupService::SCOPES))
-                ->bulkToggleable()
-                ->selectAllAction(fn (Action $action): Action => $action->livewireTarget('backupData.scopes'))
-                ->deselectAllAction(fn (Action $action): Action => $action->livewireTarget('backupData.scopes'))
+            ToggleButtons::make('mode')->label('Yedek türü')->options(self::BACKUP_MODES)->inline()
+                ->default('full')
                 ->required(),
         ], 'Proje dosyaları seçildiğinde public_html içeriği ve .env yedeklenir. Yedek arşivleri, geçici yedek klasörleri ve çalışma günlükleri kapsam dışında kalır. ZIP gizli bilgiler içerdiğinden güvenli saklayın.');
     }
@@ -297,9 +294,10 @@ class ManageDataFiles extends Page implements HasTable
         $data = $this->backupForm->getState();
 
         try {
-            $filename = $backup->queue($this->authorizeTransfer(), $data['scopes'], $data['name']);
+            $scopes = $data['mode'] === 'full' ? ['project', 'database'] : [$data['mode']];
+            $filename = $backup->queue($this->authorizeTransfer(), $scopes, $data['name']);
         } catch (ValidationException $exception) {
-            $this->addError('backupData.scopes', $exception->validator->errors()->first());
+            $this->addError('backupData.mode', $exception->validator->errors()->first());
 
             return;
         } catch (Throwable $exception) {

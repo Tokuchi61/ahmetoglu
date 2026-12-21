@@ -23,6 +23,7 @@ use ZipArchive;
 class DataBackupService
 {
     public const SCOPES = [
+        'image_folder' => 'Images klasöründeki tüm resimler',
         'project' => 'Proje dosyaları (public_html)',
         'database' => 'Veritabanı (SQL)',
         'images' => 'Görseller',
@@ -112,7 +113,7 @@ class DataBackupService
     {
         validator(
             ['scopes' => $scopes, 'name' => $name],
-            ['scopes' => ['required', 'array'], 'scopes.*' => ['in:project,database,images,files'], 'name' => ['required', 'string', 'max:60']],
+            ['scopes' => ['required', 'array'], 'scopes.*' => ['in:project,database,image_folder,images,files'], 'name' => ['required', 'string', 'max:60']],
         )->validate();
     }
 
@@ -310,12 +311,13 @@ class DataBackupService
 
             return array_values($files);
         }
-        $images = in_array('images', $scopes, true);
+        $imageFolder = in_array('image_folder', $scopes, true);
+        $images = $imageFolder || in_array('images', $scopes, true);
         $documents = in_array('files', $scopes, true);
         if (! $images && ! $documents) {
             return [];
         }
-        $roots = array_filter([
+        $roots = array_filter($imageFolder ? [Storage::disk('public')->path('images')] : [
             Storage::disk('public')->path(''),
             Storage::disk('local')->path('catalog-pdfs'),
             Storage::disk('product_images')->path(''),
