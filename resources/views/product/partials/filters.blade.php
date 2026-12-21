@@ -30,7 +30,6 @@
             </label>
             <button class="min-h-11 cursor-pointer rounded-lg bg-electric px-3 text-sm font-semibold text-white hover:bg-blue-800">Uygula</button>
             <a href="{{ $resetUrl }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-medium hover:text-electric"><x-ui.icon name="reset" class="size-4" /> Filtreleri temizle</a>
-            @if($category)<a href="{{ route('product.index') }}" class="inline-flex min-h-11 items-center text-sm font-semibold text-electric sm:col-span-2 xl:col-span-full">Tüm kategoriler</a>@endif
         </div>
     </details>
 </form>

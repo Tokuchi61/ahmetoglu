@@ -137,6 +137,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Kategori sayfalarında arama ve sıralama formunu fazladan satıra taşıyan Tüm kategoriler bağlantısı kaldırıldı.
+
 - Ürün kategori panelinde tüm alt seviyeler başlangıçta gösterilir. Dal oklarının iç içe açık/kapalı durumlardan etkilenmesi düzeltildi ve kategori sütunu genişletildi.
 
 - Alt bilgide logo altındaki varsayılan açıklama geri getirildi. Ayarlarda kayıtlı farklı bir alternatif telefon varsa iletişim alanında gösterilir.
