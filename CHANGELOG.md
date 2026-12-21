@@ -4,6 +4,12 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+## [1.0.0] - 2026-12-21
+
+### Değiştirilenler
+
+- Uygulamanın ilk kararlı sürümü 1.0.0 olarak yayımlandı. Sürüm bilgisi ve kurulum notları güncellendi.
+
 ### Kaldırılanlar
 
 - Ürünlerin kısa açıklama alanı formdan, veritabanından ve yeni aktarım dosyalarından kaldırıldı. Eski aktarım dosyalarında bu alan yok sayılır. Aktarım ve SEO ayarı değişiklikleri ilgili başlangıç migration dosyalarına birleştirildi. Birleştirilmiş şema temiz kurulum içindir.

@@ -2,11 +2,11 @@
 
 AhmetogluApp, kullanıcıları, rolleri ve izinleri Türkçe bir yönetim panelinden yönetmek için geliştirilen Laravel uygulamasıdır. Yetkilendirme, Laravel Gate ve Policy kontrolleri ile Spatie Laravel Permission üzerinden sunucu tarafında uygulanır.
 
-Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır. Tamamlanan değişiklikler ve sürüm tarihleri [değişiklik günlüğünde](CHANGELOG.md) bulunur. Yükseltmeden önce son sürümün **Yükseltme notu** bölümünü inceleyin. Yerel sürüm etiketi ve GitHub sürüm yayını ayrı işlemlerdir.
+Uygulamanın güncel sürümünün tek kaynağı [VERSION](VERSION) dosyasıdır. Tamamlanan değişiklikler ve sürüm tarihleri [değişiklik günlüğünde](CHANGELOG.md) bulunur. Yükseltmeden önce son sürümün **kurulum notu** bölümünü inceleyin. Yerel sürüm etiketi ve GitHub sürüm yayını ayrı işlemlerdir.
 
-## 0.9.0 yükseltmesi
+## 1.0.0 kurulum notu
 
-Katalog yazmalarını duraklatın ve yeni geçişi çalıştırın. Önbellek geçersiz kılma satırlarının sayısı 17’ye yükseldi. Üretim varlıklarını npm run build ile yeniden derleyin. Kurulum ve kapasite ayrıntıları [yayın belgesinde](docs/deployment/NATRO_DEPLOYMENT.md) yer alır.
+Bu sürüm, birleştirilmiş migration dosyalarıyla boş veritabanına temiz kurulum için hazırlanmıştır. Mevcut verili kurulumlarda doğrudan migration çalıştırmadan önce veritabanı ve yüklenen dosyalar yedeklenmeli, şema geçişi ayrıca planlanmalıdır. Üretim varlıkları `npm run build` ile derlenir. Hosting kurulumu ve kapasite ayrıntıları [yayın belgesinde](docs/deployment/NATRO_DEPLOYMENT.md) yer alır.
 
 ## Duyurular
 
