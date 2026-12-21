@@ -1,4 +1,6 @@
+@php($heroImage = $slides->first()?->backgroundImage())
 <x-layouts.app
+    :preload-image="$heroImage['src'] ?? null" :preload-srcset="$heroImage['srcset'] ?? null" preload-sizes="100vw"
     :general="$general" :branding="$branding" :seo="$seo" :metadata="$metadata" :schema="$schema"
     :navigation-pages="$navigationPages" :footer-pages="$footerPages" :catalog-groups="$catalogGroups"
     :contact="$contact" :phone="$phone" :email="$email" :social-links="$socialLinks"

@@ -71,6 +71,8 @@ Filament'te ürün, kategori, sayfa ve slayt kaynaklarının form ve tablo sın�
 
 ### Ana sayfa slaytları
 
+Logo, slayt arka planı ve ürün kartlarının küçük WebP sürümleri `storage/app/public/images/optimized` altında oluşturulur; orijinal dosyalar korunur. Tarayıcı `srcset` ile ekranına uygun sürümü seçer. İlk slaytın ön yüklemesi aynı kaynakları kullanır. Yeni görseller ilk gösterimde hazırlanır; mevcut görselleri dağıtımdan önce hazırlamak için `php artisan images:optimize --no-interaction` çalıştırılabilir. PHP GD WebP desteği ve public diskin yazılabilir olması gerekir; dönüşüm yapılamazsa orijinal bağlantı kullanılır. Küçük dosyalar silinirse yeniden üretilir. Public `.htaccess` statik varlıkları 30 gün, Vite ve içerik adresli görselleri bir yıl önbelleğe alır; sunucuda ilgili Apache/LiteSpeed modüllerinin etkinliği kontrol edilmelidir. HTML yanıtlarına uzun önbellek uygulanmaz.
+
 **İçerik Yönetimi → Ana Sayfa Slaytları** bölümünde yayın durumunu, sıralamayı, görseli, metinleri ve iki isteğe bağlı düğmeyi düzenleyebilirsiniz. İlk kurulum mevcut tanıtımı tek kayıt olarak ekler. Başlık boşsa site sloganı, görsel boşsa elektrik panosu kullanılır. JPG, PNG ve WebP dosyaları en fazla 5 MB olabilir. Görseller public diskinde saklanır ve çöp kutusunda korunur.
 
 Yayındaki slaytlar önce sıra numarası, eşitlikte kayıt numarasına göre gösterilir. Birden çok slayt varsa geçiş düğmeleri ve sağ-sol ok tuşları kullanılabilir. Tümü pasifse alan gizlenir. Mevcut kurulumlarda `php artisan migrate` ve `php artisan db:seed --class=SlidePermissionsSeeder` komutlarını çalıştırın. `slides.*` izinlerini ilgili rollere ayrıca atayın.

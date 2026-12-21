@@ -2,7 +2,8 @@
     <div class="site-container grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
         <div class="relative pb-6 pr-6">
             <div class="absolute inset-x-6 inset-y-6 rounded-lg bg-white" aria-hidden="true"></div>
-            <img src="{{ asset('images/home/electrical-panel.webp') }}" alt="Şalt ve dağıtım ekipmanlarının detay görünümü, temsili görsel" width="800" height="720" loading="lazy" class="relative aspect-[10/9] w-full rounded-lg object-cover object-right" />
+            @php($aboutImage = app(\App\Services\ResponsiveImageService::class)->make(public_path('images/home/electrical-panel.webp'), asset('images/home/electrical-panel.webp'), [768, 1280, 1600, 1920]))
+            <img src="{{ $aboutImage['src'] }}" @if($aboutImage['srcset']) srcset="{{ $aboutImage['srcset'] }}" sizes="(min-width: 1024px) 50vw, 100vw" @endif alt="Şalt ve dağıtım ekipmanlarının detay görünümü, temsili görsel" width="{{ $aboutImage['width'] ?: 800 }}" height="{{ $aboutImage['height'] ?: 720 }}" loading="lazy" class="relative aspect-[10/9] w-full rounded-lg object-cover object-right" />
             <div class="absolute right-0 bottom-0 flex max-w-65 items-center gap-4 rounded-md bg-electric p-5 text-white shadow-lg"><x-ui.icon name="bolt" class="size-9 shrink-0" /><p class="text-sm font-medium leading-6">Her bağlantıda<br />birlikte daha ileriye.</p></div>
         </div>
         <div>

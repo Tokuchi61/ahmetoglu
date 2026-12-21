@@ -1,7 +1,7 @@
 @props(['general', 'branding', 'navigationPages' => []])
     <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
         <div class="site-container flex min-h-22 items-center justify-between gap-4 py-2.5">
-            <x-site.brand :name="$general->site_name" :logo="$branding->imageUrl('site_logo')" class="min-w-0 max-w-[calc(100%-6.5rem)] lg:max-w-72" />
+            <x-site.brand :name="$general->site_name" :logo="$branding->imageUrl('site_logo')" :image="method_exists($branding, 'imageSources') ? $branding->imageSources('site_logo') : null" class="min-w-0 max-w-[calc(100%-6.5rem)] lg:max-w-72" />
             <nav aria-label="Ana menü" class="hidden min-w-0 flex-1 lg:block">
                 <ul class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm font-medium">
                     <li><a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif class="py-4 hover:text-electric aria-[current=page]:text-electric">Ana Sayfa</a></li>

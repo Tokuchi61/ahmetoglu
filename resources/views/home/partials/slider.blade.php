@@ -2,13 +2,8 @@
 <section class="relative bg-ink text-white" aria-label="Ana sayfa slaytları" data-home-slider>
     @foreach($slides as $slide)
         <div id="slayt-{{ $slide->id }}" data-home-slide @if(!$loop->first) hidden @endif class="relative isolate overflow-hidden bg-ink text-white">
-            @php($background = $slide->getFirstMedia('background'))
-            <picture>
-                @if($background?->hasGeneratedConversion('mobile'))
-                    <source media="(max-width: 640px)" srcset="{{ $background->getUrl('mobile') }}">
-                @endif
-                <img src="{{ $background?->getAvailableUrl(['desktop']) ?: asset('images/home/electrical-panel.webp') }}" alt="{{ $slide->image_alt }}" width="1672" height="941" @if($loop->first) fetchpriority="high" @else loading="lazy" @endif class="absolute inset-0 -z-20 h-full w-full object-cover object-[65%_center]" />
-            </picture>
+            @php($background = $loop->first ? $heroImage : $slide->backgroundImage())
+            <img src="{{ $background['src'] }}" @if($background['srcset']) srcset="{{ $background['srcset'] }}" sizes="100vw" @endif alt="{{ $slide->image_alt }}" width="{{ $background['width'] ?: 1672 }}" height="{{ $background['height'] ?: 941 }}" @if($loop->first) loading="eager" fetchpriority="high" @else loading="lazy" @endif class="absolute inset-0 -z-20 h-full w-full object-cover object-[65%_center]" />
             <div class="absolute inset-0 -z-10 bg-ink/85 lg:bg-transparent lg:bg-linear-to-r lg:from-ink lg:via-ink/90 lg:to-ink/15" aria-hidden="true"></div>
             <div class="site-container relative flex min-h-150 items-center py-20 sm:min-h-165 lg:py-28">
                 <div class="hero-intro min-w-0 max-w-2xl wrap-anywhere">

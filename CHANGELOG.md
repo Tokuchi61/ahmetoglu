@@ -30,6 +30,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Logo, ana sayfa slaytı ve ürün kapakları orijinalleri korunarak içerik adresli küçük WebP sürümleriyle sunulur. Mobil/masaüstü kaynak seçimi ve ilk görselle eşleşen ön yükleme eklendi. Statik dosyalar 30 gün, içerik adresli dosyalar bir yıl önbelleğe alınır. Mevcut görseller images:optimize komutuyla kuyruksuz hazırlanabilir.
+
 - Cron komutları storage/logs altında yedekleme, içe aktarma ve dışa aktarma için ayrı log dosyalarına ayrıntılı çıktı yazar. Tam log yolu panelde gösterilir.
 
 - Veri işlemlerinin cron komutları çerçeveli, sabit aralıklı yazı tipli ve kopyalanabilir kod alanlarında gösterilir.

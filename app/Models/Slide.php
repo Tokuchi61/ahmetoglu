@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\DeletesMediaTransactionally;
+use App\Services\ResponsiveImageService;
 use Database\Factories\SlideFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -36,5 +37,18 @@ class Slide extends Model implements HasMedia
     {
         $this->addMediaCollection('background')->useDisk('public')->singleFile()
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
+    }
+
+    /** @return array{src: string, srcset: string, width: int, height: int} */
+    public function backgroundImage(): array
+    {
+        $media = $this->getFirstMedia('background');
+        $conversion = $media?->hasGeneratedConversion('desktop') ? 'desktop' : '';
+
+        return app(ResponsiveImageService::class)->make(
+            $media ? $media->getPath($conversion) : public_path('images/home/electrical-panel.webp'),
+            $media ? $media->getUrl($conversion) : asset('images/home/electrical-panel.webp'),
+            [768, 1280, 1600, 1920],
+        );
     }
 }

@@ -5,6 +5,7 @@ namespace App\Models\Concerns;
 use App\Media\ProductImageWidths;
 use App\Models\Page;
 use App\Models\Product;
+use App\Services\ResponsiveImageService;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\File;
@@ -59,5 +60,22 @@ trait HasCatalogMedia
         }
 
         return $this->getFirstMedia($this instanceof Product ? 'gallery' : 'cover')?->getAvailableUrl([$conversion]);
+    }
+
+    /** @return array{src: string, srcset: string, width: int, height: int}|null */
+    public function coverImage(): ?array
+    {
+        $media = $this instanceof Product && $this->relationLoaded('coverMedia')
+            ? $this->coverMedia
+            : $this->getFirstMedia($this instanceof Product ? 'gallery' : 'cover');
+        if (! $media) {
+            return null;
+        }
+        $url = $media->getAvailableUrl(['thumb']);
+        if (! $media->hasGeneratedConversion('thumb')) {
+            return ['src' => $url, 'srcset' => '', 'width' => 480, 'height' => 360];
+        }
+
+        return app(ResponsiveImageService::class)->make($media->getPath('thumb'), $url, [180, 240, 360, 480]);
     }
 }
