@@ -163,6 +163,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Ürün, referans ve katalog kartları görsel bulunmadığında ortak CSS simgesiyle Resim yok metnini gösterir. Yayın paketinde manifest dışındaki eski build dosyaları temizlendi.
+
 - Duyuru, kategori gezinmesi, hata sayfası, iletişim, slayt ve Excel testleri güncel davranışı doğruluyor. Ürün listesindeki beş sorguluk katalog sınırı, ziyaret yazımı ve kullanılan oturum sürücüsünün sorgularından ayrı sınanıyor.
 
 - Ürün kodu ve paylaşım bağlantısının HTTP üzerinde kopyalanabilmesi için yedek yöntem eklendi. Teknik özellikler geniş ekranlarda iki sütuna alındı ve benzer ürünler açık mavi zeminle ayrıldı.

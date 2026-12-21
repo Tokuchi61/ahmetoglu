@@ -5,7 +5,7 @@
         @if($image = $cardImage['src'] ?? $branding->imageUrl('default_product_image'))
             <img src="{{ $image }}" @if($cardImage['srcset'] ?? null) srcset="{{ $cardImage['srcset'] }}" sizes="(min-width: 1280px) 240px, (min-width: 640px) 220px, 100vw" @endif alt="" width="{{ $cardImage['width'] ?? 480 }}" height="{{ $cardImage['height'] ?? 480 }}" @if($priority) loading="eager" fetchpriority="high" @else loading="lazy" @endif class="absolute inset-0 size-full object-contain">
         @else
-            <x-ui.icon name="box" class="size-14 text-slate-400" />
+            <span class="image-placeholder">Resim yok</span>
         @endif
     </div>
     <div class="flex flex-1 flex-col p-3 sm:p-3.5">

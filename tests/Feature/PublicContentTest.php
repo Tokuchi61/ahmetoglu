@@ -24,7 +24,7 @@ test('yayındaki PDF görüntülenir, indirme sınırı ve pasif kayıt denetimi
     Storage::fake('local');
     Storage::disk('public')->put('pdf/kitap.pdf', "%PDF-1.4\n%%EOF");
     $pdf = Catalog::create(['name' => 'Elektrik kataloğu', 'source' => 'folder', 'folder_path' => 'pdf/kitap.pdf', 'is_active' => true]);
-    $this->get(route('catalog.index'))->assertOk()->assertSee($pdf->name);
+    $this->get(route('catalog.index'))->assertOk()->assertSee($pdf->name)->assertSee('Resim yok');
     $this->get(route('catalog.show', $pdf))->assertOk()->assertSeeInOrder(['data-page-heading', 'Tam ekran', 'Yazdır', 'İndir', 'data-catalog-viewer'], false)->assertSee('elektrik-katalogu.pdf#page=1&amp;view=Fit', false);
     $this->get(route('catalog.file', [$pdf, 'view', $pdf->pdfFilename()]))->assertOk()->assertHeader('Content-Type', 'application/pdf')->assertHeader('Content-Disposition', 'inline; filename=elektrik-katalogu.pdf');
     for ($i = 0; $i < 8; $i++) {
@@ -53,7 +53,7 @@ test('yönetilen PDF ve URL açılır, geçersiz dosya reddedilir', function () 
 test('referans sayfası yalnız yayımlanan firmaları gösterir ve panel işlemleri izin ister', function () {
     Reference::create(['name' => 'Açık firma', 'description' => 'Örnek açıklama', 'website' => 'https://example.com', 'is_active' => true]);
     Reference::create(['name' => 'Gizli firma', 'is_active' => false]);
-    $this->get(route('reference.index'))->assertOk()->assertSee('Açık firma')->assertSee('https://example.com')->assertDontSee('Gizli firma');
+    $this->get(route('reference.index'))->assertOk()->assertSee('Açık firma')->assertSee('https://example.com')->assertDontSee('Gizli firma')->assertSee('Resim yok');
     $user = User::factory()->create();
     expect($user->can('create', Catalog::class))->toBeFalse()->and($user->can('create', Reference::class))->toBeFalse();
     $user->givePermissionTo(Permission::findOrCreate('catalogs.create', 'web'));

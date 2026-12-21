@@ -11,7 +11,7 @@
                             @if($catalog->cover_path)
                                 <img src="{{ Storage::disk('public')->url($catalog->cover_path) }}" alt="" width="320" height="208" loading="lazy" class="h-full max-h-full w-full object-contain">
                             @else
-                                <x-ui.icon name="layers" class="size-12 text-slate-400" />
+                                <span class="image-placeholder">Resim yok</span>
                             @endif
                             <span class="absolute top-3 right-3 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-ink">PDF</span>
                         </div>

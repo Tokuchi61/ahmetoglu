@@ -7,7 +7,7 @@
         @if($reference->logo)
             <img src="{{ $logoImage['src'] }}" srcset="{{ $logoImage['srcset'] }}" sizes="{{ $featured ? '(min-width: 1024px) 320px, 80vw' : '(min-width: 1024px) 360px, (min-width: 640px) 45vw, 90vw' }}" alt="" width="{{ $logoImage['width'] ?: 360 }}" height="{{ $logoImage['height'] ?: 270 }}" loading="lazy" class="absolute inset-0 size-full object-contain object-center">
         @else
-            <span class="grid size-16 place-items-center rounded-xl bg-mist text-2xl font-semibold text-ink" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(ltrim($reference->name), 0, 1)) }}</span>
+            <span class="image-placeholder">Resim yok</span>
         @endif
     </div>
     <div class="flex flex-1 flex-col p-4">

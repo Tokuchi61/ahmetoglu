@@ -121,7 +121,7 @@ Kategori filtresi, kartlar ve sayfalama ortak katalog panelinde yer alır. Harit
 
 PDF kartlarında görüntüleme ile dosya erişimi ayrı düğmelerdir. Referans kartlarında logo alanı resimden bağımsız sabit 4:3 oranını korur; kart gövdesi ve bağlantılar ortak hizalama düzenini korur. Galeri küçük görselleri ileri ve geri düğmeleri arasında, büyütülmüş görünümde daha kompakt bir şeritte yer alır. Formlarda zorunluluk etiketi alanın yanında görünür.
 
-Katalog kartları isteğe bağlı kapak görselini sabit yükseklikte ve kırpmadan gösterir. Kapaksız kartlarda PDF simgesi bulunur. Görüntüleyici araçları sayfa başlığında, tam ekrandan çıkış düğmesi açık PDF çerçevesinin üstündedir.
+Katalog kartları isteğe bağlı kapak görselini sabit yükseklikte ve kırpmadan gösterir. Görselsiz ürün, referans ve katalog kartlarında CSS ile çizilmiş simge ve Resim yok metni gösterilir. Görüntüleyici araçları sayfa başlığında, tam ekrandan çıkış düğmesi açık PDF çerçevesinin üstündedir.
 
 Katalog ve referans kartları beyaz yüzeyi korur. Kart grupları açık gri, kenarlıklı bir panelde sunulur. Ana sayfa ve referans dizini aynı firma kartını kullanır.
 
