@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
-test('kart sayısı büyüdüğünde sorgu sayısı sabit ve kartlar açıklama yüklemez', function () {
+test('kart sayısı büyüdüğünde sorgu sayısı sabit ve kartlar açıklama yüklemez', function (string $sessionDriver, int $sessionQueryCount) {
+    config(['session.driver' => $sessionDriver, 'session.lottery' => [0, 100]]);
     $category = Category::factory()->create(['is_active' => true, 'description' => 'Seçili açıklama']);
     $items = Product::factory()->count(50)->create(['description' => 'Uzun metin']);
     Product::whereKey($items->modelKeys())->update(['category_id' => $category->id]);
@@ -22,15 +23,18 @@ test('kart sayısı büyüdüğünde sorgu sayısı sabit ve kartlar açıklama 
         DB::disableQueryLog();
         $queries = collect(DB::getQueryLog());
         $visitWrites = $queries->filter(fn (array $query): bool => str_starts_with($query['query'], 'insert into `view_counts`'));
-        expect($visitWrites)->toHaveCount(1)
-            ->and($queries->count() - $visitWrites->count())->toBeLessThanOrEqual(5);
+        $sessionQueries = $queries->filter(fn (array $query): bool => preg_match('/^(?:select .* from|insert into|update) `sessions`\s/i', $query['query']) === 1);
+        expect($visitWrites)->toHaveCount(1);
+        expect($sessionQueries)->toHaveCount($sessionQueryCount);
+        $catalogQueries = $queries->diffKeys($visitWrites)->diffKeys($sessionQueries);
+        $this->assertLessThanOrEqual(5, $catalogQueries->count(), $catalogQueries->pluck('query')->implode("\n"));
         $products = $response->viewData('products');
         expect($products->count())->toBe($size)->and($products[0]->getAttributes())->not->toHaveKeys(['description']);
     }
     $this->get(route('category.show', $category->slug))->assertSee('Seçili açıklama');
     $category->update(['is_active' => false]);
     $this->get('/urunler')->assertDontSee($items[1]->name);
-});
+})->with([['array', 0], ['database', 2]]);
 
 test('bozuk sayfalama ilk sayfaya döner ve bakım yanıtları güvenli başlıkları korur', function () {
     foreach (['999999999999999999', '-1', '0'] as $page) {

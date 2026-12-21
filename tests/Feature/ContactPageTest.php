@@ -65,6 +65,7 @@ test('contact messages are sent to settings recipient using smtp and visitor rep
 });
 
 test('validation errors are Turkish and preserve input only in the response', function () {
+    app()->setLocale('tr');
     Mail::fake();
     $data = contactFormInput();
     $this->post(route('contact.store'), [...$data, 'email' => 'invalid', 'full_name' => ''])

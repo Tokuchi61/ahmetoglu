@@ -73,8 +73,11 @@ test('1001 ürün sabit UUID listesiyle iki dosyaya bölünür ve kesinti sonras
 
     if ($format === 'xlsx') {
         $book = IOFactory::load(Storage::disk('local')->path('export/'.$parts[1]['filename']));
-        expect($book->getActiveSheet()->getHighestDataRow())->toBe(3);
-        expect($book->getActiveSheet()->getCell('K3')->getValue())->toBe($uuid);
+        $sheet = $book->getActiveSheet();
+        expect($sheet->getHighestDataRow())->toBe(3);
+        $headings = $sheet->rangeToArray('A2:'.$sheet->getHighestColumn().'2')[0];
+        $values = array_combine($headings, $sheet->rangeToArray('A3:'.$sheet->getHighestColumn().'3')[0]);
+        expect($values['product_uuid'])->toBe($uuid);
         $book->disconnectWorksheets();
     }
     Storage::disk('local')->copy('export/'.$parts[1]['filename'], 'import/last.'.$format);

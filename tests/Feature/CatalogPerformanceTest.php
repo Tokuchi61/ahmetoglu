@@ -16,12 +16,17 @@ test('katalog seçili yolu açar ve görünürlük verisini istekte bir kez okur
     $hidden = Category::factory()->for($other, 'parent')->create(['is_active' => true]);
     $product = Product::factory()->create(['is_active' => true]);
     $product->update(['category_id' => $leaf->id]);
-    $this->get('/urunler')->assertSee($root->name)->assertDontSee($branch->name);
-    $this->get('/urunler/'.$root->slug)->assertSee($branch->name)->assertDontSee($leaf->name)->assertViewHas('products', fn ($list): bool => $list->total() === 1);
+    $this->get('/urunler')->assertSee($root->name)->assertSee($branch->name)->assertSee($leaf->name);
+    $this->get('/urunler/'.$root->slug)->assertSee($branch->name)->assertSee($leaf->name)->assertViewHas('products', fn ($list): bool => $list->total() === 1);
     foreach (['/urunler/'.$branch->slug, '/urun/'.$product->slug] as $url) {
         DB::flushQueryLog();
         DB::enableQueryLog();
-        $this->get($url)->assertOk()->assertSee($leaf->name)->assertDontSee($hidden->name);
+        $response = $this->get($url)->assertOk()->assertSee($leaf->name);
+        if ($url === '/urunler/'.$branch->slug) {
+            $response->assertSee($hidden->name);
+        } else {
+            $response->assertDontSee($hidden->name);
+        }
         DB::disableQueryLog();
         $reads = collect(DB::getQueryLog())->filter(fn (array $q): bool => preg_match('/^select .*`parent_id`.* from `categories`/i', $q['query']) === 1);
         expect($reads)->toHaveCount(1);

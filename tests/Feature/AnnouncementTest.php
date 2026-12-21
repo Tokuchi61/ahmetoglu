@@ -21,13 +21,13 @@ beforeEach(function () {
 });
 
 test('ana sayfa yalnız yayındaki ilk altı duyuruyu sıralı gösterir', function () {
-    $this->get(route('home'))->assertOk()->assertDontSee('announcements-title', false);
+    $this->get(route('home'))->assertOk()->assertSee('Henüz yayımlanmış duyuru yok.');
     Announcement::factory()->create(['title' => 'Taslak duyuru', 'is_active' => false]);
     foreach (range(1, 7) as $index) {
         Announcement::factory()->create(['title' => 'Yayındaki duyuru '.$index, 'is_active' => true, 'sort_order' => $index]);
     }
     $this->get(route('home'))->assertOk()->assertSeeInOrder(['Yayındaki duyuru 1', 'Yayındaki duyuru 2'])
-        ->assertSee('Yayındaki duyuru 6')->assertDontSee('Yayındaki duyuru 7')->assertDontSee('Taslak duyuru');
+        ->assertSee('Yayındaki duyuru 6')->assertDontSee('Yayındaki duyuru 7')->assertDontSee('Taslak duyuru')->assertDontSee('Henüz yayımlanmış duyuru yok.');
 });
 
 test('duyuru metni kaçışlanır geçersiz bağlantı ve ikon güvenle ele alınır', function () {

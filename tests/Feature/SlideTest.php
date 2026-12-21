@@ -97,9 +97,12 @@ test('admin creates and edits a slide with a safe link and image', function () {
     $slide = Slide::whereTitle('Yeni slayt')->firstOrFail();
     $image = $slide->getFirstMedia('background');
     expect($image)->not->toBeNull();
-    $this->get('/')->assertSee($image->getUrl('desktop'), false)->assertSee($image->getUrl('mobile'), false)->assertDontSee($image->getUrl(), false)->assertSee('Yeni slayt');
+    $background = $slide->backgroundImage();
+    expect($background['srcset'])->not->toBeEmpty();
+    $this->get('/')->assertSee($background['src'], false)->assertSee($background['srcset'], false)->assertDontSee($image->getUrl(), false)->assertSee('Yeni slayt');
     $image->update(['generated_conversions' => []]);
-    $this->get('/')->assertOk()->assertSee($image->getUrl(), false)->assertDontSee($image->getUrl('mobile'), false);
+    $fallback = $slide->refresh()->backgroundImage();
+    $this->get('/')->assertOk()->assertSee($fallback['src'], false)->assertDontSee($image->getUrl('mobile'), false);
     Livewire::test(EditSlide::class, ['record' => $slide->id])->fillForm(['title' => 'Düzenlenen slayt', 'is_active' => false])->call('save')->assertHasNoFormErrors();
     expect($slide->refresh()->title)->toBe('Düzenlenen slayt');
     $this->get('/')->assertDontSee('Düzenlenen slayt');

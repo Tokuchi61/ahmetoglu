@@ -163,6 +163,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Duyuru, kategori gezinmesi, hata sayfası, iletişim, slayt ve Excel testleri güncel davranışı doğruluyor. Ürün listesindeki beş sorguluk katalog sınırı, ziyaret yazımı ve kullanılan oturum sürücüsünün sorgularından ayrı sınanıyor.
+
 - Ürün kodu ve paylaşım bağlantısının HTTP üzerinde kopyalanabilmesi için yedek yöntem eklendi. Teknik özellikler geniş ekranlarda iki sütuna alındı ve benzer ürünler açık mavi zeminle ayrıldı.
 
 - Kategori sayfalarında arama ve sıralama formunu fazladan satıra taşıyan Tüm kategoriler bağlantısı kaldırıldı.
