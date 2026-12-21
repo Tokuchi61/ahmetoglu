@@ -3,7 +3,7 @@
 @php($logoImage = $reference->logoSources())
 
 <article class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-ink">
-    <div class="relative grid aspect-square min-w-0 shrink-0 place-items-center border-b border-slate-100 bg-white">
+    <div class="relative grid aspect-[4/3] min-w-0 shrink-0 place-items-center border-b border-slate-100 bg-white">
         @if($reference->logo)
             <img src="{{ $logoImage['src'] }}" srcset="{{ $logoImage['srcset'] }}" sizes="{{ $featured ? '(min-width: 1024px) 320px, 80vw' : '(min-width: 1024px) 360px, (min-width: 640px) 45vw, 90vw' }}" alt="" width="{{ $logoImage['width'] ?: 360 }}" height="{{ $logoImage['height'] ?: 270 }}" loading="lazy" class="absolute inset-0 size-full object-contain object-center">
         @else

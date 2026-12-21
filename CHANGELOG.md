@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Referans kartlarının sabit görsel alanı 4:3 oranına indirilerek yüksekliği yüzde 25 azaltıldı; kırpılmadan ortalama ve ortak başlık hizası korundu.
+
 - Referans kartlarının görsel alanı ürün kartları gibi sabit kare çerçeveye alındı. Farklı resim oranları kart yüksekliğini ve başlık hizasını değiştirmez; görseller kırpılmadan ortalanır.
 
 - Ürün galerisi sabit kare çerçevede görselleri kırpmadan ortalar; görsel değişiminde alan yüksekliği korunur. Referans görsellerinin sabit yüksekliği ve iç dolgusu kaldırılarak kart genişliğinde, doğal oranlarında ve en fazla 320 piksel yükseklikte gösterilmesi sağlandı.
