@@ -60,7 +60,7 @@
                     <li>
                         <a href="{{ $alternativePhone }}" class="inline-flex min-h-11 items-center gap-2 hover:text-white">
                             <x-ui.icon name="phone" class="size-4 shrink-0 text-signal" />
-                            <span class="wrap-anywhere"><span class="block text-xs text-slate-400">Alternatif telefon</span>{{ $contact->alternative_phone }}</span>
+                            <span class="wrap-anywhere">{{ $contact->alternative_phone }}</span>
                         </a>
                     </li>
                 @endif

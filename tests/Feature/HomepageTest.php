@@ -71,7 +71,7 @@ test('homepage integrates general branding contact social and seo settings', fun
         ->assertSee('Test Elektrik Ltd.')->assertSee('branding/logo.png')->assertSee('branding/footer.png')
         ->assertSee('branding/favicon.png')->assertSee('branding/social.png')->assertDontSee('branding/product.png')
         ->assertSee('href="tel:+902125551234"', false)->assertSee('href="tel:+902125551235"', false)
-        ->assertSee('Alternatif telefon')
+        ->assertDontSee('Alternatif telefon')
         ->assertDontSee('https://wa.me/905551234567')->assertSee('mailto:info@example.test')->assertDontSee('<dd class="text-sm leading-7 whitespace-pre-line">Örnek Mahallesi', false)
         ->assertDontSee('0212 555 12 36')->assertDontSee('08:30 – 18:00')
         ->assertDontSee('https://www.google.com/maps/embed?pb=test')->assertDontSee('onload=', false)
