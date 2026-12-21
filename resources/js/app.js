@@ -310,6 +310,7 @@ for (const slider of document.querySelectorAll('[data-home-slider]')) {
 
 const productInfo = document.querySelector('[data-product-info]');
 if (productInfo) {
+    const copyTimers = new WeakMap();
     const copyText = async (text, container) => {
         if (window.isSecureContext && navigator.clipboard?.writeText) {
             try {
@@ -365,7 +366,15 @@ if (productInfo) {
         const dialog = button.closest('dialog');
         const status = (dialog || productInfo).querySelector('[data-copy-status]');
         if (await copyText(button.dataset.copy, dialog || productInfo)) {
-            status.textContent = 'Kopyalandı.';
+            status.textContent = '';
+            const label = button.querySelector('[data-copy-label]');
+            label.dataset.originalText ??= label.textContent;
+            clearTimeout(copyTimers.get(button));
+            label.textContent = 'Kopyalandı';
+            copyTimers.set(button, setTimeout(() => {
+                label.textContent = label.dataset.originalText;
+                copyTimers.delete(button);
+            }, 2500));
         } else {
             dialog?.querySelector('input[readonly]').select();
             status.textContent = dialog ? 'Seçili bağlantıyı elle kopyalayın.' : 'Elle kopyalayın: ' + button.dataset.copy;

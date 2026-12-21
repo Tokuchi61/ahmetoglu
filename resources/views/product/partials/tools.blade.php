@@ -37,7 +37,7 @@
                 <div class="mt-5 rounded-xl bg-mist p-3">
                     <label for="product-share-url" class="text-xs font-semibold text-slate-600">Ürün bağlantısı</label>
                     <input id="product-share-url" type="url" value="{{ $address }}" readonly class="mt-1 block min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-sm">
-                    <button type="button" data-copy="{{ $address }}" class="mt-2 inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-electric px-3 text-sm font-semibold text-white hover:bg-blue-800"><x-ui.icon name="copy" class="size-4" /> Bağlantıyı kopyala</button>
+                    <button type="button" data-copy="{{ $address }}" class="mt-2 inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-electric px-3 text-sm font-semibold text-white hover:bg-blue-800"><x-ui.icon name="copy" class="size-4" /><span data-copy-label role="status">Bağlantıyı kopyala</span></button>
                     <p data-copy-status role="status" class="mt-2 text-sm select-all wrap-anywhere empty:hidden"></p>
                 </div>
             </div>

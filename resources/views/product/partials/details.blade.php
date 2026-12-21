@@ -22,7 +22,7 @@
                     <dd class="flex min-w-0 items-center gap-2 font-semibold text-ink">
                         <x-ui.icon name="chevron" class="size-3 shrink-0 text-slate-500" />
                         <span class="min-w-0 flex-1 wrap-anywhere">{{ $product->product_code }}</span>
-                        <button type="button" data-copy="{{ $product->product_code }}" aria-label="Ürün kodunu kopyala" class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs text-electric hover:bg-blue-50 print:hidden"><x-ui.icon name="copy" class="size-4" /> Kopyala</button>
+                        <button type="button" data-copy="{{ $product->product_code }}" aria-label="Ürün kodunu kopyala" class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs text-electric hover:bg-blue-50 print:hidden"><x-ui.icon name="copy" class="size-4" /><span data-copy-label role="status">Kopyala</span></button>
                     </dd>
                 </dl>
             @endif

@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Ürün detayında kopyalama onayı düğmenin üzerinde gösterilir. Teknik özellikler ayrı bilgi bloklarına dönüştürüldü. Benzer ürünler beyaz bölümde ikonlu başlıkla sunulur.
+
 - Kategori panelinin başlığındaki tekrarlanan seçili kategori adı kaldırıldı.
 
 - Ürün arama ve sıralama alanlarının odak göstergesi, geniş mavi vurgu yerine ince lacivert çerçeveyle düzenlendi.
