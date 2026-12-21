@@ -52,6 +52,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Değiştirilenler
 
+- MySQL ve MariaDB bağlantılarında yeni tablolar için varsayılan depolama motoru InnoDB olarak ayarlandı.
+
 - Yedekleme ekranında tek seçimli Tam yedek, Proje dosyaları, Veritabanı ve Images klasöründeki tüm resimler seçenekleri eklendi. Tam yedek proje dosyalarıyla SQL veritabanını birlikte kapsar.
 
 - Önbellek Yönetimi açıklamalı Filament bölümleriyle düzenlendi. Derlenmiş servis ve paket manifestlerini temizleme eklendi. Tümünü temizleme eylemi doğrudan optimize:clear çalıştırır.
