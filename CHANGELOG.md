@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Kategori panelinin başlığındaki tekrarlanan seçili kategori adı kaldırıldı.
+
 - Ürün arama ve sıralama alanlarının odak göstergesi, geniş mavi vurgu yerine ince lacivert çerçeveyle düzenlendi.
 
 - Genel ürün kartlarındaki Öne çıkan rozeti kaldırıldı.

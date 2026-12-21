@@ -1,6 +1,6 @@
 <aside id="kategoriler" class="min-w-0 rounded-xl border border-slate-200">
         <h2 class="flex min-h-14 items-center gap-3 border-b border-slate-200 px-5 font-semibold">
-            <x-ui.icon name="layers" class="size-5 text-electric" /> <span class="min-w-0">Kategoriler @if($category)<span class="mt-0.5 block text-xs font-normal wrap-anywhere text-slate-600">{{ $category->name }}</span>@endif</span>
+            <x-ui.icon name="layers" class="size-5 text-electric" /> <span class="min-w-0">Kategoriler</span>
         </h2>
         <nav aria-label="Ürün kategorileri" class="p-2">
             <a class="catalog-category" href="{{ route('product.index', $filters) }}" @if(!$category) aria-current="page" @endif>Tüm ürünler</a>
