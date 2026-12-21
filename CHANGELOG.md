@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Referans şeridi siyaha yakın zeminde, iki yandaki oklarla gezilir. Otomatik kaydırmada son kartın arkasından ilk kart gelir ve liste ters yöne dönmez.
+
 - Referanslar lacivert desene taşındı. Geçişler yumuşak kaydırmayla yapılır ve bölüm fareyle işaretlendiğinde veya klavye odağı içindeyken bekler.
 
 - Ana sayfa referans bölümü açık zemin üzerinde beyaz kartlarla yeniden düzenlendi. Firma logoları daha yüksek bir alanda, özgün en boy oranları korunarak gösteriliyor.

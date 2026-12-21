@@ -39,25 +39,46 @@ for (const rail of document.querySelectorAll('[data-reference-rail]')) {
     const track = rail.querySelector('[data-reference-track]');
     const controls = rail.querySelector('[data-reference-controls]');
     const buttons = [...controls.querySelectorAll('[data-reference-step]')];
+    const cards = [...track.children];
+    let copies = [];
+    let cycleWidth = 0;
     let hovered = false;
     let visible = false;
     let lastInteraction = 0;
     let animationFrame = 0;
     let previousFrame = null;
     let distance = 0;
-    let direction = 1;
     const move = (direction) => {
-        const [first, next] = track.children;
+        const [first, next] = cards;
         if (next) {
             const step = next.getBoundingClientRect().left - first.getBoundingClientRect().left;
+            if (direction < 0 && track.scrollLeft < step && cycleWidth) {
+                track.scrollLeft += cycleWidth;
+            }
             track.scrollBy({ left: direction * step, behavior: 'smooth' });
         }
     };
-    const updateControls = () => {
-        const max = track.scrollWidth - track.clientWidth;
-        controls.hidden = max <= 2;
-        buttons[0].disabled = track.scrollLeft <= 2;
-        buttons[1].disabled = track.scrollLeft >= max - 2;
+    const updateLoop = () => {
+        const first = cards[0].getBoundingClientRect();
+        const last = cards.at(-1).getBoundingClientRect();
+        const overflowing = cards.length > 1 && last.right - first.left > track.clientWidth + 2;
+        controls.hidden = !overflowing;
+        if (!overflowing) {
+            copies.forEach(copy => copy.remove());
+            copies = [];
+            cycleWidth = 0;
+            return;
+        }
+        if (copies.length === 0) {
+            copies = cards.map(card => {
+                const copy = card.cloneNode(true);
+                copy.setAttribute('aria-hidden', 'true');
+                copy.querySelectorAll('a').forEach(link => { link.tabIndex = -1; });
+                return copy;
+            });
+            track.append(...copies);
+        }
+        cycleWidth = copies[0].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
     };
     for (const button of buttons) {
         button.addEventListener('click', () => {
@@ -65,27 +86,24 @@ for (const rail of document.querySelectorAll('[data-reference-rail]')) {
             move(Number(button.dataset.referenceStep));
         });
     }
-    rail.addEventListener('pointerenter', event => {
+    track.addEventListener('pointerenter', event => {
         if (event.pointerType === 'mouse') hovered = true;
     });
-    rail.addEventListener('pointerleave', () => { hovered = false; });
+    track.addEventListener('pointerleave', () => { hovered = false; });
     track.addEventListener('pointerdown', () => { lastInteraction = Date.now(); });
     track.addEventListener('wheel', () => { lastInteraction = Date.now(); }, { passive: true });
     const animate = (now) => {
         if (!visible) return;
         const elapsed = previousFrame === null ? 0 : Math.min(now - previousFrame, 50);
         previousFrame = now;
-        if (hovered || document.hidden || controls.hidden || rail.matches(':focus-within')
+        if (hovered || document.hidden || !cycleWidth || track.matches(':focus-within')
             || Date.now() - lastInteraction < 2500) {
             distance = 0;
         } else {
-            const max = track.scrollWidth - track.clientWidth;
-            if (track.scrollLeft >= max - 1) direction = -1;
-            if (track.scrollLeft <= 1) direction = 1;
             distance += elapsed * 0.035;
             const pixels = Math.floor(distance);
             if (pixels > 0) {
-                track.scrollLeft += pixels * direction;
+                track.scrollLeft = (track.scrollLeft + pixels) % cycleWidth;
                 distance -= pixels;
             }
         }
@@ -101,9 +119,8 @@ for (const rail of document.querySelectorAll('[data-reference-rail]')) {
             distance = 0;
         }
     }).observe(track);
-    track.addEventListener('scroll', updateControls, { passive: true });
-    new ResizeObserver(updateControls).observe(track);
-    updateControls();
+    new ResizeObserver(updateLoop).observe(track);
+    updateLoop();
 }
 
 document.querySelector('[data-form-feedback]')?.focus();
