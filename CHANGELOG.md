@@ -6,6 +6,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Eklenenler
 
+- Ürün kartı görselinin kenar birleşimi düzeltildi. Galeri küçük görselleri doğal oranlarında, sabit yükseklikte değişken genişlikle gösterilir; referanslar ana sayfa ve listede kırpılmayan ortak logo alanı kullanır.
+
 - Ürün görsellerine eklenen kenar boşluğu kaldırıldı. Galeri, seçilen görselin doğal en-boy oranını kullanır; referans kartlarındaki yatay ve görsel dolguları azaltıldı.
 
 - Ürün kartlarının görsel alanı kareye çevrildi ve görsellerin iç boşluğu azaltıldı. Referans logoları ana sayfada ve referans listesinde kart genişliğindeki ortak bir alanda kırpılmadan gösterilir.

@@ -34,8 +34,8 @@
                 <button type="button" data-step="-1" class="gallery-control" aria-label="Önceki görsel"><x-ui.icon name="chevron" class="size-4 rotate-180" /></button>
                 <div data-thumbs class="gallery-strip min-w-0 flex-1">
                 @foreach($slides as $slide)
-                    <a href="{{ $slide['detail'] }}" data-slide="{{ $loop->index }}" data-full="{{ $slide['full'] }}" data-srcset="{{ $slide['srcset'] }}" data-width="{{ $slide['width'] }}" data-height="{{ $slide['height'] }}" class="gallery-thumb" aria-current="{{ $loop->first ? 'true' : 'false' }}">
-                        <img loading="lazy" @if($slide['thumb_srcset'] ?? '') srcset="{{ $slide['thumb_srcset'] }}" sizes="88px" @endif src="{{ $slide['thumb'] }}" width="88" height="88" alt="{{ $slide['alt'] }}" class="size-full rounded-md object-contain">
+                    <a href="{{ $slide['detail'] }}" data-slide="{{ $loop->index }}" data-full="{{ $slide['full'] }}" data-srcset="{{ $slide['srcset'] }}" data-width="{{ $slide['width'] }}" data-height="{{ $slide['height'] }}" class="gallery-thumb" style="--preview-ratio: {{ $slide['width'] }} / {{ $slide['height'] }}" aria-current="{{ $loop->first ? 'true' : 'false' }}">
+                        <img loading="lazy" @if($slide['thumb_srcset'] ?? '') srcset="{{ $slide['thumb_srcset'] }}" sizes="{{ (int) ceil(80 * $slide['width'] / $slide['height']) }}px" @endif src="{{ $slide['thumb'] }}" width="{{ $slide['width'] }}" height="{{ $slide['height'] }}" alt="{{ $slide['alt'] }}" class="size-full object-contain">
                     </a>
                 @endforeach
                 </div>

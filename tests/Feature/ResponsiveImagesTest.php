@@ -126,7 +126,7 @@ test('dikey ürün kırpılmaz beyaz zemin korunur ve her kullanım ayrı boyutl
     $gallery = $service->make($disk->path('portrait.png'), '/portrait.png', [640, 1400], 'product-gallery');
 
     expect([$card['width'], $card['height']])->toBe([480, 480]);
-    expect([$preview['width'], $preview['height']])->toBe([176, 176]);
+    expect([$preview['width'], $preview['height']])->toBe([176, 528]);
     expect([$gallery['width'], $gallery['height']])->toBe([300, 900]);
     expect($card['src'])->not->toBe($preview['src'])->not->toBe($gallery['src']);
     $path = parse_url($card['src'], PHP_URL_PATH);

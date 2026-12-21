@@ -73,7 +73,8 @@ test('örnek katalog görsellerinin dönüşümleri sınırlı sayıda üretilir
         $natural = $images->forMedia($media, 'product-gallery');
         $detail->assertSee('data-width="'.$natural['width'].'" data-height="'.$natural['height'].'"', false);
         $preview = $images->forMedia($media, 'product-preview');
-        $detail->assertSee('srcset="'.e($preview['srcset']).'" sizes="88px"', false)
+        $detail->assertSee('srcset="'.e($preview['srcset']).'" sizes="'.(int) ceil(80 * $preview['width'] / $preview['height']).'px"', false)
+            ->assertSee('style="--preview-ratio: '.$natural['width'].' / '.$natural['height'].'"', false)
             ->assertSee('data-full="'.e($media->getUrl()).'"', false);
         expect($media->responsiveImages('detail')->getFilenames())->toHaveCount(2);
     }

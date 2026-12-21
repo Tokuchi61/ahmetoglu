@@ -96,7 +96,7 @@ final class ResponsiveImageService
     {
         $widths = match ($profile) {
             'product-card' => [180, 240, 360, 480],
-            'product-preview' => [88, 176],
+            'product-preview' => [88, 176, 320],
             'product-gallery' => [640, 1000, 1400],
         };
 
@@ -122,8 +122,8 @@ final class ResponsiveImageService
     private function profile(string $source, array $widths, string $profile, array $fallback): array
     {
         [$ratio, $padding] = match ($profile) {
-            'product-card', 'product-preview' => [1.0, 0.0],
-            'product-gallery' => [null, 0.0],
+            'product-card' => [1.0, 0.0],
+            'product-gallery', 'product-preview' => [null, 0.0],
             'logo' => [null, 0.0],
             default => throw new \InvalidArgumentException('Geçersiz görsel profili.'),
         };
