@@ -8,7 +8,9 @@
                         Tüm referanslar <x-ui.icon class="size-4" />
                     </a>
                     <div data-reference-controls hidden class="items-center gap-2 [&:not([hidden])]:flex">
-                        <button type="button" data-reference-toggle aria-controls="reference-list" class="min-h-11 rounded-full border border-slate-300 px-3 text-xs font-semibold text-ink hover:bg-mist">Duraklat</button>
+                        <button type="button" data-reference-pause aria-controls="reference-list" aria-label="Otomatik kaydırmayı duraklat" aria-pressed="false" class="grid size-11 place-items-center rounded-full border border-slate-300 text-ink hover:bg-mist aria-pressed:bg-ink aria-pressed:text-white">
+                            <span aria-hidden="true" class="h-3.5 w-2.5 border-x-2 border-current"></span>
+                        </button>
                         <button type="button" data-reference-step="-1" aria-label="Önceki referanslar" aria-controls="reference-list" class="grid size-11 place-items-center rounded-full border border-slate-300 text-ink hover:bg-mist disabled:opacity-40">
                             <x-ui.icon name="chevron" class="size-4 rotate-180" />
                         </button>

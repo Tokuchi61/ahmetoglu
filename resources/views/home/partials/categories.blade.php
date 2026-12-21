@@ -1,10 +1,11 @@
 @if(count($categories))
     <section id="kategoriler" aria-labelledby="categories-title" class="section-space border-b border-slate-200 bg-mist">
-        <div class="site-container grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-10">
-            <div class="min-w-0 border-l-4 border-signal pl-4 sm:pl-5">
+        <div class="site-container grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-10">
+            <div class="min-w-0 self-center lg:pr-3">
+                <div class="mb-4 h-1 w-10 rounded-full bg-signal" aria-hidden="true"></div>
                 <h2 id="categories-title" class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Ürün grupları</h2>
-                <a href="{{ route('product.index') }}" class="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-electric hover:underline">
-                    Tüm ürünler <x-ui.icon class="size-4 shrink-0" />
+                <a href="{{ route('product.index') }}" class="mt-4 inline-flex min-h-11 items-center gap-3 rounded-md bg-ink px-4 text-sm font-semibold text-white hover:bg-electric">
+                    Tüm ürünleri incele <x-ui.icon class="size-4 shrink-0" />
                 </a>
             </div>
 
@@ -15,7 +16,7 @@
                             $sample = is_array($category);
                             $description = \Illuminate\Support\Str::limit(\App\Services\Seo\SeoService::plain($category['description'] ?? null), 105);
                         @endphp
-                        <li class="flex min-w-0 bg-white">
+                        <li @class(['flex min-w-0 bg-white', 'sm:col-span-2' => $loop->last && $loop->odd])>
                             <a href="{{ $sample ? route('product.index') : route('category.show', $category->slug) }}" class="group grid min-h-24 w-full grid-cols-[3.5rem_minmax(0,1fr)_1.25rem] items-center gap-3 p-3 hover:bg-blue-50 focus-visible:-outline-offset-4 xl:grid-cols-[4rem_minmax(0,1fr)_1.25rem] xl:gap-4 xl:p-4">
                                 <span class="grid aspect-square min-w-0 place-items-center overflow-hidden rounded-lg bg-mist">
                                     @if(!$sample && ($cover = $category->coverUrl('thumb')))

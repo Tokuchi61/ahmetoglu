@@ -39,16 +39,12 @@ for (const rail of document.querySelectorAll('[data-reference-rail]')) {
     const track = rail.querySelector('[data-reference-track]');
     const controls = rail.querySelector('[data-reference-controls]');
     const buttons = [...controls.querySelectorAll('[data-reference-step]')];
-    const toggle = controls.querySelector('[data-reference-toggle]');
+    const pause = controls.querySelector('[data-reference-pause]');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    let paused = reducedMotion.matches;
+    let paused = false;
     let visible = false;
     let hovering = false;
     let lastInteraction = 0;
-    const updateToggle = () => {
-        toggle.textContent = paused ? 'Oynat' : 'Duraklat';
-        toggle.setAttribute('aria-label', paused ? 'Referans kaydırmayı başlat' : 'Referans kaydırmayı duraklat');
-    };
     const move = (direction) => {
         const [first, next] = track.children;
         if (next) {
@@ -68,22 +64,21 @@ for (const rail of document.querySelectorAll('[data-reference-rail]')) {
             move(Number(button.dataset.referenceStep));
         });
     }
-    toggle.addEventListener('click', () => {
+    pause.addEventListener('click', () => {
         paused = !paused;
         lastInteraction = Date.now();
-        updateToggle();
+        pause.setAttribute('aria-pressed', String(paused));
     });
-    reducedMotion.addEventListener('change', event => {
-        if (event.matches) paused = true;
-        updateToggle();
-    });
+    const updateMotionPreference = () => { pause.hidden = reducedMotion.matches; };
+    reducedMotion.addEventListener('change', updateMotionPreference);
+    updateMotionPreference();
     track.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') hovering = true; });
     track.addEventListener('pointerleave', () => { hovering = false; });
     track.addEventListener('pointerdown', () => { lastInteraction = Date.now(); });
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(track);
     window.setInterval(() => {
-        if (paused || !visible || hovering || document.hidden || controls.hidden
-            || rail.matches(':focus-within') || Date.now() - lastInteraction < 4500) return;
+        if (paused || reducedMotion.matches || !visible || hovering || document.hidden || controls.hidden
+            || track.matches(':focus-within') || Date.now() - lastInteraction < 4500) return;
         if (buttons[1].disabled) {
             track.scrollTo({ left: 0, behavior: 'instant' });
         } else {
@@ -92,7 +87,6 @@ for (const rail of document.querySelectorAll('[data-reference-rail]')) {
     }, 4500);
     track.addEventListener('scroll', updateControls, { passive: true });
     new ResizeObserver(updateControls).observe(track);
-    updateToggle();
     updateControls();
 }
 

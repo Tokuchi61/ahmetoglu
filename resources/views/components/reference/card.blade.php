@@ -2,9 +2,9 @@
 @php($hasWebsite = filter_var($reference->website, FILTER_VALIDATE_URL) && in_array(parse_url($reference->website, PHP_URL_SCHEME), ['http', 'https'], true))
 @if($featured)
     <article class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div class="grid h-28 place-items-center border-b border-slate-200 bg-white px-4 py-2 sm:h-32">
+        <div class="grid h-36 place-items-center border-b border-slate-200 bg-white px-3 py-2 sm:h-44">
             @if($reference->logo)
-                <img src="{{ Storage::disk('public')->url($reference->logo) }}" alt="" width="280" height="112" loading="lazy" class="h-24 w-full max-w-70 object-contain sm:h-28">
+                <img src="{{ Storage::disk('public')->url($reference->logo) }}" alt="" width="360" height="160" loading="lazy" class="h-32 w-full object-contain sm:h-40">
             @else
                 <span class="grid size-13 place-items-center rounded-lg bg-white text-lg font-semibold text-ink ring-1 ring-slate-200" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(ltrim($reference->name), 0, 1)) }}</span>
             @endif
@@ -16,7 +16,7 @@
             @endif
             @if($hasWebsite)
                 <div class="mt-auto pt-3">
-                    <a href="{{ $reference->website }}" target="_blank" rel="noopener noreferrer" class="flex min-h-11 items-center justify-between gap-2 border-t border-slate-200 text-sm font-semibold text-electric hover:underline">
+                    <a href="{{ $reference->website }}" target="_blank" rel="noopener noreferrer" class="relative flex min-h-11 items-center justify-between gap-2 border-t border-slate-200 text-sm font-semibold text-electric hover:underline">
                         Firma internet sitesi <x-ui.icon class="size-4 shrink-0" /><span class="sr-only"> (yeni sekmede açılır)</span>
                     </a>
                 </div>

@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Ürün grubu başlığı kategori dizininin solunda ortalandı ve tek kalan kategori satıra yayıldı. Referans logolarının alanı büyütüldü, otomatik geçiş için oynatma düğmesi kaldırıldı.
+
 - Ana sayfa referansları kaydırma çubuğu görünmeden otomatik ilerler. Duraklatma ve hareket azaltma tercihleri desteklenir. Referans logoları daha geniş bir alanda gösterilir.
 
 - Ana sayfadaki ürün grupları küçük görseller ve varsa mevcut kategori açıklamasıyla sunulan, mobilde tek sütunlu bir kategori dizini olarak yeniden düzenlendi.
