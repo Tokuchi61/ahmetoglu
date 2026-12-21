@@ -1,6 +1,7 @@
 @props(['general', 'branding', 'contact', 'phone', 'email', 'socialLinks' => [], 'catalogGroups', 'navigationPages' => []])
 @php
     $version = is_readable(base_path('VERSION')) ? trim((string) file_get_contents(base_path('VERSION'))) : null;
+    $alternativePhone = \App\Settings\ContactSettings::phoneLink($contact->alternative_phone ?? null);
     $links = [
         ['name' => 'Ana Sayfa', 'url' => route('home')],
         ['name' => 'Ürünler', 'url' => route('product.index')],
@@ -21,9 +22,7 @@
             @if(filled($general->site_slogan ?? null))
                 <p class="mt-4 text-sm font-semibold text-white wrap-anywhere">{{ $general->site_slogan }}</p>
             @endif
-            @if(filled($general->company_description ?? null))
-                <p class="mt-2 max-w-md text-sm leading-6 text-slate-300 wrap-anywhere">{{ $general->company_description }}</p>
-            @endif
+            <p class="mt-2 max-w-md text-sm leading-6 text-slate-300 wrap-anywhere">{{ $general->company_description ?: 'Doğru malzeme, sağlam bağlantılar. Elektrik ihtiyaçlarınız için birlikte çözüm bulalım.' }}</p>
         </div>
 
         <nav aria-label="Alt menü" @class(['grid min-w-0 gap-5 sm:gap-8 lg:col-span-2', 'grid-cols-2' => $catalogGroups->isNotEmpty()])>
@@ -57,10 +56,18 @@
                 @if($phone)
                     <li><a href="{{ $phone }}" class="inline-flex min-h-11 items-center gap-2 hover:text-white"><x-ui.icon name="phone" class="size-4 shrink-0 text-signal" /><span class="wrap-anywhere">{{ $contact->phone }}</span></a></li>
                 @endif
+                @if($alternativePhone && $alternativePhone !== $phone)
+                    <li>
+                        <a href="{{ $alternativePhone }}" class="inline-flex min-h-11 items-center gap-2 hover:text-white">
+                            <x-ui.icon name="phone" class="size-4 shrink-0 text-signal" />
+                            <span class="wrap-anywhere"><span class="block text-xs text-slate-400">Alternatif telefon</span>{{ $contact->alternative_phone }}</span>
+                        </a>
+                    </li>
+                @endif
                 @if($email)
                     <li><a href="mailto:{{ $email }}" class="inline-flex min-h-11 min-w-0 items-center gap-2 hover:text-white"><x-ui.icon name="mail" class="size-4 shrink-0 text-signal" /><span class="min-w-0 wrap-anywhere">{{ $email }}</span></a></li>
                 @endif
-                @if(!$phone && !$email)
+                @if(!$phone && !$alternativePhone && !$email)
                     <li><a href="{{ route('contact.show') }}" class="inline-flex min-h-11 items-center gap-2 hover:text-white hover:underline">İletişim sayfası <x-ui.icon class="size-4 shrink-0" /></a></li>
                 @endif
             </ul>

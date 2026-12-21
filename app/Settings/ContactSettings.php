@@ -23,6 +23,13 @@ class ContactSettings extends Settings
     /** @phpstan-var array<string, array{opening_time: ?string, closing_time: ?string, is_closed: bool}> */
     public array $working_hours;
 
+    public static function phoneLink(?string $number): ?string
+    {
+        $normalized = preg_replace('/[^\d+]/', '', $number ?? '');
+
+        return preg_match('/^\+?\d{7,15}$/', $normalized) ? 'tel:'.$normalized : null;
+    }
+
     /** @return array<string, string> */
     public static function weekdays(): array
     {

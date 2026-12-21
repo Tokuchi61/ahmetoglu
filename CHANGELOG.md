@@ -131,6 +131,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Alt bilgide logo altındaki varsayılan açıklama geri getirildi. Ayarlarda kayıtlı farklı bir alternatif telefon varsa iletişim alanında gösterilir.
+
 - Referans şeridi kartlara hizalanarak atlamak yerine kesintisiz kaydırılır. Referansların açık mavi zemini lacivert alt bilgiden ayrılır.
 
 - Referansların otomatik ilerlemesi hareket azaltma tercihinde animasyonsuz çalışır. Referans bölümünün zemini ürün gruplarından ayrıştırıldı.

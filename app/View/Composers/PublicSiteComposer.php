@@ -37,8 +37,8 @@ class PublicSiteComposer
             }
         }
 
-        $phone = $this->phoneLink($contact->phone);
-        $alternativePhone = $this->phoneLink($contact->alternative_phone);
+        $phone = ContactSettings::phoneLink($contact->phone);
+        $alternativePhone = ContactSettings::phoneLink($contact->alternative_phone);
         $whatsapp = preg_replace('/\D/', '', $contact->whatsapp ?? '');
         $whatsappUrl = strlen($whatsapp) >= 10 && strlen($whatsapp) <= 15 ? 'https://wa.me/'.$whatsapp : null;
         $email = filter_var($contact->email, FILTER_VALIDATE_EMAIL) ? $contact->email : null;
@@ -60,13 +60,6 @@ class PublicSiteComposer
         $view->with('formToken', $formToken);
         $defaults = compact('productSettings', 'catalogGroups', 'general', 'branding', 'contact', 'seo', 'socialLinks', 'phone', 'alternativePhone', 'whatsappUrl', 'email', 'mapEmbed', 'metadata', 'schema', 'navigationPages', 'footerPages');
         $view->with([...$defaults, ...$view->getData()]);
-    }
-
-    private function phoneLink(?string $number): ?string
-    {
-        $normalized = preg_replace('/[^\d+]/', '', $number ?? '');
-
-        return preg_match('/^\+?\d{7,15}$/', $normalized) ? 'tel:'.$normalized : null;
     }
 
     private function isWebUrl(?string $url): bool
