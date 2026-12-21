@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Genel site menüsünde İletişim diğer gezinme bağlantılarıyla aynı düzeni kullanır. Aktif sayfa masaüstünde alt çizgiyle, mobilde sol kenar ve zeminle işaretlenir.
+
 - Referans bölümü desensiz lacivert, alt bilgi mat antrasit zeminle sunulur.
 
 - Referanslar marka mavisi, genel site alt bilgisi siyah zeminle gösterilir. Referans şeridinin kenar geçişi daraltılarak kartların görünür alanı artırıldı.
