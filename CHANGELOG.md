@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Ana sayfadaki ürün grupları küçük görseller ve varsa mevcut kategori açıklamasıyla sunulan, mobilde tek sütunlu bir kategori dizini olarak yeniden düzenlendi.
+
 - Ana sayfada boş duyuru alanına açıklama eklendi, Neden Ahmetoğlu bölümü ürün gruplarının önüne alındı ve yatay referans kartları yenilendi.
 
 - Ana sayfadaki ürün grupları açık mavi bir bölümde, eşit görsel alanı ve hizalı başlık satırı olan kartlarla sunulur.

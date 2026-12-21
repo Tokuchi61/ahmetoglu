@@ -1,38 +1,46 @@
 @if(count($categories))
-    <section id="kategoriler" aria-labelledby="categories-title" class="section-space border-t border-blue-100 bg-blue-100/60">
-        <div class="site-container">
-            <div class="mb-7 flex flex-wrap items-center justify-between gap-4 sm:mb-9">
-                <h2 id="categories-title" class="section-title">Ürün grupları</h2>
-                <a href="{{ route('product.index') }}" class="inline-flex min-h-11 items-center gap-2 rounded-md border border-blue-200 bg-white px-3.5 text-sm font-semibold text-electric hover:border-electric">Tüm ürünler <x-ui.icon class="size-4" /></a>
+    <section id="kategoriler" aria-labelledby="categories-title" class="section-space border-b border-slate-200 bg-mist">
+        <div class="site-container grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-10">
+            <div class="min-w-0 border-l-4 border-signal pl-4 sm:pl-5">
+                <h2 id="categories-title" class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Ürün grupları</h2>
+                <a href="{{ route('product.index') }}" class="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-electric hover:underline">
+                    Tüm ürünler <x-ui.icon class="size-4 shrink-0" />
+                </a>
             </div>
-            <ul class="grid grid-cols-2 auto-rows-fr gap-3 sm:gap-5 lg:grid-cols-3">
-                @foreach($categories as $category)
-                    <li class="min-w-0">
-                        <a href="{{ is_array($category) ? route('product.index') : route('category.show', $category->slug) }}" class="group grid h-full grid-rows-[auto_1fr] overflow-hidden rounded-xl border border-blue-200 bg-white shadow-sm transition-colors hover:border-electric">
-                            <div class="grid h-28 place-items-center bg-white px-3 py-3 sm:h-36 sm:px-6 lg:h-40">
-                                @if(!is_array($category) && ($cover = $category->coverUrl('thumb')))
-                                    <img src="{{ $cover }}" alt="" width="160" height="100" loading="lazy" class="h-full min-h-0 w-full max-w-44 object-contain" />
-                                @elseif(is_array($category))
-                                    <x-product.art :type="$category['type']" :uid="'category-'.$loop->index" class="h-full min-h-0 w-full max-w-44" />
-                                @else
-                                    <span class="grid size-14 place-items-center rounded-xl bg-mist text-electric">
-                                        <x-ui.icon name="layers" class="size-7" />
-                                    </span>
-                                @endif
-                            </div>
-                            <div class="grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-t border-slate-200 bg-mist px-3 py-2.5 sm:min-h-18 sm:gap-4 sm:px-5">
-                                <h3 class="text-sm leading-5 font-semibold wrap-anywhere sm:text-base sm:leading-6">{{ $category['name'] }}</h3>
-                                <span class="grid size-8 place-items-center rounded-full bg-white text-electric ring-1 ring-blue-100 group-hover:bg-electric group-hover:text-white sm:size-9">
-                                    <x-ui.icon class="size-4" />
+
+            <div class="min-w-0">
+                <ul class="grid auto-rows-fr gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-2">
+                    @foreach($categories as $category)
+                        @php
+                            $sample = is_array($category);
+                            $description = \Illuminate\Support\Str::limit(\App\Services\Seo\SeoService::plain($category['description'] ?? null), 105);
+                        @endphp
+                        <li class="flex min-w-0 bg-white">
+                            <a href="{{ $sample ? route('product.index') : route('category.show', $category->slug) }}" class="group grid min-h-24 w-full grid-cols-[3.5rem_minmax(0,1fr)_1.25rem] items-center gap-3 p-3 hover:bg-blue-50 focus-visible:-outline-offset-4 xl:grid-cols-[4rem_minmax(0,1fr)_1.25rem] xl:gap-4 xl:p-4">
+                                <span class="grid aspect-square min-w-0 place-items-center overflow-hidden rounded-lg bg-mist">
+                                    @if(!$sample && ($cover = $category->coverUrl('thumb')))
+                                        <img src="{{ $cover }}" alt="" width="64" height="64" loading="lazy" class="size-full object-contain p-1.5" />
+                                    @elseif($sample)
+                                        <x-product.art :type="$category['type']" :uid="'category-'.$loop->index" class="size-full" />
+                                    @else
+                                        <x-ui.icon name="layers" class="size-6 text-electric" />
+                                    @endif
                                 </span>
-                            </div>
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
-            @if(is_array($categories))
-                <p class="mt-5 text-xs leading-5 text-slate-600">Ürün grupları ve görseller örnek sunumdur. Güncel ürün ve tedarik bilgisi için bizimle iletişime geçin.</p>
-            @endif
+                                <div class="min-w-0">
+                                    <h3 class="text-base leading-6 font-semibold wrap-anywhere group-hover:text-electric">{{ $category['name'] }}</h3>
+                                    @if(filled($description))
+                                        <p class="mt-1 text-sm leading-5 text-slate-600 wrap-anywhere">{{ $description }}</p>
+                                    @endif
+                                </div>
+                                <x-ui.icon name="chevron" class="size-5 text-electric" />
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+                @if(is_array($categories))
+                    <p class="mt-4 text-xs leading-5 text-slate-600">Ürün grupları ve görseller örnek sunumdur. Güncel ürün ve tedarik bilgisi için bizimle iletişime geçin.</p>
+                @endif
+            </div>
         </div>
     </section>
 @endif
