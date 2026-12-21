@@ -42,6 +42,10 @@ for (const rail of document.querySelectorAll('[data-reference-rail]')) {
     let hovered = false;
     let visible = false;
     let lastInteraction = 0;
+    let animationFrame = 0;
+    let previousFrame = null;
+    let distance = 0;
+    let direction = 1;
     const move = (direction) => {
         const [first, next] = track.children;
         if (next) {
@@ -66,16 +70,37 @@ for (const rail of document.querySelectorAll('[data-reference-rail]')) {
     });
     rail.addEventListener('pointerleave', () => { hovered = false; });
     track.addEventListener('pointerdown', () => { lastInteraction = Date.now(); });
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(track);
-    window.setInterval(() => {
-        if (hovered || !visible || document.hidden || controls.hidden
-            || rail.matches(':focus-within') || Date.now() - lastInteraction < 4500) return;
-        if (buttons[1].disabled) {
-            track.scrollTo({ left: 0, behavior: 'smooth' });
+    track.addEventListener('wheel', () => { lastInteraction = Date.now(); }, { passive: true });
+    const animate = (now) => {
+        if (!visible) return;
+        const elapsed = previousFrame === null ? 0 : Math.min(now - previousFrame, 50);
+        previousFrame = now;
+        if (hovered || document.hidden || controls.hidden || rail.matches(':focus-within')
+            || Date.now() - lastInteraction < 2500) {
+            distance = 0;
         } else {
-            move(1);
+            const max = track.scrollWidth - track.clientWidth;
+            if (track.scrollLeft >= max - 1) direction = -1;
+            if (track.scrollLeft <= 1) direction = 1;
+            distance += elapsed * 0.035;
+            const pixels = Math.floor(distance);
+            if (pixels > 0) {
+                track.scrollLeft += pixels * direction;
+                distance -= pixels;
+            }
         }
-    }, 4500);
+        animationFrame = requestAnimationFrame(animate);
+    };
+    new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) {
+            animationFrame = requestAnimationFrame(animate);
+        } else {
+            cancelAnimationFrame(animationFrame);
+            previousFrame = null;
+            distance = 0;
+        }
+    }).observe(track);
     track.addEventListener('scroll', updateControls, { passive: true });
     new ResizeObserver(updateControls).observe(track);
     updateControls();

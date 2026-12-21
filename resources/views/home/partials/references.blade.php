@@ -1,6 +1,5 @@
 @if($references->isNotEmpty())
-    <section id="referanslar" aria-labelledby="references-title" class="section-space relative isolate bg-ink text-white">
-        <div class="circuit-pattern pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+    <section id="referanslar" aria-labelledby="references-title" class="section-space border-y border-blue-200 bg-blue-100">
         <div class="site-container" data-reference-rail>
             <div class="mb-6 flex flex-wrap items-center justify-between gap-4 sm:mb-8">
                 <h2 id="references-title" class="section-title">Referanslar</h2>
@@ -9,18 +8,18 @@
                         Tüm referanslar <x-ui.icon class="size-4" />
                     </a>
                     <div data-reference-controls hidden class="items-center gap-2 [&:not([hidden])]:flex">
-                        <button type="button" data-reference-step="-1" aria-label="Önceki referanslar" aria-controls="reference-list" class="grid size-11 place-items-center rounded-full border border-white/40 text-white hover:bg-white/10 disabled:opacity-40">
+                        <button type="button" data-reference-step="-1" aria-label="Önceki referanslar" aria-controls="reference-list" class="grid size-11 place-items-center rounded-full border border-blue-200 bg-white text-ink hover:border-electric disabled:opacity-40">
                             <x-ui.icon name="chevron" class="size-4 rotate-180" />
                         </button>
-                        <button type="button" data-reference-step="1" aria-label="Sonraki referanslar" aria-controls="reference-list" class="grid size-11 place-items-center rounded-full border border-white/40 text-white hover:bg-white/10 disabled:opacity-40">
+                        <button type="button" data-reference-step="1" aria-label="Sonraki referanslar" aria-controls="reference-list" class="grid size-11 place-items-center rounded-full border border-blue-200 bg-white text-ink hover:border-electric disabled:opacity-40">
                             <x-ui.icon name="chevron" class="size-4" />
                         </button>
                     </div>
                 </div>
             </div>
-            <ul id="reference-list" data-reference-track tabindex="0" aria-labelledby="references-title" class="grid auto-cols-[min(20rem,88%)] grid-flow-col snap-x snap-mandatory gap-4 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-2rem)/3)]">
+            <ul id="reference-list" data-reference-track tabindex="0" aria-labelledby="references-title" class="grid auto-cols-[min(20rem,88%)] grid-flow-col gap-4 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:auto-cols-[calc((100%-1rem)/2)] lg:auto-cols-[calc((100%-2rem)/3)]">
                 @foreach($references as $reference)
-                    <li class="flex min-w-0 snap-start [&>article]:w-full">
+                    <li class="flex min-w-0 [&>article]:w-full">
                         <x-reference.card :reference="$reference" heading="h3" featured />
                     </li>
                 @endforeach

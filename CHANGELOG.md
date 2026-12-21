@@ -119,6 +119,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### Düzeltilenler
 
+- Referans şeridi kartlara hizalanarak atlamak yerine kesintisiz kaydırılır. Referansların açık mavi zemini lacivert alt bilgiden ayrılır.
+
 - Referansların otomatik ilerlemesi hareket azaltma tercihinde animasyonsuz çalışır. Referans bölümünün zemini ürün gruplarından ayrıştırıldı.
 
 - proc_open kapalı MySQL hostinglerinde SQL yedeği aynı PHP işlemi içinde oluşturulur. Toplu yedek seçim düğmelerinin otomatik yenilemedeki yüklenme hedefi düzeltildi.
