@@ -1,22 +1,22 @@
 @props(['title', 'description' => null, 'eyebrow' => null, 'links' => [], 'showTitle' => true])
 <header data-page-heading class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white wrap-anywhere">
-    <div class="site-panel-gradient px-5 py-4 sm:px-6">
-        <nav aria-label="İçerik yolu" class="{{ $showTitle ? 'mb-2 ' : '' }}text-xs text-slate-600">
-            <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <li><a href="{{ route('home') }}" class="inline-flex min-h-6 items-center hover:text-electric hover:underline">Ana Sayfa</a></li>
+        <nav aria-label="İçerik yolu" class="bg-ink px-4 py-2 text-sm text-slate-200 sm:px-6 [&_:focus-visible]:outline-signal">
+            <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3">
+                <li><a href="{{ route('home') }}" class="inline-flex min-h-9 items-center gap-2 underline-offset-4 hover:text-white hover:underline"><x-ui.icon name="layers" class="size-4 shrink-0 text-signal" />Ana Sayfa</a></li>
                 @foreach($links as $link)
                     <li class="inline-flex min-w-0 items-center gap-2">
-                        <span aria-hidden="true" class="text-slate-400">/</span>
-                        <a href="{{ $link['url'] }}" class="inline-flex min-h-6 min-w-0 items-center hover:text-electric hover:underline">{{ $link['label'] }}</a>
+                        <x-ui.icon name="chevron" class="size-3 shrink-0 text-slate-400" />
+                        <a href="{{ $link['url'] }}" class="inline-flex min-h-9 min-w-0 items-center underline-offset-4 hover:text-white hover:underline">{{ $link['label'] }}</a>
                     </li>
                 @endforeach
                 <li class="inline-flex min-w-0 items-center gap-2">
-                    <span aria-hidden="true" class="text-slate-400">/</span>
-                    <span aria-current="page" class="font-medium text-ink">{{ $title }}</span>
+                    <x-ui.icon name="chevron" class="size-3 shrink-0 text-slate-400" />
+                    <span aria-current="page" class="py-1.5 font-semibold text-white">{{ $title }}</span>
                 </li>
             </ol>
         </nav>
         @if($showTitle)
+        <div class="border-t border-white/10 bg-white px-5 py-5 sm:px-6">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div class="min-w-0 max-w-3xl">
                 @if($eyebrow)<p class="mb-1 text-xs font-semibold tracking-wide text-electric">{{ $eyebrow }}</p>@endif
@@ -25,7 +25,7 @@
             </div>
             {{ $actions ?? '' }}
         </div>
+        </div>
         @endif
-    </div>
     {{ $slot }}
 </header>

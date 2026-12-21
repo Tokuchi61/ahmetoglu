@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Genel sayfalarda içerik yolu lacivert bir şeritte daha okunaklı bağlantılarla gösterilir. Beyaz sayfa başlığı alanından görsel olarak ayrılır.
+
 - Alt bilgide alternatif telefonun başlığı kaldırıldı, numara ana telefonla aynı biçimde gösterilir.
 
 - Alt bilgide marka, site bağlantıları, ürün grupları ve iletişim yeniden düzenlendi. Ayarlarda etkin sosyal profiller erişilebilir etiketli ikonlar olarak gösteriliyor.
