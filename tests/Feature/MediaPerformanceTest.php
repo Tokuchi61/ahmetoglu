@@ -2,6 +2,7 @@
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\ResponsiveImageService;
 use App\Services\Seo\CrawlService;
 use App\Services\Seo\SeoService;
 use App\Settings\SeoSettings;
@@ -61,16 +62,20 @@ test('örnek katalog görsellerinin dönüşümleri sınırlı sayıda üretilir
         ->and($files)->toBeLessThanOrEqual(13)
         ->and($bytes)->toBeLessThan(1000000);
     $detail = $this->get(route('product.show', $product->slug))->assertOk();
-    $detail->assertSee('imagesrcset="'.e($gallery->first()->getSrcset('detail')).'"', false)
-        ->assertDontSee('imagesrcset="'.e($gallery->last()->getSrcset('detail')).'"', false);
+    $images = app(ResponsiveImageService::class);
+    $detail->assertSee('imagesrcset="'.e($images->forMedia($gallery->first(), 'product-gallery')['srcset']).'"', false)
+        ->assertDontSee('imagesrcset="'.e($images->forMedia($gallery->last(), 'product-gallery')['srcset']).'"', false);
     expect(substr_count($detail->getContent(), 'rel="preload" as="image"'))->toBe(1);
     foreach ($gallery as $media) {
-        $srcset = $media->getSrcset('detail');
+        $srcset = $images->forMedia($media, 'product-gallery')['srcset'];
         expect($srcset)->not->toBeEmpty()->not->toContain('data:image');
         $detail->assertSee('data-srcset="'.e($srcset).'"', false);
+        $preview = $images->forMedia($media, 'product-preview');
+        $detail->assertSee('srcset="'.e($preview['srcset']).'" sizes="88px"', false)
+            ->assertSee('data-full="'.e($media->getUrl()).'"', false);
         expect($media->responsiveImages('detail')->getFilenames())->toHaveCount(2);
     }
-    $this->get(route('home'))->assertOk()->assertSee($category->fresh()->coverUrl('thumb'), false);
+    $this->get(route('home'))->assertOk()->assertSee($category->fresh()->coverImage()['src'], false);
     $this->assertDatabaseCount('media', 3);
 });
 
@@ -88,9 +93,9 @@ test('liste birden fazla ürünün yalnızca ilk görselini yükler ve detay tü
     $response = $this->get('/urunler')->assertOk();
     expect(substr_count($response->getContent(), 'loading="eager" fetchpriority="high"'))->toBe(1);
     $list = $response->viewData('products');
-    $image = $list->first()->coverUrl('thumb');
+    $image = $list->first()->coverImage()['src'];
     foreach ([$response, $this->get(route('category.show', $root->slug))->assertOk()] as $page) {
-        $page->assertSeeInOrder(['<link rel="preload" as="image" href="'.e($image).'" fetchpriority="high">', '</head>', '<img src="'.e($image).'"'], false);
+        $page->assertSeeInOrder(['<link rel="preload" as="image" href="'.e($image).'"', '</head>', '<img src="'.e($image).'"'], false);
     }
     $this->get('/urunler?q=bulunamayan')->assertDontSee('rel="preload" as="image"', false);
     expect($list->total())->toBe(3);

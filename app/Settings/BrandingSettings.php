@@ -44,6 +44,7 @@ class BrandingSettings extends Settings
             Storage::disk(config('settings.branding.disk'))->path($this->{$field}),
             $url,
             in_array($field, ['site_logo', 'footer_logo'], true) ? [216, 432, 648] : [240, 360, 480],
+            in_array($field, ['site_logo', 'footer_logo'], true) ? 'logo' : ($field === 'default_product_image' ? 'product-card' : 'natural'),
         );
     }
 }

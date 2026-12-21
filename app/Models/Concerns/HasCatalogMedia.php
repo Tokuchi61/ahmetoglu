@@ -71,11 +71,7 @@ trait HasCatalogMedia
         if (! $media) {
             return null;
         }
-        $url = $media->getAvailableUrl(['thumb']);
-        if (! $media->hasGeneratedConversion('thumb')) {
-            return ['src' => $url, 'srcset' => '', 'width' => 480, 'height' => 360];
-        }
 
-        return app(ResponsiveImageService::class)->make($media->getPath('thumb'), $url, [180, 240, 360, 480]);
+        return app(ResponsiveImageService::class)->forMedia($media, 'product-card');
     }
 }

@@ -1,11 +1,17 @@
 @php
-    $slides = $product->getMedia('gallery')->map(fn ($media): array => [
-        'alt' => $media->getCustomProperty('alt') ?: $product->name,
-        'thumb' => $media->getAvailableUrl(['thumb']),
-        'detail' => $media->getAvailableUrl(['detail']),
-        'srcset' => $media->getSrcset('detail'),
-        'full' => $media->getUrl(),
-    ])->values();
+    $slides = $product->getMedia('gallery')->map(function ($media) use ($product): array {
+        $images = app(\App\Services\ResponsiveImageService::class);
+        $detail = $images->forMedia($media, 'product-gallery');
+        $preview = $images->forMedia($media, 'product-preview');
+        return [
+            'alt' => $media->getCustomProperty('alt') ?: $product->name,
+            'thumb' => $preview['src'],
+            'thumb_srcset' => $preview['srcset'],
+            'detail' => $detail['src'],
+            'srcset' => $detail['srcset'],
+            'full' => $media->getUrl(),
+        ];
+    })->values();
     if ($slides->isEmpty() && $fallback) {
         $slides->push(['alt' => $product->name, 'srcset' => '', 'thumb' => $fallback, 'detail' => $fallback, 'full' => $fallback]);
     }
@@ -27,7 +33,7 @@
                 <div data-thumbs class="gallery-strip min-w-0 flex-1">
                 @foreach($slides as $slide)
                     <a href="{{ $slide['detail'] }}" data-slide="{{ $loop->index }}" data-full="{{ $slide['full'] }}" data-srcset="{{ $slide['srcset'] }}" class="gallery-thumb" aria-current="{{ $loop->first ? 'true' : 'false' }}">
-                        <img loading="lazy" src="{{ $slide['thumb'] }}" width="88" height="88" alt="{{ $slide['alt'] }}" class="size-full rounded-md object-contain">
+                        <img loading="lazy" @if($slide['thumb_srcset'] ?? '') srcset="{{ $slide['thumb_srcset'] }}" sizes="88px" @endif src="{{ $slide['thumb'] }}" width="88" height="88" alt="{{ $slide['alt'] }}" class="size-full rounded-md object-contain">
                     </a>
                 @endforeach
                 </div>

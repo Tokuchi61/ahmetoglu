@@ -19,8 +19,8 @@
                         <li @class(['flex min-w-0 bg-white', 'sm:col-span-2' => $loop->last && $loop->odd])>
                             <a href="{{ $sample ? route('product.index') : route('category.show', $category->slug) }}" class="group grid min-h-24 w-full grid-cols-[3.5rem_minmax(0,1fr)_1.25rem] items-center gap-3 p-3 hover:bg-blue-50 focus-visible:-outline-offset-4 xl:grid-cols-[4rem_minmax(0,1fr)_1.25rem] xl:gap-4 xl:p-4">
                                 <span class="grid aspect-square min-w-0 place-items-center overflow-hidden rounded-lg bg-mist">
-                                    @if(!$sample && ($cover = $category->coverUrl('thumb')))
-                                        <img src="{{ $cover }}" alt="" width="64" height="64" loading="lazy" class="size-full object-contain p-1.5" />
+                                    @if(!$sample && ($cover = $category->coverImage()))
+                                        <img src="{{ $cover['src'] }}" srcset="{{ $cover['srcset'] }}" sizes="64px" alt="" width="64" height="64" loading="lazy" class="size-full object-contain p-1.5" />
                                     @elseif($sample)
                                         <x-product.art :type="$category['type']" :uid="'category-'.$loop->index" class="size-full" />
                                     @else

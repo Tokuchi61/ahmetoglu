@@ -2,7 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Category;
 use App\Models\Product;
+use App\Models\Reference;
 use App\Models\Slide;
 use App\Services\ResponsiveImageService;
 use App\Settings\BrandingSettings;
@@ -12,7 +14,7 @@ final class OptimizePublicImages extends Command
 {
     protected $signature = 'images:optimize';
 
-    protected $description = 'Orijinalleri koruyarak logo, slayt ve ürün kapaklarının küçük WebP sürümlerini hazırlar.';
+    protected $description = 'Orijinalleri koruyarak logo, slayt, kategori ve ürün galerisinin WebP sürümlerini hazırlar.';
 
     public function handle(BrandingSettings $branding, ResponsiveImageService $images): int
     {
@@ -27,12 +29,16 @@ final class OptimizePublicImages extends Command
         $images->make(public_path('images/home/electrical-panel.webp'), asset('images/home/electrical-panel.webp'), [768, 1280, 1600, 1920]);
         Slide::with('media')->each(fn (Slide $slide) => $slide->backgroundImage());
         $count = 0;
-        Product::with('coverMedia')->chunkById(100, function ($products) use (&$count): void {
+        Product::with('media')->chunkById(100, function ($products) use (&$count, $images): void {
             foreach ($products as $product) {
-                $product->coverImage();
+                foreach ($product->getMedia('gallery') as $media) {
+                    $images->prepareMedia($media);
+                }
                 $count++;
             }
         });
+        Category::with('media')->each(fn (Category $category) => $category->coverImage());
+        Reference::each(fn (Reference $reference) => $reference->logoSources());
         $this->info('Görsel hazırlığı tamamlandı. Kontrol edilen ürün: '.$count.'.');
 
         return self::SUCCESS;

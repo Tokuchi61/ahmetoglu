@@ -22,12 +22,14 @@ use App\Policies\PermissionPolicy;
 use App\Policies\RolePolicy;
 use App\Policies\UserPolicy;
 use App\Services\CatalogIdentityService;
+use App\Services\ResponsiveImageService;
 use App\Settings\GeneralSettings;
 use App\View\Composers\ErrorPageComposer;
 use App\View\Composers\PublicSiteComposer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -50,6 +52,9 @@ class AppServiceProvider extends ServiceProvider
         View::composer('errors.layout', ErrorPageComposer::class);
         Event::listen(MediaHasBeenAddedEvent::class, function (MediaHasBeenAddedEvent $event): void {
             app(CatalogIdentityService::class)->recordChecksum($event->media);
+            if (! config('media-library.defer_import_conversions', false)) {
+                DB::afterCommit(fn () => app(ResponsiveImageService::class)->prepareMedia($event->media));
+            }
         });
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Role::class, RolePolicy::class);

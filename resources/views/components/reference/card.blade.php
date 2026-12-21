@@ -1,10 +1,11 @@
 @props(['reference', 'heading' => 'h2', 'featured' => false])
 @php($hasWebsite = filter_var($reference->website, FILTER_VALIDATE_URL) && in_array(parse_url($reference->website, PHP_URL_SCHEME), ['http', 'https'], true))
+@php($logoImage = $reference->logoSources())
 @if($featured)
     <article class="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white px-4 text-ink sm:px-5">
         <div class="grid h-45 min-w-0 place-items-center border-b border-slate-100 py-2 sm:h-52">
             @if($reference->logo)
-                <img src="{{ Storage::disk('public')->url($reference->logo) }}" alt="" width="360" height="192" loading="lazy" class="block h-41 min-w-0 w-full object-contain sm:h-48">
+                <img src="{{ $logoImage['src'] }}" srcset="{{ $logoImage['srcset'] }}" sizes="(min-width: 1024px) 360px, 80vw" alt="" width="360" height="192" loading="lazy" class="block h-41 min-w-0 w-full object-contain sm:h-48">
             @else
                 <span class="grid size-16 place-items-center rounded-xl bg-mist text-2xl font-semibold text-ink" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(ltrim($reference->name), 0, 1)) }}</span>
             @endif
@@ -28,7 +29,7 @@
     <div class="flex min-w-0 items-center gap-3">
         <span class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-md bg-mist">
             @if($reference->logo)
-                <img src="{{ Storage::disk('public')->url($reference->logo) }}" alt="" width="56" height="56" loading="lazy" class="size-full object-contain p-1.5">
+                <img src="{{ $logoImage['src'] }}" srcset="{{ $logoImage['srcset'] }}" sizes="56px" alt="" width="56" height="56" loading="lazy" class="size-full object-contain p-1.5">
             @else
                 <x-ui.icon name="layers" class="size-6 text-electric" />
             @endif
