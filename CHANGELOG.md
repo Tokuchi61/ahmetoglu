@@ -32,6 +32,8 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ### İyileştirilenler
 
+- Ana sayfadaki ürün grupları açık mavi bir bölümde, eşit görsel alanı ve hizalı başlık satırı olan kartlarla sunulur.
+
 - Tanıtım ve duyurular ana sayfanın diğer bölümleriyle hizalanan tam genişlikte beyaz bir alana taşındı. Tanıtım metni sol sütunun genişliğini kullanır.
 
 - Ana sayfada firma tanıtımı genişletildi ve duyurular masaüstünde 5:2 oranında sağ sütuna alındı. Tanıtımdaki Devamı bağlantısı Hakkımızda sayfasına yönlendirir.
