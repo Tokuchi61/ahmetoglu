@@ -52,9 +52,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer('errors.layout', ErrorPageComposer::class);
         Event::listen(MediaHasBeenAddedEvent::class, function (MediaHasBeenAddedEvent $event): void {
             app(CatalogIdentityService::class)->recordChecksum($event->media);
-            if (! config('media-library.defer_import_conversions', false)) {
-                DB::afterCommit(fn () => app(ResponsiveImageService::class)->prepareMedia($event->media));
-            }
+            DB::afterCommit(fn () => app(ResponsiveImageService::class)->prepareMedia($event->media));
         });
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Role::class, RolePolicy::class);

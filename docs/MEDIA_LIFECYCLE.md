@@ -7,7 +7,7 @@ Filament panelde yükleme ve düzenleme yetkisini kaynak politikalarından alır
 - JPEG, PNG ve WebP dosyalarının uzantısı, içerikten belirlenen MIME, piksel boyutu ve açılabilirliği denetlenir. Spatie yüklemelerinde sınır 5 MiB ve 5000 × 5000 pikseldir. Yönetilen alanlarda formdaki boyut sınırları geçerlidir. Görsel belleği için piksel sayısına dayalı bir ön kontrol uygulanır. Gerçek süreç belleği PHP, GD ve kullanılan kodeğe göre ayrıca değişir.
 - PDF kontrolü uzantı, MIME, dosya başlığı ve boyutu kapsar. PDF yapısının tamamı ve etkin içerik ayrıca ayrıştırılmaz. Ürün belgeleri mevcut genel adreslerden servis edilir. Katalog PDF teslimi mevcut denetimli rotaları kullanır.
 - GD ile mevcut WebP küçük görsel, detay ve responsive çıktıları üretilir. En boy oranı korunur. GD yeniden kodlamasıyla çıkan türevler orijinal JPEG metadata’sını taşımaz. Özgün dosya ve SHA-256 özeti korunur. Özgün dosyanın konumu ve sahibi değiştirilemez. Görünen ad, alt metin ve sıralama düzenlenebilir.
-- AVIF ve animasyonlu dosyalar yeni bir yükleme biçimi olarak açılmadı. Animasyonun kareleri korunarak dönüştürülmesi doğrulanmadı. Panel dönüştürmeleri eşzamanlı, içe aktarma dönüştürmeleri mevcut `product-media` kuyruğundadır. Ağ aktarım süresi ve paylaşımlı hostingin kodek desteği Docker ölçümünden çıkarılamaz.
+- AVIF ve animasyonlu dosyalar yeni bir yükleme biçimi olarak açılmadı. Animasyonun kareleri korunarak dönüştürülmesi doğrulanmadı. Panel dönüştürmeleri eşzamanlıdır. Yerelden katalog yayınında özgün dosyalar ve hazırlanmış dönüşümler SQL + ZIP paketinde taşınır; ürün aktarım kuyruğu yoktur. Ağ aktarım süresi ve paylaşımlı hostingin kodek desteği Docker ölçümünden çıkarılamaz.
 
 ## Commit, rollback ve kesinti
 

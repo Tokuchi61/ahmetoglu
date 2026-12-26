@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Filament\Pages\ManageDataFiles;
 use App\Services\BackupHistory;
-use App\Services\ProductTransferService;
+use App\Services\DataFileBrowser;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 final class ManualBackupDownloadController extends Controller
 {
-    public function __invoke(string $file, BackupHistory $history, ProductTransferService $files): BinaryFileResponse
+    public function __invoke(string $file, BackupHistory $history, DataFileBrowser $files): BinaryFileResponse
     {
         abort_unless(ManageDataFiles::canAccess(), 403);
         $record = $history->all()[$file] ?? null;

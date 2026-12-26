@@ -42,30 +42,14 @@ php artisan filament:optimize
 
 Bağlantı zaten varsa yeniden oluşturmayın. Filament bileşenleri değişirse önce filament:optimize-clear çalıştırın. Geri dönüşte önceki sürümü ve onun derlenmiş varlıklarını etkinleştirin, sürüme ait önbellekleri yeniden üretin. Güncel sürüm tek kategori ve JSON özellik yapısına geçiş içerir; kodu açmadan önce tüm geçişleri tamamlayın. Veritabanını otomatik geri sarmayın.
 
-## Ürün, medya ve SEO kuyrukları
+## Katalog yayını ve bağımsız bakım görevleri
 
-**Cron bulunan paylaşımlı hosting.** PHP CLI `proc_open` çağrısına ve arka plan süreçlerine izin veriyorsa `QUEUE_HOSTED_WORKERS=true` ayarlayın. Cron panelinde her dakika `artisan schedule:run --no-interaction` komutunu PHP 8.5 CLI ile çalıştırın. Her kuyruk ayrı süreçte başlar. Aynı kuyruğun ikinci cron işleyicisi kilitle engellenir. İşleyici boş kuyrukta durur veya yaklaşık 25 saniye sonra yeni iş almayı bırakır. Dış süreç sınırı ürün ve medya için 135 saniye, SEO için 75 saniyedir. Bu sınır PCNTL gerektirmez. Zorla sonlanan bir iş, veritabanı rezervasyonu dolduktan sonra yeniden alınabilir.
+Ürünler yerelde hazırlanıp [SQL + görsel ZIP yöntemiyle](../CATALOG_PUBLICATION.md) yüklenir. Ürün aktarım kuyruğu ve ürün yayını için cron yoktur. Eski `product-transfers` ve `product-media` işleyicilerini dağıtımdan önce durdurun. Migration bu aktarım tablolarını ve ilgili bekleyen/başarısız işleri kaldırır; ürünlere ve görsellere dokunmaz.
 
-**Süreç yöneticisi bulunan hosting.** `QUEUE_HOSTED_WORKERS=false` kullanın. PHP CLI’da PCNTL etkinleşince şu üç komutu süreç yöneticisine ekleyin:
+SEO için isteğe bağlı zamanlayıcı profili `QUEUE_HOSTED_WORKERS=true` ile yalnızca `seo` kuyruğunu çalıştırır. Sürekli SEO işleyicisi kullanılacaksa `QUEUE_HOSTED_WORKERS=false` seçin ve `php artisan queue:work database --queue=seo --timeout=60 --memory=224 --tries=3 --no-interaction` çalıştırın. Zamanlayıcı medya yaşam döngüsü uzlaştırmasını da yürütür. SQL yayını sonrasında SEO önbelleği komut satırından doğrudan yenilenebilir.
 
-~~~sh
-php artisan queue:work product-transfers --queue=product-transfers --timeout=120 --memory=224 --tries=3 --no-interaction
-php artisan queue:work product-media --queue=product-media --timeout=120 --memory=224 --tries=3 --no-interaction
-php artisan queue:work database --queue=seo --timeout=60 --memory=224 --tries=3 --no-interaction
-~~~
+Panelden istenen yedekler bağımsız `manual-backups` kuyruğunu kullanır. Elle çalıştırmak için `php artisan queue:hosted manual-backups --no-interaction` kullanılabilir. Yedek kuyruğunun rezervasyonu 960, iş sınırı 900 saniyedir. Bu işleyici katalog yayını için gerekmez. Tek sunucuda `QUEUE_CATALOG_LOCK_STORE=file`, ortak veri kullanan birden fazla sunucuda `database` seçin.
 
-Elle başlatılan yedekler için aşağıdaki komutlardan birini kullanın. İlk komut sürekli bir işleyici açar. İkinci komut, panelde verilen istekleri elle başlatılan sınırlı bir CLI oturumunda işler.
-
-~~~sh
-php artisan queue:work manual-backups --queue=manual-backups --timeout=900 --no-interaction
-php artisan queue:hosted manual-backups --no-interaction
-~~~
-
-Yedek isteği zamanlayıcıdan oluşturulmaz. Web ve CLI süreçleri aynı özel dosya alanını görmelidir. Yedek işleyicisini, medya ve özel depolamaya erişen sunucuda çalıştırın. Birden fazla işleyici aynı dizini kullanıyorsa dosya sistemi süreçler arası kilitlemeyi desteklemelidir. SQL dökümü için PHP CLI `proc_open`, ZIP uzantısı ve MySQL/MariaDB istemcisi gerekir. Yedek işinin PHP sınırı 900, dış süreç sınırı 915 ve kuyruk rezervasyonu 960 saniyedir. Medya çok büyükse mevcut kapsam seçimleriyle işi bölün. Natro hesabında bu sürelerin ve disk kotasının desteklendiğini ölçün.
-
-Ürün ve medyanın rezervasyon süresi 180 saniyedir. SEO rezervasyonu cron profilinde 75 saniyeden uzun olmalıdır. Kuyruk PHP bellek sınırını iş yüküne göre belirleyin. Yerel 5.000 ürünlük XLSX ölçümünde dışa aktarma yaklaşık 218 MiB tepe belleğe ulaştı. Sürekli işleyicileri dağıtımdan sonra `php artisan queue:restart --no-interaction` ile yeniden başlatın. Cron profilinde yeni tur güncel sürüm dizininden açılmalıdır.
-
-Tek sunucuda `QUEUE_CATALOG_LOCK_STORE=file` kullanın. Birden fazla web veya kuyruk sunucusunda `QUEUE_CATALOG_LOCK_STORE=database` kullanarak aynı `cache_locks` tablosunu ve önbellek önekini paylaşın. Medya ve özel aktarım dizinleri de ortak olmalıdır. Cron ve sürekli işleyici profillerinden birini seçin. `php artisan schedule:list --no-interaction` ile cron kayıtlarını doğrulayın.
 
 ## Katalog sayımı ve arama
 

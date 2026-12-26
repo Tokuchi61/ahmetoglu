@@ -4,6 +4,21 @@ Bu dosya uygulamanın tamamlanmış değişikliklerini sürüm ve tarih bazında
 
 ## [Yayımlanmamış]
 
+### Eklenenler
+
+- Yerel MySQL/MariaDB kataloğundan ayrı temizlik SQL'i, katalog SQL'i, özgün ve dönüştürülmüş görsellerin ZIP'i ve SHA-256 envanteri hazırlayan `catalog:build-publication` komutu eklendi. Ürün/medya UUID sahipliği ve dosya bütünlüğü doğrulanır; eksik dönüşüm veya yarım medya işleminde paket yayımlanmaz. Medya ID'si hedefte otomatik atanırken dosya klasörü korunur.
+- Tek model altında seçenek tablosu, marka yerine ürün türüne göre sade kategoriler ve kaynak görsel doğrulaması kararları `docs/CATALOG_PUBLICATION.md` belgesine kaydedildi; temiz yükleme sırası açıklandı.
+
+### Değiştirilenler
+
+- Yönetimdeki veri işlemleri sayfası yalnızca yedeklemeye ayrıldı. Ürün araması açıklamadaki seçenek kodlarını da bulur; etkinlik ve kategori görünürlüğü korunur.
+- Katalog yayını yerelde hazırlanan SQL ve görsel ZIP ile yapılır; bu işlem ürün kuyruğu veya cron gerektirmez. Bağımsız yedekleme, SEO ve medya yaşam döngüsü görevleri korunur.
+
+### Kaldırılanlar
+
+- Paneldeki içe/dışa aktarma formları, XLSX/CSV ve katalog ZIP aktarım servisleri, indirme rotası, aktarım komutu, modelleri ve ürün aktarım/görsel kuyrukları kaldırıldı. Yeni migration yalnızca eski aktarım tablolarını ve ilgili bekleyen/başarısız işleri temizler; katalog verisini silmez. Geri alma tablo şemasını yeniden oluşturur, silinen aktarım geçmişini geri getirmez.
+- Kullanıcı onayıyla kaldırılan aktarıma ait testler SQL + ZIP geri yükleme, kimlik bütünlüğü, iptal/silme ve eski kuyruk temizliği testleriyle değiştirildi; bağımsız yedekleme ve medya güvenliği kapsamı korundu.
+
 ## [1.0.0] - 2026-12-21
 
 ### Değiştirilenler

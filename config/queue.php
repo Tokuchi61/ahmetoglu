@@ -19,8 +19,6 @@ return [
 
     'catalog_lock_store' => env('QUEUE_CATALOG_LOCK_STORE', 'file'),
 
-    'product_media_workers' => (int) env('PRODUCT_MEDIA_WORKERS', 4),
-
     /*
     |--------------------------------------------------------------------------
     | Queue Connections
@@ -57,24 +55,6 @@ return [
             'queue' => 'manual-backups',
             'retry_after' => 960,
             'after_commit' => false,
-        ],
-
-        'product-transfers' => [
-            'driver' => 'database',
-            'connection' => env('DB_QUEUE_CONNECTION'),
-            'table' => env('DB_QUEUE_TABLE', 'jobs'),
-            'queue' => 'product-transfers',
-            'retry_after' => 180,
-            'after_commit' => false,
-        ],
-
-        'product-media' => [
-            'driver' => 'database',
-            'connection' => env('DB_QUEUE_CONNECTION'),
-            'table' => env('DB_QUEUE_TABLE', 'jobs'),
-            'queue' => 'product-media',
-            'retry_after' => 180,
-            'after_commit' => true,
         ],
 
         'beanstalkd' => [

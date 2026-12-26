@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\ProductTransfer;
 use App\Services\DataBackupService;
 use Database\Seeders\ProductCatalogSeeder;
 use Illuminate\Console\Attributes\Description;
@@ -37,12 +36,6 @@ class ResetDemoCatalog extends Command
     {
         if (! app()->environment(['local', 'testing'])) {
             $this->error('Örnek katalog sıfırlaması yalnızca yerel ve test ortamında kullanılabilir.');
-
-            return self::FAILURE;
-        }
-        if (ProductTransfer::query()->whereIn('status', ['pending', 'running'])->exists()
-            || DB::table('product_transfer_media')->whereIn('status', ['pending', 'running'])->exists()) {
-            $this->error('Önce devam eden ürün aktarımlarını tamamlayın.');
 
             return self::FAILURE;
         }

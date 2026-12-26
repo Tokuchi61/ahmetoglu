@@ -157,14 +157,12 @@ class DataBackupService
             throw ValidationException::withMessages(['scopes' => 'Katalog işlemi sürüyor. Tamamlandıktan sonra yeniden deneyin.']);
         }
         try {
-            $this->assertMediaIdle();
             if (DB::transactionLevel() === 0 && in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
                 DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
             }
 
             DB::transaction(function () use ($backup, $content): void {
                 $this->inventory->lockCatalog();
-                $this->assertMediaIdle();
                 $scopes = $backup['scopes'];
                 $journals = $this->mediaJournals();
                 $files = $this->selectedFiles($scopes);
@@ -215,14 +213,6 @@ class DataBackupService
             });
         } finally {
             $lock->release();
-        }
-    }
-
-    private function assertMediaIdle(): void
-    {
-        if (DB::table('product_transfers')->where('direction', 'import')->whereIn('status', ['pending', 'running'])->exists()
-            || DB::table('product_transfer_media')->whereIn('status', ['pending', 'running'])->exists()) {
-            throw ValidationException::withMessages(['scopes' => 'İçe aktarma veya görsel dönüşümleri sürüyor. Tamamlandıktan sonra yeniden deneyin.']);
         }
     }
 

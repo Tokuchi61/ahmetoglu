@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\CatalogMedia;
 use App\Models\Product;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -66,92 +65,6 @@ class CatalogIdentityService
         }
 
         return ['uuid' => $media->uuid, 'path' => $media->getPathRelativeToRoot(), 'checksum' => $checksum];
-    }
-
-    /**
-     * @param  array<string, string|null>  $data
-     * @return list<array{path: string, source: string, uuid: string|null, checksum: string}>
-     */
-    public function imageSources(Product $product, array $data): array
-    {
-        $paths = $this->lines($data['image_paths'] ?? null);
-        $uuids = $this->lines($data['media_uuids'] ?? null);
-        $checksums = $this->lines($data['image_checksums'] ?? null);
-        if (($uuids !== [] && count($uuids) !== count($paths)) || ($checksums !== [] && count($checksums) !== count($paths))) {
-            $this->reject('Görsel yolu, medya UUID ve dosya özeti sayıları eşleşmiyor.');
-        }
-
-        $sources = [];
-        foreach ($paths as $index => $entry) {
-            $path = Str::chopStart(str_replace('\\', '/', $entry), ['/storage/images/product/', 'storage/images/product/']);
-            if (preg_match('~^(?!/)(?!.*(?:^|/)\.{1,2}(?:/|$))[^:\x00-\x1f]+\.(?:jpe?g|png|webp)$~i', $path) !== 1) {
-                $this->reject('Görsel yolu ürün görselleri klasörüne göre JPEG, PNG veya WebP olmalıdır.');
-            }
-            $uuid = $uuids[$index] ?? null;
-            $expected = $checksums[$index] ?? null;
-            if (($uuid && ! Str::isUuid($uuid)) || ($expected && preg_match('/^[a-f0-9]{64}$/', $expected) !== 1)) {
-                $this->reject('Görsel UUID veya dosya özeti geçersiz.');
-            }
-
-            $existing = $uuid ? CatalogMedia::query()->where('uuid', $uuid)->first() : null;
-            if ($uuid === null && preg_match('~^([0-9]+)/([0-9]+)/[^/]+$~', $path, $matches)) {
-                $existing = CatalogMedia::query()->inCatalogDirectory('product_images', $matches[1].'/'.$matches[2])->first();
-                if ($existing && $existing->getPathRelativeToRoot() !== $path) {
-                    $this->reject('Görsel yolu medya kaydıyla uyuşmuyor.');
-                }
-            }
-            if ($existing) {
-                if ($existing->disk !== 'product_images' || $existing->collection_name !== 'gallery') {
-                    $this->reject('Görsel bir ürün galerisi kaydı olmalıdır.');
-                }
-                $reference = $this->reference($product, $existing);
-                if ($expected && $expected !== $reference['checksum']) {
-                    $this->reject('Aktarım dosyasındaki görsel özeti uyuşmuyor.');
-                }
-
-                continue;
-            }
-
-            if (! str_starts_with($path, 'incoming/'.$product->uuid.'/')) {
-                $this->reject('Yeni görsel incoming/ürün-UUID/ klasöründe bulunmalıdır. Sahipsiz ID yolları otomatik bağlanamaz.');
-            }
-            $claimed = CatalogMedia::query()->where('product_uuid', $product->uuid)->where('disk', 'product_images')
-                ->where('custom_properties->import_source', $path)->first();
-            if ($claimed) {
-                $this->reference($product, $claimed);
-                if (Storage::disk('product_images')->exists($path) && $this->checksum('product_images', $path) !== $claimed->original_checksum) {
-                    $this->reject('Daha önce eklenen kaynak görselin içeriği değişmiş.');
-                }
-                if ($uuid && $claimed->uuid !== $uuid) {
-                    $this->reject('Bu kaynak daha önce farklı bir medya UUID ile eklenmiş.');
-                }
-                if ($expected && $expected !== $claimed->original_checksum) {
-                    $this->reject('Kaynağın dosya özeti uyuşmuyor.');
-                }
-
-                continue;
-            }
-
-            $checksum = $this->checksum('product_images', $path);
-            $source = Storage::disk('product_images')->path($path);
-            $size = @getimagesize($source);
-            if (! $size || ! in_array($size[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)
-                || $size[0] > 5000 || $size[1] > 5000 || filesize($source) > 5 * 1024 * 1024) {
-                $this->reject('Görsel okunamadı veya boyut sınırını aşıyor.');
-            }
-            if ($expected && $expected !== $checksum) {
-                $this->reject('Yeni görselin dosya özeti uyuşmuyor.');
-            }
-            $sources[$path] = ['path' => $path, 'source' => $source, 'uuid' => $uuid, 'checksum' => $checksum];
-        }
-
-        return array_values($sources);
-    }
-
-    /** @return list<string> */
-    private function lines(?string $value): array
-    {
-        return $value === null ? [] : array_values(array_filter(array_map(trim(...), preg_split('/[\r\n|]+/', $value)), fn (string $part): bool => $part !== ''));
     }
 
     private function reject(string $message): never

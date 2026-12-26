@@ -143,9 +143,9 @@ Mesaj tablosu, yönetim modülü veya kuyruk işi oluşturulmaz. Hata durumunda 
 - Türkçe panel etiketleri ve doğrulama mesajları.
 - Yalnızca ayrılmış yerel MySQL veritabanı `ahmetoglu_app_02` üzerinde çalışan otomatik testler.
 
-## Yedekler ve veri dosyaları
+## Yedekler ve katalog yayını
 
-Süper Yönetici, **Yönetim → Yedekler ve Veri Dosyaları → Yedekleme** sekmesinde ad ve kapsam seçip **Yedek oluştur** düğmesine basar. Varsayılan tam kapsam SQL, görseller ve belgeleri içerir. İstek `manual-backups` kuyruğuna gider. Geçmiş tablosunda istek ve bitiş zamanı, durum, arşiv boyutu ve işlem kaydı görünür. Doğrulanmış yeni yedekler buradan indirilebilir. ZIP adı İstanbul saatine göre `YYYY-MM-DD_SS-dd-ss_yedek-adi_ek.zip` biçimindedir. Dosyalar `storage/app/private/backup`, geçmiş kayıtları bu dizinin `.history` alt klasöründedir. Aynı sayfa içe ve dışa aktarma klasörlerindeki XLSX ve CSV dosyalarını listeler.
+Süper Yönetici, **Yönetim → Yedekler** sekmesinde ad ve kapsam seçip **Yedek oluştur** düğmesine basar. Varsayılan tam kapsam SQL, görseller ve belgeleri içerir. İstek `manual-backups` kuyruğuna gider. Geçmiş tablosunda istek ve bitiş zamanı, durum, arşiv boyutu ve işlem kaydı görünür. Doğrulanmış yeni yedekler buradan indirilebilir. ZIP adı İstanbul saatine göre `YYYY-MM-DD_SS-dd-ss_yedek-adi_ek.zip` biçimindedir. Dosyalar `storage/app/private/backup`, geçmiş kayıtları bu dizinin `.history` alt klasöründedir.
 
 MySQL veya MariaDB dökümü için ilgili döküm aracı sunucunun `PATH` değişkeninde bulunmalıdır. Laragon kullanırken alternatif olarak `DB_DUMP_BINARY_PATH` ile kurulu veritabanı sürümünün `bin` dizinini belirtin. Örneğin MySQL 8.4.3 için `C:/laragon/bin/mysql/mysql-8.4.3-winx64/bin` kullanılabilir.
 
@@ -155,7 +155,7 @@ Tabloların güncel UUID, SEO, görünürlük ve indeks alanları ilgili oluştu
 
 `php artisan db:seed --class=ProductCatalogSeeder --no-interaction` 5 ana kategori, 15 alt kategori ve 200 örnek ürün ekler. Aynı komut tekrar çalıştırıldığında mevcut kayıt kimliklerini ve düzenlenmiş alanları korur. Her üründe iki temsili galeri görseli, sosyal paylaşım görseli, alt metinler, dört teknik özellik, örnek PDF ve SEO alanları bulunur. Görseller projedeki iki örnek varlıktan çoğaltılır. Teknik bilgiler temsilidir.
 
-`php artisan catalog:reset-demo --backup --no-interaction` yerel ortamda önce SQL ve dosya yedeği alır, ürünleri ve kategori ağacını ilişkili medyalarıyla birlikte kalıcı olarak siler, ardından örnek kataloğu oluşturur. Yönetici hesapları, roller, site ayarları ve içerik kayıtları korunur. Bu komut devam eden ürün aktarımı varsa durur. Temiz yerel kurulumda normal seeding de örnek kataloğu oluşturur.
+`php artisan catalog:reset-demo --backup --no-interaction` yerel ortamda önce SQL ve dosya yedeği alır, ürünleri ve kategori ağacını ilişkili medyalarıyla birlikte kalıcı olarak siler, ardından örnek kataloğu oluşturur. Yönetici hesapları, roller, site ayarları ve içerik kayıtları korunur. Temiz yerel kurulumda normal seeding de örnek kataloğu oluşturur.
 
 `products.category_id` ürünün tek kategorisini, `categories.parent_id` kategori ağacını tutar. Teknik özellikler ad/değer/sıra listesi olarak `products.specifications` JSON alanında saklanır. Manuel ilgili ürün bağlantısı yoktur; benzer ürünler aynı kategorideki görünür ürünlerden seçilir. `slug_histories` eski adreslerin 301 yönlendirmesi için korunur. Aktarım ve kontrol noktası tabloları değişmemiştir.
 
@@ -163,95 +163,10 @@ Tabloların güncel UUID, SEO, görünürlük ve indeks alanları ilgili oluştu
 
 Ürün ve kategori şeması temiz kurulumda ilgili ana migration üzerinden oluşturulur. Bu birleştirilmiş migration seti boş veritabanına kurulum içindir. Dosya temizliği artık başarılı işlem sonrasında ve ortak kullanım kontrolüyle yapılır; silme hataları loglanır, kalıcı otomatik tekrar deneme tablosu yoktur.
 
-### Ürün aktarımı
+### Yerelden katalog yayını
 
-HTTP hata sayfaları ortak site başlığı, menüsü ve alt bilgisiyle gösterilir. Hata layout'u veritabanına bağımlı değildir ve uygulama adını yapılandırmadan alır. Özel hata içerikleri 400, 401, 402, 403, 404, 405, 408, 409, 410, 413, 419, 422, 429, 500, 502, 503 ve 504 durumları için bulunur. Diğer 4xx ve 5xx yanıtları ortak hata görünümünü kullanır. Üretimde APP_DEBUG=false kullanılmalıdır.
+Ürünler ve kategoriler yerelde oluşturulur. Panelde içe/dışa aktarma ve Excel/CSV yükleme kaldırılmıştır. Hosting için `php artisan catalog:build-publication "YENI_KLASOR" --no-interaction` komutu ayrı temizlik SQL'i, katalog SQL'i, özgün/dönüştürülmüş görsellerin ZIP'i ve doğrulama envanteri hazırlar. Katalog yayını ürün kuyruğu veya cron gerektirmez. [Katalog düzeni ve yükleme sırası](docs/CATALOG_PUBLICATION.md) güncel çalışma yönteminin kaydıdır.
 
-Yönetim → Önbellek Yönetimi ekranında Süper Yönetici ayar, uygulama/katalog, yetki, yapılandırma, rota, görünüm, olay, panel bileşeni, ikon ve derlenmiş servis/paket önbelleklerini temizleyebilir. Her bölümde komut ve temizlenen alan açıklanır. Tümünü temizle eylemi optimize:clear çalıştırır. Her eylem onay ister. İşlemden sonra sayfayı yenileyin.
-
-İçe ve dışa aktarma ekranlarında tek bir bölüm seçilir. Seçenekler **Ürünler**, **Ürünler ve medya bilgileri**, **Kategoriler** ve **Site ayarları** şeklindedir. İçe aktarmada dosyanın seçilen bölümü içermesi gerekir.
-
-Cron komutları bölümü yedekleme, içe ve dışa aktarma sekmelerinde sürekli bilgi olarak gösterilir. Komut kopyalanabilir ve uygulamanın sunucudaki tam yolunu içerir. Linux hosting örneğinde PHP CLI yolu /usr/local/bin/php kabul edilir. Farklı PHP CLI yolu kullanan hesaplarda bu bölüm değiştirilmelidir. Cron aralığı sağlayıcının izin verdiği sıklıkta ayarlanır. Komut çıktıları storage/logs altında kuyruk adına göre kaydedilir.
-
-#### Katalog ve site ayarlarını hosting’e taşıma
-
-Panelde **Dışa Aktarma** sekmesinde Excel, CSV veya **ZIP (Excel + CSV)** seçilir. Ürünler **Ürünler** ya da **Ürünler + medya bilgileri** seçeneğiyle çıkarılır. İkinci seçenek ürün satırlarıyla onlara ait görsel kayıtlarını aynı `products` dosyasında birleştirir. Kategoriler ve site ayarları ayrıca seçilebilir. 1.000 satırı aşan çıktılar `_001`, `_002` biçiminde numaralandırılır. ZIP, her parçanın Excel ile CSV sürümünü içerir.
-
-Her parçanın Excel veya CSV sürümünden birini seçin. Kategorileri önce içe aktarın. Görselleri yedekten ilk oluşturuldukları klasörlere geri yükleyin. **Ürünler + medya bilgileri** aktarımı görselin dosya özetini doğrular, kaynak depolama yolunu korur ve medya kaydını hedef ürünün UUID'siyle ilişkilendirir. İçinde medya bulunan bir dosya **Ürünler** seçeneğiyle de içe alınabilir. Teknik belgeler tablo aktarımına dahil edilmez.
-
-Komut satırında tablo dışa aktarımı için `php artisan catalog:package export katalog.zip --tables --no-interaction` çalıştırın. Gerektiğinde `--include=categories --include=products` ile kapsamı seçin. Ürün tablosunun dosya adı `products` ile başlar. ZIP'ten çıkardığınız Excel veya CSV dosyasını hedefin `storage/app/private/import` dizinine yerleştirin ve `php artisan catalog:package import DOSYA_ADI.xlsx --tables --no-interaction` çalıştırın. Önceden hazırlanmış, envanter ve medya dosyaları içeren katalog paketleri Artisan komutunda `--tables` olmadan açılabilir.
-
-Dosya tablolarındaki **Sil** eylemi ilgili dosyayı, yedeklerde ise varsa yedek geçmişini de kaldırır. Aktarım durumundaki **Geçmiş kaydını sil** eylemi seçilen aktarımı, hata kayıtlarını ve aktarımın çalışma veya çıktı dosyalarını siler. İçe aktarma klasöründeki kaynak ZIP veya tablo dosyası dosya tablosundan ayrıca silinebilir. Bekleyen ve çalışan işlemler silinemez.
-
-#### Excel ve CSV ile ürün aktarımı
-
-Sürekli kuyruk işleyicisi çalıştırılamayan hostinglerde ürün, medya ve SEO kuyrukları cron profiliyle çalıştırılabilir. Gereksinimler ve zaman sınırları [hosting belgesinde](docs/deployment/NATRO_DEPLOYMENT.md) açıklanıyor.
-
-Yeni dosyalarda `category_slug` tek bir kategori adresi içerir. Eski `category_slugs` başlığı da okunur; birden fazla kategori içeren satır hata verir. `related_uuids` artık kullanılmaz. Kategori sütunu olmayan güncelleme mevcut kategoriyi korur; kategorisiz yeni kayıt ziyaretçi kataloğunda görünmez. Yönetim formunda kategori zorunludur.
-
-Yedekleme, içe aktarma ve dışa aktarma formları kendi Filament sekmelerinde doğrudan açılır. Dosyalar sekmeye ait tabloda listelenir.
-
-- **İçe Aktarma** sekmesinde tek bir XLSX veya CSV dosyası yükleyin ya da `storage/app/private/import` klasöründen seçin. Eski ürün dosyaları tek çalışma sayfası, en fazla 10 MB ve başlık dışında en fazla 50.000 ürün satırı içerebilir. XLSX dosyasında ürün kodlarını metin olarak biçimlendirin. CSV için UTF-8 kullanın.
-- `name` ile `product_code` veya `product_uuid` gerekir. Kodsuz ürünler UUID ile aktarılabilir. Dışa aktarılan dosya ayrıca `media_uuids` ve `image_checksums` sütunlarını içerir. UUID ürünün kalıcı kimliğidir; aynı dosyada kod/UUID tekrarı reddedilir. UUID ile ürün kodu çakışırsa satır durdurulur. Ürün kodu değişmişse eski dosyadaki kodu güncel kodla düzeltin. UUID içermeyen eski dosyalar ürün koduyla eşleştirilir. Çöp kutusundaki ürünler satır hatası olarak gösterilir. İsteğe bağlı alanlar `description`, `is_active`, `is_featured`, `sort_order`, `category_slug` ve `image_paths` alanlarıdır. Durum alanlarında 0 veya 1 kullanın. Kategori adresi mevcut ilişkiyi değiştirir.
-- `image_paths` alanına `storage/app/public/images/product` dizinine göre mevcut JPEG, PNG veya WebP dosyasının yolunu yazın. Birden çok görsel ve kategori adresi için satır sonu veya `|` kullanın. `media_uuids` ve `image_checksums` değerleri yollarla aynı sırada olmalıdır. Kayıtlı görselin ürüne ait olduğu ve dosya özeti doğrulanır. Sayısal ID değiştiğinde aynı medya UUID ile yeni yol bulunabilir. Başka ürüne ait görsel, eksik dosya veya değişmiş içerik satır hatası verir.
-- Yeni görselleri `storage/app/public/images/product/incoming/ÜRÜN-UUID/` altına yerleştirin ve göreli yolu dosyaya yazın. Yeni ürünün UUID değerini `product_uuid` sütununda belirtin. Yeni bir medya UUID değeri de verilebilir. Başkasının ID klasörü veya UUID klasörü yeni görsel kaynağı olarak kullanılamaz. Tekrarlanan aktarım mevcut görseli çoğaltmaz. Aktarım dosyaları yol, UUID ve dosya özeti bilgilerini taşır.
-- Önceki numaralı ürün dışa aktarımlarının XLSX ve CSV parçaları tek dosya olarak içe aktarılabilir. Ürün kodu boş olan kayıtlar UUID ile yeniden içe alınabilir.
-- İşlem durumu, yüzde ve hata ayrıntıları ilgili sekmede görüntülenir. Geçerli satırlar kaydedilir. Hatalı satır varsa aktarım başarısız olarak gösterilir. Eksik kategori gibi bir sorun giderildikten sonra **Kaldığı yerden sürdür** ile reddedilen satırlar yeniden işlenebilir. Hata dosya içeriğindeyse dosyayı düzenleyip yeni aktarım başlatın. Paneldeki hata numaraları başlık dahil dosya satır numaralarıdır.
-- XLSX/CSV dosyaları SEO alanlarını ve `slug` değerini de taşır. `media_metadata` JSON alanı galeri, sosyal görsel ve belgelerin UUID, dosya özeti, adı, alt metni ve sırasını içerir; kayıtlı medya sahipliği doğrulanmadan uygulanmaz. `specifications` JSON alanı teknik özellikleri ad, değer ve sıralarıyla taşır. Benzer ürünler kategoriden hesaplandığı için aktarım dosyasında manuel ilişki alanı yoktur. Dosyalara görsel veya belge içeriği eklenmez; bu dosyalar tam geri yükleme için SQL ve dosya yedeğinden alınmalıdır. Yeni yedeklerin geri yükleme denetimi ürün/SEO alanlarını ve medya alt metinlerini de karşılaştırır.
-
-Yeni CSV/XLSX çıktıları sürüm 2 biçimindedir: ilk satır `AHMETOGLU-PRODUCTS,2,<biçim>` bilgisini, ikinci satır sütun adlarını içerir; ürünler üçüncü satırdan başlar. Başlıkları ilk satırda olan eski dosyalar da okunur. CSV doğrudan PHP `fgetcsv()`/`fputcsv()` ile işlenir; UTF-8 BOM, çok satırlı alanlar ve virgül/noktalı virgül/sekme/dikey çizgi ayracı desteklenir. Çıktı ayracı virgüldür. Formül kaçışı içe aktarmada geri çevrilir.
-
-XLSX normal değerleri mevcut sütunlarda tutar. Excel'in 32.767 UTF-16 birimlik hücre sınırını aşan, CR içeren veya XML'de korunamayan metinler ek `__chunk_*` sütunlarında 32.760 karakterlik Base64 parçalarıyla taşınır. `__encoded` uzunluk, parça sayısı ve SHA-256 bilgisi içerir; eksik, yanlış sıralı veya değiştirilmiş parçalar satır hatası verir. `__nulls`, boş metni SQL NULL değerinden ayırır. Normal boş hücreye sonradan değer yazılabilir; teknik sütunları silmeyin/değiştirmeyin. Kodlanmış uzun alanları düzenlemek için CSV kullanın. Serbest metindeki boşluklar, Unicode ve satır sonları korunur; kod/UUID gibi kimlik alanları normalleştirilir. HTML açıklamasının mevcut güvenli içerik temizliği sürer.
-
-Detaylı açıklama en fazla 100.000 karakterdir; özellik JSON'unda en fazla 100 özellik ve özellik başına 500 karakter değer desteklenir, `sort_order` isteğe bağlıdır. Her aktarım parçası 10 MB dosya ve XLSX için 100 MB açılmış arşiv sınırına uyar. Sınır aşılırsa parça otomatik küçültülür; tek ürün bile sınırı aşıyorsa işlem açıklamalı hata verir. Toplu ZIP bu parça başına boyut sınırından muaftır ve ürün görsellerinin kendisini içermez. Dosya boyutları ve SHA-256 özetleri denetlenir; ZIP içinde parça envanteri bulunur. Bütün işlem tamamlanmadan çıktılar indirilemez. İndirmede bütünlük yeniden doğrulanır. Önceden kırpılarak kaydedilmiş eski dosyalardaki kayıp içerik geri üretilemez.
-
-Dağıtımda okuyucu ve yazıcı birlikte güncellenmeli, uzun çalışan kuyruk işleyicileri yeniden başlatılmalıdır. Eski uygulama sürümü yeni sürüm 2 dosyalarını okuyamaz; geri dönüşten önce bu dosyaların bekleyen işlerini durdurun veya sürüm 2 okuyucusunu koruyun. Veritabanı migration'ı gerekmez. Güncel Docker ölçümleri ve test sınırları [kapasite belgesindedir](docs/performance/CATALOG_CAPACITY.md).
-
-`composer run dev` aktarım işleyicisini de başlatır. Laragon veya üretimde web sunucusundan ayrı çalışan bir işleyici için aşağıdaki komutu kullanın.
-
-```shell
-php artisan queue:work product-transfers --queue=product-transfers --timeout=120 --tries=3 --no-interaction
-php artisan queue:work product-media --queue=product-media --timeout=120 --tries=3 --no-interaction
-```
-
-İçe aktarma önce çalışma kopyasını her işte en fazla 200 dosya satırı okuyarak kalıcı kontrol noktalarına ayırır; tüm hazırlık bitmeden ürünlere yazmaz. CSV bayt konumu ve başlık bilgisi, XLSX satır konumu mevcut aktarım satırları tablosunda saklanır. Ardından her işte en fazla 25 ürün satırı işler. Her satır ayrı veritabanı işlemiyle kaydedilir; tamamlanan satırlar yeniden oluşturulmaz. Yeni görsellerin özgün dosyaları bu aşamada eklenir, küçük/detay/responsive görseller ayrı `product-media` kuyruğunda üretilir. İşlerin süresi 120 saniye, yeniden alınma süresi 180 saniyedir. Geçici hatalar otomatik yeniden denenir; işleyici veya kuyruk kaybında her iki aktarım sekmesindeki **Kaldığı yerden sürdür** düğmesi tamamlanmamış işleri tekrar kuyruğa alır. Export tamamlanan parçaları yeniden üretmez, dosya özetlerini denetler. Dönüşümler bitmeden import tamamlandı sayılmaz. Başarısız işlemlerin çalışma dosyaları yeniden denemek için korunur. Paket veya migration değişikliği gerekmez; dağıtımda kuyruk işleyicilerini yeniden başlatın. Eski tamamlanmış aktarım kayıtları indirilmeye devam eder. Bu sürümle hazırlanmış yarım işler varsa kodu geri almadan önce bitirin veya durdurun; eski kod yeni kontrol noktası biçimini işlemez.
-
-Panel satır ve görsel sayaçlarını ayrı gösterir. Görsel içeren aktarımda ilk %50 satırları, kalan %50 dönüşümleri temsil eder. İçe aktarma/dönüşümler sürerken yedekleme reddedilir. `composer run dev`, bir ürün işleyicisi ve varsayılan dört görsel işleyicisi başlatır; `PRODUCT_MEDIA_WORKERS` ayarıyla görsel işleyicisi sayısı 1–8 aralığında seçilebilir. Ayrı sunucu işleyicilerinde ikinci komutun birden fazla örneğini bir süreç yöneticisiyle çalıştırın.
-
-5.000 ürünlük performans ve bütünlük testi `php vendor/pestphp/pest/bin/pest --no-tia --compact tests/Feature/LargeCatalogTransferTest.php` ile çalıştırılır. Test yalnızca `ahmetoglu_app_02` veritabanını ve sahte depolama disklerini kullanır; yerel 200 ürünlük kataloğa erişmez. Her üründe farklı 16×16 PNG, alt metin, tüm SEO alanları, kategori ve teknik özellik bulunur. SEO/alt metinler değiştirilip JSON teknik özellikler temizlendikten sonra dosyadan geri alınır; ürün/medya UUID değerleri, dosya yolları ve içerik özetleriyle birlikte önceki durumla karşılaştırılır.
-
-2026-12-20 tarihinde Windows, PHP 8.5.5 ve MySQL 8.4.3 üzerinde tek işleyiciyle ölçülen sonuçlar aşağıdadır. Her işlem ayrı PHP sürecinde, `memory_limit=256M` ile çalışır. Süreler uygulama açılışı ve test verisi hazırlığı hariç kuyruktan alma/işleme süresidir; bellek PHP'nin ayırdığı bellektir, işletim sistemi çalışma kümesi değildir. Küçük test görselleri ve mevcut medyaya referans veren aktarım ölçülmüştür; yeni görsel dönüştürme süresi dahil değildir.
-
-| İşlem | Süre | Tepe bellek | İşlem sonu bellek |
-| --- | ---: | ---: | ---: |
-| XLSX dışa aktarma | 6,1 sn | 218 MiB | 96 MiB |
-| XLSX içe aktarma | 88,6 sn | 84 MiB | 76 MiB |
-| CSV dışa aktarma | 5,3 sn | 164 MiB | 94 MiB |
-| CSV içe aktarma | 78,1 sn | 68 MiB | 68 MiB |
-
-İşlem sonu temizlik, dışa aktarmanın ardından belleği varsayılan 128 MiB işleyici yeniden başlama sınırının altına indirir. Referans aktarımı testi bu sınırı, 256 MiB tepe bellek sınırını ve toplam aktarım için 1.080 saniyelik bütçeyi denetler. Ölçümler `storage/framework/testing/large-catalog-*.json` dosyalarına yazılır; bu çalışma dosyaları Git'e eklenmez.
-
-Gerçek boyutlu yeni görsellerle yük testi açıkça etkinleştirilir; normal test koşusunda atlanır:
-
-```powershell
-$env:RUN_REAL_IMAGE_BENCHMARK = '1'
-$env:CATALOG_REAL_IMAGE_PRODUCTS = '5000'
-php vendor/pestphp/pest/bin/pest --no-tia --compact tests/Feature/RealImageCatalogTransferTest.php
-```
-
-Bu senaryoda iki temsili fotoğraftan ürün başına iki adet 2048×1536 JPEG hazırlanır; 5.000 ürünün kaynak dosyaları yaklaşık 4,9 GiB tutar. Her dosyanın içerik özeti ürün UUID değeriyle ayrılır. Önce 25 satırlık ürün işleri, ardından sekiz ayrı PHP görsel işleyicisi çalıştırılarak bu iki aşamanın süreleri ayrı ölçülür. Küçük, detay ve iki responsive çıktı gerçekten üretilir. Ürün/medya UUID değerleri, alt metinler, tüm SEO alanları ve dosya özetleri denetlenir; XLSX/CSV dışa aktarma ve tekrar içe aktarmada görsellerin çoğalmadığı ve yeniden dönüştürülmediği kontrol edilir. Her işin 120 saniyenin altında kaldığı doğrulanır. Sonuçlar `storage/framework/testing/real-image-catalog-5000.json` dosyasındadır. Kısa pilot için ürün sayısı `5` yapılabilir. Bu test de yalnızca test veritabanı ve disklerini kullanır.
-
-2026-12-20 tarihli tam yük koşusu 165.046 doğrulamayla tamamlandı; 5.000 ürün ve 10.000 medya korundu. 10.000 küçük, 10.000 detay ve 20.000 responsive çıktı üretildi. Yeni aktarım 200 satır işi ve 10.000 görsel işiyle tamamlandı; tüm aşamalardaki en uzun tek iş 22,5 saniyeydi.
-
-| Gerçek görsel senaryosu | Süre |
-| --- | ---: |
-| Ürün satırları ve özgün görsellerin kaydı | 4 dk 40 sn |
-| Sekiz işleyiciyle görsel dönüşümleri | 24 dk 33 sn |
-| Yeni ürün importu, iki aşama toplamı | 29 dk 13 sn |
-| XLSX dışa / yeniden içe aktarma | 16,8 / 102,0 sn |
-| CSV dışa / yeniden içe aktarma | 15,9 / 78,6 sn |
-
-Dönüşüm sırasında işleyicilerden alınan PHP bellek örneklerinde 84 MiB gözlendi; sekiz gerçek PHP sürecinin bir örnekteki toplam işletim sistemi çalışma kümesi yaklaşık 875 MiB idi. Bu koşunun çıkış bellek alanları Laravel 13'ün iş aralarında sayaç sıfırlamasından etkilenmiştir; raporda bu ayrım not edilmiştir. Test aracı sonraki koşular için `JobAttempted` olayından her işin gerçek tepe belleğini toplayacak şekilde güncellendi. Yukarıdaki süreler tek makinenin ölçümüdür; üretimde satır ve görsel işleyicileri eş zamanlı çalışabilir.
 
 ### Kalıcı kimlik geçişi ve yedek doğrulama
 
@@ -265,13 +180,13 @@ php artisan catalog:media-report --no-interaction
 
 Yeni ZIP yedekleri kökte `backup-manifest.json` içerir. Envanter yedek UUID’sini, ürün ve medya UUID ilişkilerini, dosya yollarını ve SHA-256 özetlerini taşır. Dosya bağlantılarını taşıyan katalog tabloları, SQL dökümü ve geçici dosya kopyası hazırlanırken korunur. MySQL/MariaDB dökümü tek işlemde alınır. Katalog kilitleri bırakıldıktan sonra ZIP sıkıştırılır ve envanterle karşılaştırılır. Çekim sırasında dosyalar değişirse yedek reddedilir.
 
-Devam eden içe aktarma, dönüşüm veya tamamlanmamış medya yüklemesi varsa ilgili işlem tamamlandıktan sonra yeni yedek isteği verin. Tam yedek, çekim boyunca değişmeyen bekleyen medya silme günlüklerini de arşivler. İşleyici bu günlükleri uygulamaz. Kapsam veritabanı ve yönetilen yüklemelerdir. Kaynak kod, `.env`, bağımlılıklar, önbellekler ve diğer yedekler arşiv dışında kalır.
+Tamamlanmamış medya yüklemesi varsa işlem tamamlandıktan sonra yeni yedek isteği verin. Tam yedek, çekim boyunca değişmeyen bekleyen medya silme günlüklerini de arşivler. İşleyici bu günlükleri uygulamaz. Kapsam veritabanı ve yönetilen yüklemelerdir. Kaynak kod, `.env`, bağımlılıklar, önbellekler ve diğer yedekler arşiv dışında kalır.
 
 Kesilen iş başarılı görünmez ve indirilemez. Bir sonraki elle başlatılan iş, önceki yarım çalışmanın özel geçici dizinini temizler. Eski ZIP’ler önceki arşiv olarak görünür ve doğrulama komutuyla denetlenebilir.
 
 Sürekli CLI işleyicisi için `php artisan queue:work manual-backups --queue=manual-backups --timeout=900 --no-interaction` çalıştırın. Sürekli işleyici kullanamayan sunucuda panelden istek verdikten sonra `php artisan queue:hosted manual-backups --no-interaction` komutunu elle çalıştırabilirsiniz. İki işleyici de yalnızca önceden elle oluşturulan istekleri işler. Seçilen dosyaların, SQL dökümünün ve ZIP’in geçici kopyalarına yetecek özel disk alanı bırakın.
 
-Bir ZIP'i doğrulamak için `php artisan catalog:verify-backup "YEDEK.zip" --no-interaction` kullanın. Geri yüklemeyi önce izole ortamda yapın. SQL ve dosyalar yüklendikten sonra `php artisan catalog:verify-backup "YEDEK.zip" --restored --no-interaction` ürün ve medya UUID ilişkilerini, kayıt sayılarını ve asıl dosyaların özetlerini karşılaştırır. Tam SQL yedeği eski sayısal ID yollarını da içerir. Farklı ID'lerle yapılan ürün aktarımında kalıcı UUID eşleştirmesi kullanılır.
+Bir ZIP'i doğrulamak için `php artisan catalog:verify-backup "YEDEK.zip" --no-interaction` kullanın. Geri yüklemeyi önce izole ortamda yapın. SQL ve dosyalar yüklendikten sonra `php artisan catalog:verify-backup "YEDEK.zip" --restored --no-interaction` ürün ve medya UUID ilişkilerini, kayıt sayılarını ve asıl dosyaların özetlerini karşılaştırır. Tam SQL yedeği eski sayısal ID yollarını da içerir. Yerelden katalog yayınında medya klasörleri ve UUID sahipliği korunur.
 
 ## Yerel kurulum
 
@@ -700,7 +615,7 @@ Medya dosyaları veritabanı işlemi başarıyla tamamlandıktan sonra silinir. 
 
 GitHub kalite akışı MySQL 8.4, PHP 8.5 ve PCOV ile test/kapsam raporu, değişen PHP dosyalarında Pint, Composer/npm güvenlik denetimi ve Vite derlemesi çalıştırır. Kapsam yüzdesi ancak GitHub çalışması tamamlanınca doğrulanabilir; yeni uygulama paketi eklenmedi.
 
-Bekleyen ve çalışan veri işlemleri panelden onay verilerek iptal edilebilir. Çalışan aktarım mevcut güvenli işlem parçasını tamamladıktan sonra durur. Önceden kaydedilen veriler korunur. İptal edilen yedek sonraki kontrol noktasında durur ve başarılı yedek olarak yayımlanmaz.
+Bekleyen ve çalışan yedekler panelden onay verilerek iptal edilebilir. İptal edilen yedek sonraki kontrol noktasında durur ve başarılı yedek olarak yayımlanmaz.
 
 MySQL/MariaDB hostinginde proc_open kapalıysa SQL yedeği PHP üzerinden oluşturulur. Tablo şemaları ve verileri, görünümler ve tetikleyiciler SQL dosyasına yazılır. Kullanıcının ilgili şema bilgilerini okuyabilmesi gerekir. proc_open açık ortamlarda mevcut mysqldump yöntemi kullanılır.
 

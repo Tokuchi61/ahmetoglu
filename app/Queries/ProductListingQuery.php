@@ -75,11 +75,8 @@ final class ProductListingQuery
         }
 
         if ($search !== '') {
-            if ($branch === null && $query->getConnection()->getDriverName() === 'mysql') {
-                $query->forceIndex('products_search_cover');
-            }
             $pattern = '%'.addcslashes($search, '\\%_').'%';
-            $query->where(fn (Builder $query): Builder => $query->whereLike('name', $pattern)->orWhereLike('product_code', $pattern));
+            $query->where(fn (Builder $query): Builder => $query->whereLike('name', $pattern)->orWhereLike('product_code', $pattern)->orWhereLike('description', $pattern));
         }
         $query->publiclyVisible($tree, $branch);
         match ($sort) {

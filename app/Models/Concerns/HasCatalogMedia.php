@@ -37,9 +37,6 @@ trait HasCatalogMedia
 
     public function registerMediaConversions(?Media $media = null): void
     {
-        if (config('media-library.defer_import_conversions', false)) {
-            return;
-        }
         if ($this instanceof Page || in_array($media?->collection_name, ['social_image', 'documents'], true)) {
             return;
         }
